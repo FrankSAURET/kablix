@@ -95,6 +95,8 @@ Routage*.png
 # suivi interne : todo.md, « Todo temp.md »… (la casse varie, d'où la classe)
 [Tt]odo*.md
 [Tt]odo*.txt
+# recette manuelle de la piste mécatronique (suivi interne)
+Recette*.md
 test-assets/**
 # testkablix/ : recette de test par composant + exemples de code (blink_*.c/.py,
 # compilés par verify:compiler) — distribuée via GitHub, pas dans le vsix.
