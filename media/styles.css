@@ -1869,6 +1869,14 @@ body.vscode-light .inspector__ref--nouveau {
   z-index: 6;
 }
 
+/* Pièce PORTÉE (aimant) : un cran au-dessus des composants (z=3), pour rester
+   dessinée sur le palonnier de son servo même si le servo a été posé après
+   elle (recette A1.4). Toujours sous les fils (z=5). L'éditeur range aussi les
+   aimants en fin de DOM : à égalité avec un servo hissé (z=4), ils gagnent. */
+.part--carried {
+  z-index: 4;
+}
+
 /* Grove Shield : encore un cran plus bas, pour que la Pico (z=1) enfichée
    dessus reste visible par-dessus le dessin du shield. */
 .part--shield {

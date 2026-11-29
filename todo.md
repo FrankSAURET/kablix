@@ -3,7 +3,7 @@
     1. ✅ **A1.7 — l'aimant ne suit pas le palonnier** : corrigé en v388 (voir la section v388). ⏳ **À revérifier par Frank** (A1.7, puis A1.6 et A2.3/A2.4).
     2. ✅ **A2.1 ❌ — `hall-uno`** : traité en v389 (voir la section v389). Au banc, le fichier d'origine marche ; celui enregistré par Frank porte un aimant `A1` qui masque l'aimant de démonstration. Doublons de la palette corrigés. ⏳ **À revérifier par Frank** (A2.1 réécrite : supprimer `A1` d'abord) ; s'il voit encore un défaut : qu'il dise lequel.
     3. ✅ **A1.2 — placement libre de l'aimant** : fait en v390 (aimant au pixel, Alt = sans contrainte ; voir la section v390). ⏳ **À revérifier par Frank** (A1.2 réécrite).
-    4. ⬜ **A1.4 — ordre d'affichage** : un aimant fixé sur un 2e servo passe **sous** le servo (un aimant neuf est au-dessus). Un aimant fixé doit toujours être dessiné au-dessus de son porteur.
+    4. ✅ **A1.4 — ordre d'affichage** : corrigé en v391 (aimant à z=4 et en fin de DOM ; voir la section v391). ⏳ **À revérifier par Frank** (A1.4).
     5. ⬜ **A1.12 ❓ — Frank ne sait pas comment « renommer le servo à la main dans l'inspecteur »** : réécrire l'étape de la recette avec le geste exact (où cliquer, quel champ), ou, si le renommage par l'inspecteur n'existe pas, le dire et proposer de faire suivre l'aimant au renommage.
     6. ⬜ **A1.6 ⬜?** — invérifiable tant que A1.7 est en défaut : rien à faire, à revérifier par Frank après 1.1.
 2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
@@ -71,6 +71,16 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.391 — A1.4 : l'aimant fixé reste dessiné au-dessus de son servo
+
+1. ✅ **Cause** : tous les composants sont à z=3, l'ordre du DOM tranche ; un servo posé APRÈS l'aimant (ou chargé après lui dans le `.projix`) passait devant.
+2. ✅ **Correction** : `renderPart` (`editor.mts`) pose la classe `part--carried` sur toute pièce portée (`isMountableType`), à z=4 dans `media/styles.css` (toujours sous les fils, z=5) ; tout autre composant s'insère AVANT le premier aimant du monde, pour gagner aussi l'égalité avec un servo hissé par le survol de ses broches (`part--pin-reachable`, z=4). Aucun nœud existant déplacé.
+3. ✅ **Banc** `verify:aimant-glisse` 34/34 (4 contrôles ajoutés : aimant créé avant le servo, lâché à vraie souris sur son palonnier, `elementFromPoint` au centre de l'aimant, avec et sans hissage du servo ; servo ajouté au rechargement rangé avant l'aimant). Contre-épreuve sur l'ancien `editor.mts`/`styles.css` : 3 échecs. Voisins verts : `verify:souris` 68, `verify:aimant` 45, `verify:aimant-tests` 20, `verify:montage-copie` 20, `verify:selection` 207, `verify:diagram`, `verify:platine` 69, `verify:align` 65, `verify:feuille` 28, `verify:hygiene` 8, `verify:servo` 18 ; typecheck OK.
+4. ✅ Recette : case A1.4 remise à ⬜ « corrigé v391, à revérifier ».
+5. ℹ️ Conséquence voulue : un aimant LIBRE passe aussi au-dessus des composants voisins (pièce posée sur la paillasse), jamais au-dessus des fils.
 
 ---
 

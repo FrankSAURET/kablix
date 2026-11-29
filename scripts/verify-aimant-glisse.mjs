@@ -308,6 +308,38 @@ try {
 	s1 = await pos('Act1');
 	ok('servo + Alt : déplacé de 13 × 7 px exactement, sans contrainte',
 		Math.abs(s1.x - s0.x - 13) < 0.01 && Math.abs(s1.y - s0.y - 7) < 0.01, JSON.stringify({ s0, s1 }));
+
+	// --- 11. Ordre d'affichage (recette A1.4) ----------------------------------
+	// L'aimant est créé AVANT les servos (premier de la liste = premier du DOM),
+	// puis lâché sur le palonnier d'Act2. Au centre de l'aimant, c'est l'aimant
+	// qu'on doit voir (et saisir), pas le servo — même quand le servo est hissé
+	// par le survol de ses broches (`part--pin-reachable`, z=4).
+	await charger([
+		{ id: 'A1', type: 'aimant', x: 300, y: 600, attrs: {} },
+		{ id: 'Act1', type: 'servo', x: 200, y: 150, attrs: {} },
+		{ id: 'Act2', type: 'servo', x: 600, y: 150, attrs: {} },
+	]);
+	await glisser(await centreHorn('Act2'));
+	ok('A1.4 : aimant créé avant Act2, lâché sur son palonnier → fixé sur Act2', (await mount()) === 'Act2', await mount());
+	const dessus = (hisser) => ev(`(() => {
+		const s = window.editor.elementOf('Act2').closest('.part');
+		s.classList.toggle('part--pin-reachable', ${hisser});
+		const c = window.editor.elementOf('A1').centerClient();
+		const top = document.elementFromPoint(c.x, c.y)?.closest('.part');
+		const id = top?.querySelector('kablix-aimant') ? 'A1' : top?.querySelector('kablix-servo') ? 'servo' : String(top?.className);
+		s.classList.remove('part--pin-reachable');
+		return id; })()`);
+	const vuDessus = await dessus(false);
+	ok('A1.4 : l aimant fixé est dessiné AU-DESSUS du servo posé après lui', vuDessus === 'A1', vuDessus);
+	const vuHisse = await dessus(true);
+	ok('A1.4 : toujours au-dessus quand le servo est hissé (survol de ses broches)', vuHisse === 'A1', vuHisse);
+	// Un servo AJOUTÉ après coup (nouveau rendu) passe lui aussi sous l'aimant.
+	await ev(`window.editor.loadDiagram({ parts: [...window.editor.serialize().parts,
+		{ id: 'Act3', type: 'servo', x: 900, y: 150, attrs: {} }], wires: window.editor.serialize().wires ?? [] })`);
+	await attendre(400);
+	const ordre = await ev(`[...document.querySelectorAll('.canvas__world > .part')].map((p) =>
+		p.querySelector('kablix-aimant') ? 'A' : 'S').join('')`);
+	ok('A1.4 : les aimants restent en fin de DOM, derrière tous les servos', /^S+A$/.test(ordre), ordre);
 } catch (e) {
 	ok('le banc va jusqu au bout sans exception', false, (e && e.stack) || String(e));
 } finally {

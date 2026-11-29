@@ -2942,7 +2942,18 @@ export class Editor {
     }
     body.appendChild(el);
     container.appendChild(body);
-    this.world.appendChild(container);
+    // Pièce PORTÉE (aimant) : toujours dessinée au-dessus de son porteur
+    // (recette A1.4, Frank, 29/11). Tous les composants sont à z=3 et c'est
+    // l'ordre du DOM qui tranchait : un servo posé APRÈS l'aimant passait
+    // devant lui. L'aimant monte d'un cran (z=4, toujours sous les fils), et
+    // tout autre composant s'insère AVANT les aimants : un servo hissé par le
+    // survol de ses broches (z=4 aussi) reste ainsi derrière eux.
+    if (isMountableType(part.type)) {
+      container.classList.add('part--carried');
+      this.world.appendChild(container);
+    } else {
+      this.world.insertBefore(container, this.world.querySelector(':scope > .part--carried'));
+    }
     this.applyRotation(part, body);
     // Le dessin n'existe pas encore au premier passage (Lit n'a pas rendu) :
     // `measureDrawingBox` retombe alors sur le corps entier et le bandeau garde
