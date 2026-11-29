@@ -4,7 +4,7 @@
     2. ✅ **A2.1 ❌ — `hall-uno`** : traité en v389 (voir la section v389). Au banc, le fichier d'origine marche ; celui enregistré par Frank porte un aimant `A1` qui masque l'aimant de démonstration. Doublons de la palette corrigés. ⏳ **À revérifier par Frank** (A2.1 réécrite : supprimer `A1` d'abord) ; s'il voit encore un défaut : qu'il dise lequel.
     3. ✅ **A1.2 — placement libre de l'aimant** : fait en v390 (aimant au pixel, Alt = sans contrainte ; voir la section v390). ⏳ **À revérifier par Frank** (A1.2 réécrite).
     4. ✅ **A1.4 — ordre d'affichage** : corrigé en v391 (aimant à z=4 et en fin de DOM ; voir la section v391). ⏳ **À revérifier par Frank** (A1.4).
-    5. ⬜ **A1.12 ❓ — Frank ne sait pas comment « renommer le servo à la main dans l'inspecteur »** : réécrire l'étape de la recette avec le geste exact (où cliquer, quel champ), ou, si le renommage par l'inspecteur n'existe pas, le dire et proposer de faire suivre l'aimant au renommage.
+    5. ✅ **A1.12 ❓ — renommer le servo** : l'éditeur ne renomme aucun composant ; étape réécrite en v392 (voir la section v392). ⏳ **Décision de Frank** : ajouter un champ « Repère » éditable dans l'inspecteur (l'aimant suivrait) — oui / non.
     6. ⬜ **A1.6 ⬜?** — invérifiable tant que A1.7 est en défaut : rien à faire, à revérifier par Frank après 1.1.
 2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
     - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
@@ -71,6 +71,15 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.392 — A1.12 : le renommage d'un composant n'existe pas, étape réécrite
+
+1. ✅ **Constat** : `renderPartInspector` (`editor.mts`) affiche le repère en sous-titre, en lecture seule ; aucun geste ni commande ne renomme un composant. Seuls la copie (suivie depuis v333) et la suppression (v336) changent un repère porté par un aimant. La limite de l'étape A1.12 ne peut donc pas se produire depuis l'éditeur.
+2. ✅ **Recette** : A1.12 réécrite en question pour Frank (case remise à ⬜).
+3. ⏳ **Décision de Frank** : ajouter un champ « Repère » éditable dans l'inspecteur ? Si oui : renommer la pièce (fils, `mount` des aimants, `renommerRepere()` du document système, déjà prêt).
+4. ℹ️ Lot sans code : pas de `.vsix`, pas d'entrée au CHANGELOG (rien ne change pour l'utilisateur).
 
 ---
 
