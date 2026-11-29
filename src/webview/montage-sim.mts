@@ -22,6 +22,8 @@ export interface MontageEditor {
 
 interface Carrier {
   hornMatrix(): DOMMatrix | null;
+  /** Palonnier au repos (angle 0) : absent d'un vieux porteur, on prend alors `hornMatrix`. */
+  hornRestMatrix?(): DOMMatrix | null;
 }
 interface Aimant {
   centerClient(): XY | null;
@@ -36,6 +38,13 @@ interface Hall {
 export class MontageSim {
   /** Aimant porté : son centre dans le repère du palonnier, relevé au lancement. */
   private mounts: Array<{ partId: string; carrier: Carrier; local: DOMPoint; center0: XY; angle0: number }> = [];
+  /**
+   * Liens pas encore relevés : au lancement, `stopRun` vient de RECRÉER tous
+   * les composants (`editor.resetVisuals`) et Lit ne les a pas encore dessinés
+   * — leurs matrices sont nulles. Ils se relèvent à la première frame où les
+   * deux dessins existent (recette A1.7, 29/11 : l'aimant restait immobile).
+   */
+  private pending: Array<{ partId: string; carrier: Carrier; magnet: Aimant }> = [];
   private aimants: Aimant[] = [];
   private halls: Hall[] = [];
   private faulty = new Set<string>();
@@ -75,9 +84,23 @@ export class MontageSim {
     for (const { partId, carrierId } of links) {
       const carrier = ed.elementOf(carrierId) as Carrier | undefined;
       const magnet = ed.elementOf(partId) as Aimant | undefined;
-      const m = carrier?.hornMatrix?.();
-      const c = magnet?.centerClient?.();
-      if (!carrier || !m || !c) continue;
+      if (carrier?.hornMatrix && magnet?.centerClient) this.pending.push({ partId, carrier, magnet });
+    }
+    this.measure();
+  }
+
+  /**
+   * Relève les liens en attente dont le porteur et l'aimant sont dessinés :
+   * centre de l'aimant exprimé dans le repère du palonnier AU REPOS, pour que
+   * la mesure ne dépende pas de l'angle déjà pris par le servo.
+   */
+  private measure(): void {
+    const ed = this.ed;
+    if (!ed || this.pending.length === 0) return;
+    this.pending = this.pending.filter(({ partId, carrier, magnet }) => {
+      const m = carrier.hornRestMatrix?.() ?? carrier.hornMatrix();
+      const c = magnet.centerClient();
+      if (!m || !c) return true; // pas encore dessiné : on réessaiera
       this.mounts.push({
         partId,
         carrier,
@@ -85,7 +108,8 @@ export class MontageSim {
         center0: ed.clientToWorld(c.x, c.y),
         angle0: matrixAngle(m),
       });
-    }
+      return false;
+    });
   }
 
   /**
@@ -95,6 +119,7 @@ export class MontageSim {
   update(): void {
     const ed = this.ed;
     if (!ed || this.aimants.length === 0) return;
+    this.measure();
     for (const mt of this.mounts) {
       const m = mt.carrier.hornMatrix();
       if (!m) continue;
@@ -120,6 +145,7 @@ export class MontageSim {
     for (const id of this.faulty) this.ed?.setFaulty(id, false);
     this.faulty.clear();
     this.mounts = [];
+    this.pending = [];
     this.aimants = [];
     this.halls = [];
   }

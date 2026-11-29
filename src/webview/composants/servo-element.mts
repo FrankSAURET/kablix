@@ -193,6 +193,17 @@ export class ServoElement extends LitElement {
   }
 
   /**
+   * Matrice écran du palonnier AU REPOS (angle 0), quel que soit l'angle
+   * affiché : celle du `<svg>` qui le contient, `#horn-rot` n'ajoutant que la
+   * rotation. Le montage y relève la place de l'aimant sans dépendre de l'angle
+   * où se trouve déjà le servo au moment de la mesure.
+   */
+  hornRestMatrix(): DOMMatrix | null {
+    const svg = this.renderRoot.querySelector('svg') as SVGSVGElement | null;
+    return svg?.getScreenCTM() ?? null;
+  }
+
+  /**
    * Boîte ÉCRAN du palonnier dessiné : la cible où l'on lâche un aimant pour
    * le fixer sur ce servo (geste de l'éditeur).
    */

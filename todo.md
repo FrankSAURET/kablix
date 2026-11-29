@@ -1,6 +1,6 @@
 # À faire
 1. ⬜ **Recette mécatronique — défauts relevés par Frank le 29/11 : À TRAITER EN PREMIER, avant toute suite de D9** (cases remplies dans [Recette mécatronique.md](Recette%20mécatronique.md), parties 0, A1 et début de A2 ; le reste n'est pas encore déroulé). Un lot par défaut, banc à vraie souris pour les gestes (`verify:souris`, contre-épreuve `git stash`). Après correction : remettre la case de la recette à ⬜ avec « corrigé vN, à revérifier » (ne jamais cocher ✅ à la place de Frank).
-    1. ⬜ **A1.7 ❌ — l'aimant ne suit pas le palonnier** pendant la simulation (servo qui balaie 0/90/180°) : il reste à sa position initiale. Défaut majeur (bloque aussi A1.6 et A2.3/A2.4). Reproduire sur `testkablix\Arduino\aimant-uno` et `testkablix\aimant-pico.projix` (enregistrés par Frank le 29/11) dans la vraie webview (Chrome headless), trouver pourquoi le banc existant passait.
+    1. ✅ **A1.7 — l'aimant ne suit pas le palonnier** : corrigé en v388 (voir la section v388). ⏳ **À revérifier par Frank** (A1.7, puis A1.6 et A2.3/A2.4).
     2. ⬜ **A2.1 ❌ — `hall-uno`** (sans aimant sur la feuille, aimant de démonstration tiré vers le capteur) : non conforme, Frank n'a pas dit ce qu'il voit. Reproduire (cote de distance, trait vert à la commutation, « AIMANT » sur la série, LED intégrée). Si rien ne cloche au banc : question courte à Frank dans le compte rendu.
     3. ⬜ **A1.2 — décision de Frank : placement libre de l'aimant**. L'aimant tombe toujours sur la grille de 10 px, impossible de le placer précisément sur le palonnier. Demande : grille de **1 px pour ces composants** (aimant, et ce qui se fixe sur une pièce mobile) et **Alt + déplacement = positionnement sans aucune contrainte** (geste à prouver à vraie souris).
     4. ⬜ **A1.4 — ordre d'affichage** : un aimant fixé sur un 2e servo passe **sous** le servo (un aimant neuf est au-dessus). Un aimant fixé doit toujours être dessiné au-dessus de son porteur.
@@ -71,6 +71,16 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.388 — A1.7 : l'aimant suit enfin le palonnier
+
+1. ✅ **Reproduit dans la vraie page** (`scripts/_diag-aimant-sim.mjs` : vrais HTML, CSS et `sim.mts` en Chrome headless, projet `aimant-uno` de Frank, vrai programme `.hex`) : aimant immobile, `MontageSim.mounts` vide.
+2. ✅ **Cause** : `startRun()` → `stopRun()` → `editor.resetVisuals()` RECRÉE tous les composants ; `montage.start` les mesure dans la même passe, avant que Lit les ait dessinés (`renderRoot` vide) → `hornMatrix()`/`centerClient()` nuls, aucun lien retenu. Le banc `verify:aimant-tests` passait car il lançait la MontageSim sur des éléments déjà dessinés, sans `resetVisuals`.
+3. ✅ **Correction** : `montage-sim.mts` garde les liens non mesurables en attente (`pending`) et les relève au premier `update()` où les matrices existent ; relevé dans le repère du palonnier AU REPOS (`ServoElement.hornRestMatrix()`, matrice du `<svg>`), donc juste même si le servo a déjà tourné.
+4. ✅ **Banc** `verify:aimant-tests` refait comme sim.mts (`resetVisuals` avant `start`, premier relevé à 90°) : 20/20. Contre-épreuve sur l'ancien code : 2 échecs (« à 90°, le Hall voit l'aimant »). Voisins verts : `verify:aimant` 45, `verify:aimant-glisse` 24, `verify:montage-copie` 20, `verify:servo` 18, `verify:pca`, `verify:hygiene` 8 ; typecheck OK.
+5. ✅ Recette : case A1.7 remise à ⬜ « corrigé v388, à revérifier ».
 
 ---
 

@@ -67,7 +67,7 @@ async function scenario(name, diagram) {
 	const hallP = diagram.parts.find((p) => p.type === 'hall');
 	const servoId = aimantP?.attrs?.mount;
 	ok(name + ' : un aimant fixé sur un servo, un capteur Hall', aimantP && hallP && diagram.parts.some((p) => p.id === servoId && p.type === 'servo'));
-	const servo = editor.elementOf(servoId), aim = editor.elementOf(aimantP.id), hall = editor.elementOf(hallP.id);
+	let servo = editor.elementOf(servoId), aim = editor.elementOf(aimantP.id), hall = editor.elementOf(hallP.id);
 	servo.speed = 0;
 	await servo.updateComplete;
 
@@ -92,15 +92,23 @@ async function scenario(name, diagram) {
 	const { problems } = mountLinks(editor.diagram);
 	ok(name + ' : aucun problème de montage', problems.length === 0, JSON.stringify(problems));
 
-	// 2. Simulation : la vraie MontageSim, servo tourné comme par le programme.
+	// 2. Simulation : la vraie MontageSim, lancée COMME sim.mts. startRun
+	// passe par stopRun, dont editor.resetVisuals() RECRÉE tous les
+	// composants, puis montage.start les mesure dans la foulée, avant que Lit
+	// les ait dessinés (recette A1.7, 29/11 : l'aimant restait immobile — le
+	// banc, qui lançait sur des éléments déjà dessinés, ne le voyait pas).
+	editor.resetVisuals();
+	servo = editor.elementOf(servoId); aim = editor.elementOf(aimantP.id); hall = editor.elementOf(hallP.id);
 	hall.simulating = true;
 	const sim = new MontageSim();
 	const said = [];
 	sim.start(editor.diagram, [hall], editor, (m) => said.push(m));
+	servo.speed = 0;
+	await servo.updateComplete;
 	ok(name + ' : aucun message au lancement', said.length === 0, said.join(' | '));
 	const vu = {};
 	const gap = {};
-	for (const deg of [0, 90, 180]) {
+	for (const deg of [90, 0, 180]) {
 		servo.angle = deg;
 		await servo.updateComplete;
 		sim.update();
