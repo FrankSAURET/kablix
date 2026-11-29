@@ -1883,6 +1883,12 @@ export function registerCustomPart(data: CustomPartData): PartDef {
     simControl: !!data.control || (data.toggles?.length ?? 0) > 0,
     props: props.length > 0 ? props : undefined,
   };
+  // Paquet qui porte le TYPE d'un composant intégré (les paquets mécaniques de
+  // Kompix Editor : `hall`, `aimant`, `servo`, `hcsr04`… n'existent que pour
+  // donner leur volume à la vue 3D) : `partDef` prend toujours l'intégré, ce
+  // paquet est donc inatteignable sur la feuille. Inscrit au registre, il
+  // apparaissait en double dans la palette (recette mécatronique, A2.1).
+  if (CATALOG.some((p) => p.type === def.type)) return def;
   customParts.set(def.type, def);
   return def;
 }

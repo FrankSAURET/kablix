@@ -1,7 +1,7 @@
 # À faire
 1. ⬜ **Recette mécatronique — défauts relevés par Frank le 29/11 : À TRAITER EN PREMIER, avant toute suite de D9** (cases remplies dans [Recette mécatronique.md](Recette%20mécatronique.md), parties 0, A1 et début de A2 ; le reste n'est pas encore déroulé). Un lot par défaut, banc à vraie souris pour les gestes (`verify:souris`, contre-épreuve `git stash`). Après correction : remettre la case de la recette à ⬜ avec « corrigé vN, à revérifier » (ne jamais cocher ✅ à la place de Frank).
     1. ✅ **A1.7 — l'aimant ne suit pas le palonnier** : corrigé en v388 (voir la section v388). ⏳ **À revérifier par Frank** (A1.7, puis A1.6 et A2.3/A2.4).
-    2. ⬜ **A2.1 ❌ — `hall-uno`** (sans aimant sur la feuille, aimant de démonstration tiré vers le capteur) : non conforme, Frank n'a pas dit ce qu'il voit. Reproduire (cote de distance, trait vert à la commutation, « AIMANT » sur la série, LED intégrée). Si rien ne cloche au banc : question courte à Frank dans le compte rendu.
+    2. ✅ **A2.1 ❌ — `hall-uno`** : traité en v389 (voir la section v389). Au banc, le fichier d'origine marche ; celui enregistré par Frank porte un aimant `A1` qui masque l'aimant de démonstration. Doublons de la palette corrigés. ⏳ **À revérifier par Frank** (A2.1 réécrite : supprimer `A1` d'abord) ; s'il voit encore un défaut : qu'il dise lequel.
     3. ⬜ **A1.2 — décision de Frank : placement libre de l'aimant**. L'aimant tombe toujours sur la grille de 10 px, impossible de le placer précisément sur le palonnier. Demande : grille de **1 px pour ces composants** (aimant, et ce qui se fixe sur une pièce mobile) et **Alt + déplacement = positionnement sans aucune contrainte** (geste à prouver à vraie souris).
     4. ⬜ **A1.4 — ordre d'affichage** : un aimant fixé sur un 2e servo passe **sous** le servo (un aimant neuf est au-dessus). Un aimant fixé doit toujours être dessiné au-dessus de son porteur.
     5. ⬜ **A1.12 ❓ — Frank ne sait pas comment « renommer le servo à la main dans l'inspecteur »** : réécrire l'étape de la recette avec le geste exact (où cliquer, quel champ), ou, si le renommage par l'inspecteur n'existe pas, le dire et proposer de faire suivre l'aimant au renommage.
@@ -71,6 +71,17 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.389 — A2.1 : hall-uno, aimant de démonstration et doublons de la palette
+
+1. ✅ **Reproduit dans la vraie page** (`scripts/_diag-hall-sim.mjs` : vrais HTML, CSS et `sim.mts` en Chrome headless, vrai `.hex` compilé par arduino-cli, aimant de démonstration tiré à VRAIE souris en CDP). Fichier d'origine (`f7a9cea~1`) : tout est conforme — cote « 20 mm » puis « 0 mm », capteur commuté, « AIMANT » sur la série, LED 13 allumée — y compris avec les paquets de bibliothèque de Frank injectés.
+2. ✅ **Ce qui différait chez Frank** : le `hall-uno.projix` qu'il a enregistré le 29/11 porte un aimant `A1` (« Fixé sur » vide) posé à gauche du capteur. Un aimant sur la feuille masque l'aimant de démonstration (règle voulue : « c'est la scène qui commande »), et cet aimant, à plus de 10 mm de la face, figé pendant la simulation, ne fait jamais commuter le capteur. Fichier de Frank non modifié : la recette lui demande de supprimer `A1`.
+3. ✅ **Défaut réel trouvé** : les paquets méca copiés à l'étape 0.3 (`hall`, `aimant`, `servo`, `hcsr04`…) portent le type d'un élément intégré ; ils apparaissaient EN DOUBLE dans la palette (« ★ Capteur à effet Hall », « ★ Aimant néodyme 10 × 3 »), alors que `partDef` prend toujours l'intégré. Correction : `registerCustomPart` (`catalog.mts`) ne les inscrit plus au registre des composants personnalisés.
+4. ✅ **Banc** `verify:libpalette` : 4 contrôles « doublon » ajoutés (47/47). Contre-épreuve sur l'ancien `catalog.mts` : 2 échecs. Voisins verts : `verify:kompix` 44, `verify:projixparts` 41, `verify:components`, `verify:creator`, `verify:kompixhelp` 40, `verify:aimant` 45, `verify:aimant-tests` 20, `verify:diagram` ; typecheck OK.
+5. ✅ Recette : A2.1 réécrite (supprimer `A1`, l'aimant n'apparaît qu'en simulation, à droite du boîtier) et remise à ⬜ « corrigé v389, à revérifier ».
+6. ⏳ **Pour Frank** : (a) un aimant LIBRE sur la feuille masque l'aimant de démonstration et ne bouge pas en simulation ; faut-il garder l'aimant de démonstration tant qu'aucun aimant n'est fixé sur un servo ? (b) les paquets de type intégré partent encore dans le `.projix` (`customParts`, 2 ko pour `hall`) : sans effet, mais ils grossissent le fichier ; les filtrer côté extension si Frank le veut.
 
 ---
 

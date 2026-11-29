@@ -29,6 +29,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 **Capteurs et mécanique**
 
 - L'aimant fixé sur un servo tourne de nouveau avec le palonnier pendant la simulation ; il restait immobile à sa place de départ.
+- Les composants mécaniques de Kompix Editor copiés dans la bibliothèque (capteur à effet Hall, aimant, servo…) n'apparaissent plus en double dans la bibliothèque à côté des composants de Kablix du même nom.
 
 **Aide**
 

@@ -31,9 +31,19 @@ const parts = [
 	},
 ];
 
+// Paquets méca de Kompix Editor tels que la bibliothèque de Frank les envoie
+// (29/11) : même type que l'élément intégré, libellé français du paquet.
+const carre = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10" viewBox="0 0 20 10"><rect width="20" height="10" fill="#d02b2b"/></svg>';
+const ombres = [
+	{ type: 'hall', label: 'Capteur à effet Hall', kind: 'hall', svg: carre, kompixMeta: { origin: 'local' },
+		pins: [{ name: 'V+', x: 20, y: 40 }, { name: 'GND', x: 30, y: 40 }, { name: 'S', x: 40, y: 40 }] },
+	{ type: 'aimant', label: 'Aimant néodyme 10 × 3', kind: 'magnet', svg: carre, pins: [], attrs: { mount: '' }, kompixMeta: { origin: 'local' } },
+];
+
 const entry = `
 import { Editor } from '../../src/webview/diagram/editor.mjs';
 const PARTS = ${JSON.stringify(parts)};
+const OMBRES = ${JSON.stringify(ombres)};
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, cond, detail = '') => checks.push({ name, ok: !!cond, detail: String(detail) });
@@ -81,6 +91,29 @@ async function run() {
 			boutons.includes('⇩') === maison, 'boutons : ' + (boutons.join(' ') || 'aucun'));
 		ok('suppression ✕ : absente de la palette pour « ' + p.label + ' »',
 			!boutons.includes('✕'), 'boutons : ' + (boutons.join(' ') || 'aucun'));
+	}
+
+	// --- Paquet au type d'un composant INTÉGRÉ (recette mécatronique, A2.1) ----
+	// Les paquets méca de Kompix Editor (hall, aimant, servo…) portent le type de
+	// l'élément intégré : ils ne doivent pas faire doublon dans la palette, et la
+	// feuille garde le vrai élément (kablix-hall, avec son aimant de démonstration).
+	editor.loadCustomParts(OMBRES);
+	await wait(120);
+	for (const o of OMBRES) {
+		ok('doublon : « ' + o.label + ' » (type intégré ' + o.type + ') absent de la palette',
+			!trouve(o.label), 'ligne trouvée : ' + (trouve(o.label)?.textContent ?? '').trim());
+	}
+	const nHall = lignes().filter((r) => (r.textContent || '').includes('Hall effect sensor')).length;
+	ok('doublon : le capteur à effet Hall intégré figure UNE fois', nHall === 1, nHall + ' ligne(s)');
+	{
+		const h = editor.addPart('hall', 600, 300);
+		await wait(120);
+		const cont = [...document.querySelectorAll('.part')]
+			.find((c) => (c.querySelector('.part__id')?.textContent ?? '') === h.id);
+		ok('doublon : un « hall » posé reste l élément intégré kablix-hall',
+			!!cont?.querySelector('kablix-hall') && !cont?.querySelector('kablix-custom-part'),
+			cont ? cont.innerHTML.slice(0, 120) : 'conteneur absent');
+		editor.removePart(h.id);
 	}
 
 	// Posable sur la feuille, avec toutes ses pattes.
