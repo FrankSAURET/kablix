@@ -240,6 +240,74 @@ try {
 	const h7 = await centreHorn('Act1');
 	await glisser(h7);
 	ok('servo tourné de 90° : lâché sur son palonnier → fixé', (await mount()) === 'Act1', `${await mount()} ${JSON.stringify(h7)}`);
+
+	// --- 8-10. Pas d'accrochage (recette A1.2) ----------------------------------
+	// L'aimant glissé seul s'accroche au PIXEL, pas aux 10 px ; Alt enfoncé
+	// pendant le geste supprime toute contrainte, pour tout composant. Le geste
+	// est un vrai glisser CDP, Alt porté par `modifiers` (1 = Alt) sur chaque
+	// événement souris.
+	const pos = async (pid) => JSON.parse(await ev(`(() => { const p = window.editor.serialize().parts.find((x) => x.id === '${pid}');
+		return JSON.stringify({ x: p.x, y: p.y }); })()`));
+	const deplacer = async (de, dx, dy, alt) => {
+		const modifiers = alt ? 1 : 0;
+		const a = { x: Math.round(de.x), y: Math.round(de.y) };
+		await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: a.x, y: a.y, button: 'left', buttons: 0, modifiers });
+		await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: a.x, y: a.y, button: 'left', buttons: 1, clickCount: 1, modifiers });
+		for (const k of [0.25, 0.5, 0.75, 1]) {
+			await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', button: 'left', buttons: 1, modifiers,
+				x: a.x + Math.round(dx * k), y: a.y + Math.round(dy * k) });
+		}
+		await attendre(60);
+		await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: a.x + dx, y: a.y + dy, button: 'left', buttons: 0, clickCount: 1, modifiers });
+		await attendre(300);
+	};
+	// Zoom 2 : vue décalée pour garder l'aimant (vers 313, 607) dans la fenêtre.
+	const zoomer = (z) => ev(`window.editor.setCamera({ zoom: ${z}, panX: ${z === 2 ? -300 : 0}, panY: ${z === 2 ? -900 : 0} })`);
+	const entier10 = (v) => Math.abs(v / 10 - Math.round(v / 10)) < 1e-6;
+
+	// 8. Aimant, zoom 1, sans Alt : déplacé de 13 × 7 px, il avance de 13 × 7.
+	await charger([
+		{ id: 'Act1', type: 'servo', x: 600, y: 150, attrs: {} },
+		{ id: 'A1', type: 'aimant', x: 300, y: 600, attrs: {} },
+	]);
+	let p0 = await pos('A1');
+	await deplacer(await centreAimant(), 13, 7, false);
+	let p1 = await pos('A1');
+	const d8 = { x: p1.x - p0.x, y: p1.y - p0.y };
+	ok('aimant glissé de 13 × 7 px : il avance au pixel (pas de saut de 10)',
+		Math.abs(d8.x - 13) <= 1 && Math.abs(d8.y - 7) <= 1 && !(entier10(d8.x) && entier10(d8.y)), JSON.stringify(d8));
+	ok('aimant glissé sans Alt : position entière (grille de 1 px)',
+		Number.isInteger(Math.round(p1.x * 1e6) / 1e6) && Number.isInteger(Math.round(p1.y * 1e6) / 1e6), JSON.stringify(p1));
+
+	// 9. Aimant, zoom 2 : sans Alt, accroché au pixel ; avec Alt, 13 px écran = 6,5 px monde.
+	await zoomer(2);
+	await attendre(200);
+	p0 = await pos('A1');
+	await deplacer(await centreAimant(), 13, 7, true);
+	p1 = await pos('A1');
+	ok('aimant + Alt, zoom 2 : suit le curseur au demi-pixel (6,5 × 3,5)',
+		Math.abs(p1.x - p0.x - 6.5) < 0.01 && Math.abs(p1.y - p0.y - 3.5) < 0.01, JSON.stringify({ p0, p1 }));
+	p0 = p1;
+	await deplacer(await centreAimant(), 13, 7, false);
+	p1 = await pos('A1');
+	// L'aimant n'a pas de patte : c'est son coin qui s'accroche, donc au pixel entier.
+	const fr = (v) => Math.abs(v - Math.round(v));
+	ok('aimant sans Alt, zoom 2 : recalé sur un pixel entier',
+		fr(p1.x) < 1e-6 && fr(p1.y) < 1e-6 && !(fr(p0.x) < 1e-6), JSON.stringify({ p0, p1 }));
+
+	// 10. Servo : sans Alt, saut de grille ; avec Alt, libre.
+	await zoomer(1);
+	await attendre(200);
+	let s0 = await pos('Act1');
+	await deplacer(await pointCorps('Act1'), 13, 7, false);
+	let s1 = await pos('Act1');
+	const ds = { x: s1.x - s0.x, y: s1.y - s0.y };
+	ok('servo sans Alt : toujours sur la grille de 10 px', entier10(ds.x) && entier10(ds.y), JSON.stringify(ds));
+	s0 = s1;
+	await deplacer(await pointCorps('Act1'), 13, 7, true);
+	s1 = await pos('Act1');
+	ok('servo + Alt : déplacé de 13 × 7 px exactement, sans contrainte',
+		Math.abs(s1.x - s0.x - 13) < 0.01 && Math.abs(s1.y - s0.y - 7) < 0.01, JSON.stringify({ s0, s1 }));
 } catch (e) {
 	ok('le banc va jusqu au bout sans exception', false, (e && e.stack) || String(e));
 } finally {
@@ -247,7 +315,7 @@ try {
 	proc.kill();
 }
 
-if (checks.length < 24) {
+if (checks.length < 30) {
 	ok('le banc a joué tous ses contrôles', false, `seulement ${checks.length} contrôle(s) exécuté(s)`);
 }
 const fail = checks.filter((c) => !c.ok).length;

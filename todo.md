@@ -2,7 +2,7 @@
 1. ⬜ **Recette mécatronique — défauts relevés par Frank le 29/11 : À TRAITER EN PREMIER, avant toute suite de D9** (cases remplies dans [Recette mécatronique.md](Recette%20mécatronique.md), parties 0, A1 et début de A2 ; le reste n'est pas encore déroulé). Un lot par défaut, banc à vraie souris pour les gestes (`verify:souris`, contre-épreuve `git stash`). Après correction : remettre la case de la recette à ⬜ avec « corrigé vN, à revérifier » (ne jamais cocher ✅ à la place de Frank).
     1. ✅ **A1.7 — l'aimant ne suit pas le palonnier** : corrigé en v388 (voir la section v388). ⏳ **À revérifier par Frank** (A1.7, puis A1.6 et A2.3/A2.4).
     2. ✅ **A2.1 ❌ — `hall-uno`** : traité en v389 (voir la section v389). Au banc, le fichier d'origine marche ; celui enregistré par Frank porte un aimant `A1` qui masque l'aimant de démonstration. Doublons de la palette corrigés. ⏳ **À revérifier par Frank** (A2.1 réécrite : supprimer `A1` d'abord) ; s'il voit encore un défaut : qu'il dise lequel.
-    3. ⬜ **A1.2 — décision de Frank : placement libre de l'aimant**. L'aimant tombe toujours sur la grille de 10 px, impossible de le placer précisément sur le palonnier. Demande : grille de **1 px pour ces composants** (aimant, et ce qui se fixe sur une pièce mobile) et **Alt + déplacement = positionnement sans aucune contrainte** (geste à prouver à vraie souris).
+    3. ✅ **A1.2 — placement libre de l'aimant** : fait en v390 (aimant au pixel, Alt = sans contrainte ; voir la section v390). ⏳ **À revérifier par Frank** (A1.2 réécrite).
     4. ⬜ **A1.4 — ordre d'affichage** : un aimant fixé sur un 2e servo passe **sous** le servo (un aimant neuf est au-dessus). Un aimant fixé doit toujours être dessiné au-dessus de son porteur.
     5. ⬜ **A1.12 ❓ — Frank ne sait pas comment « renommer le servo à la main dans l'inspecteur »** : réécrire l'étape de la recette avec le geste exact (où cliquer, quel champ), ou, si le renommage par l'inspecteur n'existe pas, le dire et proposer de faire suivre l'aimant au renommage.
     6. ⬜ **A1.6 ⬜?** — invérifiable tant que A1.7 est en défaut : rien à faire, à revérifier par Frank après 1.1.
@@ -71,6 +71,17 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.390 — A1.2 : aimant au pixel, Alt pour glisser sans contrainte
+
+1. ✅ **Pas fin pour les pièces portées** : `isMountableType()` + `MOUNTABLE_STEP` (1 px) dans `montage.mts` ; dans `startDrag` (`editor.mts`), un aimant glissé SEUL s'accroche au pixel au lieu des 10 px. Dans un lot, c'est le meneur qui commande, comme avant (grille de 10 px).
+2. ✅ **Alt = aucune contrainte**, pour tout composant : `ev.altKey` relu à chaque `pointermove` (on peut appuyer ou relâcher Alt en cours de geste) ; la position suit le curseur au sous-pixel (zoom compris). L'enfichage sur platine n'est pas touché. Au chargement, seuls les composants tournés sont recollés à la grille (inchangé) : une position libre d'un composant droit se garde.
+3. ✅ **Banc** `verify:aimant-glisse` 30/30 (6 contrôles ajoutés, vrai glisser CDP, Alt par `modifiers`) : aimant de 13 × 7 px → avance de 13 × 7 ; zoom 2 + Alt → 6,5 × 3,5 ; sans Alt → pixel entier ; servo sans Alt → multiple de 10, avec Alt → 13 × 7 exacts. Contre-épreuve sur l'ancien `editor.mts`/`montage.mts` : 4 échecs. Voisins verts : `verify:souris` 68, `verify:aimant` 45, `verify:selection` 207, `verify:align` 65, `verify:feuille` 28, `verify:montage-copie` 20, `verify:diagram`, `verify:hygiene` 8, `verify:autopan` ; typecheck OK.
+4. ✅ Fiche FR `docs/fr/composants/aimant.md` (pixel près, Alt) ; recette A1.2 réécrite et remise à ⬜ « corrigé v390, à revérifier ».
+5. ⏳ **À vérifier en F5 par Frank** : sous Windows, relâcher Alt seul peut donner le focus au menu de VS Code ; invérifiable en Chrome headless (la recette le demande). Sous Linux, certains gestionnaires de fenêtres réservent Alt + glisser au déplacement de fenêtre. Si gênant : autre touche à choisir par Frank.
+6. ⏳ Fiche EN de l'aimant : avant publication.
 
 ---
 

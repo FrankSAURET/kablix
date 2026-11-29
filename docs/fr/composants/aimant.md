@@ -18,6 +18,8 @@ Petit **aimant permanent** en barreau (20 × 10 mm, pôle **N** rouge, pôle **S
 2. On peut aussi écrire ce repère à la main dans `Fixé sur`, depuis l'inspecteur.
 3. Lancer la simulation : l'aimant **tourne avec le palonnier**, autour de son axe, en suivant l'angle commandé par le programme. Rotation, miroir et zoom du servo sont pris en compte. Un petit anneau au-dessus de l'aimant rappelle qu'il est fixé.
 
+L'aimant se glisse **au pixel près**, et non sur la grille de 10 px des autres composants : on le cale où l'on veut sur le palonnier. **Alt** enfoncé pendant le glisser supprime toute contrainte (vaut pour tous les composants).
+
 Déplacer un aimant fixé **sur son servo** (hors palonnier) ne le détache pas. Lâché sur le palonnier d'un **autre** servo, il passe sur celui-ci ; lâché **ailleurs**, il se détache. Supprimer le servo détache aussi ses aimants (un Ctrl+Z ramène le servo et les refixe).
 
 À l'arrêt de la simulation, l'aimant reprend sa place d'origine : le schéma n'est jamais modifié.

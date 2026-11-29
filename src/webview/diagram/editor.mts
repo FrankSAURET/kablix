@@ -64,7 +64,7 @@ import { DEFAULT_WIRE_COLORS, DUPONT_COLORS, dupontHex, roundedWirePath, snapPoi
 import { startAutoPan, type AutoPan } from './autopan.mjs';
 import { installerListeCrantee } from './liste-crantee.mjs';
 import { PartCreator } from './creator.mjs';
-import { AIMANT_TYPE, detachMounts, hornUnder, isCarrierType, mountAfterDrop, remapMounts, type MountZone, type WorldRect } from './montage.mjs';
+import { AIMANT_TYPE, MOUNTABLE_STEP, detachMounts, hornUnder, isCarrierType, isMountableType, mountAfterDrop, remapMounts, type MountZone, type WorldRect } from './montage.mjs';
 import '../composants/custom-part.mjs';
 import { t } from '../i18n.mjs';
 
@@ -3544,6 +3544,7 @@ export class Editor {
     // Grille magnétique pour faciliter l'alignement, sauf pour un composant
     // enfichable au-dessus d'une platine (il s'aligne alors sur les trous).
     const useGrid = holes.length === 0;
+    const fine = !isGroup && isMountableType(part.type);
     const primary = members.find((m) => m.rr.part.id === part.id) ?? members[0];
     // Décalage de la première broche par rapport à l'origine du composant : on
     // aligne CETTE broche sur la grille (et donc toutes les autres, espacées de
@@ -3594,11 +3595,17 @@ export class Editor {
       // Le déplacement écran est converti en déplacement monde (zoom courant).
       let wdx = (dx - (this.panX - startPanX)) / this.zoom;
       let wdy = (dy - (this.panY - startPanY)) / this.zoom;
-      if (useGrid && primary) {
+      // Alt enfoncé : aucune contrainte, le composant suit le curseur au
+      // sous-pixel près (recette A1.2). Relu à CHAQUE mouvement : on peut
+      // appuyer ou relâcher Alt en cours de geste.
+      if (useGrid && primary && !ev.altKey) {
         // Aligne la première broche du meneur sur la grille ; le même décalage
-        // s'applique au groupe pour préserver les positions relatives.
-        wdx = snapToGrid(primary.ox + wdx + pinOff.x) - pinOff.x - primary.ox;
-        wdy = snapToGrid(primary.oy + wdy + pinOff.y) - pinOff.y - primary.oy;
+        // s'applique au groupe pour préserver les positions relatives. Une
+        // pièce portée (aimant) glissée seule s'accroche au pixel, pas aux 10 px.
+        const pas = fine ? MOUNTABLE_STEP : GRID;
+        const cale = (v: number) => Math.round(v / pas) * pas;
+        wdx = cale(primary.ox + wdx + pinOff.x) - pinOff.x - primary.ox;
+        wdy = cale(primary.oy + wdy + pinOff.y) - pinOff.y - primary.oy;
       }
       // Le bornage vient APRÈS l'accrochage à la grille : au bord de la feuille
       // c'est le bord qui gagne, comme le faisait déjà l'ancienne butée à zéro.

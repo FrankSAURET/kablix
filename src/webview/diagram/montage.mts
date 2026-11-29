@@ -114,6 +114,18 @@ export function isCarrierType(type: string): boolean {
   return CARRIER_KINDS.has(kindOf(type));
 }
 
+/**
+ * Pièce qui se FIXE sur une pièce mobile (l'aimant, pour l'instant). Elle se
+ * glisse au pixel près et non sur la grille de 10 px : il faut pouvoir la caler
+ * précisément sur un palonnier (recette A1.2, Frank, 29/11).
+ */
+export function isMountableType(type: string): boolean {
+  return type === AIMANT_TYPE;
+}
+
+/** Pas d'accrochage (px du monde) d'une pièce portée glissée seule. */
+export const MOUNTABLE_STEP = 1;
+
 /** Rectangle en coordonnées du MONDE (px = mm). */
 export interface WorldRect {
   x: number;
