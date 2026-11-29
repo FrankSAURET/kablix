@@ -1,5 +1,12 @@
 # À faire
-1. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
+1. ⬜ **Recette mécatronique — défauts relevés par Frank le 29/11 : À TRAITER EN PREMIER, avant toute suite de D9** (cases remplies dans [Recette mécatronique.md](Recette%20mécatronique.md), parties 0, A1 et début de A2 ; le reste n'est pas encore déroulé). Un lot par défaut, banc à vraie souris pour les gestes (`verify:souris`, contre-épreuve `git stash`). Après correction : remettre la case de la recette à ⬜ avec « corrigé vN, à revérifier » (ne jamais cocher ✅ à la place de Frank).
+    1. ⬜ **A1.7 ❌ — l'aimant ne suit pas le palonnier** pendant la simulation (servo qui balaie 0/90/180°) : il reste à sa position initiale. Défaut majeur (bloque aussi A1.6 et A2.3/A2.4). Reproduire sur `testkablix\Arduino\aimant-uno` et `testkablix\aimant-pico.projix` (enregistrés par Frank le 29/11) dans la vraie webview (Chrome headless), trouver pourquoi le banc existant passait.
+    2. ⬜ **A2.1 ❌ — `hall-uno`** (sans aimant sur la feuille, aimant de démonstration tiré vers le capteur) : non conforme, Frank n'a pas dit ce qu'il voit. Reproduire (cote de distance, trait vert à la commutation, « AIMANT » sur la série, LED intégrée). Si rien ne cloche au banc : question courte à Frank dans le compte rendu.
+    3. ⬜ **A1.2 — décision de Frank : placement libre de l'aimant**. L'aimant tombe toujours sur la grille de 10 px, impossible de le placer précisément sur le palonnier. Demande : grille de **1 px pour ces composants** (aimant, et ce qui se fixe sur une pièce mobile) et **Alt + déplacement = positionnement sans aucune contrainte** (geste à prouver à vraie souris).
+    4. ⬜ **A1.4 — ordre d'affichage** : un aimant fixé sur un 2e servo passe **sous** le servo (un aimant neuf est au-dessus). Un aimant fixé doit toujours être dessiné au-dessus de son porteur.
+    5. ⬜ **A1.12 ❓ — Frank ne sait pas comment « renommer le servo à la main dans l'inspecteur »** : réécrire l'étape de la recette avec le geste exact (où cliquer, quel champ), ou, si le renommage par l'inspecteur n'existe pas, le dire et proposer de faire suivre l'aimant au renommage.
+    6. ⬜ **A1.6 ⬜?** — invérifiable tant que A1.7 est en défaut : rien à faire, à revérifier par Frank après 1.1.
+2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
     - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
     - Construction de modèles découpé laser, imprimé en  3D et assemblage
     - import de modeles assemblés (solidworks, freecad ...)
@@ -61,7 +68,7 @@
     - ℹ️ Lots enchaînés la nuit par le lanceur `C:\Users\Frank\.claude\nuit\nuit.mjs` (v324). **Règle de Frank (21/11)** : travail de 19 h à 9 h ; PC utilisé → nouvel essai une heure plus tard ; on enchaîne les lots **tant que le plafond hebdo fixé pour la nuit n'est pas atteint** — un point qui attend Frank se note ⏳ et on prend le lot faisable suivant, on ne s'arrête que si plus rien n'est faisable.
     - ℹ️ Nuit du 20/11 perdue : `claude` global (npm) en 2.1.117, refusé par l'API pour Opus 5.5 ; mis à jour en 2.1.330 le 21/11. Un lot en erreur est désormais relancé une fois avant de bloquer la nuit.
     - ℹ️ **Numéros (22/11)** : `main` fusionné dans `mecatronique` ; les lots de la branche, nés en `2026.11.4.325` à `.333` (doublons de `main` en 325-327), sont renumérotés `2026.11.5.328` à `.336` (les messages des enregistrements gardent l'ancien numéro). **Règle** : le `buildNumber` d'un lot = le plus grand des deux branches (`git show main:package.json`) + 1 ; fusionner `main` dans `mecatronique` après chaque publication.
-2. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
+3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
 
