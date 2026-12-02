@@ -23,6 +23,7 @@
 3. ✅ **CLAUDE.md** : section « Publication » (étiquette, approbation, vérification, reprise sur échec, vsce ≥ 4.1.1). **/livre** : prochaine version renvoyée à CLAUDE.md, ajout par fichiers nommés, `.vsix` après un lot avec code (la vieille consigne « pas de .vsix » contredisait la règle du 29/10).
 4. ✅ **Branche `mecatronique`** : vsce 4.1.1 (47c9aa4).
 5. ✅ **Environnement `marketplace`** créé (relecteur Frank, étiquettes `v*`) dans Arduino-VsCode-IDE, colored-theme, drawio-diagrams-editor, abriand-sin, abriand-snt, abriand-it-2i2d, microbit-explorer. Flux et vsce de chacune : une session Claude par dossier.
+7. ✅ **9 extensions passées au Trusted Publishing** (une session par dossier) : vsce 4.1.1 exacte, `publier.yml`, `publier.mjs`, CLAUDE.md — Arduino-VsCode-IDE d7ffec8, colored-theme 98327b0, drawio b02a78d, abriand-sin b187ed6, abriand-snt 27591cc, abriand-it-2i2d 9afe8e9, microbit-explorer 6490c18, Kanban-Classe 39eee18, OpenScad d9607d2. Étapes PAT retirées de `release.yml` (Kanban-Classe, OpenScad), `deploy.yml` (drawio). ⏳ Politiques sur les sites (Frank). ⏳ microbit-explorer ne compile pas avec des dépendances neuves (lock non suivi).
 6. ℹ️ `micro-bit-fr` (en ligne, 0.1.2) : le dossier local ne contient qu'une image, pas de source — écarté.
 
 ---
