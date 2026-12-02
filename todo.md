@@ -16,6 +16,17 @@
 
 ---
 
+# v2026.11.5.330 — rp2040js 1.4.3 (CDC USB au repos)
+
+1. ✅ rp2040js 1.4.2 → **1.4.3** (27/11, seule modification : [PR #163](https://github.com/wokwi/rp2040js/pull/163)). Le CDC ne répond plus « transfert vide » à une lecture OUT armée sans donnée : il la garde en attente jusqu'au prochain octet, comme un vrai hôte qui NAK (même mécanisme que rp2350js).
+2. ✅ Contournement maison retiré ([rp-chip.mts](src/webview/engines/rp-chip.mts), `creerCdc`) : il répondait vide toutes les 1 ms, soit 1 000 IRQ USB/s au repos ; désormais 0. Le garder aurait annulé le gain (il interceptait avant rp2040js).
+3. ✅ Correctif local renommé `patches/rp2040js+1.4.3.patch`, appliqué sans retouche (il ne touche pas au CDC).
+4. ✅ **Saut d'alarme borné** ([pico.mts](src/webview/engines/pico.mts), `execute`) : sans l'alarme USB à 1 ms, un `time.sleep(1)` sautait 1 s simulée d'un bloc puis faisait la sieste en temps réel → ralenti 🐢 figé à 0,00× (`verify:simspeed`) et entrée changée pendant la sieste traitée après coup. Le saut ne dépasse plus l'avance tolérée sur le réel (+1 ms, au moins 0,1 ms).
+5. ✅ Référence `verify:decode` rejouée sur rp2040js 1.4.3 vierge (cœur inchangé, seul le numéro bouge).
+6. ✅ Bancs Pico verts : `verify:micropython`, `verify:pico-console`, `verify:neopixel`, `verify:spi`, `verify:pico2`, `verify:pico-fichiers`, `verify:simspeed`, `verify:picow-led`.
+
+---
+
 # v2026.11.5.329 — compilation bloquée à vie sur « Compilation… » (rapport 05a0531b)
 
 1. ℹ️ **Rapport 05a0531b** (01/12, même poste que 3a526ef1, 2026.11.5 build 325, croquis sur lecteur réseau U:) : « compilation arduino lancée, on ne peut l'arrêter, compilation reste affiché » ; le schéma reste éditable pendant le blocage ; seul un redémarrage de VS Code en sort.

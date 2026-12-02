@@ -6,6 +6,12 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 ## 2026.12.0 (prochaine publication)
 
+### Modification
+
+**Simulation Pico**
+
+- Une Pico au repos (pause, attente à l'invite de commande) sollicite moins le processeur de l'ordinateur.
+
 ### Correction
 
 **Atelier**

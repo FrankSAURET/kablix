@@ -250,6 +250,12 @@ class KablixSimulator {
           idle = true;
           break;
         }
+        // Saut borné par la marge de cadencement : jamais plus loin que l'avance
+        // tolérée sur le réel (+1 ms). Un time.sleep(1) ne doit pas sauter 1 s
+        // d'un bloc puis faire la sieste : le ralenti 🐢 resterait figé, et une
+        // entrée changée pendant la sieste (IRQ de broche) arriverait après
+        // coup. Avant rp2040js 1.4.3, l'alarme USB à 1 ms bornait ça d'office.
+        n = Math.min(n, Math.max(1e5, (AHEAD_NAP_MS + 1 - aheadMs) * 1e6));
         // Saut pendant une veille profonde (lightsleep) : compté (cf. sleepMs).
         if (chip.sommeilProfond()) this.nanosVeille += n;
         chip.sauter(n);

@@ -396,25 +396,11 @@ class Rp2040Chip implements PicoChip {
     const cdc = new USBCDC(this.puce.usbCtrl);
     cdc.onSerialData = hooks.onData;
     cdc.onDeviceConnected = hooks.onConnected;
-
-    // Anti-tempête USB : quand le firmware arme le endpoint OUT du CDC sans
-    // qu'aucun octet n'attende côté hôte, rp2040js répond « transfert vide »
-    // au bout de 10 µs et TinyUSB réarme aussitôt — une IRQ toutes les
-    // ~25 µs simulées qui avorte chaque WFE. time.sleep() devenait une
-    // boucle chaude (~4× le temps réel). On répond à la cadence d'un vrai
-    // hôte full-speed (trame de 1 ms) : le firmware dort vraiment entre deux.
-    // (Le CDC du RP2350 n'en a pas besoin : il diffère carrément la lecture.)
-    const usb = this.puce.usbCtrl;
-    const cdcEndpointRead = usb.onEndpointRead;
-    const cdcInternals = cdc as unknown as { outEndpoint: number };
-    const emptyOut = new Uint8Array(0);
-    usb.onEndpointRead = (endpoint, byteCount) => {
-      if (endpoint === cdcInternals.outEndpoint && cdc.txFIFO.itemCount === 0) {
-        usb.endpointReadDone(endpoint, emptyOut, 1000);
-      } else {
-        cdcEndpointRead?.(endpoint, byteCount);
-      }
-    };
+    // Pas d'anti-tempête USB ici : depuis rp2040js 1.4.3, le CDC garde en
+    // attente une lecture OUT armée sans donnée (comme un vrai hôte qui NAK)
+    // au lieu de répondre « transfert vide ». Le firmware dort vraiment au
+    // repos (0 IRQ USB, contre 1 000/s avec l'ancien contournement à 1 ms).
+    // Ne pas remettre d'habillage de usb.onEndpointRead : il annulerait ce gain.
     return cdc;
   }
 
