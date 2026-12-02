@@ -18,7 +18,7 @@
 
 # v2026.12.0.334 — PAT supprimés, publication par étiquette seulement
 
-1. ✅ **PAT supprimés** : variable `OVSX_PAT` (utilisateur Windows), secret `MARKETPLACE_TOKEN` du dépôt drawio-diagrams-editor. Aucune connexion `vsce login` mémorisée. ⏳ Révocation côté sites (Azure DevOps, open-vsx.org) : à faire par Frank.
+1. ✅ **PAT supprimés** : variable `OVSX_PAT` (utilisateur Windows), secret `MARKETPLACE_TOKEN` du dépôt drawio-diagrams-editor. Aucune connexion `vsce login` mémorisée. ✅ Révocation côté sites (Azure DevOps, open-vsx.org) : faite par Frank le 02/12.
 2. ✅ **`scripts/publier.mjs` réécrit** : ne publie plus, vérifie (CHANGELOG daté à la version, package.json/CHANGELOG enregistrés, enregistrement envoyé, étiquette libre) puis pose et envoie `v<version>`. `--dry-run` construit le `.vsix`. Essayé : refuse `v2026.12.0` (existe).
 3. ✅ **CLAUDE.md** : section « Publication » (étiquette, approbation, vérification, reprise sur échec, vsce ≥ 4.1.1). **/livre** : prochaine version renvoyée à CLAUDE.md, ajout par fichiers nommés, `.vsix` après un lot avec code (la vieille consigne « pas de .vsix » contredisait la règle du 29/10).
 4. ✅ **Branche `mecatronique`** : vsce 4.1.1 (47c9aa4).
