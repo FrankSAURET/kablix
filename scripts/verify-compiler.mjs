@@ -30,8 +30,12 @@ await esbuild.build({
   format: 'esm',
   logLevel: 'silent',
 });
-const { compile, detectToolchain, isSourceError, firstErrorLine, CompileFailed } =
-  await import(pathToFileURL(out).href);
+const mod = await import(pathToFileURL(out).href);
+const { compile, detectToolchain, isSourceError, firstErrorLine, CompileFailed } = mod;
+// Classes absentes d'un ancien code (contre-épreuve) : le contrôle échoue en ✗
+// au lieu de faire planter le banc.
+const CompileCancelled = mod.CompileCancelled ?? class Absente {};
+const OutilBloque = mod.OutilBloque ?? class Absente {};
 
 let failures = 0;
 const check = (label, ok) => {
@@ -187,6 +191,98 @@ if (tools.arduinoCli) {
   console.log('\nSKIP sketch cassé : arduino-cli absent.');
 }
 
+// --- Outil bloqué / arrêt par ■ (rapport 05a0531b) ----------------------------
+// « Compilation… » affiché à vie : arduino-cli n'avait ni délai maximal ni moyen
+// d'être arrêté. Un délai minuscule simule l'outil muet ; un signal coupé en
+// cours de route simule le ■.
+if (tools.arduinoCli) {
+  const dir = join(tmp, 'kx-lent');
+  mkdirSync(dir, { recursive: true });
+  const ino = join(dir, 'kx-lent.ino');
+  writeFileSync(ino, 'void setup() {}\nvoid loop() {}\n');
+  console.log('\nOutil bloqué et arrêt de la compilation :');
+
+  let err;
+  let start = Date.now();
+  try {
+    await compile('uno', ino, root, {}, undefined, { delaiOutilMs: 50 });
+  } catch (e) {
+    err = e;
+  }
+  check(`outil au-delà du délai : OutilBloque (${err?.name})`, err instanceof OutilBloque);
+  check(
+    `une seule tentative, pas les 3 jeux d'options (${Date.now() - start} ms)`,
+    Date.now() - start < 5000
+  );
+
+  err = undefined;
+  const ctl = new AbortController();
+  start = Date.now();
+  setTimeout(() => ctl.abort(), 300);
+  try {
+    await compile('uno', ino, root, {}, undefined, { signal: ctl.signal });
+  } catch (e) {
+    err = e;
+  }
+  check(`arrêt en cours de compilation : CompileCancelled (${err?.name})`, err instanceof CompileCancelled);
+  check(`arrêt pris en compte vite (${Date.now() - start} ms)`, Date.now() - start < 5000);
+} else {
+  console.log('\nSKIP outil bloqué (arduino-cli) : arduino-cli absent.');
+}
+
+// Même garde-fou via avr-gcc (fichier .c bare-metal) : prouve le délai et
+// l'arrêt sur un vrai processus, même sur un poste sans arduino-cli.
+if (tools.avrGcc || avrDir) {
+  const dir = join(tmp, 'kx-lent-c');
+  mkdirSync(dir, { recursive: true });
+  const c = join(dir, 'lent.c');
+  writeFileSync(c, '#include <avr/io.h>\nint main(void) { DDRB = 0x20; for (;;) { PORTB ^= 0x20; } }\n');
+  console.log('\nOutil bloqué et arrêt (avr-gcc) :');
+  let err;
+  try {
+    await compile('uno', c, root, avrPaths, undefined, { delaiOutilMs: 1 });
+  } catch (e) {
+    err = e;
+  }
+  check(`avr-gcc au-delà du délai : OutilBloque (${err?.name} — ${err?.message?.split('\n')[0]})`, err instanceof OutilBloque);
+  err = undefined;
+  const ctl = new AbortController();
+  setTimeout(() => ctl.abort(), 5);
+  try {
+    await compile('uno', c, root, avrPaths, undefined, { signal: ctl.signal });
+  } catch (e) {
+    err = e;
+  }
+  check(`avr-gcc arrêté en cours de route : CompileCancelled (${err?.name})`, err instanceof CompileCancelled);
+  // Contrôle : sans délai ni arrêt, le même fichier compile.
+  let res;
+  try {
+    res = await compile('uno', c, root, avrPaths);
+  } catch (e) {
+    err = e;
+  }
+  check(`sans garde-fou, le même fichier compile (${res ? res.payload.bytes.length + ' mots' : err?.message})`, !!res);
+} else {
+  console.log('\nSKIP outil bloqué (avr-gcc) : avr-gcc absent.');
+}
+
+{
+  // Signal déjà coupé : aucun outil lancé, pas même la recherche d'une toolchain.
+  let err;
+  const ctl = new AbortController();
+  ctl.abort();
+  const dir = join(tmp, 'kx-stop');
+  mkdirSync(dir, { recursive: true });
+  const ino = join(dir, 'kx-stop.ino');
+  writeFileSync(ino, 'void setup() {}\nvoid loop() {}\n');
+  try {
+    await compile('uno', ino, root, {}, undefined, { signal: ctl.signal });
+  } catch (e) {
+    err = e;
+  }
+  check(`signal déjà coupé : rien ne se compile (${err?.name})`, err instanceof CompileCancelled);
+}
+
 // --- Bibliothèque qui compte les CYCLES : compilée optimisée ------------------
 // SoftwareSerial fabrique ses délais de bit en comptant les instructions
 // exécutées. Compilée sans optimisation (le jeu d'options du pas à pas fidèle),
@@ -289,7 +385,7 @@ const compilerSrc = src('src/compiler.ts');
 console.log('\nBranchement du cache et des relevés DWARF :');
 check(
   'panel.ts passe un dossier de cache à compile()',
-  /cache-compilation/.test(panel) && /compile\(board, filePath, this\.extensionUri\.fsPath, toolPaths, cacheDir\)/.test(panel)
+  /cache-compilation/.test(panel) && /compile\(board, filePath, this\.extensionUri\.fsPath, toolPaths, cacheDir, \{ signal \}\)/.test(panel)
 );
 check(
   'le cache vit dans le stockage global (survit au rechargement)',
@@ -318,6 +414,23 @@ check(
   /case 'hostLog':[\s\S]{0,400}?appendSerial\(/.test(sim)
 );
 check('titre « Compilation failed » traduit en français', !!fr['Compilation failed']);
+
+console.log('\nCompilation jamais bloquée à vie (rapport 05a0531b) :');
+const i18nFr = src('src/webview/i18n.mts');
+check("l'hôte accuse réception du ▶ AVANT tout travail", /case 'compile':(?:\s*\/\/[^\n]*)*\s*this\.post\(\{ type: 'compileAck' \}\)/.test(panel));
+check("l'hôte traite cancelCompile", /case 'cancelCompile':\s*\n\s*this\.cancelCompile\(\)/.test(panel));
+check("l'hôte conclut toujours par compileEnd (finally)", /finally \{[\s\S]{0,400}type: 'compileEnd'/.test(panel));
+check(
+  'étapes VS Code avant compilation sous délai (projet, ouverture, enregistrement)',
+  /sansBloquer\('enregistrement du projet'/.test(panel) &&
+    /sansBloquer\('ouverture du fichier de code'/.test(panel) &&
+    /sansBloquer\('enregistrement du fichier de code'/.test(panel)
+);
+check('notification de compilation annulable', /cancellable: true[\s\S]{0,200}onCancellationRequested\(\(\) => this\.cancelCompile\(\)\)/.test(panel));
+check('▶ entre en état compilation (■ actif)', /entrerCompilation\(\);\s*\n\s*vscode\.postMessage\(\{ type: 'compile'/.test(sim) && /function entrerCompilation[\s\S]{0,120}stopBtn\.disabled = false/.test(sim));
+check('■ pendant la compilation envoie cancelCompile', /compilationEnCours && !engine\)\s*\{\s*\n\s*arreterCompilation\(\)/.test(sim) && /type: 'cancelCompile'/.test(sim));
+check('webview : compileAck lève la garde, compileEnd sort de la compilation', /case 'compileAck':[\s\S]{0,160}clearTimeout\(gardeHote\)/.test(sim) && /case 'compileEnd':\s*\n\s*sortirCompilation\(\)/.test(sim));
+check('textes FR : hôte muet, compilation arrêtée, fichier non ouvert', /Kablix ne répond pas/.test(i18nFr) && /'Compilation stopped': 'Compilation arrêtée'/.test(i18nFr) && Object.keys(fr).some((k) => k.startsWith('Kablix: VS Code did not open the code file')));
 
 console.log(failures === 0 ? '\nRESULTAT: OK' : `\nRESULTAT: ECHEC (${failures})`);
 process.exit(failures === 0 ? 0 : 1);

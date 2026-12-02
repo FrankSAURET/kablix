@@ -3,6 +3,7 @@
 // une image exécutable par le simulateur, ou charge directement un artefact
 // déjà compilé (.hex, .uf2, .elf, .bin). Fonctionne hors-ligne : aucun service
 // distant n'est sollicité.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -461,6 +462,40 @@ export class CliIntrouvable extends Error {
   }
 }
 
+/** Compilation arrêtée par l'utilisateur (■) : l'appelant se tait. */
+export class CompileCancelled extends Error {
+  constructor() {
+    super('Compilation annulée.');
+    this.name = 'CompileCancelled';
+  }
+}
+
+/**
+ * Outil resté muet au-delà du délai (rapport 05a0531b, 01/12/2026 : « Compilation »
+ * affiché à vie, rien ne bouge, seul un redémarrage de VS Code en sortait).
+ */
+export class OutilBloque extends Error {
+  constructor(outil: string, delaiMs: number) {
+    super(
+      `${outil} n'a pas répondu en ${Math.round(delaiMs / 1000)} s : compilation abandonnée. ` +
+        'Relancez ▶ ; si le blocage revient, fermez les autres compilations en cours (extension Arduino, Arduino IDE).'
+    );
+    this.name = 'OutilBloque';
+  }
+}
+
+/**
+ * Délai maximal d'UN outil (arduino-cli, avr-gcc…). Large : la toute première
+ * compilation du cœur Arduino sur un poste lent dépasse la minute.
+ */
+export const DELAI_OUTIL_MS = 180_000;
+
+/**
+ * Contexte d'une compilation, transmis à `run` sans le passer de fonction en
+ * fonction : signal d'arrêt (■) et délai par outil (remplaçable par les bancs).
+ */
+const contexteOutils = new AsyncLocalStorage<{ signal?: AbortSignal; delaiMs?: number }>();
+
 /**
  * Lance un outil externe SANS bloquer l'hôte de l'extension. C'était un
  * `execFileSync` : pendant les 3 à 6 secondes d'un `arduino-cli compile`, VS Code
@@ -468,14 +503,30 @@ export class CliIntrouvable extends Error {
  * l'impression d'une compilation interminable.
  */
 async function run(cmd: string, args: string[]): Promise<string> {
+  const ctx = contexteOutils.getStore();
+  if (ctx?.signal?.aborted) throw new CompileCancelled();
+  const delaiMs = ctx?.delaiMs ?? DELAI_OUTIL_MS;
   try {
     const { stdout } = await execFileAsync(cmd, args, {
       encoding: 'utf8',
       maxBuffer: MAX_TOOL_OUTPUT,
+      timeout: delaiMs,
+      signal: ctx?.signal,
     });
     return stdout;
   } catch (err) {
-    const e = err as { stderr?: Buffer | string; stdout?: Buffer | string; message?: string };
+    const e = err as {
+      stderr?: Buffer | string;
+      stdout?: Buffer | string;
+      message?: string;
+      killed?: boolean;
+      name?: string;
+    };
+    // Arrêt demandé (■ pendant la compilation) : pas un échec de l'outil.
+    if (ctx?.signal?.aborted || e.name === 'AbortError') throw new CompileCancelled();
+    // Délai dépassé : l'outil a été tué. Ce n'est PAS une erreur d'options —
+    // l'appelant ne doit surtout pas relancer les autres jeux d'options.
+    if (e.killed) throw new OutilBloque(basename(cmd), delaiMs);
     const stderr = e.stderr ? e.stderr.toString() : '';
     const stdout = e.stdout ? e.stdout.toString() : '';
     const output = [stderr, stdout].filter((s) => s.trim()).join('\n');
@@ -1704,13 +1755,20 @@ export async function compile(
   filePath: string,
   extensionPath: string,
   toolPaths: ToolPaths = {},
-  cacheDir?: string
+  cacheDir?: string,
+  options: { signal?: AbortSignal; delaiOutilMs?: number } = {}
 ): Promise<CompileResult> {
+  if (options.signal?.aborted) throw new CompileCancelled();
   const slot = cacheDir ? cacheSlot(cacheDir, board, filePath, extensionPath) : undefined;
   if (slot?.hit) {
     return { payload: slot.hit.payload, log: `${slot.hit.log}\nSources inchangées : programme repris du cache.`.trim() };
   }
-  const res = await compileFresh(board, filePath, extensionPath, toolPaths);
+  const res = await contexteOutils.run({ signal: options.signal, delaiMs: options.delaiOutilMs }, () =>
+    compileFresh(board, filePath, extensionPath, toolPaths)
+  );
+  // Arrêt demandé pendant une étape qui avale ses erreurs (infos de débogage…) :
+  // le résultat ne sert plus, et surtout ne part pas en cache.
+  if (options.signal?.aborted) throw new CompileCancelled();
   // Infos de débogage ratées (poste saturé) : surtout pas en cache, sinon chaque
   // lancement suivant reprendrait ce programme sans aucun point d'arrêt.
   const debugRate = res.payload.format === 'avr-progmem' && res.payload.debugNote === 'failed';
@@ -1811,6 +1869,9 @@ async function compileDans(
           compiled = true;
           break;
         } catch (err) {
+          // Arrêt (■) ou outil bloqué : réessayer avec d'autres options triplerait
+          // l'attente pour rien.
+          if (err instanceof CompileCancelled || err instanceof OutilBloque) throw err;
           lastOutput = err instanceof ToolError ? err.output : (err as Error).message;
           log.push(`Échec compilation (${a.note}) : ${firstErrorLine(lastOutput) ?? lastOutput.split('\n')[0]}`);
           // Le compilateur a parlé : c'est le CODE qui est faux, pas l'option.

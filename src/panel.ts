@@ -10,6 +10,7 @@ import {
   loadPythonProgram,
   loadMicropythonRepl,
   CompileFailed,
+  CompileCancelled,
   CliIntrouvable,
   chercherArduinoCli,
   type Board,
@@ -17,6 +18,7 @@ import {
   type ToolPaths,
 } from './compiler';
 import { EXT_ARDUINO_IDE, pistesArduinoIde } from './arduinoCliPistes';
+import { note, trace } from './suivi';
 import {
   BIBLIOTHEQUES_DE_BASE,
   candidatEvident,
@@ -577,6 +579,9 @@ export class SimulatorPanel {
    */
   private lastCompiled: { path: string; mtime: number; board: Board } | undefined;
 
+  /** Compilation en cours : ■ (message `cancelCompile`) l'arrête. */
+  private compileAbort: AbortController | undefined;
+
   /**
    * Colonne d'ouverture. On rouvre dans la dernière colonne utilisée (si elle
    * existe encore) pour retrouver l'emplacement — et donc, autant que possible,
@@ -765,16 +770,77 @@ export class SimulatorPanel {
    *   sinon → compilation via la toolchain locale pour la carte courante.
    */
   public async compileActiveFile(onlyIfChanged = false): Promise<void> {
-    await this.saveProjectBeforeRun();
+    // Un nouveau ▶ remplace la compilation précédente encore en cours.
+    this.compileAbort?.abort();
+    const ctl = new AbortController();
+    this.compileAbort = ctl;
+    const debut = Date.now();
+    note('compilation : demandée');
+    try {
+      await this.compilerFichier(onlyIfChanged, ctl.signal);
+    } finally {
+      note(`compilation : ${ctl.signal.aborted ? 'arrêtée' : 'terminée'} en ${Date.now() - debut} ms`);
+      // La webview sort de l'état « compilation » (■ redevient grisé sans moteur),
+      // sauf si un ▶ plus récent a pris la relève : c'est lui qui conclura.
+      if (this.compileAbort === ctl) this.compileAbort = undefined;
+      if (!this.compileAbort) this.post({ type: 'compileEnd' });
+    }
+  }
+
+  /** ■ pendant la compilation : arrête l'outil en cours et oublie le résultat. */
+  public cancelCompile(): void {
+    if (!this.compileAbort) return;
+    trace('compilation : arrêtée par l\'utilisateur');
+    this.compileAbort.abort();
+    this.compileAbort = undefined;
+  }
+
+  /**
+   * Étape de VS Code avant la compilation (enregistrer le projet, ouvrir ou
+   * enregistrer le fichier de code). Rapport 05a0531b (01/12/2026) : « Compilation… »
+   * affiché à vie, l'hôte n'est jamais allé plus loin — poste sur lecteur réseau,
+   * surveillance des fichiers en panne. Au-delà de `ms`, on continue sans attendre
+   * et la trace le dit.
+   */
+  private async sansBloquer<T>(etape: string, p: Thenable<T>, ms = 10_000): Promise<T | undefined> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const delai = new Promise<undefined>((r) => {
+      timer = setTimeout(() => {
+        trace(`compilation : ${etape} sans réponse après ${ms / 1000} s, on continue`);
+        r(undefined);
+      }, ms);
+    });
+    try {
+      return await Promise.race([Promise.resolve(p), delai]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async compilerFichier(onlyIfChanged: boolean, signal: AbortSignal): Promise<void> {
+    await this.sansBloquer('enregistrement du projet', this.saveProjectBeforeRun());
+    if (signal.aborted) return;
     // Fichier choisi explicitement (chip du canvas) en priorité, sinon l'éditeur actif.
     let doc: vscode.TextDocument | undefined;
     if (this.codeFileUri) {
+      let bloque = false;
       try {
-        doc = await vscode.workspace.openTextDocument(this.codeFileUri);
+        doc = await this.sansBloquer('ouverture du fichier de code', vscode.workspace.openTextDocument(this.codeFileUri));
+        bloque = doc === undefined;
       } catch {
         doc = undefined; // fichier déplacé/supprimé : repli sur l'éditeur actif
       }
+      // VS Code n'a pas ouvert le fichier à temps : surtout pas de repli sur
+      // l'éditeur actif (ce serait peut-être le code d'un autre projet).
+      if (bloque) {
+        this.post({ type: 'status', text: l10n.t('Ready') });
+        vscode.window.showErrorMessage(
+          l10n.t('Kablix: VS Code did not open the code file in time. Run ▶ again; if it keeps happening, reload the window.')
+        );
+        return;
+      }
     }
+    if (signal.aborted) return;
     // Projet ouvert dont le fichier de code est introuvable : PAS de repli sur
     // l'éditeur actif (on lancerait le fichier d'un autre projet en silence).
     if (!doc && this.missingCodeFileRef) {
@@ -797,7 +863,9 @@ export class SimulatorPanel {
       this.post({ type: 'runBlank' });
       return;
     }
-    await doc.save();
+    await this.sansBloquer('enregistrement du fichier de code', doc.save());
+    if (signal.aborted) return;
+    note('compilation : fichiers enregistrés');
     const filePath = doc.uri.fsPath;
     const ext = filePath.slice(filePath.lastIndexOf('.')).toLowerCase();
     // Linter électronique : le texte du code part vers la webview AVANT le
@@ -851,11 +919,20 @@ export class SimulatorPanel {
         // Cache disque : un croquis inchangé n'est pas recompilé, même après un
         // rechargement de la fenêtre (le mémo `lastCompiled`, lui, est perdu).
         const cacheDir = join(this.context.globalStorageUri.fsPath, 'cache-compilation');
+        // Notification annulable : un second moyen d'arrêter, à côté du ■.
         result = await vscode.window.withProgress(
-          { location: vscode.ProgressLocation.Notification, title: l10n.t('Kablix: compiling ({0})…', board) },
-          () => compile(board, filePath, this.extensionUri.fsPath, toolPaths, cacheDir)
+          {
+            location: vscode.ProgressLocation.Notification,
+            title: l10n.t('Kablix: compiling ({0})…', board),
+            cancellable: true,
+          },
+          (_progress, token) => {
+            token.onCancellationRequested(() => this.cancelCompile());
+            return compile(board, filePath, this.extensionUri.fsPath, toolPaths, cacheDir, { signal });
+          }
         );
       }
+      if (signal.aborted) return;
       // Compilation/chargement réussi : mémorise la signature pour que ▶ puisse
       // sauter une recompilation tant que le source n'a pas changé.
       // Infos de débogage ratées : pas de mémo, le ▶ suivant recompile et retente.
@@ -867,11 +944,14 @@ export class SimulatorPanel {
           : undefined;
       this.runProgram(result, filePath.split(/[\\/]/).pop() ?? filePath);
     } catch (err) {
+      // Arrêt demandé (■) : la webview a déjà remis son statut.
+      if (err instanceof CompileCancelled || signal.aborted) return;
       // L'utilisateur a renoncé à fournir un firmware : pas un échec, on se tait.
       if (err instanceof FirmwareCancelled) {
         this.post({ type: 'status', text: l10n.t('Ready') });
         return;
       }
+      note('compilation : échec', err);
       this.reportError(err);
     }
   }
@@ -2273,8 +2353,14 @@ ${err instanceof Error ? err.message : String(err)}`
         if (msg.board) this.setCurrentBoard(msg.board);
         break;
       case 'compile':
+        // Accusé de réception IMMÉDIAT : la webview sait ainsi que l'hôte est
+        // vivant (sans lui, elle signale un hôte muet au bout de quelques secondes).
+        this.post({ type: 'compileAck' });
         if (msg.board) this.setCurrentBoard(msg.board);
         void this.compileActiveFile(msg.onlyIfChanged === true);
+        break;
+      case 'cancelCompile':
+        this.cancelCompile();
         break;
       case 'startRepl':
         if (msg.board) this.setCurrentBoard(msg.board);

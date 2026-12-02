@@ -59,6 +59,7 @@ export const window = {
   showErrorMessage: () => Promise.resolve(undefined),
   showWarningMessage: () => Promise.resolve(undefined),
   setStatusBarMessage: () => ({ dispose() {} }),
+  createOutputChannel: () => ({ info() {}, error() {}, warn() {}, appendLine() {}, dispose() {} }),
   createWebviewPanel: () => { throw new Error('non utilisé'); },
   registerCustomEditorProvider: () => ({ dispose() {} }),
   activeTextEditor: undefined,

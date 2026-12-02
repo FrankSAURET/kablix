@@ -5942,7 +5942,44 @@ function requestRun(): void {
   buzzerAudio.resume(); // geste utilisateur : autorise le son du buzzer
   if (!hasCodeFile) blinkCodeFileBtn(); // aucun fichier choisi : avertissement clignotant
   setStatus(t('Compiling…'));
+  entrerCompilation();
   vscode.postMessage({ type: 'compile', board, onlyIfChanged: programLoaded });
+}
+
+/**
+ * État « compilation » : de ▶ jusqu'au `compileEnd` de l'hôte. Rapport 05a0531b
+ * (01/12/2026) : « Compilation… » affiché à vie, ■ grisé (pas encore de moteur),
+ * schéma toujours éditable — l'hôte ne répondait plus et seul un redémarrage de
+ * VS Code en sortait. Désormais ■ arrête la compilation, et un hôte qui
+ * n'accuse pas réception du ▶ est signalé.
+ */
+let compilationEnCours = false;
+let gardeHote: ReturnType<typeof setTimeout> | undefined;
+/** Délai d'accusé de réception du ▶ par l'hôte (réponse immédiate s'il est vivant). */
+const DELAI_ACCUSE_MS = 8000;
+
+function entrerCompilation(): void {
+  compilationEnCours = true;
+  stopBtn.disabled = false;
+  clearTimeout(gardeHote);
+  gardeHote = setTimeout(() => {
+    gardeHote = undefined;
+    setStatus(t('Kablix is not responding: reload the window (Ctrl+Shift+P, then “Reload Window”).'));
+  }, DELAI_ACCUSE_MS);
+}
+
+function sortirCompilation(): void {
+  compilationEnCours = false;
+  clearTimeout(gardeHote);
+  gardeHote = undefined;
+  if (!engine) stopBtn.disabled = true;
+}
+
+/** ■ pendant la compilation : l'hôte arrête l'outil, l'atelier revient au dessin. */
+function arreterCompilation(): void {
+  vscode.postMessage({ type: 'cancelCompile' });
+  sortirCompilation();
+  setStatus(t('Compilation stopped'));
 }
 
 /**
@@ -5973,7 +6010,13 @@ function requestRepl(): void {
 
 // --- Barre d'outils -----------------------------------------------------------
 runBtn.addEventListener('click', requestRun);
-stopBtn.addEventListener('click', stopRun);
+stopBtn.addEventListener('click', () => {
+  if (compilationEnCours && !engine) {
+    arreterCompilation();
+    return;
+  }
+  stopRun();
+});
 replBtn.addEventListener('click', requestRepl);
 // Tout réinitialiser : arrête la simulation et remet les composants à zéro.
 resetSimBtn.addEventListener('click', () => {
@@ -6593,6 +6636,14 @@ window.addEventListener('message', (event: MessageEvent) => {
       break;
     case 'status':
       setStatus(String(msg.text));
+      break;
+    case 'compileAck':
+      // L'hôte a reçu le ▶ : il est vivant, la garde tombe.
+      clearTimeout(gardeHote);
+      gardeHote = undefined;
+      break;
+    case 'compileEnd':
+      sortirCompilation();
       break;
     case 'hostLog':
       // Message de l'hôte destiné à l'élève (diagnostics du compilateur). Le

@@ -16,6 +16,22 @@
 
 ---
 
+# v2026.11.5.329 — compilation bloquée à vie sur « Compilation… » (rapport 05a0531b)
+
+1. ℹ️ **Rapport 05a0531b** (01/12, même poste que 3a526ef1, 2026.11.5 build 325, croquis sur lecteur réseau U:) : « compilation arduino lancée, on ne peut l'arrêter, compilation reste affiché » ; le schéma reste éditable pendant le blocage ; seul un redémarrage de VS Code en sort.
+2. ℹ️ **Ce que disent les journaux** : à 14:43:46 VS Code redémarre l'hôte d'extensions (mise à jour auto de pico-w-go) malgré le veto « éditeur .projix ouvert » — même scénario que 3a526ef1, mais sans « Assertion Failed » cette fois. Surveillance des fichiers en panne tout du long (`EUNKNOWN watch`, lecteur réseau). Le build 325 ne trace pas la compilation : impossible de dire où l'hôte s'est arrêté. Constat sûr : le statut est resté « Compilation… » (posé par la webview) et n'est jamais passé à « Préparation… » (posé par l'hôte après enregistrement du projet et du fichier de code) → blocage dans une étape VS Code avant compilation, ou message jamais reçu par l'hôte. ■ grisé faute de moteur, schéma non verrouillé (le verrou se pose au démarrage du moteur) : d'où « entre simulation et dessin ».
+3. ✅ **Hôte** ([panel.ts](src/panel.ts)) : accusé `compileAck` immédiat à la réception du ▶ ; enregistrement du projet, ouverture et enregistrement du fichier de code sous délai de 10 s (`sansBloquer`, on continue et la trace le dit ; ouverture du fichier non aboutie → message, pas de repli sur l'éditeur actif) ; `compileEnd` toujours envoyé en fin (sauf si un ▶ plus récent a pris la relève) ; message `cancelCompile` ; notification de compilation annulable.
+4. ✅ **Outils** ([compiler.ts](src/compiler.ts)) : délai de 3 min par outil (`DELAI_OUTIL_MS`) et signal d'arrêt, transmis à `run` par `AsyncLocalStorage` ; erreurs typées `OutilBloque` et `CompileCancelled`, qui ne relancent pas les 3 jeux d'options.
+5. ✅ **Webview** ([sim.mts](src/webview/sim.mts)) : ▶ active ■ pendant la compilation, ■ envoie `cancelCompile` et remet l'atelier au dessin (« Compilation arrêtée ») ; sans accusé de l'hôte en 8 s : « Kablix ne répond pas : rechargez la fenêtre ».
+6. ✅ Trace « Kablix — suivi » (pendant les 24 h de suivi) : compilation demandée / fichiers enregistrés / terminée ou arrêtée en N ms / échec ; étape VS Code muette et arrêt par l'utilisateur tracés toujours.
+7. ✅ Banc `verify:compiler` : 13 contrôles ajoutés (délai et arrêt prouvés sur un vrai avr-gcc, signal coupé d'avance, branchement hôte/webview, textes FR). Contre-épreuve : 13 ❌ sur l'ancien code.
+8. ⏳ Textes ES/ZH (« Compilation stopped », hôte muet, fichier non ouvert) avant publication.
+9. ⏳ Prochain rapport de ce poste : la trace dira quelle étape bloque.
+10. ℹ️ Section du CHANGELOG renommée `2026.12.0` (on est en décembre ; la `2026.11.6` n'existera pas).
+11. ✅ Bancs remis d'aplomb : `verify:sans-programme` lit désormais `compilerFichier` (corps déplacé), `verify:vierge` reçoit un faux `createOutputChannel` (la trace de v328 le réclamait). `verify:all` : seuls restent `verify:i18n` (ES/ZH attendus) et `verify:ascenseur` (instable, vert seul).
+
+---
+
 # v2026.11.5.328 — onglet .projix fantôme après redémarrage de l'hôte d'extensions (rapport 3a526ef1)
 
 1. ℹ️ **Rapport 3a526ef1** (01/12, même poste, 2026.11.5 build 325) : « explorateur avec Kablix au lancement » ; l'icône Kablix ET celle d'arduino-vscode-ide renvoient à l'Explorateur, une réinstallation règle le problème, dès l'ouverture de VS Code.

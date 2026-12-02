@@ -67,7 +67,8 @@ const lancer = sim.match(/function lancerSansProgramme\(\)[\s\S]*?\r?\n}\r?\n/)?
 check(/AVR_VIDE/.test(lancer) && /PICO_VIDE/.test(lancer) && /startRun\(\)/.test(lancer),
 	'la page lance un programme vide sur Uno/Mega comme sur Pico');
 check(/case 'runBlank':[\s\S]*?lancerSansProgramme\(\)/.test(sim), 'la page répond au message « runBlank » de l’hôte');
-const compile = panel.match(/public async compileActiveFile[\s\S]*?await doc\.save\(\);/)?.[0] ?? '';
+// Corps de la compilation (compileActiveFile l'habille d'un arrêt et d'une trace).
+const compile = panel.match(/private async compilerFichier[\s\S]*?doc\.save\(\)/)?.[0] ?? '';
 check(/if \(!doc\) \{[\s\S]*?type: 'runBlank'/.test(compile) && !/no active file to compile/.test(compile),
 	'l’hôte, sans fichier ni éditeur actif, demande un lancement à vide au lieu d’un avertissement');
 check(/missingCodeFileRef\) \{[\s\S]*?return;/.test(compile.slice(0, compile.indexOf("type: 'runBlank'"))),

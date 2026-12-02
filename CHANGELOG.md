@@ -4,13 +4,17 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 [Voir en ligne](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md) · [View online](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md)
 
-## 2026.11.6 (prochaine publication)
+## 2026.12.0 (prochaine publication)
 
 ### Correction
 
 **Atelier**
 
 - Un projet resté vide à l'ouverture de VS Code (après une mise à jour automatique d'extension) se rouvre maintenant au clic sur l'icône Kablix, sans réinstaller.
+
+**Compilation**
+
+- Une compilation ne peut plus rester bloquée sur « Compilation… » : le bouton ■ l'arrête, un outil muet est abandonné au bout de 3 minutes, et Kablix prévient s'il ne répond plus (rechargez alors la fenêtre).
 
 ## 2026.11.5 (21 novembre 2026)
 
