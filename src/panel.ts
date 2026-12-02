@@ -776,6 +776,10 @@ export class SimulatorPanel {
     this.compileAbort = ctl;
     const debut = Date.now();
     note('compilation : demandée');
+    // Compilation lancée par l'hôte (commande, bibliothèque installée…) : la
+    // webview passe aussi en état « compilation », sinon ■ arrêterait l'ancien
+    // programme et le résultat relancerait tout seul (rapport 0ab00d7a).
+    this.post({ type: 'compileStart' });
     try {
       await this.compilerFichier(onlyIfChanged, ctl.signal);
     } finally {
@@ -937,7 +941,10 @@ export class SimulatorPanel {
       // sauter une recompilation tant que le source n'a pas changé.
       // Infos de débogage ratées : pas de mémo, le ▶ suivant recompile et retente.
       const mtime = await this.mtimeOf(doc.uri);
-      const debugRate = result.payload.format === 'avr-progmem' && result.payload.debugNote === 'failed';
+      // Idem avr-objdump introuvable : il peut l'être au ▶ suivant.
+      const debugRate =
+        result.payload.format === 'avr-progmem' &&
+        (result.payload.debugNote === 'failed' || result.payload.debugNote === 'absent');
       this.lastCompiled =
         mtime !== undefined && !debugRate
           ? { path: filePath, mtime, board: this.currentBoard }

@@ -230,6 +230,69 @@ if (tools.arduinoCli) {
   console.log('\nSKIP outil bloqué (arduino-cli) : arduino-cli absent.');
 }
 
+// --- avr-objdump sur un poste sans arduino-cli.yaml (rapports 475be41f, 0ab00d7a)
+// Installation neuve : `config dump` rend `{"config": {}}`, sans le dossier des
+// données par défaut → avr-objdump introuvable → aucun point d'arrêt.
+console.log('\nInfos de débogage sans arduino-cli.yaml (rapports 475be41f, 0ab00d7a) :');
+{
+  const defaut = mod.dossierDonneesArduinoParDefaut ?? (() => null);
+  check(
+    'dossier par défaut Windows : %LOCALAPPDATA%\\Arduino15',
+    defaut({ LOCALAPPDATA: 'C:\\U\\AppData\\Local' }, 'win32', 'C:\\U') === join('C:\\U\\AppData\\Local', 'Arduino15')
+  );
+  check('dossier par défaut macOS : ~/Library/Arduino15', defaut({}, 'darwin', '/Users/u') === join('/Users/u', 'Library', 'Arduino15'));
+  check('dossier par défaut Linux : ~/.arduino15', defaut({}, 'linux', '/home/u') === join('/home/u', '.arduino15'));
+}
+// Le CLI de l'extension sœur vit dans son stockage global (VS Code le fournit à
+// l'hôte ; ici, on le calcule pour l'installation par défaut de VS Code).
+const stockageSoeur = join(
+  process.platform === 'win32'
+    ? (process.env.APPDATA ?? join(homedir(), 'AppData', 'Roaming'))
+    : process.platform === 'darwin'
+      ? join(homedir(), 'Library', 'Application Support')
+      : (process.env.XDG_CONFIG_HOME ?? join(homedir(), '.config')),
+  'Code',
+  'User',
+  'globalStorage',
+  'electropol-fr.arduino-vscode-ide'
+);
+const cliDbg = mod.findArduinoCli({ autreStockageGlobal: stockageSoeur });
+if (cliDbg && avrDir) {
+  const vide = join(tmp, 'cli-vide.yaml');
+  writeFileSync(vide, '');
+  const dir = join(tmp, 'kx-dbg');
+  mkdirSync(dir, { recursive: true });
+  const ino = join(dir, 'kx-dbg.ino');
+  writeFileSync(ino, 'int n = 0;\nvoid setup() {}\nvoid loop() {\n  n++;\n}\n');
+  const avant = process.env.ARDUINO_CONFIG_FILE;
+  process.env.ARDUINO_CONFIG_FILE = vide; // poste neuf : aucun réglage enregistré
+  let res;
+  let err;
+  try {
+    res = await compile('uno', ino, root, { arduinoCli: cliDbg });
+  } catch (e) {
+    err = e;
+  } finally {
+    if (avant === undefined) delete process.env.ARDUINO_CONFIG_FILE;
+    else process.env.ARDUINO_CONFIG_FILE = avant;
+  }
+  const p = res?.payload;
+  check(
+    `compilation sans arduino-cli.yaml : avr-objdump trouvé (${err ? err.message.split('\n')[0] : p?.debugNote ?? 'ok'})`,
+    !!p && p.debugNote === undefined
+  );
+  check(`table des lignes présente (${p?.debug?.lines?.length ?? 0} point(s))`, (p?.debug?.lines?.length ?? 0) > 0);
+} else {
+  console.log('  SKIP compilation sans arduino-cli.yaml : arduino-cli ou avr-gcc absent.');
+}
+{
+  const compilerSrc = readFileSync(join(root, 'src/compiler.ts'), 'utf8');
+  check(
+    "« avr-objdump introuvable » n'entre pas en cache",
+    /debugNote === 'failed' \|\| res\.payload\.debugNote === 'absent'/.test(compilerSrc)
+  );
+}
+
 // Même garde-fou via avr-gcc (fichier .c bare-metal) : prouve le délai et
 // l'arrêt sur un vrai processus, même sur un poste sans arduino-cli.
 if (tools.avrGcc || avrDir) {
@@ -431,6 +494,12 @@ check('▶ entre en état compilation (■ actif)', /entrerCompilation\(\);\s*\n
 check('■ pendant la compilation envoie cancelCompile', /compilationEnCours && !engine\)\s*\{\s*\n\s*arreterCompilation\(\)/.test(sim) && /type: 'cancelCompile'/.test(sim));
 check('webview : compileAck lève la garde, compileEnd sort de la compilation', /case 'compileAck':[\s\S]{0,160}clearTimeout\(gardeHote\)/.test(sim) && /case 'compileEnd':\s*\n\s*sortirCompilation\(\)/.test(sim));
 check('textes FR : hôte muet, compilation arrêtée, fichier non ouvert', /Kablix ne répond pas/.test(i18nFr) && /'Compilation stopped': 'Compilation arrêtée'/.test(i18nFr) && Object.keys(fr).some((k) => k.startsWith('Kablix: VS Code did not open the code file')));
+
+console.log('\n■ pendant une compilation lancée par l\'hôte (rapport 0ab00d7a) :');
+check("l'hôte annonce chaque compilation (compileStart)", /note\('compilation : demandée'\);[\s\S]{0,400}this\.post\(\{ type: 'compileStart' \}\)/.test(panel));
+check('webview : compileStart active ■ et l\'état compilation', /case 'compileStart':[\s\S]{0,160}compilationEnCours = true;[\s\S]{0,60}stopBtn\.disabled = false/.test(sim));
+check('■ avec moteur ET compilation : cancelCompile puis arrêt', /if \(compilationEnCours\) vscode\.postMessage\(\{ type: 'cancelCompile' \}\);\s*\n\s*stopRun\(\);/.test(sim));
+check("« avr-objdump introuvable » : pas de mémo, le ▶ suivant recompile", /debugNote === 'failed' \|\| result\.payload\.debugNote === 'absent'\)/.test(panel));
 
 console.log(failures === 0 ? '\nRESULTAT: OK' : `\nRESULTAT: ECHEC (${failures})`);
 process.exit(failures === 0 ? 0 : 1);

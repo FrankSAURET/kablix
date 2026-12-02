@@ -16,6 +16,19 @@
 
 ---
 
+# v2026.11.5.331 — points d'arrêt morts sur poste neuf, ■ qui laisse relancer (rapports 475be41f, 0ab00d7a)
+
+1. ℹ️ **Rapports 475be41f et 0ab00d7a** (01/12, 16:15 et 16:18, même poste que 05a0531b et 3a526ef1, build 325, croquis sur U:) : le premier est le message de Kablix lui-même, « chargé dans le simulateur — infos de débogage indisponibles (avr-objdump introuvable) » ; le second : « les points d'arrêt ne sont pas lus et le stop n'arrête plus le programme ».
+2. ℹ️ **Cause des points d'arrêt** : `findAvrObjdump` lisait le dossier des données par `arduino-cli config dump --format json`. Sur un poste SANS `arduino-cli.yaml` (installation neuve), arduino-cli 1.6 rend `{"config": {}}` : les valeurs par défaut n'y figurent pas → pas de dossier → avr-objdump introuvable → aucune table ligne↔adresse → aucun point d'arrêt, ni pas à pas, ni variables. Reproduit ici avec `ARDUINO_CONFIG_FILE` pointé sur un fichier vide ; `config get directories.data` rend, lui, le chemin effectif.
+3. ✅ [compiler.ts](src/compiler.ts) : `dossiersDonneesArduino` essaie `config dump`, puis `config get directories.data`, puis le défaut du système (`dossierDonneesArduinoParDefaut` : `%LOCALAPPDATA%\Arduino15`, `~/Library/Arduino15`, `~/.arduino15`) ; `avrObjdumpDansDonnees` prend la toolchain avr-gcc la plus récente.
+4. ✅ « avr-objdump introuvable » n'entre plus dans le cache disque ni dans le mémo `lastCompiled` (comme `failed`) ; `CACHE_FORMAT` 3 → 4 pour écarter les entrées déjà rangées sans infos.
+5. ℹ️ **Stop** : la trace du build 325 ne montre aucune commande `kablix.compileAndRun`, donc seul le ▶ de l'atelier a servi. Le symptôme le plus probable est celui de 05a0531b (■ grisé pendant une compilation longue sur lecteur réseau), déjà corrigé en v329.
+6. ✅ Trou restant bouché : une compilation lancée par l'hôte (commande, bibliothèque installée, environnement installé) ne mettait pas l'atelier en état « compilation » ; ■ arrêtait l'ancien programme et le résultat relançait tout seul. L'hôte envoie désormais `compileStart` ([panel.ts](src/panel.ts)), et ■ avec moteur ET compilation envoie aussi `cancelCompile` ([sim.mts](src/webview/sim.mts)).
+7. ✅ Banc `verify:compiler` : 10 contrôles ajoutés (défauts des 3 OS, compilation réelle avec arduino-cli.yaml vide → avr-objdump trouvé et table des lignes, pas de cache ni de mémo sur `absent`, compileStart, ■ double). Contre-épreuve : 10 ❌ sur l'ancien code (l'ancien code rendait bien `absent`).
+8. ⏳ Prochain rapport de ce poste avec ce build : vérifier que les points d'arrêt s'arrêtent et, si ■ échoue encore, lire la trace « Kablix — suivi ».
+
+---
+
 # v2026.11.5.330 — rp2040js 1.4.3 (CDC USB au repos)
 
 1. ✅ rp2040js 1.4.2 → **1.4.3** (27/11, seule modification : [PR #163](https://github.com/wokwi/rp2040js/pull/163)). Le CDC ne répond plus « transfert vide » à une lecture OUT armée sans donnée : il la garde en attente jusqu'au prochain octet, comme un vrai hôte qui NAK (même mécanisme que rp2350js).

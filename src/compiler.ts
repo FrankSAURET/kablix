@@ -16,7 +16,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { basename, delimiter, dirname, extname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { parseUf2 } from './shared/uf2';
@@ -1095,24 +1095,79 @@ const AVR_DATA_BIAS = 0x800000; // biais ELF de l'espace données AVR
 const AVR_SRAM_START = 0x100; // début de la SRAM dans l'espace données
 const AVR_SRAM_END = 0x900; // fin de la SRAM ATmega328P (0x8FF inclus)
 
+/** Dossier des données d'arduino-cli par défaut, selon le système. */
+export function dossierDonneesArduinoParDefaut(
+  env: NodeJS.ProcessEnv = process.env,
+  plateforme: NodeJS.Platform = process.platform,
+  maison: string = homedir()
+): string | null {
+  if (plateforme === 'win32') {
+    const local = env.LOCALAPPDATA || (maison ? join(maison, 'AppData', 'Local') : '');
+    return local ? join(local, 'Arduino15') : null;
+  }
+  if (!maison) return null;
+  return plateforme === 'darwin' ? join(maison, 'Library', 'Arduino15') : join(maison, '.arduino15');
+}
+
+/**
+ * Candidats au dossier des données d'arduino-cli, du plus sûr au plus deviné.
+ * Rapports 475be41f et 0ab00d7a (01/12/2026) : sur un poste SANS
+ * `arduino-cli.yaml` (installation neuve), `config dump` rend `{"config": {}}`
+ * — les valeurs par défaut n'y figurent pas — d'où avr-objdump introuvable et
+ * plus aucun point d'arrêt. `config get directories.data`, lui, rend toujours
+ * le chemin effectif (défaut, variable d'environnement ou fichier).
+ */
+export async function dossiersDonneesArduino(arduinoCli: string | null): Promise<string[]> {
+  const dossiers: string[] = [];
+  const ajoute = (d: unknown) => {
+    if (typeof d === 'string' && d.trim() && !dossiers.includes(d.trim())) dossiers.push(d.trim());
+  };
+  if (arduinoCli) {
+    try {
+      const cfg = JSON.parse(await run(arduinoCli, ['config', 'dump', '--format', 'json']));
+      ajoute(cfg?.directories?.data ?? cfg?.config?.directories?.data);
+    } catch {
+      // Sortie illisible : on passe au candidat suivant.
+    }
+    if (dossiers.length === 0) {
+      try {
+        ajoute((await run(arduinoCli, ['config', 'get', 'directories.data'])).split(/\r?\n/)[0]);
+      } catch {
+        // `config get` absent des très vieux arduino-cli : défaut du système.
+      }
+    }
+  }
+  ajoute(dossierDonneesArduinoParDefaut());
+  return dossiers;
+}
+
+/** Cherche avr-objdump dans la toolchain avr-gcc d'un dossier de données arduino-cli. */
+export function avrObjdumpDansDonnees(data: string): string | null {
+  const gccRoot = join(data, 'packages', 'arduino', 'tools', 'avr-gcc');
+  let versions: string[];
+  try {
+    versions = readdirSync(gccRoot);
+  } catch {
+    return null;
+  }
+  // Plus récente d'abord (tri naturel : 7.3.0-atmel3.6.1-arduino7 > …arduino5).
+  versions.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  for (const version of versions) {
+    for (const exe of ['avr-objdump.exe', 'avr-objdump']) {
+      const candidate = join(gccRoot, version, 'bin', exe);
+      if (existsSync(candidate)) return candidate;
+    }
+  }
+  return null;
+}
+
 /** Localise avr-objdump : PATH d'abord, sinon toolchain gérée par arduino-cli. */
 async function findAvrObjdump(arduinoCli: string | null, searchDir?: string): Promise<string | null> {
   const direct = resolveTool('avr-objdump', { searchDir });
   if (direct) return direct;
-  if (!arduinoCli) return null;
-  try {
-    const cfg = JSON.parse(await run(arduinoCli, ['config', 'dump', '--format', 'json']));
-    const data: string | undefined = cfg?.directories?.data ?? cfg?.config?.directories?.data;
-    if (!data) return null;
-    const gccRoot = join(data, 'packages', 'arduino', 'tools', 'avr-gcc');
-    for (const version of readdirSync(gccRoot)) {
-      for (const exe of ['avr-objdump.exe', 'avr-objdump']) {
-        const candidate = join(gccRoot, version, 'bin', exe);
-        if (existsSync(candidate)) return candidate;
-      }
-    }
-  } catch {
-    // arduino-cli absent ou arborescence inattendue : pas de débogage, sans erreur.
+  for (const data of await dossiersDonneesArduino(arduinoCli)) {
+    const trouve = avrObjdumpDansDonnees(data);
+    if (trouve) return trouve;
   }
   return null;
 }
@@ -1568,7 +1623,9 @@ async function extractAvrDebug(
 // 2 : les infos de débogage portent l'étendue des fonctions (pas à pas).
 // 3 : écarte les entrées rangées sans infos de débogage après un échec
 // d'avr-objdump (poste saturé : plus aucun point d'arrêt, durablement).
-const CACHE_FORMAT = 3;
+// 4 : écarte les entrées rangées « avr-objdump introuvable » (poste sans
+// arduino-cli.yaml, rapports 475be41f et 0ab00d7a).
+const CACHE_FORMAT = 4;
 /** Nombre d'entrées gardées ; au-delà, les plus anciennes sont recyclées. */
 const CACHE_MAX_ENTRIES = 60;
 const CACHE_MAX_SOURCES = 300;
@@ -1771,7 +1828,10 @@ export async function compile(
   if (options.signal?.aborted) throw new CompileCancelled();
   // Infos de débogage ratées (poste saturé) : surtout pas en cache, sinon chaque
   // lancement suivant reprendrait ce programme sans aucun point d'arrêt.
-  const debugRate = res.payload.format === 'avr-progmem' && res.payload.debugNote === 'failed';
+  // Idem outil introuvable (rapports 475be41f, 0ab00d7a) : il peut être trouvé
+  // ou installé plus tard, le programme doit alors être relu avec ses infos.
+  const debugRate =
+    res.payload.format === 'avr-progmem' && (res.payload.debugNote === 'failed' || res.payload.debugNote === 'absent');
   if (slot && !debugRate) cacheStore(slot, res);
   return res;
 }

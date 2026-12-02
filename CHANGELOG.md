@@ -21,6 +21,11 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 **Compilation**
 
 - Une compilation ne peut plus rester bloquée sur « Compilation… » : le bouton ■ l'arrête, un outil muet est abandonné au bout de 3 minutes, et Kablix prévient s'il ne répond plus (rechargez alors la fenêtre).
+- Le bouton ■ arrête aussi une compilation lancée hors de l'atelier : la simulation ne redémarre plus toute seule après un arrêt.
+
+**Débogage Arduino**
+
+- Les points d'arrêt, le pas à pas et les variables fonctionnent sur un poste où arduino-cli n'a jamais été configuré (message « avr-objdump introuvable »).
 
 ## 2026.11.5 (21 novembre 2026)
 

@@ -6015,6 +6015,9 @@ stopBtn.addEventListener('click', () => {
     arreterCompilation();
     return;
   }
+  // Compilation en cours PENDANT une simulation (lancée par l'hôte) : ■ arrête
+  // les deux, sinon le résultat relancerait la simulation tout seul (rapport 0ab00d7a).
+  if (compilationEnCours) vscode.postMessage({ type: 'cancelCompile' });
   stopRun();
 });
 replBtn.addEventListener('click', requestRepl);
@@ -6641,6 +6644,11 @@ window.addEventListener('message', (event: MessageEvent) => {
       // L'hôte a reçu le ▶ : il est vivant, la garde tombe.
       clearTimeout(gardeHote);
       gardeHote = undefined;
+      break;
+    case 'compileStart':
+      // Compilation lancée par l'hôte : ■ doit pouvoir l'arrêter aussi.
+      compilationEnCours = true;
+      stopBtn.disabled = false;
       break;
     case 'compileEnd':
       sortirCompilation();
