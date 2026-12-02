@@ -10,6 +10,10 @@ export const ES: Record<string, string> = {
     'En ejecución…',
   'Compiling…':
     'Compilando…',
+  'Compilation stopped':
+    'Compilación detenida',
+  'Kablix is not responding: reload the window (Ctrl+Shift+P, then “Reload Window”).':
+    'Kablix no responde: recargue la ventana (Ctrl+Mayús+P y luego «Recargar ventana»).',
   'Starting MicroPython… (a few seconds)':
     'Iniciando MicroPython… (unos segundos)',
   'Starting REPL…':

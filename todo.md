@@ -16,6 +16,15 @@
 
 ---
 
+# v2026.12.0.332 — publication 2026.12.0 (première par étiquette, Trusted Publishing)
+
+1. ✅ **Traductions ES/ZH** des chaînes de v329 : « Compilation stopped », hôte muet, fichier de code non ouvert à temps (`i18n-es.mts`, `i18n-zh.mts`, `bundle.l10n.es.json`, `bundle.l10n.zh-cn.json`). `verify:i18n` et `verify:docs` verts. Règle le ⏳ 8 de v329.
+2. ✅ **Version publique** `2026.12.0` (package.json, lock), CHANGELOG daté du 2 décembre 2026, CLAUDE.md : publication suivante `2026.12.1`.
+3. ✅ **Publication par étiquette** `v2026.12.0` → GitHub Actions `publier.yml` (environnement `marketplace`, approbation de Frank), plus de `npm run publier`.
+4. ⬜ Ensuite : CLAUDE.md, skill /livre et `scripts/publier.mjs` à aligner sur la voie étiquette ; décision sur les PAT ; les 3 autres extensions.
+
+---
+
 # v2026.11.5.331 — points d'arrêt morts sur poste neuf, ■ qui laisse relancer (rapports 475be41f, 0ab00d7a)
 
 1. ℹ️ **Rapports 475be41f et 0ab00d7a** (01/12, 16:15 et 16:18, même poste que 05a0531b et 3a526ef1, build 325, croquis sur U:) : le premier est le message de Kablix lui-même, « chargé dans le simulateur — infos de débogage indisponibles (avr-objdump introuvable) » ; le second : « les points d'arrêt ne sont pas lus et le stop n'arrête plus le programme ».
@@ -49,7 +58,7 @@
 5. ✅ **Webview** ([sim.mts](src/webview/sim.mts)) : ▶ active ■ pendant la compilation, ■ envoie `cancelCompile` et remet l'atelier au dessin (« Compilation arrêtée ») ; sans accusé de l'hôte en 8 s : « Kablix ne répond pas : rechargez la fenêtre ».
 6. ✅ Trace « Kablix — suivi » (pendant les 24 h de suivi) : compilation demandée / fichiers enregistrés / terminée ou arrêtée en N ms / échec ; étape VS Code muette et arrêt par l'utilisateur tracés toujours.
 7. ✅ Banc `verify:compiler` : 13 contrôles ajoutés (délai et arrêt prouvés sur un vrai avr-gcc, signal coupé d'avance, branchement hôte/webview, textes FR). Contre-épreuve : 13 ❌ sur l'ancien code.
-8. ⏳ Textes ES/ZH (« Compilation stopped », hôte muet, fichier non ouvert) avant publication.
+8. ✅ (fait en v332) Textes ES/ZH (« Compilation stopped », hôte muet, fichier non ouvert) avant publication.
 9. ⏳ Prochain rapport de ce poste : la trace dira quelle étape bloque.
 10. ℹ️ Section du CHANGELOG renommée `2026.12.0` (on est en décembre ; la `2026.11.6` n'existera pas).
 11. ✅ Bancs remis d'aplomb : `verify:sans-programme` lit désormais `compilerFichier` (corps déplacé), `verify:vierge` reçoit un faux `createOutputChannel` (la trace de v328 le réclamait). `verify:all` : seuls restent `verify:i18n` (ES/ZH attendus) et `verify:ascenseur` (instable, vert seul).

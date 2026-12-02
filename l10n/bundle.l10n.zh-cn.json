@@ -10,6 +10,7 @@
   "Kablix: no active file to compile.": "Kablix：没有可编译的活动文件。",
   "Preparing…": "正在准备…",
   "Kablix: compiling ({0})…": "Kablix：正在编译（{0}）…",
+  "Kablix: VS Code did not open the code file in time. Run ▶ again; if it keeps happening, reload the window.": "Kablix：VS Code 未能及时打开代码文件。请再次点击 ▶；如果问题仍然出现，请重新加载窗口。",
   "Compilation failed": "编译失败",
   "Kablix: no .hex file found in the workspace.": "Kablix：工作区中没有找到 .hex 文件。",
   "Kablix: no .uf2 file found in the workspace (build/ folder).": "Kablix：工作区中没有找到 .uf2 文件（build/ 文件夹）。",

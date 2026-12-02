@@ -10,6 +10,7 @@
   "Kablix: no active file to compile.": "Kablix: no hay ningún archivo activo que compilar.",
   "Preparing…": "Preparando…",
   "Kablix: compiling ({0})…": "Kablix: compilando ({0})…",
+  "Kablix: VS Code did not open the code file in time. Run ▶ again; if it keeps happening, reload the window.": "Kablix: VS Code no abrió el archivo de código a tiempo. Vuelva a pulsar ▶; si se repite, recargue la ventana.",
   "Compilation failed": "Error de compilación",
   "Kablix: no .hex file found in the workspace.": "Kablix: no se ha encontrado ningún archivo .hex en el espacio de trabajo.",
   "Kablix: no .uf2 file found in the workspace (build/ folder).": "Kablix: no se ha encontrado ningún archivo .uf2 en el espacio de trabajo (carpeta build/).",

@@ -10,6 +10,10 @@ export const ZH: Record<string, string> = {
     '运行中…',
   'Compiling…':
     '正在编译…',
+  'Compilation stopped':
+    '编译已停止',
+  'Kablix is not responding: reload the window (Ctrl+Shift+P, then “Reload Window”).':
+    'Kablix 无响应：请重新加载窗口（Ctrl+Shift+P，然后选择“重新加载窗口”）。',
   'Starting MicroPython… (a few seconds)':
     '正在启动 MicroPython…（需要几秒钟）',
   'Starting REPL…':
