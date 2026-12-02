@@ -16,6 +16,14 @@
 
 ---
 
+# v2026.12.0.333 — Trusted Publishing : vsce 4.0.0 refusé par la Marketplace
+
+1. ℹ️ **Premier essai (travail 46878337380)** : approuvé, construit, puis « Marketplace OIDC token exchange failed with 400 Bad Request: No api-version was supplied ». Rien de publié, ni Marketplace ni Open VSX.
+2. ✅ **Cause** : `@vscode/vsce` 4.0.0 (lock) appelle `/_apis/gallery/token` sans `?api-version=` et avec `Bearer`. vsce 4.1.1 (12/11/2026) envoie `?api-version=7.2-preview.1` et `FederatedToken`. Passage à `@vscode/vsce` 4.1.1 exactement.
+3. ✅ Étiquette `v2026.12.0` retirée et reposée sur cet enregistrement (rien n'était en ligne).
+
+---
+
 # v2026.12.0.332 — publication 2026.12.0 (première par étiquette, Trusted Publishing)
 
 1. ✅ **Traductions ES/ZH** des chaînes de v329 : « Compilation stopped », hôte muet, fichier de code non ouvert à temps (`i18n-es.mts`, `i18n-zh.mts`, `bundle.l10n.es.json`, `bundle.l10n.zh-cn.json`). `verify:i18n` et `verify:docs` verts. Règle le ⏳ 8 de v329.
