@@ -145,7 +145,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // layout (clic icône = action explicite) au cas où la disposition aurait
     // déjà été consommée cette session.
     trace(`icône : ${origine} → ouverture d'un atelier${active ? ' (session active perdue)' : ''}`);
-    openOrRevealProjix(context).then(
+    openOrRevealProjix(context, { log: (m) => trace(m) }).then(
       () => relayout(120),
       (err) => trace('icône : ouverture en échec', err)
     );

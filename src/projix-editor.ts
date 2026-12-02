@@ -9,7 +9,8 @@ import {
   sortTabsIntoColumns,
 } from './layout';
 import { unpackProject } from './projix';
-import { PROJIX_VIEW_TYPE } from './openproject';
+import { PROJIX_VIEW_TYPE, noteProjixDisposed, noteProjixResolved } from './openproject';
+import { trace } from './suivi';
 
 const l10n = vscode.l10n;
 
@@ -84,6 +85,14 @@ export class ProjixEditorProvider implements vscode.CustomEditorProvider<ProjixD
     document: ProjixDocument,
     panel: vscode.WebviewPanel
   ): Promise<void> {
+    // Onglet vivant : l'icône Kablix distingue ainsi un onglet sain d'un onglet
+    // fantôme laissé par un redémarrage de l'hôte d'extensions (openproject.ts).
+    trace(`atelier : onglet résolu (${document.uri.scheme})`);
+    noteProjixResolved(document.uri);
+    panel.onDidDispose(() => {
+      noteProjixDisposed(document.uri);
+      trace('atelier : onglet fermé');
+    });
     const extensionUri = this.context.extensionUri;
     panel.webview.options = {
       enableScripts: true,

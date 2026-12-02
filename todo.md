@@ -16,6 +16,18 @@
 
 ---
 
+# v2026.11.5.328 — onglet .projix fantôme après redémarrage de l'hôte d'extensions (rapport 3a526ef1)
+
+1. ℹ️ **Rapport 3a526ef1** (01/12, même poste, 2026.11.5 build 325) : « explorateur avec Kablix au lancement » ; l'icône Kablix ET celle d'arduino-vscode-ide renvoient à l'Explorateur, une réinstallation règle le problème, dès l'ouverture de VS Code.
+2. ℹ️ **Cause trouvée** : au démarrage, VS Code 1.145.2 met à jour project-manager et cpp-devtools (14:46:20-22) puis **redémarre l'hôte d'extensions sans recharger la fenêtre** (14:46:24, puis encore 14:46:28), malgré son propre veto « un éditeur pour LedTricolor.projix est ouvert ». L'onglet `.projix` restauré ne se résout alors plus jamais : `Assertion Failed: Argument is undefined or null` dans `CustomEditorInput.resolve` (`tryRetain` ne trouve plus le modèle), 3 fois (14:46:23, :24, :42). Les 3 clics sur l'icône (14:48-14:49) font `openWith` sur cet onglet mort : rien ne s'affiche. Défaut de VS Code, pas de Kablix. Explique aussi les rapports précédents (défaut juste après une mise à jour d'extension) et d686971c (aucune page d'atelier vivante).
+3. ✅ **Auto-réparation au clic** ([openproject.ts](src/openproject.ts)) : les onglets réellement résolus sont notés (`noteProjixResolved` au début de `resolveCustomEditor`, `noteProjixDisposed` à la fermeture). Après `openWith` sur un onglet existant, on attend jusqu'à 4 s sa résolution ; rien → onglet fantôme **fermé puis rouvert** (même uri, même colonne). Fantôme modifié (●) : laissé tel quel, tracé.
+4. ✅ Trace : « atelier : onglet résolu / fermé », et au clic « onglet .projix existant révélé / fantôme fermé puis rouvert ».
+5. ✅ Banc `verify:reveal` (38) : 6 contrôles ajoutés (fantôme fermé + rouvert, fantôme modifié intact, onglet sain jamais fermé, trace effacée à la fermeture, câblage de `resolveCustomEditor`). Contre-épreuve : 5 ❌ sur l'ancien code.
+6. ⏳ L'icône d'arduino-vscode-ide (autre extension de Frank) fait pareil sur ce poste : même onglet mort au premier plan. À voir dans son dossier si elle a un comportement d'icône similaire.
+7. ⏳ Attendre le prochain rapport du poste avec ce build ; dire à l'élève qu'un simple « Recharger la fenêtre » (Ctrl+Maj+P) suffit aussi, sans réinstaller.
+
+---
+
 # v2026.11.5.327 — publication par Trusted Publishing (OIDC), CI GitHub
 
 1. ✅ **Essai sur clone neuf** : `npm ci` (10 avertissements patch-package sur `patches/rp2350js/`, sans effet : appliqués par `_vendor-rp2350js.mjs`) puis `vsce package` = mêmes 623 fichiers et mêmes bundles que `kablix-2026.11.5.vsix` ; écarts de taille = fins de ligne seulement. `typecheck` et `verify:paquet` verts sur le clone.

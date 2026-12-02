@@ -6,6 +6,12 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 ## 2026.11.6 (prochaine publication)
 
+### Correction
+
+**Atelier**
+
+- Un projet resté vide à l'ouverture de VS Code (après une mise à jour automatique d'extension) se rouvre maintenant au clic sur l'icône Kablix, sans réinstaller.
+
 ## 2026.11.5 (21 novembre 2026)
 
 ### Nouveauté

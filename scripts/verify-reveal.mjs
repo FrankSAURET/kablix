@@ -39,6 +39,10 @@ export const window = {
     return {
       all: globalThis.__vs.groups,
       activeTabGroup: globalThis.__vs.groups.find((g) => g.isActive),
+      close: async (tab, preserveFocus) => {
+        globalThis.__vs.closed.push({ tab, preserveFocus });
+        return true;
+      },
     };
   },
   setStatusBarMessage: (m) => globalThis.__vs.status.push(m),
@@ -53,6 +57,8 @@ export const commands = {
       throw new Error('fichier introuvable : ' + args[0]);
     }
     if (name === 'vscode.getEditorLayout') return globalThis.__vs.layout;
+    // VS Code résout l'onglet ouvert (resolveCustomEditor) — sauf onglet fantôme.
+    if (name === 'vscode.openWith') globalThis.__vs.onOpen?.(args[0]);
     return undefined;
   },
 };
@@ -106,14 +112,17 @@ const notebookTab = (uri) => ({ input: new V.TabInputNotebook(uri, 'jupyter-note
  * Monde à N groupes. `spec` : tableau d'objets { tabs, active, isActive } où
  * `active` est l'index de l'onglet au premier plan du groupe.
  */
-function setWorld(spec, { failing = [], failingUri } = {}) {
+function setWorld(spec, { failing = [], failingUri, ghost = false } = {}) {
   const groups = spec.map((g, i) => {
     const group = { viewColumn: i + 1, tabs: g.tabs, isActive: !!g.isActive };
     group.activeTab = g.tabs[g.active ?? 0];
     for (const t of g.tabs) t.group = group;
     return group;
   });
-  globalThis.__vs = { groups, calls: [], status: [], errors: [], failing, failingUri };
+  // Par défaut VS Code résout l'onglet ouvert ; `ghost` : il ne le résout jamais
+  // (hôte d'extensions redémarré sous un .projix ouvert, rapport 3a526ef1).
+  const onOpen = ghost ? undefined : (uri) => O.noteProjixResolved?.(uri);
+  globalThis.__vs = { groups, calls: [], status: [], errors: [], failing, failingUri, onOpen, closed: [] };
 }
 
 /** Appels `vscode.openWith` émis depuis la remise à zéro du monde. */
@@ -252,6 +261,50 @@ ok(
   JSON.stringify(openings())
 );
 
+// 8 bis. ONGLET FANTÔME (rapport 3a526ef1) : VS Code a redémarré l'hôte
+//    d'extensions sous un .projix ouvert ; l'onglet ne se résout plus, openWith
+//    ne fait rien. L'icône doit le fermer puis le rouvrir.
+const logs = [];
+const log = (m) => logs.push(m);
+setWorld([{ tabs: [projixTab('fantome.projix')], isActive: true }], { ghost: true });
+await O.openOrRevealProjix(makeContext(), { log, resolveWaitMs: 30 });
+ok(
+  'onglet fantôme : fermé',
+  globalThis.__vs.closed.length === 1 && globalThis.__vs.closed[0].tab.input.uri === 'fantome.projix',
+  JSON.stringify(globalThis.__vs.closed.map((c) => c.tab.input.uri))
+);
+ok(
+  'onglet fantôme : rouvert dans sa colonne, même uri, même viewType, sans nouveau projet',
+  openings().length === 2 &&
+    openings().every((o) => o.uri === 'fantome.projix' && o.viewType === 'kablix.projix' && o.column === 1),
+  JSON.stringify(openings())
+);
+ok('onglet fantôme : la trace le dit', logs.some((m) => /fantôme/.test(m)), logs.join(' | '));
+
+// Fantôme MODIFIÉ (●) : on ne le ferme pas (question « enregistrer ? » sur un
+// document que l'extension ne voit pas).
+logs.length = 0;
+const dirtyGhost = { ...projixTab('fantome-modifie.projix'), isDirty: true };
+setWorld([{ tabs: [dirtyGhost], isActive: true }], { ghost: true });
+await O.openOrRevealProjix(makeContext(), { log, resolveWaitMs: 30 });
+ok(
+  'onglet fantôme modifié : ni fermé ni doublé',
+  globalThis.__vs.closed.length === 0 && openings().length === 1,
+  JSON.stringify(openings())
+);
+
+// Onglet sain : jamais fermé.
+setWorld([{ tabs: [projixTab('sain.projix')], isActive: true }]);
+await O.openOrRevealProjix(makeContext(), { log, resolveWaitMs: 30 });
+ok('onglet sain : révélé sans être fermé', globalThis.__vs.closed.length === 0 && openings().length === 1);
+
+// Onglet déjà résolu puis fermé : sa trace est effacée (sinon un onglet
+// homonyme rouvert plus tard passerait pour sain sans l'être).
+O.noteProjixDisposed?.('sain.projix');
+setWorld([{ tabs: [projixTab('sain.projix')], isActive: true }], { ghost: true });
+await O.openOrRevealProjix(makeContext(), { log, resolveWaitMs: 30 });
+ok('onglet fermé puis fantôme : traité comme fantôme', globalThis.__vs.closed.length === 1);
+
 // 9. Garde-fous de source : le câblage réel de l'icône Kablix.
 const extSrc = readFileSync(join(ROOT, 'src', 'extension.ts'), 'utf8');
 // Ce que fait l'icône de la barre d'activité, isolé du reste du fichier :
@@ -264,7 +317,13 @@ const handler = extSrc.slice(
 );
 ok(
   'extension.ts : sans session vivante, l’icône passe par openOrRevealProjix',
-  /openOrRevealProjix\(context\)/.test(handler)
+  /openOrRevealProjix\(context\b/.test(handler)
+);
+ok(
+  'projix-editor.ts : resolveCustomEditor note l’onglet vivant, et sa fermeture',
+  /async resolveCustomEditor\([\s\S]{0,400}?noteProjixResolved\(document\.uri\)[\s\S]{0,200}?noteProjixDisposed\(document\.uri\)/.test(
+    readFileSync(join(ROOT, 'src', 'projix-editor.ts'), 'utf8')
+  )
 );
 ok(
   'extension.ts : l’icône n’appelle plus openNewProjix directement (source du doublon)',
