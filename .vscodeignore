@@ -141,6 +141,9 @@ docs/*/Creating-components.md
 docs/*/Drawing-systems.md
 docs/img/systemes/**
 docs/exemples/**
+# Images de l'attendu de la recette mécatronique (scripts/_capture-vue3d.mjs) :
+# pour qui déroule la recette, rien ne les lit à l'exécution.
+docs/img/recette/**
 # Spécification du document système (piste 11) : pour les développeurs de
 # Kablix et de Kompix Editor, rien ne la lit à l'exécution.
 docs/systeme_specification.md

@@ -16,7 +16,7 @@
     11. ✅ **A7.2 ❌ — robot STEP : programme faux, rien en 3D** : programme corrigé en v426 (balayage continu ; rien en 3D = voulu, un STEP n'a pas de liaison ; voir la section v426). ⏳ **À revérifier par Frank** (A7.2 réécrite : régler U3 à 20 mm pour voir « AIMANT »).
     12. ✅ **❓ répondus dans la recette** en v427 (voir la section v427) : A3.3, A3.4, A5.3, A6.1, A7.1, saisie des symboles. ⏳ **Frank** : relire les réponses, refaire A3.4 et juger A7.1.
     13. ✅ (corrigé en v428, voir la section v428) **Défaut latent relevé en v423** : un composant de bibliothèque réenregistré depuis l'atelier (créateur de composants, `saveCustomPartsAsKompix` → `createKompixBufferFromPartData` dans `src/kompixLibrary.ts`) repart sans `model3d.json`, `shape.mjs` ni maillages : seuls manifeste, `schema.svg`, `behavior.mjs` et `help/` sont recopiés. Un paquet méca retouché perdrait donc son volume 3D. Recopier du paquet installé tout fichier que la webview ne régénère pas (comme `help/`), banc à l'appui.
-    14. ⬜ **Image `.webp` de l'attendu (demande de Frank, A7.1)** : outil de capture de la vue 3D (`scripts/_capture-vue3d.mjs`, Chrome sans fenêtre comme `verify-vue3d.mjs`) → `docs/img/recette/A7.1.webp` (robot STEP), puis une image par étape 3D de la recette (A4, A5, A6, A8).
+    14. ✅ **Image `.webp` de l'attendu (demande de Frank, A7.1)** : fait en v429 — outil `scripts/_capture-vue3d.mjs`, images A4.1, A5.1 (servo à 90°), A7.1 dans `docs/img/recette/`, liées dans la colonne Attendu de la recette (voir la section v429). ⏳ **Frank** : juger A7.1 avec l'image.
 2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
     - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
     - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -97,6 +97,16 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.429 — Recette : images de l'attendu en 3D (point 1.14)
+
+1. ✅ `scripts/_capture-vue3d.mjs` : rend la VRAIE vue 3D (`vue3d.mts`, styles, libellés FR de `i18n.mts`, cube de navigation) dans Chrome sans fenêtre, WebGL logiciel, et capture le panneau en WebP par CDP `Page.captureScreenshot` (encodeur de Chrome). Options `--taille`, `--servo=S1:90`, `--moteur=M1:1`, `--duree` (image simulée par pas de 20 ms). Paquets cherchés dans `components/meca/` de Kompix Editor (`KOMPIX_EDITOR`).
+2. ✅ `--recette` : `docs/img/recette/A4.1.webp` (robot deux roues), `A5.1.webp` (bras, servo à 90°), `A7.1.webp` (robot STEP). Sources de référence, jamais la copie de travail de Frank : démonstrateurs refaits dans le cache par `_exemples-meca.mjs` (`EXEMPLES_MECA`), STEP pris dans `git show HEAD:`.
+3. ✅ Liens ajoutés dans la colonne Attendu de la recette (A4.1, A5.1, A7.1) ; `docs/img/recette/**` exclu du paquet (`.vscodeignore`).
+4. ✅ Vérifié à l'œil : images complètes, servo à 0° et à 90° différents (palonnier et aimant tournent). Piège relevé : en mode sans fenêtre, la zone d'affichage est plus petite que `--window-size` → bande blanche en bas ; corrigé par `Emulation.setDeviceMetricsOverride`.
+5. ℹ️ A6 (robot qui roule) et A8 (même scène que A7.1) : pas d'image à part, une image fixe n'apprend rien de plus. Lot outil + doc : pas de CHANGELOG (rien ne change pour l'utilisateur de l'extension), paquet construit pour contrôler l'exclusion, non installé (mode nuit).
 
 ---
 
