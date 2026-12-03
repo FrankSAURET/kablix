@@ -76,6 +76,9 @@ for (const { p, src } of lus) {
   for (const [i, ligne] of lignes.entries()) {
     if (!/\bcatch\s*(\([^)]*\))?\s*\{/.test(ligne)) continue;
     nbCatch++;
+    // Bloc tenu sur la ligne du `catch` (`catch { return x; }`) : non vide.
+    const suite = ligne.replace(/^.*?\bcatch\s*(\([^)]*\))?\s*\{/, '');
+    if (/^\s*[^\s}]/.test(suite)) continue;
     // Corps du bloc : jusqu'à l'accolade fermante de même indentation.
     const marge = (ligne.match(/^\s*/) ?? [''])[0].length;
     const corps = [];

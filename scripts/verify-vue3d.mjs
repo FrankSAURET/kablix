@@ -24,13 +24,18 @@
 //      roulement à 8,9 cm, et rien sans obstacle ;
 //   G. montage importé d'un STEP (lot D8c) : le démonstrateur robot-step,
 //      pièces `fichier` à leur place du STEP (non recentrées), rôles, Hall
-//      lu, couleur `extra.couleur`.
+//      lu, couleur `extra.couleur` ;
+//   H. cube de navigation : `navcube.mts` comparé à la copie d'origine de
+//      Kompix Editor et ses tests Node rejoués contre lui (avec A) ; dans
+//      Chrome, VRAIE souris : clic sur HAUT, glisser sans saut, flèche,
+//      menu orthographique / vue d'ensemble / perspective, glisser sur le
+//      cube sans effet.
 // A et B sont sautés (avec un avis) sans le dépôt de Kompix Editor ; C sans
 // Chrome. Contre-épreuve : sans `src/webview/vue3d.mts`, B et C échouent.
 //
 // Usage : node scripts/verify-vue3d.mjs
 import esbuild from 'esbuild';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -65,6 +70,34 @@ if (editeur) {
     const i = a.findIndex((l, k) => l !== b[k]);
     check(i < 0 && a.length === b.length, `${copie} identique à ${orig}`,
       i < 0 ? `longueurs ${a.length} / ${b.length}` : `ligne ${i + 1} : « ${a[i]} » / « ${b[i] ?? ''} »`);
+  }
+  // Cube de navigation : copie de la visionneuse de Kompix Editor.
+  const navOrig = join(editeur, 'packages/kompix-editor/src/webview/navcube.ts');
+  const navCopie = join(ROOT, 'src/webview/mecanique/navcube.mts');
+  if (existsSync(navOrig)) {
+    const a = corps(readFileSync(navOrig, 'utf8'));
+    const b = corps(readFileSync(navCopie, 'utf8'));
+    const i = a.findIndex((l, k) => l !== b[k]);
+    check(i < 0 && a.length === b.length, 'navcube.mts identique à navcube.ts de Kompix Editor',
+      i < 0 ? `longueurs ${a.length} / ${b.length}` : `ligne ${i + 1} : « ${a[i]} » / « ${b[i] ?? ''} »`);
+    // Tests Node du cube rejoués tels quels contre la copie de Kablix (three
+    // laissé externe : celui de Kablix, résolu depuis node_modules).
+    const navTest = join(editeur, 'packages/kompix-editor/test/navcube.test.ts');
+    if (existsSync(navTest)) {
+      const cache = join(ROOT, 'node_modules', '.cache-vue3d');
+      mkdirSync(cache, { recursive: true });
+      const sortieNav = join(cache, 'navcube.test.mjs');
+      await esbuild.build({
+        entryPoints: [navTest], bundle: true, platform: 'node', format: 'esm', outfile: sortieNav, logLevel: 'error',
+        external: ['three', 'three/*'],
+        plugins: [{ name: 'navcube-kablix', setup(bd) { bd.onResolve({ filter: /\/navcube\.ts$/ }, () => ({ path: navCopie })); } }],
+      });
+      const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', sortieNav], { encoding: 'utf8' });
+      const passes = Number(/# pass (\d+)/.exec(r.stdout)?.[1] ?? 0);
+      const echecs = Number(/# fail (\d+)/.exec(r.stdout)?.[1] ?? -1);
+      check(r.status === 0 && passes > 0 && echecs === 0, `tests du cube de Kompix Editor rejoués contre la copie (${passes} verts)`,
+        `${echecs} échec(s)\n${r.stdout.slice(-1500)}${r.stderr.slice(-800)}`);
+    }
   }
 } else {
   console.log('A. ⚠ dépôt de Kompix Editor absent : comparaison sautée (KOMPIX_EDITOR pour l\'indiquer)');
@@ -473,6 +506,92 @@ if (!donnees) {
       const e2 = await etat();
       const r2 = Math.hypot(...e2.camera.map((c, i) => c - e2.cible[i]));
       check(r2 < r1 * 0.95, 'molette réelle : la caméra se rapproche', `${r1.toFixed(1)} → ${r2.toFixed(1)}`);
+
+      // H. cube de navigation (copie de Kompix Editor), VRAIE souris.
+      const clic = async (x, y) => {
+        await bouge(x - 2, y - 2);
+        await bouge(x, y);
+        await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+      };
+      const centreDe = async (sel) => JSON.parse(await ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();
+        return JSON.stringify({ x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }); })()`));
+      const visee = (e) => { // direction caméra → cible, unitaire
+        const v = e.cible.map((c, i) => c - e.camera[i]);
+        const n = Math.hypot(...v);
+        return v.map((c) => c / n);
+      };
+      const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180 / Math.PI;
+      const finAnim = async () => {
+        for (let i = 0; i < 40 && (await ev('window.vue.cube().animating()')); i++) await attendre(50);
+        await attendre(50);
+      };
+      const cubeVu = JSON.parse(await ev(`(() => { const n = document.querySelector('#vue3d-scene .navcube');
+        const s = document.getElementById('vue3d-scene').getBoundingClientRect();
+        if (!n || n.hidden) return 'null';
+        const r = n.getBoundingClientRect();
+        return JSON.stringify({ droite: s.right - r.right, haut: r.top - s.top }); })()`));
+      check(!!cubeVu && cubeVu.droite >= 0 && cubeVu.droite < 20 && cubeVu.haut >= 0 && cubeVu.haut < 20, 'cube : affiché en haut à droite de la scène', JSON.stringify(cubeVu));
+      if (cubeVu) {
+        // Clic sur la face HAUT : vue de dessus (caméra au-dessus de la cible).
+        const haut = JSON.parse(await ev('JSON.stringify(window.vue.cube().locate([0, 0, 1]))'));
+        check(!!haut, 'cube : face HAUT visible en vue trois quarts');
+        if (haut) {
+          await clic(haut.x, haut.y);
+          await finAnim();
+          const eh = await etat();
+          check(angle(visee(eh), [0, 0, -1]) < 0.5, 'clic réel sur HAUT : la caméra regarde vers −Z', visee(eh).map((c) => c.toFixed(4)).join(', '));
+          check(near(Math.hypot(...eh.camera.map((c, i) => c - eh.cible[i])), r2, r2 * 1e-3), 'vue de dessus : même recul');
+          // Glisser de 10 px dans la scène juste après : rotation douce, aucun saut.
+          await bouge(400, 350);
+          await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: 400, y: 350, button: 'left', buttons: 1, clickCount: 1 });
+          for (let k = 1; k <= 5; k++) await bouge(400 + k * 2, 350, 1);
+          await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 410, y: 350, button: 'left', buttons: 0, clickCount: 1 });
+          await attendre(100);
+          const eg = await etat();
+          const a = angle(visee(eh), visee(eg));
+          check(a < 15, 'après la vue de dessus, un glisser de 10 px ne fait pas sauter la vue', `${a.toFixed(2)}°`);
+        }
+        // Flèche « pivoter à droite » : 90° nets.
+        const ea = await etat();
+        await clic(...Object.values(await centreDe('[data-navcube="right"]')));
+        await finAnim();
+        const eb = await etat();
+        check(Math.abs(angle(visee(ea), visee(eb)) - 90) < 0.5, 'flèche droite : la vue pivote de 90°', `${angle(visee(ea), visee(eb)).toFixed(2)}°`);
+        // Menu : orthographique, puis vue d'ensemble, puis retour en perspective.
+        await clic(...Object.values(await centreDe('[data-navcube="menu"]')));
+        await attendre(50);
+        check(!(await ev('document.querySelector(\'[data-navcube="menu-list"]\').hidden')), 'menu : ouvert au clic');
+        await clic(...Object.values(await centreDe('[data-navcube="orthographic"]')));
+        await attendre(100);
+        check((await etat()).projection === 'orthographic', 'menu : bascule en orthographique');
+        check(await ev('document.querySelector(\'[data-navcube="menu-list"]\').hidden'), 'menu : refermé après le choix');
+        await clic(...Object.values(await centreDe('[data-navcube="menu"]')));
+        await attendre(50);
+        await clic(...Object.values(await centreDe('[data-navcube="fit"]')));
+        await attendre(100);
+        const ef = await etat();
+        check(ef.camera.every((c, i) => near(c, e0.camera[i], 1e-3)) && ef.projection === 'orthographic', 'vue d\'ensemble : cadrage d\'ouverture, toujours en orthographique', JSON.stringify(ef.camera));
+        const vu = await ev(`(() => { const r = document.querySelector('.vue3d__canvas').getBoundingClientRect();
+          for (let y = r.top + 5; y < r.bottom; y += 6) for (let x = r.left + 5; x < r.right; x += 6) if (window.vue.pieceSous(x, y)) return true;
+          return false; })()`);
+        check(vu, 'orthographique : le survol trouve encore les pièces');
+        // Glisser sur le cube : sans effet sur la caméra.
+        const cc = await centreDe('[data-navcube="cube"]');
+        await bouge(cc.x, cc.y);
+        await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: cc.x, y: cc.y, button: 'left', buttons: 1, clickCount: 1 });
+        for (let k = 1; k <= 5; k++) await bouge(cc.x - k * 6, cc.y, 1);
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: cc.x - 30, y: cc.y, button: 'left', buttons: 0, clickCount: 1 });
+        await attendre(100);
+        const ec = await etat();
+        check(ec.camera.every((c, i) => near(c, ef.camera[i], 1e-6)), 'glisser sur le cube : la caméra ne bouge pas');
+        await clic(...Object.values(await centreDe('[data-navcube="menu"]')));
+        await attendre(50);
+        await clic(...Object.values(await centreDe('[data-navcube="perspective"]')));
+        await attendre(100);
+        const ep = await etat();
+        check(ep.projection === 'perspective' && near(Math.hypot(...ep.camera.map((c, i) => c - ep.cible[i])), r0, r0 * 1e-3), 'retour en perspective : même taille apparente (recul d\'ouverture)');
+      }
 
       // D. pilotage dans Chrome : la roue droite suit M2, le robot tourne.
       const p0 = JSON.parse(await ev('JSON.stringify(window.vue.pose("chassis"))'));

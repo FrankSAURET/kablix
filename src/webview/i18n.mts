@@ -1108,6 +1108,23 @@ const FR: Record<string, string> = {
     'pièce mécanique',
   '3D view unavailable: WebGL is disabled.':
     'Vue 3D indisponible : WebGL est désactivé.',
+  // Cube de navigation de la vue 3D
+  'TOP': 'HAUT',
+  'BOTTOM': 'BAS',
+  'FRONT': 'AVANT',
+  'REAR': 'ARRIÈRE',
+  'RIGHT': 'DROITE',
+  'LEFT': 'GAUCHE',
+  'Orthographic': 'Orthographique',
+  'Perspective': 'Perspective',
+  'Fit view': 'Recadrer',
+  'View menu': 'Menu de la vue',
+  'Rotate left': 'Pivoter vers la gauche',
+  'Rotate right': 'Pivoter vers la droite',
+  'Rotate up': 'Pivoter vers le haut',
+  'Rotate down': 'Pivoter vers le bas',
+  'Roll counterclockwise': 'Rouler dans le sens antihoraire',
+  'Roll clockwise': 'Rouler dans le sens horaire',
   // Vue 3D pilotée par la simulation (lot D6d)
   'End stop':
     'En butée',

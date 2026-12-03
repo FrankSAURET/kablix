@@ -130,6 +130,12 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
           butee: t('End stop'),
           sansSource: t('Not driven by the simulation'),
           defauts: textesDefauts(),
+          cube: {
+            top: t('TOP'), bottom: t('BOTTOM'), front: t('FRONT'), rear: t('REAR'), right: t('RIGHT'), left: t('LEFT'),
+            orthographic: t('Orthographic'), perspective: t('Perspective'), fitAll: t('Fit view'), menu: t('View menu'),
+            rotateLeft: t('Rotate left'), rotateRight: t('Rotate right'), rotateUp: t('Rotate up'), rotateDown: t('Rotate down'),
+            rollLeft: t('Roll counterclockwise'), rollRight: t('Roll clockwise'),
+          },
         });
         if (moi !== jeton) vue.fermer();
         else ouverte = vue;

@@ -17,6 +17,21 @@ Le bouton **3D** de la barre n'apparaît que si le projet `.projix` emporte un m
 
 Changer de projet ferme la vue.
 
+## Cube de navigation
+
+Le cube en haut à droite de la vue montre son orientation, comme dans FreeCAD. Le trièdre X/Y/Z, à son coin, indique les axes du montage (Z vers le haut).
+
+| Geste | Effet |
+| --- | --- |
+| Clic sur une face (HAUT, AVANT, DROITE…) | vue de face, de dessus, de côté ; en vue de dessus, l'avant est en bas |
+| Clic sur une arête | vue à 45° entre les deux faces |
+| Clic sur un coin | vue isométrique |
+| Flèches droites autour du cube | pivoter la vue d'un quart de tour dans ce sens |
+| Flèches courbes (coins du haut) | faire tourner l'image d'un quart de tour dans l'écran |
+| Menu (coin bas droit) | vue **orthographique** (sans perspective, cotes vraies) ou **perspective**, et **Recadrer** pour revenir à la vue d'ouverture |
+
+Le changement de vue est animé ; un glisser dans la scène l'interrompt. Glisser sur le cube ne fait rien.
+
 ## Les pièces et leur rôle
 
 Chaque pièce vient d'un **composant 3D** de la bibliothèque (paquet `.kompix`) ou d'un fichier maillé (STL, glTF) rangé dans le projet. Une pièce dont le composant n'est pas dans la bibliothèque apparaît comme une **boîte rouge**.

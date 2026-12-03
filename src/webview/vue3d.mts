@@ -13,6 +13,11 @@
 // ramène à la pose du document. Chaque image rend ce que les capteurs lisent
 // dans la scène (lot D7a : écart des capteurs Hall à l'aimant le plus proche ;
 // lot D7b : rayon des télémètres jusqu'au premier obstacle).
+//
+// Cube de navigation façon FreeCAD en haut à droite (`mecanique/navcube.mts`,
+// copie de Kompix Editor) : vues de face/arête/coin, flèches, menu
+// orthographique/perspective et vue d'ensemble. Il peut changer la caméra
+// active : `actif` est relu par le rendu, le survol et le redimensionnement.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -21,6 +26,10 @@ import { construireScene, matricePiece, type SceneMontage } from './mecanique/sc
 import { axesDuModele, montageCinematique } from './mecanique/volumes.mjs';
 import { Pilotage, type EtatSimulation, type ImagePilotee, type PiecePilotee } from './mecanique/pilotage.mjs';
 import { lireCapteurs, piecesCapteurs, rayonLocal, type LecturesCapteurs } from './mecanique/capteurs.mjs';
+import {
+  createNavCube, orthoHalfHeight, setOrbitUp, setOrthoAspect, setOrthoFrustum, Z_UP,
+  type NavCube, type NavCubeLabels,
+} from './mecanique/navcube.mjs';
 
 /** Défauts qui rendent une pièce inerte (lot D5) : son rôle est ignoré. */
 const INERTE = new Set(['role-inconnu', 'role-sans-repere', 'role-doublon', 'role-type', 'role-repere-absent', 'ref-absente']);
@@ -32,12 +41,16 @@ export interface TextesVue extends TextesBulle {
   butee: string;
   /** Liaison dont le composant n'est pas simulé (suivi de l'id). */
   sansSource: string;
+  /** Libellés du cube de navigation (anglais par défaut). */
+  cube?: Partial<NavCubeLabels>;
 }
 
 export interface VueOuverte {
   fermer(): void;
   /** Pour les bancs : état lisible sans WebGL interne. */
-  etat(): { pieces: number; enDefaut: string[]; camera: [number, number, number]; cible: [number, number, number] };
+  etat(): { pieces: number; enDefaut: string[]; camera: [number, number, number]; cible: [number, number, number]; projection: 'perspective' | 'orthographic' };
+  /** Pour les bancs : cube de navigation (null sans WebGL). */
+  cube(): NavCube | null;
   /** Pour les bancs : pièce sous un point de la page (coordonnées client), ou null. */
   pieceSous(x: number, y: number): string | null;
   /** Une image de simulation : `dt` secondes depuis la précédente ; rend les lectures des capteurs. */
@@ -63,7 +76,8 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     conteneur.append(p);
     return {
       fermer: () => conteneur.replaceChildren(),
-      etat: () => ({ pieces: 0, enDefaut: [], camera: [0, 0, 0], cible: [0, 0, 0] }),
+      etat: () => ({ pieces: 0, enDefaut: [], camera: [0, 0, 0], cible: [0, 0, 0], projection: 'perspective' }),
+      cube: () => null,
       pieceSous: () => null,
       simuler: () => ({ hall: {}, ultrason: {} }),
       arreter: () => undefined,
@@ -106,13 +120,46 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
   const camera = new THREE.PerspectiveCamera(40, 1, rayon / 100, rayon * 100);
   camera.up.set(0, 0, 1);
   const recul = rayon / Math.sin(THREE.MathUtils.degToRad(20)) * 1.1;
-  camera.position.copy(centre).add(new THREE.Vector3(0.55, -0.75, 0.45).normalize().multiplyScalar(recul));
+  const visee = new THREE.Vector3(0.55, -0.75, 0.45).normalize();
+  camera.position.copy(centre).addScaledVector(visee, recul);
   const controles = new OrbitControls(camera, renderer.domElement);
   controles.target.copy(centre);
   controles.update();
 
-  const rendre = (): void => renderer.render(scene, camera);
+  // Caméra active : la perspective, ou l'orthographique créée par le cube.
+  let actif: THREE.PerspectiveCamera | THREE.OrthographicCamera = camera;
+  const rendre = (): void => renderer.render(scene, actif);
   controles.addEventListener('change', rendre);
+
+  // Vue d'ensemble (menu du cube) : cadrage d'ouverture, Z de nouveau en haut.
+  const vueEnsemble = (): void => {
+    setOrbitUp(controles, Z_UP);
+    controles.target.copy(centre);
+    actif.position.copy(centre).addScaledVector(visee, recul);
+    if (actif instanceof THREE.OrthographicCamera) {
+      actif.zoom = 1;
+      setOrthoFrustum(actif, orthoHalfHeight(camera.fov, recul), camera.aspect);
+    }
+    controles.update();
+    rendre();
+  };
+
+  // Cube de navigation : un second contexte WebGL ; s'il est refusé, la vue
+  // reste utilisable sans lui.
+  let cube: NavCube | null = null;
+  try {
+    cube = createNavCube({
+      container: conteneur,
+      controls: controles,
+      camera,
+      onChange: rendre,
+      onCamera: (c) => { actif = c; },
+      fit: vueEnsemble,
+      ...(textes.cube ? { labels: textes.cube } : {}),
+    });
+  } catch (e) {
+    console.warn('Vue 3D : cube de navigation indisponible', e);
+  }
 
   const taille = (): void => {
     const w = Math.max(conteneur.clientWidth, 1);
@@ -120,8 +167,10 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     renderer.setSize(w, h, false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
+    // Les deux caméras suivent : la bascule part de l'aspect de la perspective.
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (actif instanceof THREE.OrthographicCamera) setOrthoAspect(actif, w / h);
     rendre();
   };
   const observateur = new ResizeObserver(taille);
@@ -135,7 +184,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     const r = renderer.domElement.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) return null;
     const ndc = new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
-    rayonSouris.setFromCamera(ndc, camera);
+    rayonSouris.setFromCamera(ndc, actif);
     const touche = rayonSouris.intersectObjects(montage.objets, false)[0];
     return (touche?.object.userData as { piece?: string } | undefined)?.piece ?? null;
   };
@@ -254,6 +303,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       observateur.disconnect();
       renderer.domElement.removeEventListener('pointermove', survol);
       renderer.domElement.removeEventListener('pointerleave', quitter);
+      cube?.dispose();
       controles.dispose();
       montage.dispose();
       grille.geometry.dispose();
@@ -264,9 +314,11 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     etat: () => ({
       pieces: montage.pieces.size,
       enDefaut: [...montage.enDefaut],
-      camera: [camera.position.x, camera.position.y, camera.position.z],
+      camera: [actif.position.x, actif.position.y, actif.position.z],
       cible: [controles.target.x, controles.target.y, controles.target.z],
+      projection: actif === camera ? 'perspective' : 'orthographic',
     }),
+    cube: () => cube,
     pieceSous,
     simuler: (etat, dt) => {
       appliquer(pilotage.pas(etat, dt), true);
