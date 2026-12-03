@@ -15,7 +15,7 @@
     10. ✅ **A5.1 ❌ — bras servo + aimant : l'aimant ne suit pas le palonnier en 3D** : corrigé en v425 (palonnier qui tourne, aimant reposé sur le bras ; voir la section v425). ⏳ **Frank** : abandonner sa copie modifiée de `bras-servo-aimant.projix` puis `node scripts/_exemples-meca.mjs bras-servo-aimant` (non fait par le lot : fichier modifié avant lui), puis revérifier A5.1.
     11. ✅ **A7.2 ❌ — robot STEP : programme faux, rien en 3D** : programme corrigé en v426 (balayage continu ; rien en 3D = voulu, un STEP n'a pas de liaison ; voir la section v426). ⏳ **À revérifier par Frank** (A7.2 réécrite : régler U3 à 20 mm pour voir « AIMANT »).
     12. ✅ **❓ répondus dans la recette** en v427 (voir la section v427) : A3.3, A3.4, A5.3, A6.1, A7.1, saisie des symboles. ⏳ **Frank** : relire les réponses, refaire A3.4 et juger A7.1.
-    13. ⬜ **Défaut latent relevé en v423** : un composant de bibliothèque réenregistré depuis l'atelier (créateur de composants, `saveCustomPartsAsKompix` → `createKompixBufferFromPartData` dans `src/kompixLibrary.ts`) repart sans `model3d.json`, `shape.mjs` ni maillages : seuls manifeste, `schema.svg`, `behavior.mjs` et `help/` sont recopiés. Un paquet méca retouché perdrait donc son volume 3D. Recopier du paquet installé tout fichier que la webview ne régénère pas (comme `help/`), banc à l'appui.
+    13. ✅ (corrigé en v428, voir la section v428) **Défaut latent relevé en v423** : un composant de bibliothèque réenregistré depuis l'atelier (créateur de composants, `saveCustomPartsAsKompix` → `createKompixBufferFromPartData` dans `src/kompixLibrary.ts`) repart sans `model3d.json`, `shape.mjs` ni maillages : seuls manifeste, `schema.svg`, `behavior.mjs` et `help/` sont recopiés. Un paquet méca retouché perdrait donc son volume 3D. Recopier du paquet installé tout fichier que la webview ne régénère pas (comme `help/`), banc à l'appui.
     14. ⬜ **Image `.webp` de l'attendu (demande de Frank, A7.1)** : outil de capture de la vue 3D (`scripts/_capture-vue3d.mjs`, Chrome sans fenêtre comme `verify-vue3d.mjs`) → `docs/img/recette/A7.1.webp` (robot STEP), puis une image par étape 3D de la recette (A4, A5, A6, A8).
 2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
     - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
@@ -97,6 +97,16 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.428 — Paquet réenregistré : le volume 3D n'est plus perdu (point 1.13)
+
+1. ✅ `createKompixBufferFromPartData` (`src/kompixLibrary.ts`) : `helpFilesOf` remplacé par `installedFilesOf`, qui relit le paquet installé et rend son manifeste brut + TOUS ses fichiers sauf ceux que la webview régénère (`manifest.json`, `schema.svg`, `behavior.mjs`) et `thumbnail.webp` (ancien dessin). `model3d.json`, `shape.mjs`, maillages, `help/` suivent donc tels quels.
+2. ✅ Manifeste : les champs que CustomPartData ignore (`model3d`, `shape`, `experimental`, `reference`…) sont repris ; un champ géré par le créateur (présent dans l'objet construit, même `undefined`) garde sa valeur (version, auteur `User`…).
+3. ✅ Banc `verify:kompixhelp` 48/48 : quatrième paquet fabriqué `meca-3d` (volume 3D, maillage, miniature, champs inconnus) réenregistré et relu. Contre-épreuve sur l'ancien code : 5 échecs. `verify:kompix` 44/44, `verify:creator` vert, typecheck et construction OK.
+4. ℹ️ Choix fait sans Frank : l'ancienne miniature n'est PAS recopiée (elle montrerait l'ancien dessin ; la vignette se refait depuis le dessin externe). Un champ retiré à la main dans le créateur mais inconnu de lui (ex. `experimental`) revient donc depuis l'ancien paquet : voulu, le drapeau Béta ne se retire que par Frank.
+5. ℹ️ `.vsix` construit, non installé (mode nuit).
 
 ---
 

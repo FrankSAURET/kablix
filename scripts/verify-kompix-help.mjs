@@ -82,6 +82,28 @@ for (const type of TYPES) copyFileSync(join(KOMPIX_DIR, `${type}.kompix`), join(
 	writeFileSync(join(LIB_DIR, 'sans-aide.kompix'), await zip.generateAsync({ type: 'nodebuffer' }));
 }
 
+// Un quatrième paquet MÉCANIQUE : volume 3D (`model3d.json`, `shape.mjs`,
+// maillage) et champs de manifeste que CustomPartData ne porte pas. Un
+// réenregistrement depuis l'atelier ne doit rien en perdre (todo 1.13, v428).
+const MECA_FILES = {
+	'model3d.json': '{"assemblies":[{"name":"corps","parts":[]}]}',
+	'shape.mjs': 'export default function shape() { return { model3d: null }; }\n',
+	'meshes/corps.stl': 'solid corps\nendsolid corps\n',
+	'thumbnail.webp': 'ancienne miniature',
+};
+{
+	const zip = new JSZip();
+	zip.file('manifest.json', JSON.stringify({
+		kompixVersion: 1, type: 'meca-3d', label: 'Pièce 3D', description: '', version: '2026.11.1',
+		author: 'test', kind: 'passive', pins: [{ name: 'A', x: 0, y: 10 }],
+		model3d: 'model3d.json', shape: 'shape.mjs', experimental: true, reference: 'REF-3D',
+	}));
+	zip.file('schema.svg',
+		'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><g id="meca-3d"><rect width="20" height="20"/></g></svg>');
+	for (const [name, text] of Object.entries(MECA_FILES)) zip.file(name, text);
+	writeFileSync(join(LIB_DIR, 'meca-3d.kompix'), await zip.generateAsync({ type: 'nodebuffer' }));
+}
+
 // La VRAIE classe de l'extension, bundlée avec un stub de l'API VS Code : c'est
 // son code à elle qu'on veut éprouver, pas une redite dans le banc.
 writeFileSync(join(CACHE, 'vscode-stub.mjs'), [
@@ -114,7 +136,7 @@ library.indexPath = join(LIB_DIR, '.kompix-index.json');
 await library.start();
 
 const composants = new Map(library.getComponents().map((c) => [c.type, c]));
-ok('bibliothèque : les trois paquets sont lus', composants.size === 3, [...composants.keys()].join(' '));
+ok('bibliothèque : les quatre paquets sont lus', composants.size === 4, [...composants.keys()].join(' '));
 ok('bibliothèque : hasHelp allumé sur « spot »', composants.get('spot')?.hasHelp === true,
 	JSON.stringify(composants.get('spot')?.hasHelp));
 ok('bibliothèque : hasHelp éteint sur un paquet sans fiche', !composants.get('sans-aide')?.hasHelp,
@@ -153,6 +175,24 @@ ok('export : le manifeste reconstruit annonce la fiche',
 const sansAideRelu = await JSZip.loadAsync(await library.createKompixBufferFromPartData(composants.get('sans-aide'), '1.0.0'));
 ok("export : rien d'inventé quand il n'y a pas de fiche",
 	!Object.keys(sansAideRelu.files).some((n) => n.startsWith('help/')), Object.keys(sansAideRelu.files).join(' '));
+
+// Paquet mécanique réenregistré : le volume 3D et les champs inconnus du
+// créateur suivent, la miniature (ancien dessin) ne suit pas.
+const mecaRelu = await JSZip.loadAsync(await library.createKompixBufferFromPartData(composants.get('meca-3d'), '2026.11.2'));
+const mecaNoms = Object.keys(mecaRelu.files).join(' ');
+for (const name of ['model3d.json', 'shape.mjs', 'meshes/corps.stl']) {
+	ok(`export 3D : ${name} est recopié tel quel`,
+		(await mecaRelu.file(name)?.async('string')) === MECA_FILES[name], mecaNoms);
+}
+ok("export 3D : l'ancienne miniature n'est pas recopiée", !mecaRelu.file('thumbnail.webp'), mecaNoms);
+const mecaManif = JSON.parse(await mecaRelu.file('manifest.json').async('string'));
+ok('export 3D : le manifeste garde model3d et shape',
+	mecaManif.model3d === 'model3d.json' && mecaManif.shape === 'shape.mjs', JSON.stringify(mecaManif));
+ok('export 3D : le manifeste garde experimental et reference',
+	mecaManif.experimental === true && mecaManif.reference === 'REF-3D', JSON.stringify(mecaManif));
+ok('export 3D : les champs du créateur gardent leur valeur (version, auteur)',
+	mecaManif.version === '2026.11.2' && mecaManif.author === 'User', `${mecaManif.version} ${mecaManif.author}`);
+ok("export 3D : aucune fiche d'aide inventée", !('help' in mecaManif), JSON.stringify(mecaManif.help));
 
 // ------------------------------------------------------------------ C. le rendu
 writeFileSync(join(CACHE, 'md-entry.mjs'), "export { renderMarkdown, markdownTitle } from '../../src/markdown.ts';\n");

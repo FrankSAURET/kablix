@@ -1057,15 +1057,24 @@ export class KompixLibrary {
       }
     }
 
-    // Fiche d'aide déjà présente dans le paquet installé : elle est RECOPIÉE
-    // telle quelle. Elle ne voyage pas dans CustomPartData (seul `hasHelp` en
-    // vient), un réenregistrement l'effacerait donc en silence.
-    const helpFiles = await this.helpFilesOf(data.type);
-    if (helpFiles.size) {
-      manifest.help = [...helpFiles.keys()]
+    // Ce que la webview ne régénère pas est RECOPIÉ du paquet installé : fiche
+    // d'aide (`help/`), volume 3D (`model3d.json`, `shape.mjs`, maillages)… Rien
+    // de cela ne voyage dans CustomPartData, un réenregistrement l'effacerait
+    // donc en silence (un paquet méca retouché perdait son volume).
+    const installed = await this.installedFilesOf(data.type);
+    const helpNames = [...installed.files.keys()].filter((name) => name.startsWith('help/'));
+    if (helpNames.length) {
+      manifest.help = helpNames
         .map((name) => HELP_SHEET.exec(name)?.[1]?.toLowerCase())
         .filter((lang): lang is string => !!lang)
         .sort();
+    }
+    // Champs du manifeste que CustomPartData ignore (`model3d`, `shape`,
+    // `experimental`, `reference`…) : repris tels quels. Un champ que le
+    // créateur gère (présent ci-dessus, même `undefined`) garde SA valeur.
+    const out = manifest as unknown as Record<string, unknown>;
+    for (const [key, value] of Object.entries(installed.manifest)) {
+      if (!(key in out)) out[key] = value;
     }
 
     zip.file('manifest.json', JSON.stringify(manifest, null, 2));
@@ -1076,29 +1085,39 @@ export class KompixLibrary {
     if (data.behaviorScript) {
       zip.file('behavior.mjs', data.behaviorScript);
     }
-    for (const [name, bytes] of helpFiles) zip.file(name, bytes);
+    for (const [name, bytes] of installed.files) zip.file(name, bytes);
 
     return await zip.generateAsync({ type: 'uint8array' });
   }
 
-  /** Fichiers de `help/` du paquet installé (fiches et illustrations), tels quels. */
-  private async helpFilesOf(type: string): Promise<Map<string, Uint8Array>> {
-    const out = new Map<string, Uint8Array>();
+  /** Fichiers que la webview régénère : jamais recopiés de l'ancien paquet. La
+   *  miniature non plus : elle montrerait l'ancien dessin. */
+  private static readonly REGENERATED = new Set(['manifest.json', 'schema.svg', 'behavior.mjs', 'thumbnail.webp']);
+
+  /** Paquet installé d'un type : son manifeste brut et tous ses fichiers hors
+   *  ceux que la webview régénère (`help/`, `model3d.json`, `shape.mjs`,
+   *  maillages…), tels quels. Vide pour un composant neuf. */
+  private async installedFilesOf(type: string): Promise<{ manifest: Record<string, unknown>; files: Map<string, Uint8Array> }> {
+    const files = new Map<string, Uint8Array>();
+    let manifest: Record<string, unknown> = {};
     const source = this.sources.get(type);
-    if (!source || !this.helpLangs.get(type)?.length) return out;
+    if (!source) return { manifest, files };
     try {
       const data = readFileSync(source);
       const zip = new JSZip();
       await zip.loadAsync(new Uint8Array(data.buffer, data.byteOffset, data.length));
+      const brut = await zip.file('manifest.json')?.async('string');
+      const lu: unknown = brut ? JSON.parse(brut) : null;
+      if (lu && typeof lu === 'object' && !Array.isArray(lu)) manifest = lu as Record<string, unknown>;
       for (const name of Object.keys(zip.files)) {
         const file = zip.files[name];
-        if (file.dir || !name.startsWith('help/')) continue;
-        out.set(name, await file.async('uint8array'));
+        if (file.dir || KompixLibrary.REGENERATED.has(name)) continue;
+        files.set(name, await file.async('uint8array'));
       }
     } catch (err) {
-      console.error(`Erreur relecture de l'aide ${type}:`, err);
+      console.error(`Erreur relecture du paquet ${type}:`, err);
     }
-    return out;
+    return { manifest, files };
   }
 
   /**
