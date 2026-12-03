@@ -3,7 +3,8 @@
 // Module pur (ni DOM, ni three.js). Les rôles des pièces (`rôle:repère`,
 // lot D5) disent quelle liaison suit quel composant du schéma :
 //   - `servo:Act1`  : chaque pivot dont la pièce est le PARENT prend l'angle
-//                     simulé du servo Act1 (degrés, absolu) ;
+//                     simulé du servo Act1 (degrés, absolu) ; son palonnier
+//                     tourne avec (`anglesPalonniers`) ;
 //   - `moteur:M1`   : chaque pivot dont la pièce est le parent tourne à la
 //                     vitesse simulée de M1, intégrée en angle ;
 //   - `roue:M1`     : le pivot qui PORTE la roue suit M1 (moteur : vitesse
@@ -81,6 +82,39 @@ export interface ImagePilotee {
   problemes: KinProblem[];
   /** Commandes dont le repère n'est ni un servo ni un moteur simulé. */
   sansSource: string[];
+  /** Rotation du palonnier de chaque pièce `servo:` (degrés, écart à la pose
+   *  du document) : il tourne avec ce qu'il porte (recette A5.1). */
+  palonniers: Record<string, number>;
+}
+
+/**
+ * Rotation du palonnier de chaque pièce `servo:` pilotée. Le palonnier fait
+ * partie du volume du servo : sans ce calcul il restait figé pendant que la
+ * pièce portée tournait. Servo qui mène un pivot : la valeur RETENUE de ce
+ * pivot (bornes comprises), écart à son `zero` — palonnier et pièce portée
+ * restent solidaires. Servo sans pivot : l'angle simulé, le dessin du paquet
+ * valant 0°.
+ */
+export function anglesPalonniers(
+  tree: KinTree,
+  pieces: readonly PiecePilotee[],
+  commandes: readonly Commande[],
+  etat: EtatSimulation | undefined,
+  valeurs: Record<string, number>,
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const p of pieces) {
+    if (p.role?.nom !== 'servo' || p.inerte) continue;
+    const c = commandes.find((x) => x.piece === p.id);
+    const j = c ? tree.joints[c.liaison] : undefined;
+    if (!etat) out[p.id] = 0;
+    else if (c && j && Number.isFinite(valeurs[c.liaison])) out[p.id] = valeurs[c.liaison] - j.zero;
+    else {
+      const a = etat.servos[p.repere ?? p.role.repere];
+      if (Number.isFinite(a)) out[p.id] = a;
+    }
+  }
+  return out;
 }
 
 /** État du pilotage d'un montage pendant une simulation. */
@@ -92,7 +126,7 @@ export class Pilotage {
   private precedent: Record<string, number> = {};
   private roule: RollState | undefined;
 
-  constructor(private readonly tree: KinTree, pieces: readonly PiecePilotee[]) {
+  constructor(private readonly tree: KinTree, private readonly pieces: readonly PiecePilotee[]) {
     this.cmd = commandesDuMontage(tree, pieces);
     this.remettre();
   }
@@ -107,7 +141,8 @@ export class Pilotage {
     this.roule = rollStart(this.tree);
     const solution = solve(this.tree);
     this.precedent = { ...solution.values };
-    return { solution, saturees: solution.saturated, problemes: solution.problems, sansSource: [] };
+    const palonniers = anglesPalonniers(this.tree, this.pieces, this.cmd, undefined, solution.values);
+    return { solution, saturees: solution.saturated, problemes: solution.problems, sansSource: [], palonniers };
   }
 
   /** Une image : `dt` secondes écoulées depuis la précédente. */
@@ -143,6 +178,7 @@ export class Pilotage {
     }
     const solution = solve(this.tree, q, base);
     this.precedent = { ...solution.values };
-    return { solution, saturees: solution.saturated, problemes: solution.problems, sansSource };
+    const palonniers = anglesPalonniers(this.tree, this.pieces, this.cmd, etat, solution.values);
+    return { solution, saturees: solution.saturated, problemes: solution.problems, sansSource, palonniers };
   }
 }

@@ -21,7 +21,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = mkdtempSync(join(tmpdir(), 'kablix-exmeca-'));
-const DOSSIER = join(ROOT, 'docs/exemples/mecanique');
+// EXEMPLES_MECA : autre dossier (copie produite par `_exemples-meca.mjs`).
+const DOSSIER = process.env.EXEMPLES_MECA || join(ROOT, 'docs/exemples/mecanique');
 
 let ok = 0;
 const fails = [];
@@ -113,13 +114,27 @@ if (editeur) {
     const cmds = pil.commandes.map((c) => `${c.liaison}<${c.repere}`).sort().join(',');
     check(cmds === att.commandes, `${nom} : commandes ${att.commandes}`, cmds);
     piloter[nom] = pil;
+    if (nom === 'bras-servo-aimant') {
+      // Recette A5.1 : l'aimant repose SUR le bras du palonnier du paquet.
+      const servo = v.pieces.find((q) => q.id === 'servo')?.source;
+      const brasP = servo?.model?.assemblies?.servo?.pieces?.find((q) => q.name === 'palonnier-bras');
+      const a = systeme.pieces.find((q) => q.id === 'aimant')?.pose.pos;
+      if (brasP && a) {
+        const xs = brasP.poly.map((q) => q.x + brasP.pos.x);
+        const dessus = brasP.pos.z + brasP.ep / 2;
+        check(a.x - 5 >= Math.min(...xs) - 1e-6 && a.x + 5 <= Math.max(...xs) + 1e-6 && near(a.z, dessus, 1e-3) && near(a.y, 0),
+          'bras : l\'aimant (10 mm) repose sur le bras du palonnier', `aimant ${JSON.stringify(a)}, bras x ${Math.min(...xs)}..${Math.max(...xs)}, dessus ${dessus}`);
+      } else check(false, 'bras : palonnier-bras trouvé dans le paquet servo');
+    }
   }
   const bras = piloter['bras-servo-aimant'];
   if (bras) {
     const im = bras.pas({ servos: { Act1: 90 }, moteurs: {} }, 0.02);
     const a = im.solution.poses.aimant.pos;
-    check(near(a.x, 0) && near(a.y, 20) && near(a.z, 30.7), 'bras : servo à 90°, l\'aimant a tourné d\'un quart de tour', JSON.stringify(a));
+    check(near(a.x, 0) && near(a.y, -13) && near(a.z, 30.7), 'bras : servo à 90°, l\'aimant a tourné d\'un quart de tour', JSON.stringify(a));
     check(Object.keys(im.saturees).length === 0 && im.sansSource.length === 0, 'bras : ni butée ni commande sans source', JSON.stringify(im));
+    check(im.palonniers.servo === 90, 'bras : servo à 90°, le palonnier tourne d\'un quart de tour avec l\'aimant', JSON.stringify(im.palonniers));
+    check(bras.remettre().palonniers.servo === 0, 'bras : à l\'arrêt, palonnier revenu à la pose du document');
   }
   const robot = piloter['robot-deux-roues'];
   if (robot) {

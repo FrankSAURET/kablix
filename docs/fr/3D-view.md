@@ -56,7 +56,7 @@ Un STEP ne décrit aucune liaison : le montage importé reste **fixe** dans la v
 
 ## Pendant la simulation
 
-- **Servo** : la pièce montée sur le palonnier prend l'angle du servo, de 0 à 180°.
+- **Servo** : le palonnier tourne avec l'angle du servo, de 0 à 180°, et emporte la pièce montée dessus. Dans un composant 3D, les sous-pièces dont le nom commence par `palonnier` tournent autour de l'axe `horn` ; le dessin du composant correspond à 0°.
 - **Moteur à courant continu** : la vitesse du moteur fait tourner son arbre ; à pleine vitesse, 200 tours par minute (motoréducteur jaune courant). Un moteur grillé s'arrête.
 - **Deux roues sur le même axe** : vitesses égales, le robot va tout droit ; vitesses différentes, il tourne.
 - **Capteur à effet Hall** (pièce nommée `hall:U1`) : il détecte l'aimant le plus proche du montage (pièce `aimant:A1`) quand l'écart entre les deux pièces ne dépasse pas son seuil de déclenchement (10 mm par défaut, propriété du capteur dans le schéma). Tant que la vue est ouverte, c'est la scène 3D qui décide : l'aimant de la feuille et l'aimant glissant ne comptent plus pour ce capteur. Vue fermée, il revient à la feuille.

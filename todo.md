@@ -12,7 +12,7 @@
     7. ✅ **A4.1 ❌ — panneau 3D non flottant** : corrigé en v422 (déplaçable par le titre, redimensionnable par le coin ; voir la section v422). ⏳ **À revérifier par Frank** (A4.1, A4.3).
     8. ✅ **A4.5 ❌ — paquet de la roue retiré, pièce encore dans la vue 3D** : pas un défaut de Kablix, la roue avait été retirée du dossier source de Kompix Editor et non de la bibliothèque ; étape réécrite en v423 (voir la section v423). ⏳ **À refaire par Frank** (A4.5).
     9. ✅ **A4.6 ❌ — vue 3D restée ouverte au changement de projet** : pas un défaut, chaque projet s'ouvre dans son propre onglet avec sa vue ; étape réécrite en v424 (voir la section v424). ⏳ **À refaire par Frank** (A4.6) ; si l'onglet du NOUVEAU projet montre la vue ouverte sans clic, c'est un vrai défaut.
-    10. ⬜ **A5.1 ❌** — bras servo + aimant : l'aimant ne suit pas le palonnier en 3D.
+    10. ✅ **A5.1 ❌ — bras servo + aimant : l'aimant ne suit pas le palonnier en 3D** : corrigé en v425 (palonnier qui tourne, aimant reposé sur le bras ; voir la section v425). ⏳ **Frank** : abandonner sa copie modifiée de `bras-servo-aimant.projix` puis `node scripts/_exemples-meca.mjs bras-servo-aimant` (non fait par le lot : fichier modifié avant lui), puis revérifier A5.1.
     11. ⬜ **A7.2 ❌** — robot STEP : programme faux, rien en 3D.
     12. ⬜ **❓ à répondre dans la recette** : A3.3 (Ctrl+Z), A3.4 (champs inconnus), A5.3 (encart du bas), A6.1 (zone grise), A7.1 (image `.webp` de l'attendu), saisie simple des symboles ✅❌❓.
     13. ⬜ **Défaut latent relevé en v423** : un composant de bibliothèque réenregistré depuis l'atelier (créateur de composants, `saveCustomPartsAsKompix` → `createKompixBufferFromPartData` dans `src/kompixLibrary.ts`) repart sans `model3d.json`, `shape.mjs` ni maillages : seuls manifeste, `schema.svg`, `behavior.mjs` et `help/` sont recopiés. Un paquet méca retouché perdrait donc son volume 3D. Recopier du paquet installé tout fichier que la webview ne régénère pas (comme `help/`), banc à l'appui.
@@ -96,6 +96,18 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.425 — Recette A5.1 : l'aimant ne suit pas le palonnier en 3D
+
+1. ✅ Deux causes. (a) Le palonnier (`palonnier-moyeu`, `palonnier-bras`) fait partie du volume du paquet `servo` : il restait figé pendant que la pièce portée tournait. (b) Dans le démonstrateur, l'aimant était posé à x = +20 mm, alors que le bras du palonnier va de x = −18 à +3,5 : il flottait au-dessus du corps, de l'autre côté de l'axe.
+2. ✅ `pilotage.mts` : `anglesPalonniers` — rotation du palonnier de chaque pièce `servo:` (valeur retenue du pivot qu'elle mène moins son `zero`, bornes comprises ; sans pivot, l'angle simulé, dessin = 0°) ; champ `palonniers` de chaque image, 0 à l'arrêt.
+3. ✅ `scene3d.mts` : chaque maillage garde le nom de sa sous-pièce (`userData.sous`). `vue3d.mts` : sous-pièces `palonnier*` des pièces `servo:` tournées autour de l'axe `horn` du modèle (repère du composant), accesseur de banc `palonnier(id)`.
+4. ✅ `scripts/_exemples-meca.mjs` : aimant posé en (−13, 0, 30,7), au bout du bras ; filtre par nom (`node scripts/_exemples-meca.mjs bras-servo-aimant`) ; variable `EXEMPLES_MECA` pour écrire ailleurs (lue aussi par `verify-exemples-meca.mjs`). ⏳ `.projix` du bras NON régénéré : modifié par Frank avant le lot (voir point 1.10 en tête).
+5. ✅ Bancs : `verify:vue3d` 103 (palonnier repéré, quart de tour à 90°, retour à l'arrêt ; contre-épreuve rotation neutralisée : 1 échec) ; `verify-exemples-meca` sur une copie régénérée : 37/37 (aimant posé sur le bras, palonnier à 90°, retour à 0 ; contre-épreuve sur l'ancien `.projix` : 2 échecs). Typecheck, construction, `.vsix` (non installé : mode nuit) faits. `verify:all` : 181/185, mêmes échecs hors lot qu'en v422 (`verify:exemples-meca` sur les `.projix` modifiés par Frank, `verify:i18n`, `verify:help-bars`, `verify:linter`).
+6. ✅ Fiche [docs/fr/3D-view.md](docs/fr/3D-view.md), [systeme_specification.md](docs/systeme_specification.md) (convention `palonnier*` autour de `horn`, cotes du bras), CHANGELOG, recette A5.1 remise à ⬜ « corrigé v425, à revérifier ».
+7. ℹ️ Convention à connaître de Kompix Editor : un servo dessiné là-bas doit nommer `palonnier…` les sous-pièces qui tournent.
 
 ---
 

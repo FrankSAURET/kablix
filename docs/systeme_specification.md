@@ -109,7 +109,7 @@ Sept paquets `.kompix` 3D, tous Béta, dans `components/meca/` de Kompix Editor 
 
 | Type | Pièce | Axes nommés | Propriétés | Simulation |
 | --- | --- | --- | --- | --- |
-| `servo` | SG90 avec palonnier | `horn` (arbre de sortie, dessus du palonnier), `fixation-1`, `fixation-2` | — | modèle Kablix `servo` (pattes `GND`, `V+`, `PWM`) |
+| `servo` | SG90 avec palonnier (bras de x = −18 à +3,5 mm, dessus à z = 30,7) | `horn` (arbre de sortie, dessus du palonnier), `fixation-1`, `fixation-2` | — | modèle Kablix `servo` (pattes `GND`, `V+`, `PWM`) ; dans la vue 3D de Kablix, les sous-pièces nommées `palonnier*` tournent autour de `horn` avec l'angle du servo (dessin du paquet = 0°, ou le `zero` du pivot qu'il mène) |
 | `moteur-dc` | motoréducteur TT, arbre double | `arbre` (selon X), `fixation-1`, `fixation-2` | — | modèle Kablix `moteur-dc` (pattes `1`, `2`) |
 | `roue` | roue Ø 65 pour arbre TT | `moyeu` (selon X) | `diametre` | aucune |
 | `engrenage` | roue dentée droite, module 1 | `moyeu` (selon Z, à mi-épaisseur) | `dents`, `epaisseur`, `alesage` | aucune |

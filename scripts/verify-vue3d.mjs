@@ -617,6 +617,22 @@ if (!donnees) {
         const pres = await lit(90);
         check(typeof loin === 'number' && loin > 10, 'servo à 0° : aimant hors de portée du Hall (> 10 mm)', String(loin));
         check(typeof pres === 'number' && pres <= 10, 'servo à 90° : aimant devant le Hall (≤ 10 mm)', String(pres));
+        // Recette A5.1 : le palonnier (sous-pièces `palonnier*` du paquet) tourne
+        // avec le servo autour de l'axe `horn`, et revient à l'arrêt.
+        const pal = async () => JSON.parse(await ev('JSON.stringify(window.vue.palonnier("s"))'));
+        const p90 = await pal();
+        await lit(0);
+        const p0 = await pal();
+        const cap = (p) => Math.atan2(p[1], p[0]) * 180 / Math.PI;
+        check(Array.isArray(p0) && Array.isArray(p90), 'palonnier du servo repéré dans la scène', JSON.stringify([p0, p90]));
+        if (Array.isArray(p0) && Array.isArray(p90)) {
+          const d = ((cap(p90) - cap(p0)) % 360 + 360) % 360;
+          check(Math.abs(d - 90) < 0.5 && near(p0[2], p90[2], 1e-6), 'servo à 90° : le palonnier a tourné d\'un quart de tour autour de horn', `${d.toFixed(2)}°`);
+          await lit(90);
+          await ev('window.vue.arreter()');
+          const pa = await pal();
+          check(pa.every((c, i) => near(c, p0[i], 1e-6)), 'arreter : palonnier revenu à la pose du document', JSON.stringify(pa));
+        }
         await ev('window.vue.fermer()');
       }
 

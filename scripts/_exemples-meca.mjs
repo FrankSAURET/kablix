@@ -13,14 +13,18 @@
 // `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`) : ils doivent être dans la
 // bibliothèque de composants pour que la vue montre leur volume.
 //
-// Usage : node scripts/_exemples-meca.mjs   (réécrit les deux dossiers)
+// Usage : node scripts/_exemples-meca.mjs [nom…]
+//   sans nom : réécrit les deux dossiers ; avec des noms
+//   (`bras-servo-aimant`) : seulement ceux-là.
 import JSZip from 'jszip';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SORTIE = join(ROOT, 'docs/exemples/mecanique');
+// EXEMPLES_MECA : autre dossier de sortie (banc sur une copie, sans toucher
+// aux projets du dépôt).
+const SORTIE = process.env.EXEMPLES_MECA || join(ROOT, 'docs/exemples/mecanique');
 const app = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 const pose = (x, y, z, rz = 0) => ({ pos: { x, y, z }, rot: { x: 0, y: 0, z: rz } });
 
@@ -37,7 +41,10 @@ function pave(nom, [x0, y0, z0], [x1, y1, z1]) {
     `endsolid ${nom}`, ''].join('\n');
 }
 
+const choisis = process.argv.slice(2);
+
 async function ecrire(nom, { diagram, system, systemFiles = [], code }) {
+  if (choisis.length && !choisis.includes(nom)) return;
   const dossier = join(SORTIE, nom);
   mkdirSync(dossier, { recursive: true });
   const zip = new JSZip();
@@ -85,8 +92,11 @@ await ecrire('bras-servo-aimant', {
     version: 1,
     pieces: [
       { id: 'servo', nom: 'servo:Act1', source: { kind: 'kompix', type: 'servo' }, pose: pose(0, 0, 0) },
-      // Aimant à 20 mm de l'axe, sur le palonnier : tourne avec lui.
-      { id: 'aimant', nom: 'aimant:A1', source: { kind: 'kompix', type: 'aimant' }, pose: pose(20, 0, 30.7) },
+      // Aimant SUR le bras du palonnier du paquet `servo` (bras de x = −18 à
+      // +3,5 mm, dessus à z = 30,7) : centré à 13 mm de l'axe, il affleure le
+      // bout du bras et tourne avec lui (recette A5.1 : posé à x = +20, il
+      // flottait de l'autre côté du servo).
+      { id: 'aimant', nom: 'aimant:A1', source: { kind: 'kompix', type: 'aimant' }, pose: pose(-13, 0, 30.7) },
     ],
     liaisons: [
       { id: 'Palonnier', type: 'pivot', a: { piece: 'aimant', axe: 'pose' }, b: { piece: 'servo', axe: 'horn' }, params: { min: 0, max: 180 } },

@@ -159,8 +159,9 @@ const matiere = (couleur: THREE.ColorRepresentation, alpha = 1, colore = false, 
     transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1, side: THREE.DoubleSide,
   });
 
-/** Maillage d'une pièce de la vue : `userData.piece` = id de la pièce du document. */
-export type ObjetPiece = THREE.Mesh & { userData: { piece: string } };
+/** Maillage d'une pièce de la vue : `userData.piece` = id de la pièce du
+ *  document ; `sous` = nom de la sous-pièce du paquet (`palonnier-bras`). */
+export type ObjetPiece = THREE.Mesh & { userData: { piece: string; sous?: string } };
 
 /** Volume d'un model3d, dans le repère du composant. */
 async function volumeDuModele(model: Model3D, maillages: Record<string, string>, id: string, objets: ObjetPiece[]): Promise<THREE.Group> {
@@ -186,7 +187,7 @@ async function volumeDuModele(model: Model3D, maillages: Record<string, string>,
     if (!geo) continue;
     const { rgb, alpha } = pieceColor(piece);
     const mesh = new THREE.Mesh(geo, matiere(rgb, alpha, colore, piece.mat === 'alu' ? 0.35 : 0.05)) as unknown as ObjetPiece;
-    mesh.userData = { piece: id };
+    mesh.userData = { piece: id, sous: piece.name };
     mesh.matrixAutoUpdate = false;
     mesh.matrix.copy(placementMatrix(pl));
     g.add(mesh);

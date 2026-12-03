@@ -59,6 +59,8 @@ export interface VueOuverte {
   arreter(): void;
   /** Pour les bancs : position monde d'une pièce et lignes d'état affichées. */
   pose(id: string): [number, number, number] | null;
+  /** Pour les bancs : centre monde du palonnier d'une pièce `servo:`, ou null. */
+  palonnier(id: string): [number, number, number] | null;
   lignesEtat(): string[];
 }
 
@@ -82,6 +84,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       simuler: () => ({ hall: {}, ultrason: {} }),
       arreter: () => undefined,
       pose: () => null,
+      palonnier: () => null,
       lignesEtat: () => [],
     };
   }
@@ -264,12 +267,41 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     return touche ? touche.distance : Infinity;
   };
   const parIdVue = new Map(vue.pieces.map((p) => [p.id, p]));
+  // Palonnier des servos (recette A5.1) : sous-pièces `palonnier*` du paquet,
+  // tournées autour de l'axe `horn` du modèle, repère du composant.
+  const palonniers = new Map<string, { centre: THREE.Vector3; axe: THREE.Vector3; maillages: { m: THREE.Mesh; base: THREE.Matrix4 }[] }>();
+  for (const p of pilotables) {
+    if (p.role?.nom !== 'servo' || p.inerte) continue;
+    const s = parId.get(p.id)?.source;
+    const horn = s && (s.de === 'paquet' || s.de === 'integre') ? axesDuModele(s.model).horn : undefined;
+    if (!horn) continue;
+    const maillages = montage.objets
+      .filter((o) => o.userData.piece === p.id && /^palonnier/i.test(o.userData.sous ?? ''))
+      .map((m) => ({ m, base: m.matrix.clone() }));
+    if (!maillages.length) continue;
+    const d = horn.dir ?? 'z';
+    palonniers.set(p.id, {
+      centre: new THREE.Vector3(horn.x, horn.y, horn.z),
+      axe: new THREE.Vector3(d === 'x' ? 1 : 0, d === 'y' ? 1 : 0, d === 'z' ? 1 : 0),
+      maillages,
+    });
+  }
+  const rotPalonnier = new THREE.Matrix4();
+  const versCentre = new THREE.Matrix4();
   let lignes: string[] = [];
   const appliquer = (image: ImagePilotee, enCours: boolean): void => {
     for (const [id, pose] of Object.entries(image.solution.poses)) {
       const g = montage.pieces.get(id);
       const p = parIdVue.get(id);
       if (g && p) g.matrix.copy(matricePiece({ matrice: pose.matrix, miroir: p.miroir }));
+    }
+    for (const [id, pal] of palonniers) {
+      const deg = image.palonniers[id] ?? 0;
+      // T(centre) · R(axe, deg) · T(−centre) · placement d'origine.
+      rotPalonnier.makeTranslation(pal.centre.x, pal.centre.y, pal.centre.z)
+        .multiply(versCentre.makeRotationAxis(pal.axe, THREE.MathUtils.degToRad(deg)))
+        .multiply(versCentre.makeTranslation(-pal.centre.x, -pal.centre.y, -pal.centre.z));
+      for (const { m, base } of pal.maillages) m.matrix.multiplyMatrices(rotPalonnier, base);
     }
     montage.racine.updateMatrixWorld(true);
     // Cadres rouges : ils suivent leur pièce.
@@ -330,6 +362,14 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       if (!g) return null;
       const v = new THREE.Vector3().setFromMatrixPosition(g.matrixWorld);
       return [v.x, v.y, v.z];
+    },
+    palonnier: (id) => {
+      const pal = palonniers.get(id);
+      if (!pal) return null;
+      const b = new THREE.Box3();
+      for (const { m } of pal.maillages) b.expandByObject(m);
+      const c = b.getCenter(new THREE.Vector3());
+      return [c.x, c.y, c.z];
     },
     lignesEtat: () => [...lignes],
   };
