@@ -14,8 +14,9 @@
     9. ✅ **A4.6 ❌ — vue 3D restée ouverte au changement de projet** : pas un défaut, chaque projet s'ouvre dans son propre onglet avec sa vue ; étape réécrite en v424 (voir la section v424). ⏳ **À refaire par Frank** (A4.6) ; si l'onglet du NOUVEAU projet montre la vue ouverte sans clic, c'est un vrai défaut.
     10. ✅ **A5.1 ❌ — bras servo + aimant : l'aimant ne suit pas le palonnier en 3D** : corrigé en v425 (palonnier qui tourne, aimant reposé sur le bras ; voir la section v425). ⏳ **Frank** : abandonner sa copie modifiée de `bras-servo-aimant.projix` puis `node scripts/_exemples-meca.mjs bras-servo-aimant` (non fait par le lot : fichier modifié avant lui), puis revérifier A5.1.
     11. ✅ **A7.2 ❌ — robot STEP : programme faux, rien en 3D** : programme corrigé en v426 (balayage continu ; rien en 3D = voulu, un STEP n'a pas de liaison ; voir la section v426). ⏳ **À revérifier par Frank** (A7.2 réécrite : régler U3 à 20 mm pour voir « AIMANT »).
-    12. ⬜ **❓ à répondre dans la recette** : A3.3 (Ctrl+Z), A3.4 (champs inconnus), A5.3 (encart du bas), A6.1 (zone grise), A7.1 (image `.webp` de l'attendu), saisie simple des symboles ✅❌❓.
+    12. ✅ **❓ répondus dans la recette** en v427 (voir la section v427) : A3.3, A3.4, A5.3, A6.1, A7.1, saisie des symboles. ⏳ **Frank** : relire les réponses, refaire A3.4 et juger A7.1.
     13. ⬜ **Défaut latent relevé en v423** : un composant de bibliothèque réenregistré depuis l'atelier (créateur de composants, `saveCustomPartsAsKompix` → `createKompixBufferFromPartData` dans `src/kompixLibrary.ts`) repart sans `model3d.json`, `shape.mjs` ni maillages : seuls manifeste, `schema.svg`, `behavior.mjs` et `help/` sont recopiés. Un paquet méca retouché perdrait donc son volume 3D. Recopier du paquet installé tout fichier que la webview ne régénère pas (comme `help/`), banc à l'appui.
+    14. ⬜ **Image `.webp` de l'attendu (demande de Frank, A7.1)** : outil de capture de la vue 3D (`scripts/_capture-vue3d.mjs`, Chrome sans fenêtre comme `verify-vue3d.mjs`) → `docs/img/recette/A7.1.webp` (robot STEP), puis une image par étape 3D de la recette (A4, A5, A6, A8).
 2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
     - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
     - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -96,6 +97,18 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.427 — Recette : réponses aux ❓
+
+1. ✅ A3.3 (Ctrl+Z inactif) : pas un défaut. L'annulation est portée par VS Code (`projix-editor.ts`, `undo: postUndo`) et vit avec l'onglet ; l'étape fait rouvrir le projet, donc historique vide.
+2. ✅ A3.4 (champs inconnus) : expliqué (rubriques de `system.json` que Kablix ne lit pas, recopiées telles quelles), avec une façon simple de comparer avant/après ; case remise à ⬜.
+3. ✅ A5.3 (encart du bas) : `.vue3d__etat`, cadre en bas à gauche, butées / problèmes / pièces sans commande, visible seulement en simulation.
+4. ✅ A6.1 (zone grise) : la grille du sol (`GridHelper`, 4 fois la taille du montage), repère du déplacement du robot.
+5. ✅ A7.1 (tout gris) : conforme. `robot-mini.step` ne contient aucun `COLOUR_RGB`, d'où le gris, comme FreeCAD ; pièces décrites ; case remise à ⬜. L'image `.webp` demandée devient le point 1.14.
+6. ✅ Symboles ✅❌❓⬜ : raccourcis du projet `.vscode/recette.code-snippets` (préfixes `ok`/`ko`/`qq`/`aa`, Ctrl+Espace en Markdown) et panneau Windows+. ; réponse en tête de la recette.
+7. ℹ️ Lot sans code : ni CHANGELOG (rien ne change pour l'utilisateur), ni `.vsix`, ni bancs.
 
 ---
 
