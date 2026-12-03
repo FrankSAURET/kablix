@@ -6,7 +6,7 @@ La vue 3D montre le **montage mécanique** d'un projet : châssis, moteurs, roue
 
 ## Ouvrir la vue
 
-Le bouton **3D** de la barre n'apparaît que si le projet `.projix` emporte un montage mécanique (fichier `system.json`, créé avec Kompix Editor). Un clic ouvre un panneau flottant, à déplacer et redimensionner comme les autres panneaux.
+Le bouton **3D** de la barre n'apparaît que si le projet `.projix` emporte un montage mécanique (fichier `system.json`, créé avec Kompix Editor). Un clic ouvre un panneau flottant sur la feuille : on le déplace en tirant son titre, on le redimensionne en tirant son coin bas droit. Il reste toujours dans la feuille.
 
 | Geste | Effet |
 | --- | --- |

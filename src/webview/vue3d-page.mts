@@ -7,6 +7,7 @@
 // chargé qu'à ce moment, une seule fois, par une balise <script> à nonce.
 
 import { t } from './i18n.mjs';
+import { rendreFlottant } from './panneau-flottant.mjs';
 import type { DonneesVue3D } from './mecanique/vue3d-donnees.mjs';
 import type { EtatSimulation } from './mecanique/pilotage.mjs';
 import type { LecturesCapteurs } from './mecanique/capteurs.mjs';
@@ -108,6 +109,10 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
     poster({ type: 'vue3dDemande', diagram: schema() });
   });
   croix?.addEventListener('click', fermer);
+  // Panneau déplaçable par l'en-tête, redimensionnable par le coin (recette A4.1).
+  const entete = panneau?.querySelector<HTMLElement>('.vue3d__head');
+  const poignee = document.getElementById('vue3d-poignee');
+  if (panneau && entete && poignee) rendreFlottant(panneau, entete, poignee);
 
   return {
     projet(aSysteme) {

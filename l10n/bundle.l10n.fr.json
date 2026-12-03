@@ -375,5 +375,6 @@
   "driving component not in the schematic: {0}": "composant entraînant absent du schéma : {0}",
   "{0} faulty item(s) (parts or joints)": "{0} élément(s) défectueux (pièces ou liaisons)",
   "Kablix: 3D assembly of the project — {0}.": "Kablix : montage 3D du projet — {0}.",
-  "3D view of the assembly": "Vue 3D du montage"
+  "3D view of the assembly": "Vue 3D du montage",
+  "Resize": "Redimensionner"
 }

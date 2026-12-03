@@ -263,6 +263,7 @@ export function buildWebviewHtml(webview: vscode.Webview, extensionUri: vscode.U
         <div id="vue3d" class="vue3d" hidden>
           <div class="vue3d__head"><span class="vue3d__titre">${l10n.t('3D view of the assembly')}</span><button id="vue3d-close" class="vue3d__close" title="${l10n.t('Close')}">✕</button></div>
           <div id="vue3d-scene" class="vue3d__scene"></div>
+          <div id="vue3d-poignee" class="vue3d__poignee" title="${l10n.t('Resize')}"></div>
         </div>
         <!-- Tâche longue (autoroutage d'un gros schéma) : voile sur le canvas,
              avancement et bouton d'annulation. Le voile prend les clics, le

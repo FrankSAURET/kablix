@@ -3795,6 +3795,7 @@ body.vscode-light .inspector__ref--nouveau {
   z-index: 9;
   width: min(720px, calc(100% - 16px));
   height: min(520px, calc(100% - 60px));
+  box-sizing: border-box; /* la poignée règle la taille au pixel, bordure comprise */
   display: flex;
   flex-direction: column;
   border-radius: 8px;
@@ -3814,6 +3815,24 @@ body.vscode-light .inspector__ref--nouveau {
   justify-content: space-between;
   padding: 6px 12px;
   border-bottom: 1px solid var(--vscode-editorWidget-border, #454545);
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+/* Poignée du coin bas droit : redimensionne le panneau (panneau-flottant.mts). */
+.vue3d__poignee {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  z-index: 2;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, var(--vscode-editorWidget-border, #888) 50%, var(--vscode-editorWidget-border, #888) 60%, transparent 60%, transparent 72%, var(--vscode-editorWidget-border, #888) 72%, var(--vscode-editorWidget-border, #888) 82%, transparent 82%);
+}
+.vue3d.is-dragging .vue3d__scene {
+  pointer-events: none;
 }
 .vue3d__close {
   border: none;

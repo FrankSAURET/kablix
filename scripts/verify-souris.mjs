@@ -68,6 +68,10 @@ import '../../src/webview/composants/custom-part.mjs';
 // série factice (cachée jusqu'au contrôle, pour ne rien recouvrir avant).
 import { brancherPoignees } from '../../src/webview/poignee-hauteur.mjs';
 brancherPoignees(document, document.getElementById('stage'), () => document.getElementById('serial'));
+// Le panneau flottant de la vue 3D (§14, recette A4.1) : module monté seul, sur
+// un panneau factice caché jusqu'au contrôle.
+import { rendreFlottant } from '../../src/webview/panneau-flottant.mjs';
+{ const p = document.getElementById('vue3d'); rendreFlottant(p, p.querySelector('.vue3d__head'), document.getElementById('vue3d-poignee')); }
 const canvas = document.getElementById('canvas');
 const editor = new Editor(canvas, document.getElementById('palette'),
 	document.getElementById('wires'), document.getElementById('inspector'));
@@ -103,6 +107,9 @@ writeFileSync(
 	`<div class="serial__head"><span>Serial monitor</span>` +
 	`<span class="serial__head-actions"><button id="clear-serial">Clear</button><button>✕</button></span></div>` +
 	`<pre id="serial" class="serial__out"></pre></section></div>` +
+	`<div id="cadre3d" style="position:fixed;left:0;top:0;width:1000px;height:800px;pointer-events:none">` +
+	`<div id="vue3d" class="vue3d" hidden style="pointer-events:auto"><div class="vue3d__head"><span>3D</span><button id="vue3d-close" class="vue3d__close">✕</button></div>` +
+	`<div id="vue3d-scene" class="vue3d__scene"></div><div id="vue3d-poignee" class="vue3d__poignee"></div></div></div>` +
 	`<script>${b.outputFiles[0].text}</script></body>`
 );
 
@@ -943,6 +950,48 @@ try {
 		ok('la tirer vers le bas la réduit de ~30 px', Math.abs(h1 - h2 - 30) <= 2, `${h1} → ${h2}`);
 		await glisser(400);
 		ok('la hauteur ne descend jamais sous le minimum (60 px)', (await hauteur()) >= 60, `${await hauteur()} px`);	}
+
+	// 14. Le panneau de la vue 3D FLOTTE (recette A4.1, Frank 02/12 : « panneau non
+	// flottant ») : tirer l'en-tête le déplace, tirer le coin le redimensionne, et
+	// il ne sort jamais du cadre. Un geste, donc vraie souris.
+	{
+		await ev(`document.getElementById('stage').style.display = 'none'; document.getElementById('vue3d').hidden = false`);
+		const boite = async () => JSON.parse(await ev(`(() => { const r = document.getElementById('vue3d').getBoundingClientRect();
+			return JSON.stringify({ l: r.left, t: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }); })()`));
+		const tirer = async (x, y, dx, dy) => {
+			await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', buttons: 0 });
+			await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+			const n = 10;
+			for (let k = 1; k <= n; k++) {
+				await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + dx * k / n, y: y + dy * k / n, button: 'left', buttons: 1 });
+			}
+			await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x + dx, y: y + dy, button: 'left', buttons: 0, clickCount: 1 });
+			await attendre(100);
+		};
+		const b0 = await boite();
+		ok('panneau 3D : ancré en haut à droite du cadre à l ouverture', Math.abs(b0.r - 992) <= 1 && Math.abs(b0.t - 46) <= 1, JSON.stringify(b0));
+		await tirer(b0.l + 40, b0.t + 12, -200, 150);
+		const b1 = await boite();
+		ok('panneau 3D : tirer l en-tête le déplace de (-200, +150)', Math.abs(b1.l - b0.l + 200) <= 1 && Math.abs(b1.t - b0.t - 150) <= 1 && b1.w === b0.w, `${JSON.stringify(b0)} → ${JSON.stringify(b1)}`);
+		await tirer(b1.r - 7, b1.b - 7, -120, -80);
+		const b2 = await boite();
+		ok('panneau 3D : tirer le coin le redimensionne de (-120, -80)', Math.abs(b2.w - b1.w + 120) <= 1 && Math.abs(b2.h - b1.h + 80) <= 1 && b2.l === b1.l && b2.t === b1.t, `${JSON.stringify(b1)} → ${JSON.stringify(b2)}`);
+		await tirer(b2.l + 40, b2.t + 12, -2000, -2000);
+		const b3 = await boite();
+		ok('panneau 3D : ne sort pas du cadre (coin haut gauche)', b3.l === 0 && b3.t === 0, JSON.stringify(b3));
+		await tirer(b3.r - 7, b3.b - 7, -2000, -2000);
+		const b4 = await boite();
+		ok('panneau 3D : taille minimale 280 × 200', b4.w === 280 && b4.h === 200, JSON.stringify(b4));
+		await tirer(b4.l + 40, b4.t + 12, 3000, 3000);
+		const b5 = await boite();
+		ok('panneau 3D : ne sort pas du cadre (coin bas droit)', b5.r === 1000 && b5.b === 800, JSON.stringify(b5));
+		// La croix garde son clic : un appui sur ✕ ne lance pas de déplacement.
+		const croix = JSON.parse(await ev(`(() => { const r = document.getElementById('vue3d-close').getBoundingClientRect();
+			return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); })()`));
+		await tirer(croix.x, croix.y, -50, 0);
+		const b6 = await boite();
+		ok('panneau 3D : un appui sur ✕ ne déplace pas le panneau', b6.l === b5.l && b6.t === b5.t, `${JSON.stringify(b5)} → ${JSON.stringify(b6)}`);
+	}
 } catch (e) {
 	// Sans ce filet, une exception (sélecteur disparu, éditeur non monté, page
 	// morte) sortait par le `finally` SANS le moindre ❌ : le banc rendait 0

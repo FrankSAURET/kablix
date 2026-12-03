@@ -9,6 +9,12 @@
     4. ✅ **A1.4 — ordre d'affichage** : corrigé en v391 (aimant à z=4 et en fin de DOM ; voir la section v391). ⏳ **À revérifier par Frank** (A1.4).
     5. ✅ **A1.12 ❓ — renommer le servo** : l'éditeur ne renomme aucun composant ; étape réécrite en v392 (voir la section v392). ⏳ **Décision de Frank** : ajouter un champ « Repère » éditable dans l'inspecteur (l'aimant suivrait) — oui / non.
     6. ⬜ **A1.6 ⬜?** — invérifiable tant que A1.7 est en défaut : rien à faire, à revérifier par Frank après 1.1.
+    7. ✅ **A4.1 ❌ — panneau 3D non flottant** : corrigé en v422 (déplaçable par le titre, redimensionnable par le coin ; voir la section v422). ⏳ **À revérifier par Frank** (A4.1, A4.3).
+    8. ⬜ **A4.5 ❌** — paquet de la roue retiré, pièce encore dans la vue 3D.
+    9. ⬜ **A4.6 ❌** — vue 3D restée ouverte au changement de projet.
+    10. ⬜ **A5.1 ❌** — bras servo + aimant : l'aimant ne suit pas le palonnier en 3D.
+    11. ⬜ **A7.2 ❌** — robot STEP : programme faux, rien en 3D.
+    12. ⬜ **❓ à répondre dans la recette** : A3.3 (Ctrl+Z), A3.4 (champs inconnus), A5.3 (encart du bas), A6.1 (zone grise), A7.1 (image `.webp` de l'attendu), saisie simple des symboles ✅❌❓.
 2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
     - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
     - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -89,6 +95,17 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.422 — Recette A4.1 : panneau de la vue 3D flottant
+
+1. ✅ Constat : le panneau `#vue3d` était posé en absolu en haut à droite, sans aucun code de déplacement ni de redimensionnement (la fiche d'aide promettait l'inverse). Frank : « Panneau non flottant ».
+2. ✅ `src/webview/panneau-flottant.mts` (module seul, monté par le banc) : tirer l'en-tête déplace, tirer la poignée `.vue3d__poignee` (coin bas droit) redimensionne, minimum 280 × 200, jamais hors du canvas ; passage de `right` à `left/top` au premier geste ; un appui sur ✕ ne déplace rien ; fenêtre rétrécie → panneau ramené dans le cadre. Branché par `vue3d-page.mts`. Position et taille gardées tant que la page vit.
+3. ✅ CSS : en-tête en curseur de déplacement, poignée dessinée en coin, `box-sizing: border-box` sur `.vue3d` (sinon la poignée dérivait de la bordure, 2 px), scène sans pointeur pendant un geste. Chaîne « Resize » → FR « Redimensionner ».
+4. ✅ `verify:souris` §14 à VRAIE souris : ancrage d'ouverture, déplacement (−200, +150), redimensionnement (−120, −80), butées haut gauche / bas droit, taille minimale, ✕ sans déplacement. 75 contrôles verts. Contre-épreuve (module vidé) : 5 échecs, puis vert.
+5. ✅ Fiche [docs/fr/3D-view.md](docs/fr/3D-view.md) précisée ; CHANGELOG : entrée de la vue 3D complétée (fonction pas encore publiée, donc pas de Correction) ; recette A4.1 remise à ⬜ « corrigé v422, à revérifier ».
+6. ℹ️ Tests : typecheck, construction, `verify:vue3d` (100), `verify:souris` (75) verts. `verify:all` : 181/185 ; échecs hors lot : `verify:exemples-meca` (3 `.projix` modifiés par Frank avant le lot, comme en v421), `verify:i18n` et `verify:help-bars` (ES/ZH et aide EN attendus avant publication), `verify:linter` « ruban : 30 LED pilotées, 60 dessinées (Pico) » (rejoué seul : même échec ; aucun fichier du linter ni du ruban touché par ce lot — ⏳ à examiner dans un lot à part).
 
 ---
 
