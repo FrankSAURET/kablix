@@ -10,11 +10,12 @@
     5. ✅ **A1.12 ❓ — renommer le servo** : l'éditeur ne renomme aucun composant ; étape réécrite en v392 (voir la section v392). ⏳ **Décision de Frank** : ajouter un champ « Repère » éditable dans l'inspecteur (l'aimant suivrait) — oui / non.
     6. ⬜ **A1.6 ⬜?** — invérifiable tant que A1.7 est en défaut : rien à faire, à revérifier par Frank après 1.1.
     7. ✅ **A4.1 ❌ — panneau 3D non flottant** : corrigé en v422 (déplaçable par le titre, redimensionnable par le coin ; voir la section v422). ⏳ **À revérifier par Frank** (A4.1, A4.3).
-    8. ⬜ **A4.5 ❌** — paquet de la roue retiré, pièce encore dans la vue 3D.
+    8. ✅ **A4.5 ❌ — paquet de la roue retiré, pièce encore dans la vue 3D** : pas un défaut de Kablix, la roue avait été retirée du dossier source de Kompix Editor et non de la bibliothèque ; étape réécrite en v423 (voir la section v423). ⏳ **À refaire par Frank** (A4.5).
     9. ⬜ **A4.6 ❌** — vue 3D restée ouverte au changement de projet.
     10. ⬜ **A5.1 ❌** — bras servo + aimant : l'aimant ne suit pas le palonnier en 3D.
     11. ⬜ **A7.2 ❌** — robot STEP : programme faux, rien en 3D.
     12. ⬜ **❓ à répondre dans la recette** : A3.3 (Ctrl+Z), A3.4 (champs inconnus), A5.3 (encart du bas), A6.1 (zone grise), A7.1 (image `.webp` de l'attendu), saisie simple des symboles ✅❌❓.
+    13. ⬜ **Défaut latent relevé en v423** : un composant de bibliothèque réenregistré depuis l'atelier (créateur de composants, `saveCustomPartsAsKompix` → `createKompixBufferFromPartData` dans `src/kompixLibrary.ts`) repart sans `model3d.json`, `shape.mjs` ni maillages : seuls manifeste, `schema.svg`, `behavior.mjs` et `help/` sont recopiés. Un paquet méca retouché perdrait donc son volume 3D. Recopier du paquet installé tout fichier que la webview ne régénère pas (comme `help/`), banc à l'appui.
 2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
     - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
     - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -95,6 +96,16 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.423 — Recette A4.5 : roue retirée mais toujours en 3D (diagnostic)
+
+1. ✅ Code relu : à chaque ouverture, la vue redemande ses données (`vue3dDemande`) ; l'extension relit les paquets sur le disque (`paquetDe` → `readFileSync` du chemin connu) ; un paquet absent donne `paquet-absent` puis une boîte rouge (`modeleIntegre` ne couvre que `araignee`/`patte`). Cas déjà contrôlé par `verify:vue3d` (« paquet inconnu : défaut sur x »).
+2. ✅ Relevé sur le disque : `kompix_editor\components\meca\roue.kompix` daté du 02/12 18:50:39 (dossier : 18:50:49) — c'est là que la roue a été retirée puis remise. Le dossier de la bibliothèque de Kablix (`%APPDATA%\Code\User\globalStorage\electropol-fr.kablix\kablix_components`) est daté du 29/11 16:12 : aucune entrée retirée ni ajoutée depuis, la roue y était toujours. Copie identique de la roue (cmp). Restes d'une première copie au mauvais endroit (24/11) dans `globalStorage\electropol-fr.kablix\` même, sans effet (Kablix ne lit que `kablix_components`).
+3. ✅ Recette A4.5 réécrite : commande de palette, chemin exact du dossier, ne retirer que `roue.kompix` (déplacé, pas supprimé), attendu sur les deux roues. Case remise à ⬜ « étape réécrite v423, à refaire ».
+4. ⬜ Défaut latent relevé en relisant l'enregistrement : composant réenregistré depuis l'atelier = paquet sans volume 3D (point 1.13 en tête).
+5. ℹ️ Lot sans code : ni `.vsix`, ni entrée au CHANGELOG (rien ne change pour l'utilisateur), ni tests à relancer.
 
 ---
 
