@@ -11,7 +11,7 @@
     6. ⬜ **A1.6 ⬜?** — invérifiable tant que A1.7 est en défaut : rien à faire, à revérifier par Frank après 1.1.
     7. ✅ **A4.1 ❌ — panneau 3D non flottant** : corrigé en v422 (déplaçable par le titre, redimensionnable par le coin ; voir la section v422). ⏳ **À revérifier par Frank** (A4.1, A4.3).
     8. ✅ **A4.5 ❌ — paquet de la roue retiré, pièce encore dans la vue 3D** : pas un défaut de Kablix, la roue avait été retirée du dossier source de Kompix Editor et non de la bibliothèque ; étape réécrite en v423 (voir la section v423). ⏳ **À refaire par Frank** (A4.5).
-    9. ⬜ **A4.6 ❌** — vue 3D restée ouverte au changement de projet.
+    9. ✅ **A4.6 ❌ — vue 3D restée ouverte au changement de projet** : pas un défaut, chaque projet s'ouvre dans son propre onglet avec sa vue ; étape réécrite en v424 (voir la section v424). ⏳ **À refaire par Frank** (A4.6) ; si l'onglet du NOUVEAU projet montre la vue ouverte sans clic, c'est un vrai défaut.
     10. ⬜ **A5.1 ❌** — bras servo + aimant : l'aimant ne suit pas le palonnier en 3D.
     11. ⬜ **A7.2 ❌** — robot STEP : programme faux, rien en 3D.
     12. ⬜ **❓ à répondre dans la recette** : A3.3 (Ctrl+Z), A3.4 (champs inconnus), A5.3 (encart du bas), A6.1 (zone grise), A7.1 (image `.webp` de l'attendu), saisie simple des symboles ✅❌❓.
@@ -96,6 +96,15 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.424 — Recette A4.6 : vue 3D restée ouverte au changement de projet (diagnostic)
+
+1. ✅ Code relu : « Ouvrir un projet » (`openProjixViaDialog`) et le double-clic passent par `vscode.openWith` sur l'éditeur dédié des `.projix` : un NOUVEL onglet, donc une nouvelle page, panneau `#vue3d` masqué d'origine (`webview-html.ts`). Seul un onglet vierge jamais modifié est remplacé (il n'a pas de vue 3D). Dans un même onglet, `loadProject` → `vue3dPage.projet()` → `fermer()` ferme bien la vue.
+2. ✅ Coût d'une vue restée ouverte dans un onglet caché : nul en calcul, `vue3d.mts` ne rend qu'à la demande (contrôles, redimensionnement, image de simulation), sans boucle d'animation.
+3. ✅ Recette A4.6 réécrite : ouvrir le bras depuis le robot, attendu « nouvel onglet sans vue, celle du robot reste ouverte », défaut à signaler s'il y a un panneau ouvert sans clic dans le nouvel onglet. Case remise à ⬜ « étape réécrite v424, à refaire ».
+4. ℹ️ Lot sans code : ni `.vsix`, ni entrée au CHANGELOG, ni tests à relancer.
 
 ---
 
