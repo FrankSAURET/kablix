@@ -13,7 +13,7 @@
     8. ✅ **A4.5 ❌ — paquet de la roue retiré, pièce encore dans la vue 3D** : pas un défaut de Kablix, la roue avait été retirée du dossier source de Kompix Editor et non de la bibliothèque ; étape réécrite en v423 (voir la section v423). ⏳ **À refaire par Frank** (A4.5).
     9. ✅ **A4.6 ❌ — vue 3D restée ouverte au changement de projet** : pas un défaut, chaque projet s'ouvre dans son propre onglet avec sa vue ; étape réécrite en v424 (voir la section v424). ⏳ **À refaire par Frank** (A4.6) ; si l'onglet du NOUVEAU projet montre la vue ouverte sans clic, c'est un vrai défaut.
     10. ✅ **A5.1 ❌ — bras servo + aimant : l'aimant ne suit pas le palonnier en 3D** : corrigé en v425 (palonnier qui tourne, aimant reposé sur le bras ; voir la section v425). ⏳ **Frank** : abandonner sa copie modifiée de `bras-servo-aimant.projix` puis `node scripts/_exemples-meca.mjs bras-servo-aimant` (non fait par le lot : fichier modifié avant lui), puis revérifier A5.1.
-    11. ⬜ **A7.2 ❌** — robot STEP : programme faux, rien en 3D.
+    11. ✅ **A7.2 ❌ — robot STEP : programme faux, rien en 3D** : programme corrigé en v426 (balayage continu ; rien en 3D = voulu, un STEP n'a pas de liaison ; voir la section v426). ⏳ **À revérifier par Frank** (A7.2 réécrite : régler U3 à 20 mm pour voir « AIMANT »).
     12. ⬜ **❓ à répondre dans la recette** : A3.3 (Ctrl+Z), A3.4 (champs inconnus), A5.3 (encart du bas), A6.1 (zone grise), A7.1 (image `.webp` de l'attendu), saisie simple des symboles ✅❌❓.
     13. ⬜ **Défaut latent relevé en v423** : un composant de bibliothèque réenregistré depuis l'atelier (créateur de composants, `saveCustomPartsAsKompix` → `createKompixBufferFromPartData` dans `src/kompixLibrary.ts`) repart sans `model3d.json`, `shape.mjs` ni maillages : seuls manifeste, `schema.svg`, `behavior.mjs` et `help/` sont recopiés. Un paquet méca retouché perdrait donc son volume 3D. Recopier du paquet installé tout fichier que la webview ne régénère pas (comme `help/`), banc à l'appui.
 2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
@@ -96,6 +96,16 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.426 — Recette A7.2 : robot STEP, programme faux
+
+1. ✅ Cause : dans `robot-mini.step`, l'aimant A1 est à 17 mm du Hall U3 (boîtes : aimant x 57-63, Hall x 80-84,5), au-delà du seuil par défaut de 10 mm, et rien ne bouge en 3D (pièces `fichier` sans axe nommé, aucune liaison possible). Le capteur lisait donc toujours « rien » et l'ancien programme (`servo.write(aimant ? 0 : 180)`) n'écrivait 180° qu'une fois : « le servo tourne un coup ».
+2. ✅ `robot-step.ino` et son modèle dans `scripts/_exemple-step.mjs` : balayage continu 0 → 180 → 0 par pas de 10° toutes les 100 ms, angle et état du capteur au moniteur série, LED 13 = aimant vu. Le `.projix` (modifié par Frank avant le lot) n'est pas touché : il pointe déjà sur ce `.ino`, aucune régénération nécessaire.
+3. ✅ Bancs : `verify:vue3d` 104 (nouveau contrôle : écart aimant/capteur = 17 mm) ; `verify-exemples-meca` : `.ino` = modèle du générateur, balayage aller-retour présent ; sur une copie des `.projix` engagés : 37/39, les 2 échecs du bras sont ceux de v425 (`.projix` non régénéré). Compilation sautée : arduino-cli absent du poste.
+4. ✅ Recette A7.2 réécrite (régler la distance de déclenchement de U3 à 20 mm → « AIMANT ») et remise à ⬜ « corrigé v426, à revérifier » ; fiche [docs/fr/3D-view.md](docs/fr/3D-view.md) ; CHANGELOG.
+5. ℹ️ Pour un Hall qui commute de lui-même dans ce montage, il faudrait une liaison : impossible avec des pièces `fichier` (aucun axe nommé). Piste éventuelle pour Frank : un STEP où le servo est remplacé par le paquet `servo` de la bibliothèque.
 
 ---
 

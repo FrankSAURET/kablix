@@ -166,5 +166,16 @@ if (detectToolchain().arduinoCli) {
   console.log('C. ⚠ arduino-cli absent : compilation sautée');
 }
 
+// Programme du robot STEP (recette A7.2) : celui du générateur, et un
+// balayage continu — l'ancien n'écrivait l'angle qu'une fois, le capteur
+// voyant toujours la même chose dans un montage fixe.
+{
+  const gen = readFileSync(join(ROOT, 'scripts/_exemple-step.mjs'), 'utf8');
+  const modele = gen.slice(gen.indexOf('const code = `') + 14, gen.indexOf('`;', gen.indexOf('const code = `')));
+  const ino = readFileSync(join(DOSSIER, 'robot-step', 'robot-step.ino'), 'utf8');
+  check(ino === modele, 'robot-step.ino = programme de _exemple-step.mjs');
+  check(/servo\.write\(angle\)/.test(ino) && /angle \+= 10/.test(ino) && /angle -= 10/.test(ino), 'robot-step.ino : balayage continu du servo, aller et retour');
+}
+
 console.log(fails.length ? `\n❌ ${fails.length} échec(s), ${ok} réussite(s)` : `\n✅ ${ok}/${ok} démonstrateurs mécaniques`);
 process.exit(fails.length ? 1 : 0);

@@ -38,6 +38,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - L'aimant fixé sur un servo tourne de nouveau avec le palonnier pendant la simulation ; il restait immobile à sa place de départ.
 - L'aimant fixé sur un servo reste toujours dessiné au-dessus de lui, même si le servo a été posé après l'aimant.
+- Projet d'exemple du montage importé d'un STEP : le servo balaie sans fin au lieu de ne bouger qu'une fois, et le moniteur série affiche l'angle et l'état du capteur à effet Hall.
 - Les composants mécaniques de Kompix Editor copiés dans la bibliothèque (capteur à effet Hall, aimant, servo…) n'apparaissent plus en double dans la bibliothèque à côté des composants de Kablix du même nom.
 
 **Aide**

@@ -375,6 +375,9 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   const boiteDe = (id) => { const b = new Box3().setFromObject(scS.pieces.get(id)); return { min: b.min.toArray(), max: b.max.toArray() }; };
   const ecartHall = M.ecartBoites(boiteDe('hall-u3'), boiteDe('aimant-a1'));
   check(Number.isFinite(ecartHall) && ecartHall > 0, 'STEP : le capteur U3 mesure l\'aimant A1 dans la scène', ecartHall);
+  // 17 mm : la recette (A7.2) et le programme le disent — « rien » au seuil
+  // de 10 mm par défaut, « AIMANT » dès 20 mm (borne du réglage : 25 mm).
+  check(near(ecartHall, 17, 1e-3), 'STEP : écart aimant/capteur de 17 mm (entre le seuil par défaut et la borne du réglage)', ecartHall);
   scS.dispose();
   // Couleur de l'import (`extra.couleur`) : appliquée ; mal écrite : ignorée.
   const brutC = structuredClone(brutStep);

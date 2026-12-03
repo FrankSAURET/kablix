@@ -81,6 +81,6 @@ Trois projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `d
 
 - **bras-servo-aimant** : un servo fait tourner un aimant devant un capteur à effet Hall ; dans la vue 3D, l'aimant tourne avec le palonnier.
 - **robot-deux-roues** : deux moteurs, chacun commandé par un transistor PN2222A avec sa diode de roue libre ; dans la vue 3D, le robot roule tout droit puis tourne.
-- **robot-step** : un montage importé du fichier `robot-mini.step` fourni à côté (châssis, servo, aimant, capteur à effet Hall) ; ses pièces sont rangées dans le projet, il s'ouvre sans rien ajouter à la bibliothèque.
+- **robot-step** : un montage importé du fichier `robot-mini.step` fourni à côté (châssis, servo, aimant, capteur à effet Hall) ; ses pièces sont rangées dans le projet, il s'ouvre sans rien ajouter à la bibliothèque. Le servo balaie sur la feuille, le montage reste fixe en 3D. L'aimant est à 17 mm du capteur : « rien » avec la distance de déclenchement par défaut (10 mm), « AIMANT » en la portant à 20 mm.
 
 Les pièces des deux premiers sont les composants mécaniques de Kompix Editor (`servo`, `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`) : déposez-les dans la bibliothèque de composants (**Kablix : Ouvrir la bibliothèque de composants**) avant d'ouvrir la vue, sinon les pièces restent des boîtes rouges.
