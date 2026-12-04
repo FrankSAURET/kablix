@@ -122,6 +122,52 @@ async function run() {
 	const garde = brut2[0].attrs;
 	ok('pur : detachMounts ne vise que le porteur supprimé', JSON.stringify(detachMounts(brut2, 'Act1')) === '["A5"]' && brut2[1].attrs.mount === 'Act2' && garde.mount === 'Act1');
 
+	// 6. Renommage par le champ « Repère » de l inspecteur (recette A1.12) :
+	// fils et aimants suivent, refus d un doublon ou d un repère mal formé,
+	// Ctrl+Z / Ctrl+Y préviennent l extension (document système).
+	const renames = [];
+	editor.onPartRenamed = (from, to) => renames.push(from + '>' + to);
+	editor.addWire({ partId: 'Act1', pin: 'GND' }, { partId: servo2.id, pin: 'GND' });
+	editor.select({ kind: 'part', id: 'Act1' });
+	await wait(50);
+	const champ = () => document.querySelector('#inspector input.inspector__ref');
+	const saisir = async (v) => {
+		const c = champ();
+		c.value = v;
+		c.dispatchEvent(new Event('change', { bubbles: true }));
+		await wait(200);
+		return c;
+	};
+	ok('inspecteur : champ Repère présent, valeur Act1', champ()?.value === 'Act1', champ()?.value);
+	let c = await saisir(servo2.id);
+	ok('doublon refusé : Act1 garde son repère, champ remis et marqué', !!get('Act1') && c.value === 'Act1' && c.classList.contains('inspector__compact--bad'), c.value);
+	c = await saisir('1bras');
+	ok('repère mal formé refusé', !!get('Act1') && !get('1bras'));
+	ok('aucun renommage signalé pour les refus', renames.length === 0, renames.join(' '));
+	await saisir('  Bras ');
+	const fil = editor.diagram.wires.find((w) => w.b.partId === servo2.id);
+	ok('renommé : Act1 devient Bras (espaces retirés)', !get('Act1') && get('Bras')?.type === 'servo', editor.diagram.parts.map((p) => p.id));
+	ok('renommé : le fil suit', fil?.a.partId === 'Bras', JSON.stringify(fil?.a));
+	ok('renommé : A1 et la copie seule suivent', get('A1')?.attrs.mount === 'Bras' && get(aimant4.id)?.attrs.mount === 'Bras',
+		JSON.stringify([get('A1')?.attrs, get(aimant4.id)?.attrs]));
+	ok('renommé : l élément dessiné suit', editor.rendered.get('A1')?.el.mount === 'Bras', editor.rendered.get('A1')?.el.mount);
+	ok('renommé : dessin redessiné sous le nouveau repère', editor.rendered.has('Bras') && !editor.rendered.has('Act1')
+		&& editor.rendered.get('Bras').container.isConnected);
+	ok('renommé : reste sélectionné, champ à jour', editor.selection?.id === 'Bras' && champ()?.value === 'Bras', champ()?.value);
+	ok('renommé : aucun problème de montage', mountLinks(editor.diagram).problems.length === 0, JSON.stringify(mountLinks(editor.diagram).problems));
+	ok('renommé : extension prévenue', renames.join(' ') === 'Act1>Bras', renames.join(' '));
+	editor.undo();
+	await wait(300);
+	ok('Ctrl+Z : Act1 revenu, aimant refixé dessus', !!get('Act1') && get('A1')?.attrs.mount === 'Act1', editor.diagram.parts.map((p) => p.id));
+	ok('Ctrl+Z : extension prévenue du retour', renames.join(' ') === 'Act1>Bras Bras>Act1', renames.join(' '));
+	editor.redo();
+	await wait(300);
+	ok('Ctrl+Y : Bras de nouveau, extension prévenue', !!get('Bras') && renames.join(' ') === 'Act1>Bras Bras>Act1 Act1>Bras', renames.join(' '));
+	editor.undo();
+	editor.undo();
+	await wait(300);
+	ok('Ctrl+Z d une autre édition (fil) : aucun renommage signalé', renames.length === 4, renames.join(' '));
+
 	const out = document.createElement('pre');
 	out.id = 'measures';
 	out.textContent = JSON.stringify(checks);

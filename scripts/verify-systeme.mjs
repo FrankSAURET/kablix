@@ -149,6 +149,10 @@ const maillage = new Uint8Array([115, 111, 108, 105, 100, 32, 99]);
   check(S.renommerRepere(brut, 'Act1', 'Act7') === 1 && brut.pieces[1].ref === 'Act7', 'A : renommage suivi dans le brut');
   check(brut.pieces[3].futur === 'champ inconnu', 'A : renommage sans perte des champs inconnus');
   check(S.renommerRepere(brut, 'Zzz', 'Z1') === 0, 'A : renommage d’un repère inconnu → rien');
+  const parNom = { pieces: [{ id: 'p', nom: 'servo:Act1' }, { id: 'q', nom: 'servo:Act10' }, { id: 'r', nom: 'chassis' }] };
+  check(S.renommerRepere(parNom, 'Act1', 'Bras') === 1 && parNom.pieces[0].nom === 'servo:Bras'
+    && parNom.pieces[1].nom === 'servo:Act10' && parNom.pieces[2].nom === 'chassis',
+    'A : renommage suivi dans le nom de rôle (pièce sans ref), voisins intacts', JSON.stringify(parNom));
 }
 
 // ------------------------------------------------- D. rôles `rôle:repère` (lot D5)

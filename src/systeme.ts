@@ -393,17 +393,28 @@ export function reperesDuSchema(diagram: unknown): Set<string> | null {
 
 /**
  * Fait suivre un renommage de repère dans le document BRUT (celui qui sera
- * regravé) : chaque pièce `ref: ancien` passe à `nouveau`. Rend le nombre de
- * pièces touchées. Le brut est modifié sur place.
+ * regravé) : chaque pièce `ref: ancien` passe à `nouveau`, de même que le
+ * repère d'un nom de rôle `rôle:ancien` (pièce nommée sans `ref`). Rend le
+ * nombre de pièces touchées. Le brut est modifié sur place.
  */
 export function renommerRepere(brut: unknown, ancien: string, nouveau: string): number {
   if (!estObjet(brut) || !Array.isArray(brut.pieces) || ancien === nouveau) return 0;
   let n = 0;
   for (const p of brut.pieces) {
-    if (estObjet(p) && p.ref === ancien) {
+    if (!estObjet(p)) continue;
+    let touchee = false;
+    if (p.ref === ancien) {
       p.ref = nouveau;
-      n++;
+      touchee = true;
     }
+    if (typeof p.nom === 'string') {
+      const r = lireRole(p.nom);
+      if (estLu(r) && r.repere === ancien) {
+        p.nom = `${p.nom.slice(0, p.nom.indexOf(':'))}:${nouveau}`;
+        touchee = true;
+      }
+    }
+    if (touchee) n++;
   }
   return n;
 }

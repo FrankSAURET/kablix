@@ -6528,6 +6528,10 @@ editor.onStopEditSvg = () => {
 editor.onComponentHelp = (part: string) => {
   vscode.postMessage({ type: 'componentHelp', part });
 };
+// Repère changé (inspecteur, ou Ctrl+Z/Y) : le document système le suit.
+editor.onPartRenamed = (from: string, to: string) => {
+  vscode.postMessage({ type: 'partRenamed', from, to });
+};
 editor.onExportCustomPart = (part: CustomPartData) => {
   vscode.postMessage({ type: 'exportCustomPart', part });
 };

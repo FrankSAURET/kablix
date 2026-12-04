@@ -16,7 +16,7 @@
    2. ✅ **A2.1 ❌ — `hall-uno`** : traité en v389 (voir la section v389). Au banc, le fichier d'origine marche ; celui enregistré par Frank porte un aimant `A1` qui masque l'aimant de démonstration. Doublons de la palette corrigés. ⏳ **À revérifier par Frank** (A2.1 réécrite : supprimer `A1` d'abord) ; s'il voit encore un défaut : qu'il dise lequel.
    3. ✅ **A1.2 — placement libre de l'aimant** : fait en v390 (aimant au pixel, Alt = sans contrainte ; voir la section v390). ⏳ **À revérifier par Frank** (A1.2 réécrite).
    4. ✅ **A1.4 — ordre d'affichage** : corrigé en v391 (aimant à z=4 et en fin de DOM ; voir la section v391). ⏳ **À revérifier par Frank** (A1.4).
-   5. ✅ **A1.12 ❓ — renommer le servo** : l'éditeur ne renomme aucun composant ; étape réécrite en v392 (voir la section v392). ⏳ **Décision de Frank** : ajouter un champ « Repère » éditable dans l'inspecteur (l'aimant suivrait) — oui / non.
+   5. ✅ **A1.12 ❓ — renommer le servo** : Frank a répondu **oui** (recette, 02/12) ; champ « Repère » de l'inspecteur fait en v438 (voir la section v438). ⏳ **À vérifier par Frank** (A1.12 réécrite).
    6. ✅ **A1.6** — validé par Frank (case ✅ dans la recette) une fois A1.7 corrigé.
    7. ✅ **A4.1 ❌ — panneau 3D non flottant** : corrigé en v422 (déplaçable par le titre, redimensionnable par le coin ; voir la section v422). ⏳ **À revérifier par Frank** (A4.1, A4.3).
    8. ✅ **A4.5 ❌ — paquet de la roue retiré, pièce encore dans la vue 3D** : pas un défaut de Kablix, la roue avait été retirée du dossier source de Kompix Editor et non de la bibliothèque ; étape réécrite en v423 (voir la section v423). ⏳ **À refaire par Frank** (A4.5).
@@ -110,6 +110,18 @@
 4. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.438 — A1.12 : renommer un composant (champ « Repère » de l'inspecteur)
+
+1. ✅ **Décision de Frank** : « oui » dans la recette (02/12), resté sans suite jusqu'ici.
+2. ✅ **Éditeur** (`editor.mts`) : `renamePart(from, to)` — repère validé (lettre puis lettres, chiffres, `-`, `_`, 24 caractères), doublon refusé, refus en simulation ; fils, `mount` des aimants (`remapMounts`), états indexés par repère (`internalShown`, `pinoutShown`, `selectedParts`, `highlightedBoards`, `simPosed`), cadre de défaut ; composant redessiné (`renderPart` fige le repère dans ses fermetures), un seul instantané d'historique. Champ `appendRefControl` sous le sous-titre de l'inspecteur : Entrée / sortie = valider, Échap = annuler, refus = champ remis + clignotement rouge + raison en bulle.
+3. ✅ **Document système** : rappel `onPartRenamed` → message `partRenamed` (`sim.mts`) → `renommerRepere()` sur le brut (`panel.ts`), regravé au prochain enregistrement. `renommerRepere` suit aussi le repère d'un nom de rôle `rôle:repère` (pièce sans `ref`). Ctrl+Z / Ctrl+Y d'un renommage préviennent aussi l'extension (`renamesBetween` : appariement par rang, même type et même place).
+4. ✅ **Bancs** : `verify:montage-copie` 36/36 (16 contrôles ajoutés : champ, doublon, repère mal formé, fil, aimants, élément dessiné, sélection, rappel, Ctrl+Z/Y) ; contre-épreuve `git stash` de `editor.mts` → rouge. `verify:systeme` 57/57 (nom de rôle suivi). Voisins verts : `verify:aimant` 49, `verify:aimant-glisse` 34, `verify:selection` 207, `verify:diagram`, `verify:souris` 75, `verify:hygiene` 8 ; typecheck OK. `verify:i18n` : ES/ZH des 5 chaînes neuves manquants (normal) et « Magnet » d'avant.
+5. ✅ Doc FR : [USAGE.md](docs/fr/USAGE.md) (geste « Renommer »), [aimant.md](docs/fr/composants/aimant.md) ; CHANGELOG (Nouveauté, Éditeur) ; recette A1.12 réécrite, case ⬜.
+6. ⏳ Traductions ES/ZH des 5 chaînes, `docs/en/USAGE.md` : avant publication.
+7. ℹ️ La vue 3D ouverte ne se recharge pas d'elle-même après un renommage : la rouvrir (bouton 3D) montre le nouveau repère.
 
 ---
 

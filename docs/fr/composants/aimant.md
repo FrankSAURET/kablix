@@ -22,7 +22,7 @@ L'aimant se glisse **au pixel près**, et non sur la grille de 10 px des autres 
 
 Dans l'éditeur, l'aimant fixé **suit son servo** : déplacer, tourner (+ / −, boutons de l'inspecteur) ou retourner le servo emporte l'aimant, qui garde sa place et son angle sur le palonnier.
 
-Déplacer un aimant fixé **sur son servo** (hors palonnier) ne le détache pas. Lâché sur le palonnier d'un **autre** servo, il passe sur celui-ci ; lâché **ailleurs**, il se détache. Supprimer le servo détache aussi ses aimants (un Ctrl+Z ramène le servo et les refixe).
+Déplacer un aimant fixé **sur son servo** (hors palonnier) ne le détache pas. Lâché sur le palonnier d'un **autre** servo, il passe sur celui-ci ; lâché **ailleurs**, il se détache. Supprimer le servo détache aussi ses aimants (un Ctrl+Z ramène le servo et les refixe). Renommer le servo (champ **Repère** de l'inspecteur) met à jour `Fixé sur` de ses aimants.
 
 À l'arrêt de la simulation, l'aimant reprend sa place d'origine : le schéma n'est jamais modifié.
 

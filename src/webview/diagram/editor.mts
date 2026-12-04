@@ -477,6 +477,9 @@ export class Editor {
   onOpenExternal: ((url: string) => void) | null = null;
   /** Appelé pour ouvrir l'aide locale d'un composant (fiche docs/<lang>/composants/<type>.md). */
   onComponentHelp: ((type: string) => void) | null = null;
+  /** Appelé quand un composant change de repère (inspecteur, ou Ctrl+Z/Y qui le défait) :
+   *  l'extension fait suivre le document système (`renommerRepere`). */
+  onPartRenamed: ((from: string, to: string) => void) | null = null;
   /** Appelé pour retoucher un dessin du créateur dans l'éditeur SVG du système. */
   onEditSvg: ((which: 'ext' | 'int', svg: string) => void) | null = null;
   /** Appelé à la fermeture du créateur : plus de dessin à surveiller. */
@@ -967,12 +970,15 @@ export class Editor {
   private restoreHistory(): void {
     const state = this.history[this.historyIndex];
     if (!state) return;
+    const before = this.diagram.parts.map((p) => ({ ...p }));
     this.restoring = true;
     try {
       this.loadDiagram(JSON.parse(state) as { parts?: Part[]; wires?: Wire[]; texts?: TextNote[] });
     } finally {
       this.restoring = false;
     }
+    // Renommage défait ou refait : le document système doit suivre lui aussi.
+    for (const [from, to] of Editor.renamesBetween(before, this.diagram.parts)) this.onPartRenamed?.(from, to);
   }
 
   // --- Zoom / déplacement de la vue -------------------------------------------
@@ -2303,6 +2309,82 @@ export class Editor {
   /** Repère libre du prochain composant de ce type (R1, R2, BP1…). */
   private freeRef(type: string): string {
     return nextPartId(type, this.diagram.parts.map((p) => p.id));
+  }
+
+  /**
+   * Change le repère d'un composant (recette A1.12, réponse de Frank : oui).
+   * Rend `null` si c'est fait (ou rien à faire), sinon la raison du refus.
+   *
+   * Tout ce qui nomme la pièce suit dans le MÊME instantané d'historique : les
+   * fils (`partId`), les aimants fixés dessus (`mount`), les états d'affichage
+   * indexés par repère. Le composant est redessiné (`renderPart` fige le
+   * repère dans plusieurs fermetures). Le document système suit côté extension
+   * (`onPartRenamed`).
+   */
+  renamePart(from: string, raw: string): string | null {
+    const to = raw.trim();
+    if (to === from) return null;
+    if (this.locked) return t('Stop the simulation to rename a part.');
+    // Lettre d'abord, puis lettres, chiffres, - ou _ : le repère sert de clé
+    // `repère/broche` dans la netlist et de `rôle:repère` dans le document système.
+    if (!/^[A-Za-z][A-Za-z0-9_-]{0,23}$/.test(to)) {
+      return t('A reference starts with a letter, then letters, digits, - or _ (24 characters at most).');
+    }
+    if (this.diagram.parts.some((p) => p.id === to)) return t('Reference {0} is already used.', to);
+    const r = this.rendered.get(from);
+    if (!r) return null;
+
+    r.container.remove();
+    this.rendered.delete(from);
+    this.faultLayer.querySelector(`.part__fault[data-part="${CSS.escape(from)}"]`)?.remove();
+    this.faultLayer.querySelectorAll(`.pin-arrow[data-part="${CSS.escape(from)}"]`).forEach((a) => a.remove());
+    this.faultPinAnchor.delete(from);
+    r.part.id = to;
+    for (const w of this.diagram.wires) {
+      if (w.a.partId === from) w.a = { ...w.a, partId: to };
+      if (w.b.partId === from) w.b = { ...w.b, partId: to };
+    }
+    remapMounts(this.diagram.parts, new Map([[from, to]]));
+    for (const p of this.diagram.parts) {
+      if ((p.attrs?.mount ?? '').trim() !== to) continue;
+      (this.rendered.get(p.id)?.el as unknown as HTMLElement | undefined)?.setAttribute('mount', to);
+    }
+    for (const set of [this.internalShown, this.pinoutShown, this.selectedParts, this.highlightedBoards, this.simPosed]) {
+      if (set.delete(from)) set.add(to);
+    }
+    this.renderPart(r.part);
+    if (this.selection?.kind === 'part' && this.selection.id === from) {
+      this.selection = { kind: 'part', id: to };
+    }
+    if (this.selectedParts.has(to)) {
+      const again = this.rendered.get(to);
+      again?.container.classList.add('part--selected');
+      void (again?.el as { updateComplete?: Promise<unknown> })?.updateComplete
+        ?.then(() => this.fitSelectionBox(to));
+    }
+    this.redrawWires();
+    this.notify();
+    this.onPartRenamed?.(from, to);
+    return null;
+  }
+
+  /**
+   * Après un Ctrl+Z / Ctrl+Y : repères changés d'un état à l'autre. Un
+   * renommage ne touche ni l'ordre, ni le type, ni la place des pièces : on
+   * apparie donc par rang, et seule une pièce identique en tout sauf le repère
+   * compte comme renommée (une pose ou une suppression décale les rangs et
+   * n'est jamais prise pour un renommage).
+   */
+  private static renamesBetween(before: readonly Part[], after: readonly Part[]): Array<[string, string]> {
+    if (before.length !== after.length) return [];
+    const out: Array<[string, string]> = [];
+    for (let i = 0; i < before.length; i++) {
+      const a = before[i];
+      const b = after[i];
+      if (a.type !== b.type) return [];
+      if (a.id !== b.id && a.x === b.x && a.y === b.y) out.push([a.id, b.id]);
+    }
+    return out;
   }
 
   /**
@@ -7522,6 +7604,7 @@ export class Editor {
     // il doit se retrouver d'un coup d'œil depuis les propriétés.
     subtitle.textContent = `${partId} - ${t(def.label)}`;
     this.inspector.appendChild(subtitle);
+    this.appendRefControl(partId);
 
     // Bouton d'aide locale sur le composant (fiche hors-ligne, docs/<lang>/composants).
     // Un composant intégré a toujours la sienne ; un composant de bibliothèque
@@ -7581,6 +7664,51 @@ export class Editor {
     if (def.interactive) lines.push(t('Right-click to move it.'));
     if (def.kind === 'pushbutton') lines.push(t('In simulation: Ctrl+click keeps it pressed.'));
     this.appendHelp(lines);
+  }
+
+  /**
+   * Champ « Repère » (recette A1.12) : renomme le composant à la validation
+   * (Entrée ou sortie du champ). Refus : le champ revient à l'ancien repère et
+   * clignote en rouge, la raison en bulle (même geste que le canal d'un servo).
+   */
+  private appendRefControl(partId: string): void {
+    const label = document.createElement('label');
+    label.className = 'inspector__label';
+    label.textContent = t('Reference');
+    this.inspector.appendChild(label);
+    const input = document.createElement('input');
+    input.className = 'inspector__control inspector__ref';
+    input.type = 'text';
+    input.value = partId;
+    input.spellcheck = false;
+    input.disabled = this.locked;
+    const aide = t('Name of the part in the wiring, the messages and the 3D assembly.');
+    input.title = aide;
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') input.blur();
+      else if (e.key === 'Escape') {
+        input.value = partId;
+        input.blur();
+      }
+      e.stopPropagation(); // Suppr, +, − : pas de raccourci de l'éditeur pendant la saisie
+    });
+    input.addEventListener('change', () => {
+      const why = this.renamePart(partId, input.value);
+      if (why === null) {
+        if (input.value.trim() !== partId) this.renderInspector();
+        return;
+      }
+      input.value = partId;
+      input.classList.remove('inspector__compact--bad');
+      void input.offsetWidth; // relance l'animation même sur deux refus de suite
+      input.classList.add('inspector__compact--bad');
+      input.title = why;
+      setTimeout(() => {
+        input.classList.remove('inspector__compact--bad');
+        input.title = aide;
+      }, 2500);
+    });
+    this.inspector.appendChild(input);
   }
 
   // --- Sélecteur de transistor -------------------------------------------------

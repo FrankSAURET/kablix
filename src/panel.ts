@@ -36,7 +36,7 @@ import {
   type ProjixDebugVars,
   type ProjixAnalyseur,
 } from './projix';
-import { controlerSysteme, lireSysteme, repereEffectif, reperesDuSchema, typesDuSchema, type ProblemeSysteme } from './systeme';
+import { controlerSysteme, lireSysteme, renommerRepere, repereEffectif, reperesDuSchema, typesDuSchema, type ProblemeSysteme } from './systeme';
 import { volumesDuSysteme } from './systemeVolumes';
 import {
   resolveMicropythonFirmware,
@@ -2219,6 +2219,9 @@ ${err instanceof Error ? err.message : String(err)}`
     capture?: unknown;
     /** Succès : état à conserver (badges, protocoles vus, lancements du jour). */
     etat?: unknown;
+    /** Repère changé dans l'inspecteur : ancien et nouveau. */
+    from?: unknown;
+    to?: unknown;
   }): void {
     // Toute interaction de la webview marque cette session comme « active » :
     // les commandes globales (Enregistrer, Wokwi…) la ciblent.
@@ -2383,6 +2386,14 @@ ${err instanceof Error ? err.message : String(err)}`
         // Bouton « Vue 3D » (piste 11, lot D6c) : la webview fournit son schéma
         // du moment, pour contrôler le montage contre les repères posés.
         void this.envoyerVue3D(msg.diagram);
+        break;
+      case 'partRenamed':
+        // Repère changé dans l'inspecteur (recette A1.12) : les pièces du
+        // document système qui le portaient suivent ; il sera regravé tel quel
+        // au prochain enregistrement du projet.
+        if (this.systemeDuProjet && typeof msg.from === 'string' && typeof msg.to === 'string') {
+          renommerRepere(this.systemeDuProjet.brut, msg.from, msg.to);
+        }
         break;
       case 'saveProject':
         // La webview fournit le schéma sérialisé : on construit le .projix.

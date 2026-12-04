@@ -26,6 +26,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - La vue 3D montre un montage importé d'un assemblage STEP (SolidWorks, FreeCAD) par Kompix Editor : chaque pièce à sa place, dans sa couleur d'origine.
 - Fiche d'aide de la vue 3D, et trois projets d'exemple dans le dépôt : un bras servo + aimant, un robot à deux roues et un montage importé d'un STEP.
 
+**Éditeur**
+
+- Un composant se renomme : champ **Repère** en tête de l'inspecteur (`R1` → `Bras`…). Les fils, les aimants fixés dessus et le montage 3D suivent ; un repère déjà pris ou mal formé est refusé ; Ctrl+Z défait le renommage.
+
 ### Modification
 
 **Éditeur**
