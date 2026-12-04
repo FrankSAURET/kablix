@@ -2299,6 +2299,13 @@ ${err instanceof Error ? err.message : String(err)}`
     /** Succès : état à conserver (badges, protocoles vus, lancements du jour). */
     etat?: unknown;
   }): void {
+    // Contrôle de liaison de la page (toutes les 5 s) : réponse immédiate, et
+    // AVANT `lastActive` — ce n'est pas une interaction, sinon un atelier en
+    // arrière-plan volerait la cible des commandes globales.
+    if (msg?.type === 'liaison') {
+      this.post({ type: 'liaisonOk' });
+      return;
+    }
     // Toute interaction de la webview marque cette session comme « active » :
     // les commandes globales (Enregistrer, Wokwi…) la ciblent.
     SimulatorPanel.lastActive = this;

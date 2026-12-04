@@ -1055,6 +1055,16 @@ textarea {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   white-space: nowrap;
 }
+/* Liaison perdue avec l'hôte : même allure, sous le bandeau de simulation. */
+.host-banner {
+  top: 76px;
+  z-index: 9;
+  /* Texte long : il passe à la ligne plutôt que de sortir d'un atelier étroit. */
+  white-space: normal;
+  width: max-content;
+  max-width: 90%;
+  text-align: center;
+}
 .sim-banner--blink {
   animation: sim-banner-blink 0.9s steps(1, end) 1;
 }

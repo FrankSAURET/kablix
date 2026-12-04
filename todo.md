@@ -16,6 +16,18 @@
 
 ---
 
+# v2026.12.0.336 — contrôle de liaison page ↔ hôte
+
+1. ℹ️ Suite de 2fc7af18 : la v335 répare côté hôte ; ici, la page elle-même détecte qu'elle est orpheline.
+2. ✅ [liaison.mts](src/webview/liaison.mts) (module pur) : la page envoie `liaison` toutes les 5 s, l'hôte répond `liaisonOk` ; 15 s sans réponse → bandeau `#host-banner` « ⚠ Kablix ne répond plus à cet atelier : rechargez la fenêtre (Ctrl+Maj+P, puis « Recharger la fenêtre ») ». Réponse tardive → bandeau effacé. Tour en retard (veille, page masquée étranglée) → compteur remis à zéro, pas de fausse alerte.
+3. ✅ [panel.ts](src/panel.ts) : réponse `liaisonOk` AVANT `lastActive = this` (un atelier en arrière-plan ne vole pas la cible des commandes).
+4. ✅ Banc `verify:liaison` 21/21 : horloge factice + branchements + **vraie page en Chrome headless** (hôte muet → bandeau à 18 s ; hôte vivant → rien). Contre-épreuve : échec sur l'ancien code.
+5. ✅ Texte FR (`i18n.mts`). ⏳ ES/ZH avant publication.
+6. ℹ️ Seules les pages chargées par ce build (ou plus récent) sont protégées.
+7. ⏳ Conseiller `extensions.autoUpdate: false` sur les postes du lycée (cause première : VS Code redémarre l'hôte malgré son veto).
+
+---
+
 # v2026.12.0.335 — atelier orphelin après mise à jour automatique (rapport 2fc7af18)
 
 1. ℹ️ **Rapport 2fc7af18** (03/12, même poste que 05a0531b, build 333, croquis sur U:) : « Compilation lancée reste bloqué dessus. On peut retoucher le câblage mais pas arrêter la simulation ».

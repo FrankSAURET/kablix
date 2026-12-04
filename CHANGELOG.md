@@ -11,6 +11,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 **Atelier**
 
 - Après une mise à jour automatique d'extension, un atelier resté à l'écran mais plus relié à Kablix (▶ bloqué sur « Compilation… », ■ sans effet) est maintenant signalé, avec un bouton pour recharger la fenêtre.
+- L'atelier vérifie sans cesse qu'il est toujours relié à Kablix : après 15 s sans réponse, un bandeau « Kablix ne répond plus à cet atelier » invite à recharger la fenêtre.
 
 ## 2026.12.0 (2 décembre 2026)
 

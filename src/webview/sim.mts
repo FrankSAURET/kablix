@@ -69,6 +69,7 @@ import './composants/araignee-element.mjs';
 import './composants/custom-part.mjs';
 
 import { initLocale, locale, t } from './i18n.mjs';
+import { surveillerLiaison, type Liaison } from './liaison.mjs';
 import { lint, piegesExecution, type LintLang } from './linter.mjs';
 import { SUCCES, SuiviSucces, etatValide, etatVierge, type DefSucces, type InfoLancement, type Instantane, type ProtocoleSucces } from './succes.mjs';
 import { Plotter } from './plotter.mjs';
@@ -6640,6 +6641,9 @@ window.addEventListener('message', (event: MessageEvent) => {
     case 'status':
       setStatus(String(msg.text));
       break;
+    case 'liaisonOk':
+      liaison?.recu();
+      break;
     case 'compileAck':
       // L'hôte a reçu le ▶ : il est vivant, la garde tombe.
       clearTimeout(gardeHote);
@@ -7032,3 +7036,18 @@ function ensureFamilyForPayload(payloadBoard: 'uno' | 'pico'): void {
 updateSerialTitle(); // titre initial (Moniteur série / Console selon la carte)
 setStatus(t('Ready'));
 vscode.postMessage({ type: 'ready' });
+
+// Contrôle de liaison (rapport 2fc7af18) : après un redémarrage de l'hôte
+// d'extensions sous l'atelier, la page reste modifiable mais ne parle plus à
+// personne. Bandeau dès que l'hôte se tait, effacé s'il répond de nouveau.
+const hostBanner = document.getElementById('host-banner') as HTMLDivElement | null;
+const liaison: Liaison | undefined = surveillerLiaison({
+  envoyer: (id) => vscode.postMessage({ type: 'liaison', id }),
+  signaler: (perdue) => {
+    if (!hostBanner) return;
+    hostBanner.textContent = t(
+      '⚠ Kablix is no longer responding to this workshop: reload the window (Ctrl+Shift+P, then “Reload Window”).'
+    );
+    hostBanner.hidden = !perdue;
+  },
+});

@@ -249,6 +249,9 @@ export function buildWebviewHtml(webview: vscode.Webview, extensionUri: vscode.U
              deux barres d'outils. Visible pendant la simulation ; clignote sur
              tentative d'édition interdite. -->
         <div id="sim-banner" class="sim-banner" hidden></div>
+        <!-- Liaison perdue avec l'hôte d'extensions (redémarré sous l'atelier) :
+             bandeau sous celui de la simulation, effacé si l'hôte répond. -->
+        <div id="host-banner" class="sim-banner host-banner" hidden role="alert"></div>
         <!-- Succès : annonce d'un badge obtenu, et panneau qui les liste. -->
         <div id="succes-toast" class="succes-toast" hidden role="status" aria-live="polite"></div>
         <div id="succes-panel" class="succes-panel" hidden></div>

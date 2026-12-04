@@ -15,6 +15,8 @@ const FR: Record<string, string> = {
   'Compilation stopped': 'Compilation arrêtée',
   'Kablix is not responding: reload the window (Ctrl+Shift+P, then “Reload Window”).':
     'Kablix ne répond pas : rechargez la fenêtre (Ctrl+Maj+P, puis « Recharger la fenêtre »).',
+  '⚠ Kablix is no longer responding to this workshop: reload the window (Ctrl+Shift+P, then “Reload Window”).':
+    '⚠ Kablix ne répond plus à cet atelier : rechargez la fenêtre (Ctrl+Maj+P, puis « Recharger la fenêtre »).',
   'Starting MicroPython… (a few seconds)': 'Démarrage MicroPython… (quelques secondes)',
   'Starting REPL…': 'Démarrage du REPL…',
   'Restarting in debug mode…': 'Redémarrage en mode débogage…',
