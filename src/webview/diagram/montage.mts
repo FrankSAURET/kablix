@@ -109,6 +109,33 @@ export function detachMounts(parts: Part[], carrierId: string): string[] {
   return ids;
 }
 
+/**
+ * Pièces FIXÉES (attribut `mount`) sur l'un des porteurs donnés, de proche en
+ * proche : dans l'éditeur, elles suivent leur porteur quand on le déplace, le
+ * tourne ou le retourne (Frank, 04/12 : « un élément méca connecté à un
+ * composant élec le suit lors des déplacements »). Ordre en largeur : un
+ * porteur passe toujours avant ce qu'il porte. Les porteurs eux-mêmes sont
+ * exclus du résultat.
+ */
+export function mountFollowers(parts: readonly Part[], carrierIds: Iterable<string>): string[] {
+  const seen = new Set<string>(carrierIds);
+  const out: string[] = [];
+  let frontier = new Set<string>(seen);
+  while (frontier.size > 0) {
+    const next = new Set<string>();
+    for (const part of parts) {
+      if (seen.has(part.id)) continue;
+      const target = (part.attrs?.mount ?? '').trim();
+      if (!target || !frontier.has(target)) continue;
+      seen.add(part.id);
+      next.add(part.id);
+      out.push(part.id);
+    }
+    frontier = next;
+  }
+  return out;
+}
+
 /** Ce type de composant sait-il porter un aimant ? */
 export function isCarrierType(type: string): boolean {
   return CARRIER_KINDS.has(kindOf(type));

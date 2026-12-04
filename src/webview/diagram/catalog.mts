@@ -1626,8 +1626,11 @@ export function partCategory(def: PartDef): string {
       return 'Instruments'; // « Appareils de mesure » : alim de laboratoire, multimètre…
     case 'spi-sd':
     case 'i2c-pwm':
-    case 'magnet':
       return 'Misc'; // « Divers » : modules divers (carte SD, pilote PWM…)
+    // Pièces ni électriques ni électroniques (aimant, et les suivantes) :
+    // catégorie dédiée (Frank, 04/12).
+    case 'magnet':
+      return 'Mechanical';
     case 'pushbutton':
     case 'potentiometer':
     case 'slide-switch':
@@ -1680,6 +1683,7 @@ export const CATEGORY_ORDER: readonly string[] = [
   'Sensors',
   'Actuators',
   'Systems', // « Systèmes » : ensembles assemblés (patte, araignée)
+  'Mechanical', // « Mécanique » : pièces non électriques (aimant…)
   'Batteries', // « Piles / Batteries » : powerbank + piles de bibliothèque
   'Instruments',
   'Misc',

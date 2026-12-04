@@ -130,6 +130,7 @@ const FR: Record<string, string> = {
   'Sensors': 'Capteurs',
   'Actuators': 'Actionneurs',
   'Systems': 'Systèmes',
+  'Mechanical': 'Mécanique',
   'Instruments': 'Appareils de mesure',
   'Misc': 'Divers',
   'Discretes': 'Discrets',

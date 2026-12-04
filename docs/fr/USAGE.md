@@ -578,7 +578,7 @@ Bouton **Disquette SVG** : le schéma complet (composants avec leurs rotations, 
 
 Bouton **« + Créer un composant »** en bas de la palette : une fenêtre plein écran s'ouvre, avec le formulaire à gauche et **deux aperçus** à droite (vue externe et vue interne). Les boutons **zoom** en haut (−, %, +, ⛶ *ajuster*) mettent les deux aperçus à l'échelle.
 
-**1. Nom et catégorie.** Le nom est le libellé affiché dans la palette. La catégorie choisit la section de palette où ranger le composant (Cartes, Discrets, Afficheurs & LED, Commandes, Capteurs, Actionneurs, Système, Instruments, Divers, Circuits intégrés) ; laissée vide, il va dans **Composants personnalisés**.
+**1. Nom et catégorie.** Le nom est le libellé affiché dans la palette. La catégorie choisit la section de palette où ranger le composant (Cartes, Discrets, Afficheurs & LED, Commandes, Capteurs, Actionneurs, Système, Mécanique, Instruments, Divers, Circuits intégrés) ; laissée vide, il va dans **Composants personnalisés**.
 
 **2. Modèle de simulation.** Définit le comportement électrique :
 
@@ -692,7 +692,7 @@ Prompt pour générer un composant (copier et complèter la première ligne) :
 | `pins`                    | tableau | **Obligatoire.** Points de connexion : `name` (unique), `x`, `y` en pixels **relatifs au coin haut-gauche du dessin**.                                                                               |
 | `pinRoles`                | objet   | Correspondance *rôle du modèle* → *nom de broche* (voir tableau des modèles). Si absent, les broches doivent porter directement le nom du rôle.                                                      |
 | `attrs`                   | objet   | Attributs initiaux. Pour `digital-source` : `{ "state": "0" }` ; pour `analog-source` : `{ "value": "50" }`.                                                                                         |
-| `category`                | chaîne  | Section de palette (`Boards`, `Discretes`, `Displays & LEDs`, `Controls`, `Sensors`, `Actuators`, `Systems`, `Instruments`, `Misc`, `Integrated circuits`). Absente = « Composants personnalisés ». L'ancien nom `Passive` reste accepté.    |
+| `category`                | chaîne  | Section de palette (`Boards`, `Discretes`, `Displays & LEDs`, `Controls`, `Sensors`, `Actuators`, `Systems`, `Mechanical`, `Instruments`, `Misc`, `Integrated circuits`). Absente = « Composants personnalisés ». L'ancien nom `Passive` reste accepté.    |
 | `params`                  | tableau | Paramètres de définition : `name` (identifiant), `label`, `value` (nombre). Champs de l'inspecteur, réutilisables dans `control.expr`.                                                               |
 | `control`                 | objet   | Contrôle de simulation : `{ "type": "slider", "label", "unit", "min", "max", "step", "expr" }` (tension en volts, `expr` en fonction de `x` et des `params`) **ou** `{ "type": "switch", "label" }`. |
 | `innerSvg`                | chaîne  | Vue interne facultative (schéma affiché à l'ouverture du composant).                                                                                                                                 |

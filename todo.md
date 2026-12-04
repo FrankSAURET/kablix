@@ -1,14 +1,18 @@
 # À faire
+
+1. Dans la vue 3 D "rouler dans le sens horaire" doit devenir "tourner dans le sens horaire" et pareil dans l'autre sens.
+2. Orthographique devient "Vue  orthogonale" et perspective 'Vue en perspective"
+
 0. ✅ **PRIORITÉ 1 (ordre de Frank, 02/12) : cube de navigation façon FreeCAD, deux lots, AVANT la recette et avant toute suite de D9.** Détail : l'item « Orientation rapide de la vue 3D » du point 2. ⏳ **Recette F5 par Frank** (Kompix Editor ET Kablix) et trois choix faits sans lui, côté Kompix Editor (points 339-340 de son todo) : pas de 90° des flèches courbes, rotation à la souris autour du nouveau haut après un roulis.
     1. ✅ **Kompix Editor** : lot `v2026.10.0.59` livré et relu en v421 (voir la section v421).
     2. ✅ **Kablix** : fait en v421 — recopie de `navcube.ts` en `src/webview/mecanique/navcube.mts` (banc de dérive comme `cinematique.mts`), branchée dans la vue 3D (`src/webview/vue3d.mts` — et non `mecanique/vue3d.mts`), banc `verify:vue3d` + `verify:souris` à vraie souris (contre-épreuve `git stash`), CHANGELOG, fiche [docs/fr/3D-view.md](docs/fr/3D-view.md).
 1. ⬜ **Recette mécatronique — PRIORITÉ 2, juste après le point 0** (ordre de Frank, 02/12). Nouvelles remarques de Frank du 02/12 dans [Recette mécatronique.md](Recette%20mécatronique.md), parties A3 à A7 (❌ A4.1 panneau non flottant, A4.5 paquet retiré mais pièce encore là, A4.6 vue restée ouverte au changement de projet, A5.1 aimant qui ne suit pas le palonnier en 3D, A7.2 robot STEP : programme faux, rien en 3D ; ❓ A3.3 Ctrl+Z inactif, A3.4 « champs inconnus », A5.3 « encart du bas », A6.1 zone grise, A7.1 image `.webp` de l'attendu demandée ; question en tête de recette : saisie simple des symboles ✅❌❓). À traiter défaut par défaut après les points ci-dessous. **Défauts relevés par Frank le 29/11 : À TRAITER avant toute suite de D9** (cases remplies dans [Recette mécatronique.md](Recette%20mécatronique.md), parties 0, A1 et début de A2 ; le reste n'est pas encore déroulé). Un lot par défaut, banc à vraie souris pour les gestes (`verify:souris`, contre-épreuve `git stash`). Après correction : remettre la case de la recette à ⬜ avec « corrigé vN, à revérifier » (ne jamais cocher ✅ à la place de Frank).
-    1. ✅ **A1.7 — l'aimant ne suit pas le palonnier** : corrigé en v388 (voir la section v388). ⏳ **À revérifier par Frank** (A1.7, puis A1.6 et A2.3/A2.4).
+    1. ✅ **A1.7 — l'aimant ne suit pas le palonnier** : corrigé en v388 (voir la section v388), **validé par Frank le 04/12**. ⏳ A2.3/A2.4 à revérifier par Frank.
     2. ✅ **A2.1 ❌ — `hall-uno`** : traité en v389 (voir la section v389). Au banc, le fichier d'origine marche ; celui enregistré par Frank porte un aimant `A1` qui masque l'aimant de démonstration. Doublons de la palette corrigés. ⏳ **À revérifier par Frank** (A2.1 réécrite : supprimer `A1` d'abord) ; s'il voit encore un défaut : qu'il dise lequel.
     3. ✅ **A1.2 — placement libre de l'aimant** : fait en v390 (aimant au pixel, Alt = sans contrainte ; voir la section v390). ⏳ **À revérifier par Frank** (A1.2 réécrite).
     4. ✅ **A1.4 — ordre d'affichage** : corrigé en v391 (aimant à z=4 et en fin de DOM ; voir la section v391). ⏳ **À revérifier par Frank** (A1.4).
     5. ✅ **A1.12 ❓ — renommer le servo** : l'éditeur ne renomme aucun composant ; étape réécrite en v392 (voir la section v392). ⏳ **Décision de Frank** : ajouter un champ « Repère » éditable dans l'inspecteur (l'aimant suivrait) — oui / non.
-    6. ⬜ **A1.6 ⬜?** — invérifiable tant que A1.7 est en défaut : rien à faire, à revérifier par Frank après 1.1.
+    6. ✅ **A1.6** — validé par Frank (case ✅ dans la recette) une fois A1.7 corrigé.
     7. ✅ **A4.1 ❌ — panneau 3D non flottant** : corrigé en v422 (déplaçable par le titre, redimensionnable par le coin ; voir la section v422). ⏳ **À revérifier par Frank** (A4.1, A4.3).
     8. ✅ **A4.5 ❌ — paquet de la roue retiré, pièce encore dans la vue 3D** : pas un défaut de Kablix, la roue avait été retirée du dossier source de Kompix Editor et non de la bibliothèque ; étape réécrite en v423 (voir la section v423). ⏳ **À refaire par Frank** (A4.5).
     9. ✅ **A4.6 ❌ — vue 3D restée ouverte au changement de projet** : pas un défaut, chaque projet s'ouvre dans son propre onglet avec sa vue ; étape réécrite en v424 (voir la section v424). ⏳ **À refaire par Frank** (A4.6) ; si l'onglet du NOUVEAU projet montre la vue ouverte sans clic, c'est un vrai défaut.
@@ -17,6 +21,7 @@
     12. ✅ **❓ répondus dans la recette** en v427 (voir la section v427) : A3.3, A3.4, A5.3, A6.1, A7.1, saisie des symboles. ⏳ **Frank** : relire les réponses, refaire A3.4 et juger A7.1.
     13. ✅ (corrigé en v428, voir la section v428) **Défaut latent relevé en v423** : un composant de bibliothèque réenregistré depuis l'atelier (créateur de composants, `saveCustomPartsAsKompix` → `createKompixBufferFromPartData` dans `src/kompixLibrary.ts`) repart sans `model3d.json`, `shape.mjs` ni maillages : seuls manifeste, `schema.svg`, `behavior.mjs` et `help/` sont recopiés. Un paquet méca retouché perdrait donc son volume 3D. Recopier du paquet installé tout fichier que la webview ne régénère pas (comme `help/`), banc à l'appui.
     14. ✅ **Image `.webp` de l'attendu (demande de Frank, A7.1)** : fait en v429 — outil `scripts/_capture-vue3d.mjs`, images A4.1, A5.1 (servo à 90°), A7.1 dans `docs/img/recette/`, liées dans la colonne Attendu de la recette (voir la section v429). ⏳ **Frank** : juger A7.1 avec l'image.
+    15. ✅ **Pièce méca qui suit son porteur hors simulation + catégorie Mécanique** (demande de Frank, 04/12) : fait en v436 (voir la section v436). ⏳ **À vérifier par Frank** : A1.13 et A1.14 de la recette.
 2. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
     - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
     - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -100,6 +105,17 @@
 3. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.436 — Pièce méca qui suit son porteur, catégorie Mécanique
+
+1. ✅ **Constat de Frank (A1.7, validée)** : hors simulation, tourner le servo laissait l'aimant sur place. Le lien `mount` n'était lu que par `MontageSim` ; le glisser n'entraînait que la grappe d'enfichage, rotation et miroir que la sélection.
+2. ✅ **`mountFollowers()`** (`montage.mts`) : pièces fixées sur un lot de porteurs, de proche en proche, porteur avant porté. Glisser (`startDrag`, `selectedPartOrigins`) : les suiveurs rejoignent le lot sans changer la nature du geste (`isGroup` calculé avant, l'enfichage et la fixation d'aimant restent ceux d'un composant seul).
+3. ✅ **Rotation et miroir** (`rotateSelection`, `flipSelection`) : `snapMounts()` relève le centre de chaque suiveur dans le repère écran du porteur (`hornRestMatrix`, à défaut le `<svg>` du dessin), `followMounts()` le replace après le geste ; rotation de la pièce = rotation du repère (signe inversé sous miroir impair), miroir sur le même axe. Un aimant sélectionné avec son servo le suit au lieu de tourner pour son compte.
+4. ✅ **Catégorie `Mechanical`** (« Mécanique », entre Systèmes et Piles / Batteries) : `partCategory` y range le `kind` `magnet`. FR dans `i18n.mts`, `docs/fr/USAGE.md`, fiche `aimant.md`. ⏳ ES/ZH de « Mechanical » avant publication.
+5. ✅ **Bancs** : nouveau `verify:aimant-suit` (vraie souris CDP, port 9451) 31/31 — glisser, + ×2, ⇆, ↺ sur servo retourné, ⇅, aimant libre immobile. Contre-épreuve `git stash` : 15 échecs. `verify:aimant` 49 (suiveurs + catégorie), `aimant-glisse` 34, `aimant-tests` 20, `montage-copie` 20, `servo` 18, `pca`, `gbf`, `ic`, `araignee` 114, `lib-palette` 47, `hygiene` 8 ; typecheck OK. `verify:i18n` : 6 échecs déjà présents avant le lot (ES/ZH en attente).
+6. ✅ Recette : A1.1 « catégorie Mécanique », A1.13 (suivi hors simulation) et A1.14 (catégorie) ajoutées en ⬜.
 
 ---
 

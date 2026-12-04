@@ -23,7 +23,7 @@ import '../../src/webview/composants/aimant-element.mjs';
 import '../../src/webview/composants/hall-element.mjs';
 import { CATALOG, partCategory } from '../../src/webview/diagram/catalog.mjs';
 import { refFamily } from '../../src/webview/diagram/refnames.mjs';
-import { mountLinks, aimantGap, hallSeesAimant, angleDelta } from '../../src/webview/diagram/montage.mjs';
+import { mountLinks, aimantGap, hallSeesAimant, angleDelta, mountFollowers } from '../../src/webview/diagram/montage.mjs';
 import { MontageSim } from '../../src/webview/montage-sim.mjs';
 const checks = [];
 const ok = (name, cond, detail = '') => checks.push({ name, ok: !!cond, detail: String(detail) });
@@ -172,7 +172,7 @@ async function run() {
 	const def = CATALOG.find((p) => p.type === 'aimant');
 	ok('catalogue : aimant présent, sans broche', def?.pinless === true && def?.tag === 'kablix-aimant');
 	ok('catalogue : propriété « Fixé sur »', def?.props?.some((p) => p.attr === 'mount' && p.kind === 'text'));
-	ok('catalogue : rangé dans « Divers »', partCategory(def) === 'Misc', partCategory(def));
+	ok('catalogue : rangé dans « Mécanique »', partCategory(def) === 'Mechanical', partCategory(def));
 	ok('repère : famille aimant (A1 / MAG1)', refFamily('aimant') === 'magnet', refFamily('aimant'));
 
 	// --- 2. Liens de montage (logique pure) ------------------------------------
@@ -191,6 +191,12 @@ async function run() {
 	ok('montage : une résistance ne porte rien (espaces ignorés)', problems.some((p) => p.partId === 'A3' && p.reason === 'not-carrier'));
 	ok('montage : aimant libre ni lié ni signalé', !links.some((l) => l.partId === 'A4') && !problems.some((p) => p.partId === 'A4'));
 	ok('montage : fixé sur lui-même refusé', problems.some((p) => p.partId === 'A5'));
+	// Suiveurs dans l'éditeur : ce qui bouge avec un porteur (repères à espaces compris).
+	ok('suiveurs : S1 entraîne A1', JSON.stringify(mountFollowers(d.parts, ['S1'])) === '["A1"]', JSON.stringify(mountFollowers(d.parts, ['S1'])));
+	ok('suiveurs : R1 entraîne A3 (repère à espaces)', JSON.stringify(mountFollowers(d.parts, ['R1'])) === '["A3"]');
+	ok('suiveurs : fixé sur lui-même, rien', mountFollowers(d.parts, ['A5']).length === 0);
+	const chaine = [{ id: 'S1' }, { id: 'B', attrs: { mount: 'A' } }, { id: 'A', attrs: { mount: 'S1' } }];
+	ok('suiveurs : de proche en proche, porteur avant porté', JSON.stringify(mountFollowers(chaine, ['S1'])) === '["A","B"]', JSON.stringify(mountFollowers(chaine, ['S1'])));
 
 	// --- 3. Champ binaire ------------------------------------------------------
 	ok('champ : collé (centres à 10 mm) → écart 0', aimantGap({ x: 0, y: 0 }, { x: 10, y: 0 }) === 0);

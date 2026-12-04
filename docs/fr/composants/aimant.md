@@ -4,7 +4,7 @@
 
 > **Béta** — composant en cours de mise au point : dessin provisoire, comportement susceptible d'évoluer.
 
-Petit **aimant permanent** en barreau (20 × 10 mm, pôle **N** rouge, pôle **S** bleu). Il n'a aucune broche : il ne se câble pas, il se **pose** sur la feuille ou se **fixe** sur une pièce qui bouge. Les **capteurs à effet Hall** de la feuille le détectent quand il passe devant eux.
+Petit **aimant permanent** en barreau (20 × 10 mm, pôle **N** rouge, pôle **S** bleu). Il n'a aucune broche : il ne se câble pas, il se **pose** sur la feuille ou se **fixe** sur une pièce qui bouge. Les **capteurs à effet Hall** de la feuille le détectent quand il passe devant eux. Il se trouve dans la catégorie **Mécanique** de la bibliothèque.
 
 ## Propriétés
 
@@ -19,6 +19,8 @@ Petit **aimant permanent** en barreau (20 × 10 mm, pôle **N** rouge, pôle **S
 3. Lancer la simulation : l'aimant **tourne avec le palonnier**, autour de son axe, en suivant l'angle commandé par le programme. Rotation, miroir et zoom du servo sont pris en compte. Un petit anneau au-dessus de l'aimant rappelle qu'il est fixé.
 
 L'aimant se glisse **au pixel près**, et non sur la grille de 10 px des autres composants : on le cale où l'on veut sur le palonnier. **Alt** enfoncé pendant le glisser supprime toute contrainte (vaut pour tous les composants).
+
+Dans l'éditeur, l'aimant fixé **suit son servo** : déplacer, tourner (+ / −, boutons de l'inspecteur) ou retourner le servo emporte l'aimant, qui garde sa place et son angle sur le palonnier.
 
 Déplacer un aimant fixé **sur son servo** (hors palonnier) ne le détache pas. Lâché sur le palonnier d'un **autre** servo, il passe sur celui-ci ; lâché **ailleurs**, il se détache. Supprimer le servo détache aussi ses aimants (un Ctrl+Z ramène le servo et les refixe).
 

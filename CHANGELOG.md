@@ -10,7 +10,8 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 **Capteurs et mécanique**
 
-- Nouveau composant **Aimant** (Béta) : fixé sur un servo, il tourne avec le palonnier pendant la simulation. Il se fixe en le glissant sur le palonnier (cercle vert sur la cible) et se détache en le reposant ailleurs. Copié avec son servo, il reste fixé sur la copie ; le servo supprimé, il se détache.
+- Nouveau composant **Aimant** (Béta) : fixé sur un servo, il tourne avec le palonnier pendant la simulation. Il se fixe en le glissant sur le palonnier (cercle vert sur la cible) et se détache en le reposant ailleurs. Copié avec son servo, il reste fixé sur la copie ; le servo supprimé, il se détache. Dans l'éditeur, il suit son servo quand on le déplace, le tourne ou le retourne.
+- Nouvelle catégorie **Mécanique** dans la bibliothèque, pour les pièces ni électriques ni électroniques (l'aimant pour commencer).
 - Le capteur à effet Hall détecte les aimants posés ou fixés sur la feuille ; un cercle vert signale l'aimant à portée.
 
 **Projets**

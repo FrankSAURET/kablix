@@ -64,9 +64,21 @@ import { DEFAULT_WIRE_COLORS, DUPONT_COLORS, dupontHex, roundedWirePath, snapPoi
 import { startAutoPan, type AutoPan } from './autopan.mjs';
 import { installerListeCrantee } from './liste-crantee.mjs';
 import { PartCreator } from './creator.mjs';
-import { AIMANT_TYPE, MOUNTABLE_STEP, detachMounts, hornUnder, isCarrierType, isMountableType, mountAfterDrop, remapMounts, type MountZone, type WorldRect } from './montage.mjs';
+import { AIMANT_TYPE, MOUNTABLE_STEP, angleDelta, detachMounts, hornUnder, isCarrierType, isMountableType, matrixAngle, mountAfterDrop, mountFollowers, remapMounts, type MountZone, type WorldRect } from './montage.mjs';
 import '../composants/custom-part.mjs';
 import { t } from '../i18n.mjs';
+
+/** Pièce fixée relevée avant une rotation ou un miroir de son porteur. */
+interface MountSnap {
+  id: string;
+  carrierId: string;
+  /** Son centre dans le repère écran du porteur. */
+  local: DOMPoint;
+  /** Son centre dans le monde, avant le geste. */
+  world0: XY;
+  /** Angle du repère du porteur avant le geste. */
+  angle0: number;
+}
 
 interface WokwiPin {
   name: string;
@@ -3297,9 +3309,96 @@ export class Editor {
     return this.selection?.kind === 'part' ? [this.selection.id] : [];
   }
 
+  /**
+   * Repère ÉCRAN d'un porteur : le palonnier au repos pour un servo, à défaut
+   * le `<svg>` de son dessin. Rotation, miroir, zoom et défilement compris.
+   */
+  private carrierFrame(id: string): DOMMatrix | null {
+    const el = this.rendered.get(id)?.el as unknown as
+      { hornRestMatrix?(): DOMMatrix | null; shadowRoot?: ShadowRoot | null } | undefined;
+    if (!el) return null;
+    const rest = el.hornRestMatrix?.();
+    if (rest) return rest;
+    const svg = el.shadowRoot?.querySelector('svg') as SVGSVGElement | null | undefined;
+    return svg?.getScreenCTM() ?? null;
+  }
+
+  /** Centre ÉCRAN du dessin d'un composant (l'aimant le donne lui-même). */
+  private partCenterClient(id: string): XY | null {
+    const r = this.rendered.get(id);
+    if (!r) return null;
+    const own = (r.el as unknown as { centerClient?(): XY | null }).centerClient?.();
+    if (own) return own;
+    const b = (r.container.querySelector('.part__body') as HTMLElement | null)?.getBoundingClientRect();
+    return b && b.width > 0 ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null;
+  }
+
+  /**
+   * Avant une rotation, un miroir ou un déplacement de `ids` : retire de la
+   * liste les pièces fixées (attribut `mount`) sur l'un d'eux et relève leur
+   * centre dans le repère de leur porteur. `followMounts` les replace ensuite :
+   * une pièce méca fixée sur un composant le suit (Frank, 04/12).
+   */
+  private snapMounts(ids: string[]): { ids: string[]; snaps: MountSnap[] } {
+    const followers = mountFollowers(this.diagram.parts, ids.filter((id) => {
+      // Une pièce fixée sélectionnée AVEC son porteur le suit, elle ne tourne
+      // pas pour son compte : on cherche les porteurs parmi les autres.
+      const mount = (this.rendered.get(id)?.part.attrs?.mount ?? '').trim();
+      return !mount || !ids.includes(mount);
+    }));
+    const fset = new Set(followers);
+    const snaps: MountSnap[] = [];
+    for (const id of followers) {
+      const r = this.rendered.get(id);
+      const carrierId = (r?.part.attrs?.mount ?? '').trim();
+      const m = this.carrierFrame(carrierId);
+      const c = this.partCenterClient(id);
+      if (!r || !m || !c) continue;
+      snaps.push({
+        id,
+        carrierId,
+        local: new DOMPoint(c.x, c.y).matrixTransform(m.inverse()),
+        world0: this.clientToWorld(c.x, c.y),
+        angle0: matrixAngle(m),
+      });
+    }
+    return { ids: ids.filter((id) => !fset.has(id)), snaps };
+  }
+
+  /**
+   * Replace les pièces relevées par `snapMounts` sur leur porteur transformé :
+   * même point du porteur, même angle relatif. `flip` = miroir sur cet axe
+   * (la pièce se retourne aussi), sinon rotation.
+   */
+  private followMounts(snaps: readonly MountSnap[], flip?: 'h' | 'v'): void {
+    for (const s of snaps) {
+      const r = this.rendered.get(s.id);
+      const m = this.carrierFrame(s.carrierId);
+      if (!r || !m) continue;
+      const p = s.local.matrixTransform(m);
+      const w = this.clientToWorld(p.x, p.y);
+      r.part.x += w.x - s.world0.x;
+      r.part.y += w.y - s.world0.y;
+      if (flip === 'h') r.part.flipH = !r.part.flipH;
+      else if (flip === 'v') r.part.flipV = !r.part.flipV;
+      else {
+        // Le dessin est `scale(miroir) rotate(angle)` : sous un miroir impair,
+        // une rotation du monde de +d s'écrit -d dans l'angle de la pièce.
+        const d = angleDelta(s.angle0, matrixAngle(m));
+        const odd = !!r.part.flipH !== !!r.part.flipV;
+        const deg = (((r.part.rotation ?? 0) + (odd ? -d : d)) % 360 + 360) % 360;
+        r.part.rotation = Math.round(deg * 1000) / 1000;
+      }
+      const body = r.container.querySelector('.part__body') as HTMLDivElement | null;
+      if (body) this.applyRotation(r.part, body);
+      r.container.style.left = `${r.part.x}px`;
+      r.container.style.top = `${r.part.y}px`;
+    }
+  }
+
   /** Retourne le(s) composant(s) sélectionné(s) sur l'axe horizontal ('h') ou vertical ('v'). */
   flipSelection(axis: 'h' | 'v'): void {
-    const ids = this.transformTargets();
+    const { ids, snaps } = this.snapMounts(this.transformTargets());
     if (ids.length === 0) return;
     // PIVOT = LA BROCHE, comme pour la rotation (demande de Frank, 18/09 :
     // « la rotation se fait bien avec pour centre la patte de connexion mais
@@ -3340,6 +3439,7 @@ export class Editor {
     // pivot ci-dessus partait d'une pastille DÉJÀ sur la grille : ce recollage
     // ne rattrape plus qu'un résidu d'arrondi.
     for (const id of ids) this.snapPartToGrid(id, true);
+    this.followMounts(snaps, axis); // l'aimant fixé suit son servo retourné
     this.redrawWires(); // le miroir déplace les broches à l'écran
     this.renderInspector(); // met à jour l'état actif des boutons
     this.notify();
@@ -3409,7 +3509,7 @@ export class Editor {
 
   /** Tourne le(s) composant(s) sélectionné(s) de ±45° (touches + / -). */
   rotateSelection(deltaDeg: number): void {
-    const ids = this.transformTargets();
+    const { ids, snaps } = this.snapMounts(this.transformTargets());
     // Étiquettes de texte : elles tournent aussi (autour de leur centre).
     const textes = this.selectedTexts.size > 0 ? [...this.selectedTexts] : this.selection?.kind === 'text' ? [this.selection.id] : [];
     if (textes.length > 0) {
@@ -3460,6 +3560,7 @@ export class Editor {
     // partait d'une pastille DÉJÀ sur la grille : ce recollage ne rattrape plus
     // qu'un résidu d'arrondi, il ne déplace pas le composant d'un carreau.
     for (const id of ids) this.snapPartToGrid(id, true);
+    this.followMounts(snaps); // l'aimant fixé tourne avec son servo
     // Les pastilles tournent avec le corps : leurs positions à l'écran changent.
     this.redrawWires();
     this.notify();
@@ -3516,11 +3617,16 @@ export class Editor {
     const roots = inMulti ? [...this.selectedParts] : [part.id];
     const groupIds = new Set<string>();
     for (const rid of roots) for (const g of this.connectedGroup(rid)) groupIds.add(g);
+    // Lot « électrique » (enfichage) : c'est lui qui décide si le geste est
+    // celui d'un composant seul (enfichage sur platine, fixation d'aimant…).
+    const isGroup = groupIds.size > 1;
+    // Les pièces méca fixées sur le lot (aimant sur un palonnier) suivent le
+    // geste sans en changer la nature (Frank, 04/12).
+    for (const f of mountFollowers(this.diagram.parts, groupIds)) groupIds.add(f);
     const members = [...groupIds]
       .map((id) => this.rendered.get(id))
       .filter((rr): rr is Rendered => rr !== undefined)
       .map((rr) => ({ rr, ox: rr.part.x, oy: rr.part.y }));
-    const isGroup = members.length > 1;
 
     // Fils entièrement internes au lot déplacé (les deux extrémités sont des
     // composants du groupe) : leurs coudes sont en coordonnées monde absolues et
@@ -8783,6 +8889,7 @@ export class Editor {
   private selectedPartOrigins(): Array<{ rr: Rendered; ox: number; oy: number }> {
     const ids = new Set<string>();
     for (const id of this.selectedParts) for (const g of this.connectedGroup(id)) ids.add(g);
+    for (const f of mountFollowers(this.diagram.parts, ids)) ids.add(f); // pièces méca fixées
     const out: Array<{ rr: Rendered; ox: number; oy: number }> = [];
     for (const id of ids) {
       const rr = this.rendered.get(id);
