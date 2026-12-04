@@ -22,7 +22,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NOM = 'robot-step';
-const DOSSIER = join(ROOT, 'docs/exemples/mecanique', NOM);
+// EXEMPLES_MECA : autre dossier de sortie (banc sur une copie), comme _exemples-meca.mjs.
+const DOSSIER = join(process.env.EXEMPLES_MECA || join(ROOT, 'docs/exemples/mecanique'), NOM);
 const app = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 
 const editeur = [process.env.KOMPIX_EDITOR, join(ROOT, '../Kablix/kompix_editor')]
@@ -45,6 +46,14 @@ if (problems.length) {
   console.error('Conversion avec problèmes :', JSON.stringify(problems));
   process.exit(1);
 }
+// Le STEP de FreeCAD ne porte aucune couleur : tout sortait gris, pièces
+// indiscernables (recette A8.1). Couleurs posées après l'import, comme le ferait
+// l'utilisateur (`extra.couleur`, lue par la vue 3D) ; la conversion reste celle
+// de Kompix Editor.
+const COULEURS = {
+  chassis: '#d08c3c', 'servo-s1': '#2f5fa8', 'aimant-a1': '#c0392b', 'hall-u3': '#2b2b2b', entretoise: '#c9a227',
+};
+for (const p of doc.pieces) if (COULEURS[p.id]) p.extra = { ...p.extra, couleur: COULEURS[p.id] };
 
 const fil = (id, a, pa, b, pb, color) => ({ id, a: { partId: a, pin: pa }, b: { partId: b, pin: pb }, color });
 const diagram = {

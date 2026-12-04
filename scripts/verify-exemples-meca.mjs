@@ -248,5 +248,13 @@ if (detectToolchain().arduinoCli) {
   check(/servo\.write\(angle\)/.test(ino) && /angle \+= 10/.test(ino) && /angle -= 10/.test(ino), 'robot-step.ino : balayage continu du servo, aller et retour');
 }
 
+// Couleurs du robot STEP (recette A8.1) : le STEP n'en porte aucune, tout
+// sortait gris ; chaque pièce reçoit la sienne, toutes différentes.
+if (projets['robot-step']) {
+  const couleurs = projets['robot-step'].systeme.pieces.map((p) => p.couleur);
+  check(couleurs.every((c) => /^#[0-9a-f]{6}$/i.test(c ?? '')), 'robot-step : une couleur par pièce', couleurs.join());
+  check(new Set(couleurs).size === couleurs.length, 'robot-step : couleurs toutes différentes', couleurs.join());
+}
+
 console.log(fails.length ? `\n❌ ${fails.length} échec(s), ${ok} réussite(s)` : `\n✅ ${ok}/${ok} démonstrateurs mécaniques`);
 process.exit(fails.length ? 1 : 0);

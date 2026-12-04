@@ -38,7 +38,8 @@ const EX = 'docs/exemples/mecanique';
 const RECETTE = [
   { genere: 'robot-deux-roues', sortie: 'docs/img/recette/A4.1.webp' },
   { genere: 'bras-servo-aimant', sortie: 'docs/img/recette/A5.1.webp', servos: { Act1: 90 } },
-  { git: `${EX}/robot-step/robot-step.projix`, sortie: 'docs/img/recette/A7.1.webp' },
+  // Robot STEP : refait par son propre générateur (couleurs posées après l'import).
+  { genere: 'robot-step', script: '_exemple-step.mjs', sortie: 'docs/img/recette/A7.1.webp' },
 ];
 
 // ------------------------------------------------ arguments
@@ -107,7 +108,7 @@ function octetsDe(travail) {
   if (travail.projet) return readFileSync(resolve(ROOT, travail.projet));
   if (travail.git) return execFileSync('git', ['show', `HEAD:${travail.git}`], { cwd: ROOT, maxBuffer: 1 << 28 });
   const dossier = join(CACHE, 'exemples');
-  execFileSync(process.execPath, [join(ROOT, 'scripts/_exemples-meca.mjs'), travail.genere], { cwd: ROOT, env: { ...process.env, EXEMPLES_MECA: dossier }, stdio: 'ignore' });
+  execFileSync(process.execPath, [join(ROOT, 'scripts', travail.script ?? '_exemples-meca.mjs'), travail.genere], { cwd: ROOT, env: { ...process.env, EXEMPLES_MECA: dossier }, stdio: 'ignore' });
   return readFileSync(join(dossier, travail.genere, `${travail.genere}.projix`));
 }
 
