@@ -27,7 +27,7 @@
    14. ✅ **Image `.webp` de l'attendu (demande de Frank, A7.1)** : fait en v429 — outil `scripts/_capture-vue3d.mjs`, images A4.1, A5.1 (servo à 90°), A7.1 dans `docs/img/recette/`, liées dans la colonne Attendu de la recette (voir la section v429). ⏳ **Frank** : juger A7.1 avec l'image.
    15. ✅ **Pièce méca qui suit son porteur hors simulation + catégorie Mécanique** (demande de Frank, 04/12) : fait en v436 (voir la section v436). ⏳ **À vérifier par Frank** : A1.13 et A1.14 de la recette.
    16. ✅ **A5.1 (recette du 04/12) — rotation 3D trop instantanée** : corrigé en v439, le palonnier 3D suit la vitesse du servo de la feuille (voir la section v439). ⏳ **À revérifier par Frank** ; la case A5.1 de la recette n'a pas été retouchée (fichier modifié par Frank, non enregistré au moment du lot) : la remettre à ⬜ « corrigé v439 » au prochain lot qui touche la recette.
-   17. ⬜ **A5.1, suite** : position du servo différente entre la feuille et la 3D ; capteur à effet Hall absent de la 3D (le montage de l'exemple n'a pas de pièce `hall:`). L'exemple `bras-servo-aimant.projix` est modifié chez Frank (non enregistré) : à régénérer par `scripts/_exemples-meca.mjs` une fois sa copie abandonnée.
+   17. ⬜ **A5.1, suite** : position du servo différente entre la feuille et la 3D ; capteur à effet Hall absent de la 3D (le montage de l'exemple n'a pas de pièce `hall:`). L'exemple `bras-servo-aimant.projix` est modifié chez Frank (non enregistré) : à régénérer par `scripts/_exemples-meca.mjs` une fois sa copie abandonnée. Examiné en v443 (voir la section v443) : repos et sens du palonnier diffèrent ; ⏳ **consigne Kompix Editor déposée** (`nuit/a-lancer/kompix_editor.md` : axe `inverse`, palonnier vers +Y), puis lot Kablix de recopie (point 5 de v443).
    18. ✅ **A5.3 et A7.2 — aucun encart** pendant la simulation (Frank, 04/12) : corrigé en v440, l'encart reste affiché en simulation (« aucun défaut » quand tout va bien ; voir la section v440). ⏳ **À revérifier par Frank** ; cases A5.3/A7.2 de la recette non retouchées (fichier modifié par Frank) : les remettre à ⬜ « corrigé v440 » au prochain lot qui touche la recette.
    19. ⬜ **A7.3 et A8.1 — robot STEP** : Hall toujours détecté vue 3D ouverte (montage fixe à 17 mm : à 20 mm de seuil c'est l'attendu, à expliquer dans la recette) ; « truc gris, rien ne bouge » (STEP sans liaison) : répondre, ou ajouter une liaison au démonstrateur pour qu'il bouge.
    20. ✅ **A8.2** : démonstrateur HC-SR04 3D fait en v442, `docs/exemples/mecanique/radar-ultrason/` (voir la section v442). ⏳ **À essayer par Frank** ; case A8.2 de la recette à réécrire au prochain lot qui la touche.
@@ -115,6 +115,17 @@
 5. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.443 — A5.1 suite : servo de la 3D ≠ servo de la feuille (examen, consigne Kompix Editor)
+
+1. ✅ **Constat mesuré** (captures `_capture-vue3d.mjs` du démonstrateur refait dans le scratchpad, servo à 0/90/180°) : la feuille montre le palonnier au repos vers le haut (+Y) et tourne en sens horaire vu de dessus (`rotate(angle)` SVG : 90° → +X, 180° → −Y) ; la 3D le montre au repos vers −X (bras du paquet `servo` de x = −18 à +3,5) et tourne en sens trigonométrique (axe `horn` selon +Z, main droite : 90° → −Y, 180° → +X). Corps et place de l'axe concordent. Les deux vues ne montrent jamais la même position.
+2. ✅ **Cause côté paquet et format** : `AxisDir` (`'x' | 'y' | 'z'`) ne permet pas d'inverser un axe, et la pilote donne l'angle tel quel au pivot (bornes 0-180 des liaisons). Corriger dans Kablix seul aurait forcé des bornes −180-0 ou une copie du solveur divergente : la correction va dans kompix-core puis se recopie (même voie que D6b′).
+3. ✅ **Consigne déposée** pour le lanceur : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` — champ facultatif `inverse: true` sur `Axis` (solveur, contraintes, regravure, tests), paquet `servo` avec `horn` inversé et palonnier dessiné au repos vers +Y.
+4. ✅ **Hall absent de la 3D** : le paquet `hall.kompix` existe déjà dans `components/meca/` de Kompix Editor ; c'est le montage d'exemple qui n'a pas de pièce `hall:`. À ajouter au lot de recopie (placé en face de la position 90°, donc après le changement de sens).
+5. ⬜ **Lot Kablix suivant (recopie)**, après le lot Kompix Editor : `cinematique.mts`, `socle.mts`, `modele3d.mts` (champ `inverse`), palonnier de `vue3d.mts` (sens), démonstrateurs `bras-servo-aimant` (aimant à (0, 13, 30,7), pièce `hall:Capt1` en face de +X) et `radar-ultrason` (obstacles replacés pour le nouveau sens), bancs `verify:cinematique`/`verify:vue3d`/`verify:exemples-meca`, spec ligne `servo`, fiche 3D, images de la recette (`--recette`), CHANGELOG. `bras-servo-aimant.projix` modifié chez Frank : changer le générateur, ne régénérer qu'après abandon de sa copie.
+6. ℹ️ Lot sans code Kablix : ni CHANGELOG ni `.vsix`.
 
 ---
 
