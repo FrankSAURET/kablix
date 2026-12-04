@@ -30,7 +30,7 @@
    17. ⬜ **A5.1, suite** : position du servo différente entre la feuille et la 3D ; capteur à effet Hall absent de la 3D (le montage de l'exemple n'a pas de pièce `hall:`). L'exemple `bras-servo-aimant.projix` est modifié chez Frank (non enregistré) : à régénérer par `scripts/_exemples-meca.mjs` une fois sa copie abandonnée.
    18. ✅ **A5.3 et A7.2 — aucun encart** pendant la simulation (Frank, 04/12) : corrigé en v440, l'encart reste affiché en simulation (« aucun défaut » quand tout va bien ; voir la section v440). ⏳ **À revérifier par Frank** ; cases A5.3/A7.2 de la recette non retouchées (fichier modifié par Frank) : les remettre à ⬜ « corrigé v440 » au prochain lot qui touche la recette.
    19. ⬜ **A7.3 et A8.1 — robot STEP** : Hall toujours détecté vue 3D ouverte (montage fixe à 17 mm : à 20 mm de seuil c'est l'attendu, à expliquer dans la recette) ; « truc gris, rien ne bouge » (STEP sans liaison) : répondre, ou ajouter une liaison au démonstrateur pour qu'il bouge.
-   20. ⬜ **A8.2** : préparer un démonstrateur HC-SR04 3D (Frank : « à faire donc »).
+   20. ✅ **A8.2** : démonstrateur HC-SR04 3D fait en v442, `docs/exemples/mecanique/radar-ultrason/` (voir la section v442). ⏳ **À essayer par Frank** ; case A8.2 de la recette à réécrire au prochain lot qui la touche.
    21. ✅ **A4.5** : retirer `roue.kompix` marche, mais le RENOMMER ne la fait pas disparaître de la vue 3D (Frank, 04/12) : examiné en v441, pas un défaut — un paquet est reconnu par le type de son manifeste, pas par le nom du fichier (voir la section v441). ⏳ **Frank** : la case A4.5 de la recette n'a pas été retouchée (fichier modifié chez lui) ; y écrire la réponse au prochain lot qui touche la recette.
 4. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
    - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
@@ -115,6 +115,17 @@
 5. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.442 — A8.2 : démonstrateur radar à ultrason en 3D
+
+1. ✅ **Choix du lot** (nuit du 04/12) : A5.1 suite (point 3.17) et A7.3/A8.1 (point 3.19) touchent des fichiers modifiés chez Frank (`bras-servo-aimant.projix`, `robot-step.projix`, recette) ; A8.2 est faisable sans eux.
+2. ✅ **Démonstrateur `docs/exemples/mecanique/radar-ultrason/`** (`.projix` + `.ino`), fabriqué par `node scripts/_exemples-meca.mjs radar-ultrason` : servo `Act1` (broche 9), HC-SR04 `Capt1` (TRIG 2, ECHO 3) posé debout sur le palonnier (`ultrason:Capt1`, rot Y = 90°, pivot sur l'axe `horn`), boîte et mur en STL dans `system/`, colorés par `extra.couleur`. Le programme balaie 0-180° par pas de 15° et affiche angle + distance.
+3. ✅ **Attendu** : 10,6 cm à 0° (boîte), 23,6 cm à 90° (mur), rien à 180° (400 cm, borne haute).
+4. ✅ **Banc** `verify:exemples-meca` : radar lu et contrôlé, commande `Palonnier<Act1`, rayon `faisceau` du paquet `hcsr04` mis dans le monde par la pose résolue et lancé contre les boîtes des STL (mêmes trois distances) — 54/54 sur une copie régénérée. Sur les fichiers du dépôt, 3 échecs « programme à côté du projet » : les `.projix` de bras, robot deux roues et robot STEP modifiés chez Frank (chemin du programme réécrit), pas le lot.
+5. ✅ Fiche FR [3D-view.md](docs/fr/3D-view.md) (quatre projets) et CHANGELOG.
+6. ⏳ **Frank** : essai F5 (paquet `hcsr04` de Kompix Editor dans la bibliothèque, ouvrir `radar-ultrason.projix`, vue 3D, simulation : le curseur « distance » de `Capt1` doit bouger seul) ; compilation de `radar-ultrason.ino` non rejouée (arduino-cli absent du poste). Case A8.2 de la recette à réécrire au prochain lot qui la touche (fichier modifié chez lui). `docs/en/3D-view.md` : avant publication.
 
 ---
 

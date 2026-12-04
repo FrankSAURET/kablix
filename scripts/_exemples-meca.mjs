@@ -7,7 +7,9 @@
 //     l'aimant qui tourne avec le palonnier ;
 //   • robot-deux-roues : deux moteurs commandés chacun par un PN2222A avec
 //     diode de roue libre, en 3D le robot de `docs/bibliotheque.md` de
-//     Kompix Editor (châssis, deux motoréducteurs, deux roues, sol).
+//     Kompix Editor (châssis, deux motoréducteurs, deux roues, sol) ;
+//   • radar-ultrason : un servo fait pivoter un HC-SR04 devant une boîte et
+//     un mur (recette A8.2) ; le curseur « distance » suit le rayon 3D.
 //
 // Les pièces 3D sont les paquets mécaniques de Kompix Editor (`servo`,
 // `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`) : ils doivent être dans la
@@ -223,6 +225,96 @@ void loop() {
   roule(255, 255, 2000);  // tout droit
   roule(255, 0, 1000);    // virage : seule la roue gauche tourne
   roule(0, 0, 1000);      // arrêt
+}
+`,
+});
+
+// ------------------------------------------------ radar à ultrason (recette A8.2)
+// Un servo fait pivoter un HC-SR04 posé debout sur son palonnier ; deux
+// obstacles fixes (une boîte, un mur) et un côté dégagé. Le rayon du capteur
+// (axe `faisceau` du paquet `hcsr04`) part à 54 mm du sol, horizontal ; à 0°
+// il vise +X, puis tourne dans le sens trigonométrique avec le servo :
+//   • 0° : boîte de X = 120 mm  → 10,6 cm ;
+//   • 90° : mur de Y = 250 mm   → 23,6 cm (mur de X = −150 à +150) ;
+//   • 180° : rien               → 400 cm (borne haute du composant).
+// Capteur couché d'un quart de tour (rot Y = 90°) : sa carte de 45 mm passe
+// à la verticale, de Z = −22,5 à +22,5 autour de la pose, d'où Z = 53,2 pour
+// qu'elle repose sur le palonnier (dessus à 30,7).
+const RADAR_Z = 30.7 + 22.5;
+await ecrire('radar-ultrason', {
+  diagram: {
+    parts: [
+      { id: 'U1', type: 'uno', x: 40, y: 60 },
+      { id: 'Act1', type: 'servo', x: 620, y: 80, attrs: { horn: 'single', pulsemin: '500', pulsemax: '2500' } },
+      { id: 'Capt1', type: 'hcsr04', x: 600, y: 260, attrs: { distancemin: '2', distancemax: '400' } },
+    ],
+    wires: [
+      fil('w1', 'Act1', 'V+', 'U1', '5V', 'red'),
+      fil('w2', 'Act1', 'GND', 'U1', 'GND.1', 'black'),
+      fil('w3', 'Act1', 'PWM', 'U1', '9', 'orange'),
+      fil('w4', 'Capt1', 'VCC', 'U1', '5V', 'red'),
+      fil('w5', 'Capt1', 'TRIG', 'U1', '2', 'yellow'),
+      fil('w6', 'Capt1', 'ECHO', 'U1', '3', 'green'),
+      fil('w7', 'Capt1', 'GND', 'U1', 'GND.1', 'black'),
+    ],
+    customParts: [],
+  },
+  system: {
+    format: 'kablix-system',
+    version: 1,
+    pieces: [
+      { id: 'servo', nom: 'servo:Act1', source: { kind: 'kompix', type: 'servo' }, pose: pose(0, 0, 0) },
+      { id: 'capteur', nom: 'ultrason:Capt1', source: { kind: 'kompix', type: 'hcsr04' }, pose: { pos: { x: 0, y: 0, z: RADAR_Z }, rot: { x: 0, y: 90, z: 0 } } },
+      { id: 'boite', nom: 'boite', source: { kind: 'fichier', path: 'boite.stl' }, pose: pose(0, 0, 0), extra: { couleur: '#d08c3c' } },
+      { id: 'mur', nom: 'mur', source: { kind: 'fichier', path: 'mur.stl' }, pose: pose(0, 0, 0), extra: { couleur: '#9aa3ad' } },
+    ],
+    liaisons: [
+      // Axe côté capteur omis : seul l'axe du porteur (`horn`) compte pour le pivot.
+      { id: 'Palonnier', type: 'pivot', a: { piece: 'capteur' }, b: { piece: 'servo', axe: 'horn' }, params: { min: 0, max: 180 } },
+    ],
+  },
+  systemFiles: [
+    { path: 'boite.stl', data: new TextEncoder().encode(pave('boite', [120, -20, 0], [160, 20, 80])) },
+    { path: 'mur.stl', data: new TextEncoder().encode(pave('mur', [-150, 250, 0], [150, 260, 120])) },
+  ],
+  code: `// Démonstrateur de la vue 3D : radar à ultrason.
+// Ouvrir la vue 3D (bouton « 3D ») puis lancer la simulation : le servo fait
+// pivoter le HC-SR04 et le curseur « distance » du capteur suit tout seul ce
+// que voit le rayon : la boîte à 0 degré (environ 10 cm), le mur à 90 degrés
+// (environ 23 cm), rien à 180 degrés (400 cm, la portée maximale).
+#include <Servo.h>
+
+const int TRIG = 2, ECHO = 3;
+Servo servo;
+
+long distance() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  return pulseIn(ECHO, HIGH, 30000UL) / 58;  // environ 58 µs par cm
+}
+
+void mesure(int angle) {
+  servo.write(angle);
+  delay(300);
+  Serial.print(angle);
+  Serial.print(" degres : ");
+  Serial.print(distance());
+  Serial.println(" cm");
+}
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  servo.attach(9);
+  Serial.begin(115200);
+}
+
+void loop() {
+  for (int angle = 0; angle <= 180; angle += 15) mesure(angle);
+  for (int angle = 165; angle > 0; angle -= 15) mesure(angle);
 }
 `,
 });

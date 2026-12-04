@@ -71,6 +71,8 @@ const ATTENDUS = {
   // Montage importé d'un STEP (lot D8c, _exemple-step.mjs) : aucune liaison,
   // donc aucune commande ; ses pièces `fichier` n'ont besoin d'aucun paquet.
   'robot-step': { pieces: 5, commandes: '' },
+  // Radar à ultrason (recette A8.2) : servo, HC-SR04 porté, boîte, mur.
+  'radar-ultrason': { pieces: 4, commandes: 'Palonnier<Act1' },
 };
 const projets = {};
 console.log('A. projets lus');
@@ -135,6 +137,46 @@ if (editeur) {
     check(Object.keys(im.saturees).length === 0 && im.sansSource.length === 0, 'bras : ni butée ni commande sans source', JSON.stringify(im));
     check(im.palonniers.servo === 90, 'bras : servo à 90°, le palonnier tourne d\'un quart de tour avec l\'aimant', JSON.stringify(im.palonniers));
     check(bras.remettre().palonniers.servo === 0, 'bras : à l\'arrêt, palonnier revenu à la pose du document');
+  }
+  const radar = piloter['radar-ultrason'];
+  if (radar) {
+    // Rayon de l'axe `faisceau` du paquet hcsr04, mis dans le monde par la
+    // pose résolue du capteur, contre les boîtes des deux obstacles (lues
+    // dans leurs STL) : même mesure que la vue 3D, sans three.js.
+    const { systeme, fichiers } = projets['radar-ultrason'];
+    const boiteStl = (chemin) => {
+      const f = fichiers.find((q) => q.path === chemin);
+      const pts = [...new TextDecoder().decode(f.data).matchAll(/vertex (\S+) (\S+) (\S+)/g)].map((m) => m.slice(1, 4).map(Number));
+      return { min: [0, 1, 2].map((i) => Math.min(...pts.map((q) => q[i]))), max: [0, 1, 2].map((i) => Math.max(...pts.map((q) => q[i]))) };
+    };
+    const obstacles = systeme.pieces.filter((q) => q.source.kind === 'fichier').map((q) => boiteStl(q.source.path));
+    const hc = await M.volumesDuSysteme({ ...systeme, pieces: systeme.pieces.filter((q) => q.id === 'capteur') }, (t) => paquets.get(t), []);
+    const v = M.vue3D({ doc: systeme, volumes: hc, problemes: [] }).pieces.find((q) => q.id === 'capteur');
+    const fx = v?.source?.model?.assemblies?.hcsr04?.axes?.faisceau;
+    check(fx?.dir === 'z', 'radar : axe faisceau du paquet hcsr04 trouvé', JSON.stringify(fx));
+    const lancer = (angle) => {
+      radar.remettre();
+      const m = radar.pas({ servos: { Act1: angle }, moteurs: {} }, 0.02).solution.poses.capteur.matrix;
+      const o = [m.r[0] * fx.x + m.r[1] * fx.y + m.r[2] * fx.z + m.t.x, m.r[3] * fx.x + m.r[4] * fx.y + m.r[5] * fx.z + m.t.y, m.r[6] * fx.x + m.r[7] * fx.y + m.r[8] * fx.z + m.t.z];
+      const d = [m.r[2], m.r[5], m.r[8]];
+      let best = Infinity;
+      for (const b of obstacles) {
+        let t0 = 0, t1 = Infinity;
+        for (let i = 0; i < 3; i++) {
+          if (Math.abs(d[i]) < 1e-12) { if (o[i] < b.min[i] || o[i] > b.max[i]) t0 = Infinity; continue; }
+          const ta = (b.min[i] - o[i]) / d[i], tb = (b.max[i] - o[i]) / d[i];
+          t0 = Math.max(t0, Math.min(ta, tb)); t1 = Math.min(t1, Math.max(ta, tb));
+        }
+        if (t0 <= t1) best = Math.min(best, t0);
+      }
+      return { mm: best, o, d };
+    };
+    const r0 = lancer(0), r90 = lancer(90), r180 = lancer(180);
+    check(near(r0.d[2], 0) && r0.o[2] > 50, 'radar : rayon horizontal, au-dessus du servo', JSON.stringify(r0));
+    check(near(r0.mm, 106.4, 1e-3), 'radar : à 0°, la boîte à 10,6 cm', String(r0.mm));
+    check(near(r90.mm, 236.4, 1e-3), 'radar : à 90°, le mur à 23,6 cm', String(r90.mm));
+    check(r180.mm === Infinity, 'radar : à 180°, rien (borne haute du composant)', String(r180.mm));
+    radar.remettre();
   }
   const robot = piloter['robot-deux-roues'];
   if (robot) {
