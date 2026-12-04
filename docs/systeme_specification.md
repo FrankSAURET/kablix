@@ -61,7 +61,7 @@ Règle commune : **`a` est l'enfant, `b` le parent** (l'aimant pivote sur le ser
 | Type | Variable | `params` | Effet |
 | --- | --- | --- | --- |
 | `encastrement` | aucune | aucun | l'enfant garde sa pose relative au parent |
-| `pivot` | angle en degrés | `min`, `max` (bornes, facultatives), `zero` (angle de la pose du document, 0 par défaut) | l'enfant tourne de `q − zero` autour de l'axe `b.axe` du parent (point et direction de l'axe nommé, règle de la main droite) ; `a.axe`, s'il est donné, doit exister (sa coïncidence avec `b.axe` n'est pas contrôlée) ; hors bornes → arrêté à la borne et signalé (saturation), sans erreur |
+| `pivot` | angle en degrés | `min`, `max` (bornes, facultatives), `zero` (angle de la pose du document, 0 par défaut) | l'enfant tourne de `q − zero` autour de l'axe `b.axe` du parent (point et direction de l'axe nommé, règle de la main droite ; un axe marqué `inverse: true` pointe vers −`dir`, donc tourne en sens horaire vu de dessus) ; `a.axe`, s'il est donné, doit exister (sa coïncidence avec `b.axe` n'est pas contrôlée) ; hors bornes → arrêté à la borne et signalé (saturation), sans erreur |
 | `glissiere` | course en mm | `min`, `max`, `zero` | l'enfant se translate le long de la direction de `b.axe` |
 | `engrenage` | aucune (couplage) | `dentsA`, `dentsB` (entiers > 0) ou `rapport` (= vitesse de B / vitesse de A), `interne` (booléen, faux par défaut) | n'ajoute pas d'arête à l'arbre : l'angle du pivot qui porte B suit celui du pivot qui porte A, `θB − zeroB = k·(θA − zeroA)`, avec `k = −dentsA/dentsB` (positif si `interne`) ou `k = rapport` s'il est donné (signé, pris tel quel, `interne` alors sans effet) ; chaînes permises, bornes du pivot mené appliquées après le couplage, valeur fournie pour un pivot mené ignorée (`variable-menee`) |
 | `roue-sol` | aucune (couplage) | `rayon` (mm, obligatoire) | `a` = roue (enfant d'un pivot), `b` = sol ; le parent du pivot de la roue (le châssis) devient mobile sur le plan Z = 0 du sol : une roue → ligne droite, deux roues sur un même axe → conduite différentielle (`rayon × angle`, sans glissement) |
@@ -109,7 +109,7 @@ Sept paquets `.kompix` 3D, tous Béta, dans `components/meca/` de Kompix Editor 
 
 | Type | Pièce | Axes nommés | Propriétés | Simulation |
 | --- | --- | --- | --- | --- |
-| `servo` | SG90 avec palonnier (bras de x = −18 à +3,5 mm, dessus à z = 30,7) | `horn` (arbre de sortie, dessus du palonnier), `fixation-1`, `fixation-2` | — | modèle Kablix `servo` (pattes `GND`, `V+`, `PWM`) ; dans la vue 3D de Kablix, les sous-pièces nommées `palonnier*` tournent autour de `horn` avec l'angle du servo (dessin du paquet = 0°, ou le `zero` du pivot qu'il mène) |
+| `servo` | SG90 avec palonnier (paquet 2026.12.0 : bras au repos vers +Y, de y = −3,5 à +18 mm, dessus à z = 30,7) | `horn` (arbre de sortie, dessus du palonnier, `inverse` : sens horaire comme sur la feuille, 0° vers +Y, 90° vers +X), `fixation-1`, `fixation-2` | — | modèle Kablix `servo` (pattes `GND`, `V+`, `PWM`) ; dans la vue 3D de Kablix, les sous-pièces nommées `palonnier*` tournent autour de `horn` avec l'angle du servo (dessin du paquet = 0°, ou le `zero` du pivot qu'il mène) |
 | `moteur-dc` | motoréducteur TT, arbre double | `arbre` (selon X), `fixation-1`, `fixation-2` | — | modèle Kablix `moteur-dc` (pattes `1`, `2`) |
 | `roue` | roue Ø 65 pour arbre TT | `moyeu` (selon X) | `diametre` | aucune |
 | `engrenage` | roue dentée droite, module 1 | `moyeu` (selon Z, à mi-épaisseur) | `dents`, `epaisseur`, `alesage` | aucune |

@@ -15,8 +15,9 @@ import type { AssemblyPiece, Vec2 } from './modele3d.mjs';
 
 export type Vec3 = { x: number; y: number; z: number };
 export type AxisDir = 'x' | 'y' | 'z';
-/** Axe nommé d'une pièce (repère local) : une droite de direction `dir`, le point est son zéro. */
-export type Axis = Vec3 & { dir?: AxisDir };
+/** Axe nommé d'une pièce (repère local) : une droite de direction `dir`, le point est son zéro.
+ *  `inverse` : direction retournée (−dir), absent = +dir. */
+export type Axis = Vec3 & { dir?: AxisDir; inverse?: true };
 
 // Noms des types du document dans kompix-core → types de Kablix (mêmes champs).
 export type SystemDoc = DocumentSysteme;
@@ -50,9 +51,10 @@ export function rotXYZ(p: Vec3, r?: Vec3): Vec3 {
   return { x, y, z };
 }
 
-/** Vecteur unitaire d'une direction d'axe. */
-export function axisVector(dir: AxisDir): Vec3 {
-  return { x: dir === 'x' ? 1 : 0, y: dir === 'y' ? 1 : 0, z: dir === 'z' ? 1 : 0 };
+/** Vecteur unitaire d'une direction d'axe ; `inverse` le retourne (−dir). */
+export function axisVector(dir: AxisDir, inverse?: boolean): Vec3 {
+  const s = inverse ? -1 : 1;
+  return { x: dir === 'x' ? s : 0, y: dir === 'y' ? s : 0, z: dir === 'z' ? s : 0 };
 }
 
 /** Contour d'une pièce ; pièce maillée sans contour = sa boîte (copie de

@@ -58,7 +58,7 @@ Un STEP ne décrit aucune liaison : le montage importé reste **fixe** dans la v
 
 ## Pendant la simulation
 
-- **Servo** : le palonnier tourne avec l'angle du servo, de 0 à 180°, à la vitesse réglée sur le composant (propriété de vitesse, comme sur la feuille), et emporte la pièce montée dessus. Dans un composant 3D, les sous-pièces dont le nom commence par `palonnier` tournent autour de l'axe `horn` ; le dessin du composant correspond à 0°.
+- **Servo** : le palonnier tourne avec l'angle du servo, de 0 à 180°, à la vitesse réglée sur le composant (propriété de vitesse, comme sur la feuille), et emporte la pièce montée dessus. Dans un composant 3D, les sous-pièces dont le nom commence par `palonnier` tournent autour de l'axe `horn` ; le dessin du composant correspond à 0°. Le palonnier part de la même position et tourne dans le même sens que sur la feuille (sens horaire vu de dessus).
 - **Moteur à courant continu** : la vitesse du moteur fait tourner son arbre ; à pleine vitesse, 200 tours par minute (motoréducteur jaune courant). Un moteur grillé s'arrête.
 - **Deux roues sur le même axe** : vitesses égales, le robot va tout droit ; vitesses différentes, il tourne.
 - **Capteur à effet Hall** (pièce nommée `hall:U1`) : il détecte l'aimant le plus proche du montage (pièce `aimant:A1`) quand l'écart entre les deux pièces ne dépasse pas son seuil de déclenchement (10 mm par défaut, propriété du capteur dans le schéma). Tant que la vue est ouverte, c'est la scène 3D qui décide : l'aimant de la feuille et l'aimant glissant ne comptent plus pour ce capteur. Vue fermée, il revient à la feuille.
@@ -81,7 +81,7 @@ Une pièce en défaut reste immobile en simulation ; le reste du montage fonctio
 
 Quatre projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `docs/exemples/mecanique/` :
 
-- **bras-servo-aimant** : un servo fait tourner un aimant devant un capteur à effet Hall ; dans la vue 3D, l'aimant tourne avec le palonnier.
+- **bras-servo-aimant** : un servo fait tourner un aimant devant un capteur à effet Hall ; dans la vue 3D, l'aimant tourne avec le palonnier et passe devant le capteur à 90°, qui le détecte.
 - **robot-deux-roues** : deux moteurs, chacun commandé par un transistor PN2222A avec sa diode de roue libre ; dans la vue 3D, le robot roule tout droit puis tourne.
 - **robot-step** : un montage importé du fichier `robot-mini.step` fourni à côté (châssis, servo, aimant, capteur à effet Hall) ; ses pièces sont rangées dans le projet, il s'ouvre sans rien ajouter à la bibliothèque. Le servo balaie sur la feuille, le montage reste fixe en 3D. L'aimant est à 17 mm du capteur : « rien » avec la distance de déclenchement par défaut (10 mm), « AIMANT » en la portant à 20 mm.
 - **radar-ultrason** : un servo fait pivoter un télémètre HC-SR04 devant une boîte et un mur ; pendant la simulation, le curseur « distance » du capteur suit tout seul ce que voit son rayon (environ 10 cm à 0°, 23 cm à 90°, 400 cm à 180°, côté dégagé) et le moniteur série affiche chaque mesure.

@@ -281,10 +281,12 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       .filter((o) => o.userData.piece === p.id && /^palonnier/i.test(o.userData.sous ?? ''))
       .map((m) => ({ m, base: m.matrix.clone() }));
     if (!maillages.length) continue;
+    // `inverse` retourne l'axe : angle croissant = sens horaire autour de `dir`.
     const d = horn.dir ?? 'z';
+    const sg = horn.inverse ? -1 : 1;
     palonniers.set(p.id, {
       centre: new THREE.Vector3(horn.x, horn.y, horn.z),
-      axe: new THREE.Vector3(d === 'x' ? 1 : 0, d === 'y' ? 1 : 0, d === 'z' ? 1 : 0),
+      axe: new THREE.Vector3(d === 'x' ? sg : 0, d === 'y' ? sg : 0, d === 'z' ? sg : 0),
       maillages,
     });
   }

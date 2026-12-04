@@ -559,8 +559,10 @@ export type AssemblyPiece = {
  * des deux exemplaires en miroir, l'origine de l'assemblage sinon. C'est par ce
  * zéro que deux dessins se centrent l'un sur l'autre — leurs axes superposés,
  * leurs zéros confondus, sans une cote à reporter.
+ * `inverse` (format v2, Kompix Editor v2026.10.0.70) : direction retournée
+ * (−dir) — pivot en sens horaire autour de `dir` pour un angle croissant.
  */
-export type Axis = Vec3 & { dir?: AxisDir };
+export type Axis = Vec3 & { dir?: AxisDir; inverse?: true };
 export type AxisDir = 'x' | 'y' | 'z';
 
 /** Un assemblage complet : ses pièces, ses axes d'articulation (les pastilles

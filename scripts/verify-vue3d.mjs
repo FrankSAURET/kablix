@@ -232,7 +232,8 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
     format: 'kablix-system', version: 1,
     pieces: [
       { id: 's', nom: nomServo, source: { kind: 'kompix', type: 'servo' }, pose: { pos: { x: 0, y: 0, z: 0 }, rot: { x: 0, y: 0, z: 0 } } },
-      { id: 'a', source: { kind: 'kompix', type: 'aimant' }, pose: { pos: { x: 20, y: 0, z: 30.7 }, rot: { x: 0, y: 0, z: 0 } } },
+      // Aimant au bout du palonnier au repos (servo 2026.12.0 : vers +Y).
+      { id: 'a', source: { kind: 'kompix', type: 'aimant' }, pose: { pos: { x: 0, y: 20, z: 30.7 }, rot: { x: 0, y: 0, z: 0 } } },
     ],
     liaisons: [{ id: 'P', type: 'pivot', a: { piece: 'a', axe: 'pose' }, b: { piece: 's', axe: 'horn' }, params: { min: 0, max } }],
   }).systeme;
@@ -242,7 +243,8 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   check(ps.commandes.length === 1 && ps.commandes[0].liaison === 'P' && ps.commandes[0].repere === 'Act1', 'servo : le pivot dont il est le parent le suit', JSON.stringify(ps.commandes));
   im = ps.pas({ servos: { Act1: 90 }, moteurs: {} }, 0.02);
   const pa = im.solution.poses.a.pos;
-  check(near(pa.x, 0, 1e-6) && near(pa.y, 20, 1e-6) && near(pa.z, 30.7, 1e-6), 'servo à 90° : l\'aimant tourne autour du palonnier', JSON.stringify(pa));
+  // Axe `horn` inversé : sens horaire vu de dessus, comme `rotate(angle)` de la feuille.
+  check(near(pa.x, 20, 1e-6) && near(pa.y, 0, 1e-6) && near(pa.z, 30.7, 1e-6), 'servo à 90° : l\'aimant tourne autour du palonnier en sens horaire (+Y → +X)', JSON.stringify(pa));
   check(Object.keys(im.saturees).length === 0, 'servo à 90° : pas de butée');
   im = ps.pas({ servos: { Act1: 180 }, moteurs: {} }, 0.02);
   check(im.saturees.P === 'max' && near(im.solution.values.P, 120), 'servo à 180°, borne 120° : butée signalée', JSON.stringify(im.saturees));
@@ -317,8 +319,8 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
     format: 'kablix-system', version: 1,
     pieces: [
       { id: 's', nom: 'servo:Act1', source: { kind: 'kompix', type: 'servo' }, pose: { pos: { x: 0, y: 0, z: 0 }, rot: { x: 0, y: 0, z: 0 } } },
-      { id: 'a', nom: aimantNom, source: { kind: 'kompix', type: 'aimant' }, pose: { pos: { x: 20, y: 0, z: 30.7 }, rot: { x: 0, y: 0, z: 0 } } },
-      { id: 'h', nom: hallNom, source: { kind: 'kompix', type: 'hall' }, pose: { pos: { x: 0, y: 32, z: 30.7 }, rot: { x: 0, y: 0, z: 0 } } },
+      { id: 'a', nom: aimantNom, source: { kind: 'kompix', type: 'aimant' }, pose: { pos: { x: 0, y: 20, z: 30.7 }, rot: { x: 0, y: 0, z: 0 } } },
+      { id: 'h', nom: hallNom, source: { kind: 'kompix', type: 'hall' }, pose: { pos: { x: 32, y: 0, z: 30.7 }, rot: { x: 0, y: 0, z: 0 } } },
     ],
     liaisons: [{ id: 'P', type: 'pivot', a: { piece: 'a', axe: 'pose' }, b: { piece: 's', axe: 'horn' }, params: { min: 0, max: 180 } }],
   });
@@ -674,8 +676,9 @@ if (!donnees) {
         const cap = (p) => Math.atan2(p[1], p[0]) * 180 / Math.PI;
         check(Array.isArray(p0) && Array.isArray(p90), 'palonnier du servo repéré dans la scène', JSON.stringify([p0, p90]));
         if (Array.isArray(p0) && Array.isArray(p90)) {
-          const d = ((cap(p90) - cap(p0)) % 360 + 360) % 360;
-          check(Math.abs(d - 90) < 0.5 && near(p0[2], p90[2], 1e-6), 'servo à 90° : le palonnier a tourné d\'un quart de tour autour de horn', `${d.toFixed(2)}°`);
+          // Sens horaire vu de dessus (axe `horn` inversé) : le cap DIMINUE de 90°.
+          const d = ((cap(p0) - cap(p90)) % 360 + 360) % 360;
+          check(Math.abs(d - 90) < 0.5 && near(p0[2], p90[2], 1e-6), 'servo à 90° : le palonnier a tourné d\'un quart de tour en sens horaire autour de horn', `${d.toFixed(2)}°`);
           await lit(90);
           await ev('window.vue.arreter()');
           const pa = await pal();

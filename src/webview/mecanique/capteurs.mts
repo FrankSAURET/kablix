@@ -76,12 +76,14 @@ export function ecartBoites(a: Boite, b: Boite): number {
 }
 
 /** Axe nommé d'une pièce (repère local, mm). */
-export type AxeLocal = { x: number; y: number; z: number; dir?: 'x' | 'y' | 'z' };
+export type AxeLocal = { x: number; y: number; z: number; dir?: 'x' | 'y' | 'z'; inverse?: true };
 
-/** Rayon d'un faisceau dans le repère local de la pièce : départ et direction unitaire. */
+/** Rayon d'un faisceau dans le repère local de la pièce : départ et direction unitaire
+ *  (`inverse` : vers −dir). */
 export function rayonLocal(axe: AxeLocal): { origine: Point3; direction: Point3 } {
   const d = axe.dir ?? 'z';
-  return { origine: [axe.x, axe.y, axe.z], direction: [d === 'x' ? 1 : 0, d === 'y' ? 1 : 0, d === 'z' ? 1 : 0] };
+  const s = axe.inverse ? -1 : 1;
+  return { origine: [axe.x, axe.y, axe.z], direction: [d === 'x' ? s : 0, d === 'y' ? s : 0, d === 'z' ? s : 0] };
 }
 
 /**

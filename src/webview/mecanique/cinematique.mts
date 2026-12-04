@@ -169,8 +169,10 @@ const KNOWN_TYPES = [...TREE_TYPES, 'engrenage', 'roue-sol'];
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-/** Direction d'un axe nommé ; direction absente = Z (cornes de servo). */
-const axisDir = (a: Axis): Vec3 => axisVector(a.dir ?? 'z');
+/** Direction d'un axe nommé ; direction absente = Z (cornes de servo).
+ *  `inverse` la retourne : pivot en sens horaire autour de `dir`, glissière
+ *  vers −dir, pour une valeur croissante. */
+const axisDir = (a: Axis): Vec3 => axisVector(a.dir ?? 'z', a.inverse);
 
 /**
  * Construit l'arbre des liaisons d'un document. `axesOf` rend les axes nommés

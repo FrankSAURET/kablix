@@ -110,7 +110,7 @@ export function axisFamily(name: string): string {
   return i > 0 ? name.slice(0, i) : name;
 }
 
-export type Articulation = { name: string; famille: string; at: Vec3; dir?: AxisDir };
+export type Articulation = { name: string; famille: string; at: Vec3; dir?: AxisDir; inverse?: true };
 
 export function articulations(src: Assembly | Record<string, Axis>): Articulation[] {
   const axes = (src as Assembly).axes ?? (src as Record<string, Axis>);
@@ -121,6 +121,7 @@ export function articulations(src: Assembly | Record<string, Axis>): Articulatio
       famille: axisFamily(name),
       at: { x: v.x, y: v.y, z: v.z },
       ...(v.dir ? { dir: v.dir } : {}),
+      ...(v.dir && v.inverse ? { inverse: true as const } : {}),
     }));
 }
 

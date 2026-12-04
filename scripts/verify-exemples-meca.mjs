@@ -49,6 +49,10 @@ await esbuild.build({
       `export { montageCinematique, problemesVolumes } from ${p('src/webview/mecanique/volumes.mts')};`,
       `export { vue3D } from ${p('src/webview/mecanique/vue3d-donnees.mts')};`,
       `export { Pilotage } from ${p('src/webview/mecanique/pilotage.mts')};`,
+      // Scène three.js sous Node : boîtes monde de l'aimant et du Hall du bras.
+      `export { construireScene, matricePiece } from ${p('src/webview/mecanique/scene3d.mts')};`,
+      `export { ecartBoites } from ${p('src/webview/mecanique/capteurs.mts')};`,
+      `export { Box3 } from 'three';`,
     ].join('\n'),
     resolveDir: ROOT, loader: 'ts',
   },
@@ -66,7 +70,8 @@ const M = await import(pathToFileURL(sortie).href);
 
 // ------------------------------------------------ A. lecture des projets
 const ATTENDUS = {
-  'bras-servo-aimant': { pieces: 2, commandes: 'Palonnier<Act1' },
+  // Servo, aimant porté, capteur à effet Hall fixe (recette A5.1).
+  'bras-servo-aimant': { pieces: 3, commandes: 'Palonnier<Act1' },
   'robot-deux-roues': { pieces: 6, commandes: 'Pd<Act2,Pg<Act1' },
   // Montage importé d'un STEP (lot D8c, _exemple-step.mjs) : aucune liaison,
   // donc aucune commande ; ses pièces `fichier` n'ont besoin d'aucun paquet.
@@ -117,23 +122,47 @@ if (editeur) {
     check(cmds === att.commandes, `${nom} : commandes ${att.commandes}`, cmds);
     piloter[nom] = pil;
     if (nom === 'bras-servo-aimant') {
-      // Recette A5.1 : l'aimant repose SUR le bras du palonnier du paquet.
+      // Recette A5.1 : l'aimant repose SUR le bras du palonnier du paquet
+      // (servo 2026.12.0 : bras au repos vers +Y, axe `horn` inversé).
       const servo = v.pieces.find((q) => q.id === 'servo')?.source;
-      const brasP = servo?.model?.assemblies?.servo?.pieces?.find((q) => q.name === 'palonnier-bras');
+      const assS = servo?.model?.assemblies?.servo;
+      const brasP = assS?.pieces?.find((q) => q.name === 'palonnier-bras');
+      check(assS?.axes?.horn?.inverse === true, 'bras : axe horn du paquet servo inversé (sens horaire, comme la feuille)', JSON.stringify(assS?.axes?.horn));
       const a = systeme.pieces.find((q) => q.id === 'aimant')?.pose.pos;
       if (brasP && a) {
-        const xs = brasP.poly.map((q) => q.x + brasP.pos.x);
+        const ys = brasP.poly.map((q) => q.y + brasP.pos.y);
         const dessus = brasP.pos.z + brasP.ep / 2;
-        check(a.x - 5 >= Math.min(...xs) - 1e-6 && a.x + 5 <= Math.max(...xs) + 1e-6 && near(a.z, dessus, 1e-3) && near(a.y, 0),
-          'bras : l\'aimant (10 mm) repose sur le bras du palonnier', `aimant ${JSON.stringify(a)}, bras x ${Math.min(...xs)}..${Math.max(...xs)}, dessus ${dessus}`);
+        check(a.y - 5 >= Math.min(...ys) - 1e-6 && a.y + 5 <= Math.max(...ys) + 1e-6 && near(a.z, dessus, 1e-3) && near(a.x, 0),
+          'bras : l\'aimant (10 mm) repose sur le bras du palonnier', `aimant ${JSON.stringify(a)}, bras y ${Math.min(...ys)}..${Math.max(...ys)}, dessus ${dessus}`);
       } else check(false, 'bras : palonnier-bras trouvé dans le paquet servo');
+      // Hall en face de 90° : écart des boîtes monde (règle de capteurs.mts)
+      // sous le seuil du schéma (10 mm, défaut de `trigger`) à 90° seulement.
+      const sc = await M.construireScene(v);
+      const pil = piloter[nom];
+      const boite = (id) => {
+        const b = new M.Box3().setFromObject(sc.pieces.get(id));
+        return { min: b.min.toArray(), max: b.max.toArray() };
+      };
+      const ecarts = {};
+      for (const angle of [0, 90, 180]) {
+        pil.remettre();
+        const im = pil.pas({ servos: { Act1: angle }, moteurs: {} }, 0.02);
+        for (const [id, pose] of Object.entries(im.solution.poses)) {
+          const g = sc.pieces.get(id), q = v.pieces.find((x) => x.id === id);
+          if (g && q) g.matrix.copy(M.matricePiece({ matrice: pose.matrix, miroir: q.miroir }));
+        }
+        sc.racine.updateMatrixWorld(true);
+        ecarts[angle] = M.ecartBoites(boite('hall'), boite('aimant'));
+      }
+      pil.remettre();
+      check(ecarts[90] < 10 && ecarts[0] > 10 && ecarts[180] > 10, 'bras : le Hall ne voit l\'aimant qu\'à 90° (écart < 10 mm)', JSON.stringify(ecarts));
     }
   }
   const bras = piloter['bras-servo-aimant'];
   if (bras) {
     const im = bras.pas({ servos: { Act1: 90 }, moteurs: {} }, 0.02);
     const a = im.solution.poses.aimant.pos;
-    check(near(a.x, 0) && near(a.y, -13) && near(a.z, 30.7), 'bras : servo à 90°, l\'aimant a tourné d\'un quart de tour', JSON.stringify(a));
+    check(near(a.x, 13) && near(a.y, 0) && near(a.z, 30.7), 'bras : servo à 90°, l\'aimant a tourné d\'un quart de tour en sens horaire (vers +X, comme la feuille)', JSON.stringify(a));
     check(Object.keys(im.saturees).length === 0 && im.sansSource.length === 0, 'bras : ni butée ni commande sans source', JSON.stringify(im));
     check(im.palonniers.servo === 90, 'bras : servo à 90°, le palonnier tourne d\'un quart de tour avec l\'aimant', JSON.stringify(im.palonniers));
     check(bras.remettre().palonniers.servo === 0, 'bras : à l\'arrêt, palonnier revenu à la pose du document');

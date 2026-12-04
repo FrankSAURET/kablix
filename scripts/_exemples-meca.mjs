@@ -94,11 +94,16 @@ await ecrire('bras-servo-aimant', {
     version: 1,
     pieces: [
       { id: 'servo', nom: 'servo:Act1', source: { kind: 'kompix', type: 'servo' }, pose: pose(0, 0, 0) },
-      // Aimant SUR le bras du palonnier du paquet `servo` (bras de x = −18 à
-      // +3,5 mm, dessus à z = 30,7) : centré à 13 mm de l'axe, il affleure le
-      // bout du bras et tourne avec lui (recette A5.1 : posé à x = +20, il
-      // flottait de l'autre côté du servo).
-      { id: 'aimant', nom: 'aimant:A1', source: { kind: 'kompix', type: 'aimant' }, pose: pose(-13, 0, 30.7) },
+      // Aimant SUR le bras du palonnier du paquet `servo` (servo 2026.12.0 :
+      // bras au repos vers +Y, de y = −3,5 à +18 mm, dessus à z = 30,7) :
+      // centré à 13 mm de l'axe, il affleure le bout du bras et tourne avec
+      // lui, en sens horaire vu de dessus comme sur la feuille (0° +Y, 90° +X).
+      { id: 'aimant', nom: 'aimant:A1', source: { kind: 'kompix', type: 'aimant' }, pose: pose(0, 13, 30.7) },
+      // Capteur à effet Hall en face de la position 90° (aimant en (13, 0)),
+      // face marquée tournée vers le servo (rot Z = −90°), à hauteur de
+      // l'aimant : boîtier de x = 23,2 à 24,8 → 5,2 mm de l'aimant à 90°, sous
+      // le seuil de 10 mm ; 19 mm à 0°, bien plus à 180°.
+      { id: 'hall', nom: 'hall:Capt1', source: { kind: 'kompix', type: 'hall' }, pose: pose(24, 0, 30.7, -90) },
     ],
     liaisons: [
       { id: 'Palonnier', type: 'pivot', a: { piece: 'aimant', axe: 'pose' }, b: { piece: 'servo', axe: 'horn' }, params: { min: 0, max: 180 } },
@@ -233,9 +238,10 @@ void loop() {
 // Un servo fait pivoter un HC-SR04 posé debout sur son palonnier ; deux
 // obstacles fixes (une boîte, un mur) et un côté dégagé. Le rayon du capteur
 // (axe `faisceau` du paquet `hcsr04`) part à 54 mm du sol, horizontal ; à 0°
-// il vise +X, puis tourne dans le sens trigonométrique avec le servo :
+// il vise +X, puis tourne dans le sens horaire vu de dessus avec le servo
+// (axe `horn` inversé du servo 2026.12.0, comme la feuille) :
 //   • 0° : boîte de X = 120 mm  → 10,6 cm ;
-//   • 90° : mur de Y = 250 mm   → 23,6 cm (mur de X = −150 à +150) ;
+//   • 90° : mur de Y = −250 mm  → 23,6 cm (mur de X = −150 à +150) ;
 //   • 180° : rien               → 400 cm (borne haute du composant).
 // Capteur couché d'un quart de tour (rot Y = 90°) : sa carte de 45 mm passe
 // à la verticale, de Z = −22,5 à +22,5 autour de la pose, d'où Z = 53,2 pour
@@ -275,7 +281,7 @@ await ecrire('radar-ultrason', {
   },
   systemFiles: [
     { path: 'boite.stl', data: new TextEncoder().encode(pave('boite', [120, -20, 0], [160, 20, 80])) },
-    { path: 'mur.stl', data: new TextEncoder().encode(pave('mur', [-150, 250, 0], [150, 260, 120])) },
+    { path: 'mur.stl', data: new TextEncoder().encode(pave('mur', [-150, -260, 0], [150, -250, 120])) },
   ],
   code: `// Démonstrateur de la vue 3D : radar à ultrason.
 // Ouvrir la vue 3D (bouton « 3D ») puis lancer la simulation : le servo fait

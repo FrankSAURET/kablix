@@ -25,8 +25,11 @@ export const PLANES_3D: readonly Plane[] = ['dessus', 'flanc', 'face'];
 
 export type AxisDir = 'x' | 'y' | 'z';
 
-/** Axe d'articulation : une droite de direction `dir`, le point est son ZÉRO. */
-export type Axis = Vec3 & { dir?: AxisDir };
+/** Axe d'articulation : une droite de direction `dir`, le point est son ZÉRO.
+ *  `inverse` (v2) : la direction est retournée (−dir). Un pivot sur un axe
+ *  inversé tourne donc en sens HORAIRE autour de `dir` pour un angle croissant
+ *  (palonnier du servo vu de dessus, comme la feuille de Kablix). Absent = +dir. */
+export type Axis = Vec3 & { dir?: AxisDir; inverse?: true };
 
 /** Image plaquée sur une pièce (photo d'une carte), repère du contour. */
 export type PieceImage = { href: string; o: Vec2; u: Vec2; v: Vec2; alpha: number };
