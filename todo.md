@@ -27,6 +27,12 @@
    13. ✅ (corrigé en v428, voir la section v428) **Défaut latent relevé en v423** : un composant de bibliothèque réenregistré depuis l'atelier (créateur de composants, `saveCustomPartsAsKompix` → `createKompixBufferFromPartData` dans `src/kompixLibrary.ts`) repart sans `model3d.json`, `shape.mjs` ni maillages : seuls manifeste, `schema.svg`, `behavior.mjs` et `help/` sont recopiés. Un paquet méca retouché perdrait donc son volume 3D. Recopier du paquet installé tout fichier que la webview ne régénère pas (comme `help/`), banc à l'appui.
    14. ✅ **Image `.webp` de l'attendu (demande de Frank, A7.1)** : fait en v429 — outil `scripts/_capture-vue3d.mjs`, images A4.1, A5.1 (servo à 90°), A7.1 dans `docs/img/recette/`, liées dans la colonne Attendu de la recette (voir la section v429). ⏳ **Frank** : juger A7.1 avec l'image.
    15. ✅ **Pièce méca qui suit son porteur hors simulation + catégorie Mécanique** (demande de Frank, 04/12) : fait en v436 (voir la section v436). ⏳ **À vérifier par Frank** : A1.13 et A1.14 de la recette.
+   16. ✅ **A5.1 (recette du 04/12) — rotation 3D trop instantanée** : corrigé en v439, le palonnier 3D suit la vitesse du servo de la feuille (voir la section v439). ⏳ **À revérifier par Frank** ; la case A5.1 de la recette n'a pas été retouchée (fichier modifié par Frank, non enregistré au moment du lot) : la remettre à ⬜ « corrigé v439 » au prochain lot qui touche la recette.
+   17. ⬜ **A5.1, suite** : position du servo différente entre la feuille et la 3D ; capteur à effet Hall absent de la 3D (le montage de l'exemple n'a pas de pièce `hall:`). L'exemple `bras-servo-aimant.projix` est modifié chez Frank (non enregistré) : à régénérer par `scripts/_exemples-meca.mjs` une fois sa copie abandonnée.
+   18. ⬜ **A5.3 et A7.2 — aucun encart** pendant la simulation (Frank, 04/12).
+   19. ⬜ **A7.3 et A8.1 — robot STEP** : Hall toujours détecté vue 3D ouverte (montage fixe à 17 mm : à 20 mm de seuil c'est l'attendu, à expliquer dans la recette) ; « truc gris, rien ne bouge » (STEP sans liaison) : répondre, ou ajouter une liaison au démonstrateur pour qu'il bouge.
+   20. ⬜ **A8.2** : préparer un démonstrateur HC-SR04 3D (Frank : « à faire donc »).
+   21. ⬜ **A4.5** : retirer `roue.kompix` marche, mais le RENOMMER ne la fait pas disparaître de la vue 3D (Frank, 04/12) : à examiner (bibliothèque lue par contenu et non par nom de fichier ?).
 3. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
    - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
    - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -110,6 +116,17 @@
 4. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.439 — A5.1 : le palonnier 3D tourne à la vitesse du servo
+
+1. ✅ **Constat de Frank** (recette du 04/12, A5.1) : « la rotation est trop instantanée. Respecter la durée de la vue habituelle ». Cause : `piloterVue3d` (`sim.mts`) lisait la CONSIGNE `angle` du servo ; la feuille dessine `shown`, qui la rattrape à la vitesse `speed` (un tour en 2 s par défaut).
+2. ✅ **Correctif** : `angleServoDessine(el)` dans `mecanique/capteurs.mts` (angle dessiné, sinon la consigne) ; `piloterVue3d` s'en sert. Le Hall 3D, calculé sur la scène, suit donc le même mouvement que la feuille.
+3. ✅ **Banc** `verify:vue3d` 113/113 : contrôles Node de la fonction, et dans Chrome un VRAI `kablix-servo` (vitesse 2) — angle lu en chemin 200 ms après une consigne de 180°, puis 180° atteint. Contre-épreuve (fonction ramenée à la consigne brute) : 2 échecs. Tous les tests : voir le point 5.
+4. ✅ Doc FR [3D-view.md](docs/fr/3D-view.md) (rubrique Servo) ; CHANGELOG (Correction, Capteurs et mécanique).
+5. ✅ `npm run verify:all` : 179/186 verts. `verify:vue3d` rouge sous la charge (servo à 180°/s trop rapide pour un délai de 200 ms quand 8 bancs tournent) : contrôle refait avec un servo lent (18°/s) puis rapide pour finir, 113/113 seul. `verify:sonde-fil` vert rejoué seul (instable sous charge). Rouges ANTÉRIEURS au lot (identiques avec l'ancien `sim.mts`) : `verify:proprietes` (accordéon de l'inspecteur du robot), `verify:linter` (ruban Pico, 1 contrôle) ; `verify:exemples-meca` (« programme à côté du projet » ×3 : exemples modifiés chez Frank, non enregistrés) ; `verify:i18n` et `verify:help-bars` (ES/ZH/EN avant publication, normal). ⏳ Examiner `verify:proprietes` et `verify:linter` dans un lot à part.
+6. ⏳ `docs/en/3D-view.md` : avant publication. Recette A5.1 non retouchée (fichier modifié par Frank) : voir l'item 3.16.
 
 ---
 

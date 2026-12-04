@@ -122,3 +122,16 @@ export function distanceUltrason(cm: number, min: number, max: number): number {
   const v = Number.isFinite(cm) ? cm : hi;
   return Math.round(Math.max(lo, Math.min(hi, v)) * 10) / 10;
 }
+
+/**
+ * Angle d'un servo tel que la feuille le DESSINE (`shown`, qui rattrape la
+ * consigne à la vitesse réglée du composant), à défaut la consigne `angle`.
+ * La vue 3D et ses capteurs lisent celui-ci : avec la consigne, le palonnier
+ * 3D sautait d'un coup à l'angle demandé pendant que la feuille tournait à
+ * vitesse limitée (recette A5.1).
+ */
+export function angleServoDessine(el: { shown?: unknown; angle?: unknown } | null | undefined): number {
+  const vu = el?.shown;
+  if (typeof vu === 'number' && Number.isFinite(vu)) return vu;
+  return el?.angle === undefined || el.angle === null ? NaN : Number(el.angle);
+}

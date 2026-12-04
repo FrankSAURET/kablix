@@ -292,6 +292,8 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   check(M.distanceUltrason(1, 2, 400) === 2 && M.distanceUltrason(900, 2, 400) === 400, 'distance bornée par la plage du composant');
   check(M.distanceUltrason(Infinity, 2, 400) === 400, 'sans obstacle : borne haute');
   check(M.distanceUltrason(12.345, 400, 2) === 12.3, 'plage inversée tolérée, arrondi au mm');
+  check(M.angleServoDessine({ shown: 42, angle: 180 }) === 42, 'servo : angle dessiné préféré à la consigne (A5.1)');
+  check(M.angleServoDessine({ angle: '90' }) === 90 && Number.isNaN(M.angleServoDessine(null)), 'servo sans angle dessiné : la consigne, sinon rien');
   check(M.lireRole('ultrason:U4')?.role === 'ultrason' && M.lireRole('ultrason:U4')?.sorte === 'propre', 'rôle ultrason reconnu (propre)');
   // Montage pour Chrome : télémètre couché (faisceau vers +X), roulement 608
   // debout à 113,6 mm : le rayon (Y = Z = 0) touche sa bague extérieure (Ø 22)
@@ -410,6 +412,17 @@ if (!donnees) {
     entryPoints: [join(ROOT, 'src/webview/vue3d.mts')], bundle: true, format: 'iife', write: false,
     platform: 'browser', logLevel: 'error',
   });
+  // Servo de la feuille + lecture de son angle par la simulation (recette A5.1).
+  const bServo = await esbuild.build({
+    stdin: {
+      contents: `import './src/webview/composants/servo-element.mts';\n` +
+        `import { angleServoDessine } from './src/webview/mecanique/capteurs.mts';\n` +
+        `window.angleServoDessine = angleServoDessine;\n`,
+      resolveDir: ROOT, loader: 'ts',
+    },
+    bundle: true, format: 'iife', write: false, platform: 'browser', logLevel: 'error',
+    loader: { '.svg': 'text', '.webp': 'dataurl' },
+  });
   const css = readFileSync(join(ROOT, 'media', 'styles.css'), 'utf8');
   const textes = { role: 'rôle', repere: 'repère', mecanique: 'pièce mécanique', sansWebgl: 'sans WebGL', butee: 'En butée', sansSource: 'Non piloté', defauts: { 'ref-absente': 'Repère absent' } };
   writeFileSync(join(CACHE, 'p.html'),
@@ -417,6 +430,7 @@ if (!donnees) {
     `<div id="vue3d" class="vue3d" style="left:0;top:0;width:800px;height:600px"><div class="vue3d__head">3D</div>` +
     `<div id="vue3d-scene" class="vue3d__scene"></div></div>` +
     `<script>${b.outputFiles[0].text}</script>` +
+    `<script>${bServo.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script>` +
     `<script>window.donnees = ${JSON.stringify(donnees).replace(/</g, '\\u003c')};` +
     `KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), window.donnees, ${JSON.stringify(textes)})` +
     `.then((v) => { window.vue = v; window.pret = true; }, (e) => { window.erreur = String(e && e.stack || e); });</script></body>`);
@@ -676,6 +690,25 @@ if (!donnees) {
         else check(d === 'Infinity', 'télémètre sans obstacle : distance infinie', d);
         await ev('window.vue.fermer()');
       }
+
+      // Recette A5.1 : la 3D suit le servo de la feuille à SA vitesse. Angle
+      // lu = angle dessiné, qui rattrape la consigne, et non la consigne brute
+      // qui faisait sauter le palonnier d'un coup. Servo LENT (un tour en 20 s,
+      // 18°/s : 10 s pour 180°) pour que le contrôle tienne sous la charge des
+      // tests en parallèle, puis rapide (0,2 s) pour finir la course.
+      const pause = (ms) => ev(`new Promise((r) => setTimeout(() => r(true), ${ms}))`);
+      await ev(`(() => { const s = document.createElement('kablix-servo'); s.id = 'srv'; s.speed = 20; document.body.appendChild(s); return true; })()`);
+      await pause(100);
+      const a0 = Number(await ev('window.angleServoDessine(document.getElementById("srv"))'));
+      await ev('document.getElementById("srv").angle = 180; true');
+      await pause(300);
+      const aMi = Number(await ev('window.angleServoDessine(document.getElementById("srv"))'));
+      await ev('document.getElementById("srv").speed = 0.2; true');
+      await pause(1000);
+      const aFin = Number(await ev('window.angleServoDessine(document.getElementById("srv"))'));
+      check(a0 === 0, 'servo de la feuille : angle lu 0° au repos', String(a0));
+      check(aMi > 0 && aMi < 150, 'consigne 180° : 300 ms après, l\'angle lu est en chemin (vitesse du servo)', aMi.toFixed(1));
+      check(aFin === 180, 'consigne 180° : angle lu atteint en fin de course', String(aFin));
     }
   } catch (e) {
     check(false, 'étage C sans exception', (e && e.stack) || String(e));

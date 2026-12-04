@@ -77,7 +77,7 @@ import { SUCCES, SuiviSucces, etatValide, etatVierge, type DefSucces, type InfoL
 import { Plotter } from './plotter.mjs';
 import { brancherPoignees } from './poignee-hauteur.mjs';
 import { brancherVue3D } from './vue3d-page.mjs';
-import { distanceUltrason } from './mecanique/capteurs.mjs';
+import { angleServoDessine, distanceUltrason } from './mecanique/capteurs.mjs';
 import { CompteurConsommation, LisseurCourant, decharger, autonomieH, tensionBatterie, PLAGES_ENTREE, ENTREES_NON_PROTEGEES, COURANT_FORFAITAIRE_A } from './consommation.mjs';
 import { Editor, KABLIX_BADGE, type PaletteState } from './diagram/editor.mjs';
 import { partDef, boardFamily, isPicoBoard, isBoardId, mcuPinRole, pca9685Address, controlMax, PARAM_ATTR_PREFIX, type BoardId, type CustomPartData } from './diagram/catalog.mjs';
@@ -1093,7 +1093,8 @@ function piloterVue3d(): void {
   for (const part of editor.diagram.parts) {
     const kind = partDef(part.type).kind;
     if (kind === 'servo') {
-      const a = Number((editor.elementOf(part.id) as { angle?: unknown } | null)?.angle);
+      // Angle DESSINÉ (vitesse du servo respectée), pas la consigne brute.
+      const a = angleServoDessine(editor.elementOf(part.id) as { shown?: unknown; angle?: unknown } | null);
       if (Number.isFinite(a)) servos[part.id] = a;
     } else if (kind === 'motor') {
       const st = motorFrame.get(part.id);
