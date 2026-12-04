@@ -31,7 +31,7 @@
    18. ✅ **A5.3 et A7.2 — aucun encart** pendant la simulation (Frank, 04/12) : corrigé en v440, l'encart reste affiché en simulation (« aucun défaut » quand tout va bien ; voir la section v440). ⏳ **À revérifier par Frank** ; cases A5.3/A7.2 de la recette non retouchées (fichier modifié par Frank) : les remettre à ⬜ « corrigé v440 » au prochain lot qui touche la recette.
    19. ⬜ **A7.3 et A8.1 — robot STEP** : Hall toujours détecté vue 3D ouverte (montage fixe à 17 mm : à 20 mm de seuil c'est l'attendu, à expliquer dans la recette) ; « truc gris, rien ne bouge » (STEP sans liaison) : répondre, ou ajouter une liaison au démonstrateur pour qu'il bouge.
    20. ⬜ **A8.2** : préparer un démonstrateur HC-SR04 3D (Frank : « à faire donc »).
-   21. ⬜ **A4.5** : retirer `roue.kompix` marche, mais le RENOMMER ne la fait pas disparaître de la vue 3D (Frank, 04/12) : à examiner (bibliothèque lue par contenu et non par nom de fichier ?).
+   21. ✅ **A4.5** : retirer `roue.kompix` marche, mais le RENOMMER ne la fait pas disparaître de la vue 3D (Frank, 04/12) : examiné en v441, pas un défaut — un paquet est reconnu par le type de son manifeste, pas par le nom du fichier (voir la section v441). ⏳ **Frank** : la case A4.5 de la recette n'a pas été retouchée (fichier modifié chez lui) ; y écrire la réponse au prochain lot qui touche la recette.
 4. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
    - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
    - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -115,6 +115,15 @@
 5. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.441 — A4.5 : paquet renommé encore affiché en 3D (examen)
+
+1. ✅ **Constat de Frank** (recette du 04/12, A4.5) : renommer `roue.kompix` ne fait pas disparaître la roue de la vue 3D.
+2. ✅ **Cause** : voulu. `scanLibraryNow` (`src/kompixLibrary.ts`) lit tout fichier d'extension `.kompix` du dossier et le range sous le `type` de son manifeste (`sources.set(manifest.type, path)`) ; `paquetDe(type)` le retrouve par ce type. Un `roue.kompix` renommé `autre.kompix` reste le composant `roue`, comme dans la palette. Seul un changement d'extension ou une sortie du dossier le retire (le surveillant `*.kompix` relance alors le scan).
+3. ✅ Doc FR [3D-view.md](docs/fr/3D-view.md) : paragraphe « reconnu par son type ». Pas de code, pas de CHANGELOG (aucun changement visible), pas de `.vsix`.
+4. ⏳ Réponse à écrire dans la case A4.5 de la recette (fichier modifié chez Frank, non retouché). `docs/en/3D-view.md` : avant publication.
 
 ---
 

@@ -36,6 +36,8 @@ Le changement de vue est animé ; un glisser dans la scène l'interrompt. Glisse
 
 Chaque pièce vient d'un **composant 3D** de la bibliothèque (paquet `.kompix`) ou d'un fichier maillé (STL, glTF) rangé dans le projet. Une pièce dont le composant n'est pas dans la bibliothèque apparaît comme une **boîte rouge**.
 
+Kablix reconnaît un paquet à son **type**, écrit dans le paquet, et non au nom du fichier : `roue.kompix` renommé en `vieille-roue.kompix` reste le composant `roue` et la pièce reste affichée. Pour retirer un composant, sortez le fichier du dossier de la bibliothèque (ou changez son extension `.kompix`).
+
 Le **nom** d'une pièce lui donne son rôle, sous la forme `rôle:repère`, où le repère est celui du composant dans le schéma :
 
 | Nom | La pièce… |

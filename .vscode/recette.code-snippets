@@ -1,7 +1,0 @@
-{
-	// Symboles de la recette (Recette mécatronique.md) : taper le préfixe puis Ctrl+Espace, Entrée.
-	"Conforme": { "scope": "markdown", "prefix": "ok", "body": "✅", "description": "✅ conforme" },
-	"Défaut": { "scope": "markdown", "prefix": "ko", "body": "❌ ", "description": "❌ défaut (dire ce qu'on voit)" },
-	"Pas compris": { "scope": "markdown", "prefix": "qq", "body": "❓ ", "description": "❓ pas compris" },
-	"À faire": { "scope": "markdown", "prefix": "aa", "body": "⬜", "description": "⬜ à faire" }
-}
