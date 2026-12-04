@@ -62,7 +62,7 @@ Un STEP ne décrit aucune liaison : le montage importé reste **fixe** dans la v
 - **Capteur à effet Hall** (pièce nommée `hall:U1`) : il détecte l'aimant le plus proche du montage (pièce `aimant:A1`) quand l'écart entre les deux pièces ne dépasse pas son seuil de déclenchement (10 mm par défaut, propriété du capteur dans le schéma). Tant que la vue est ouverte, c'est la scène 3D qui décide : l'aimant de la feuille et l'aimant glissant ne comptent plus pour ce capteur. Vue fermée, il revient à la feuille.
 - **Capteur à ultrasons HC-SR04** (pièce nommée `ultrason:U4`) : il mesure la distance jusqu'à la première pièce du montage devant ses transducteurs, sol compris. Cette distance règle le curseur du capteur dans le schéma, dans les bornes de sa plage (2 à 400 cm par défaut) ; sans rien devant lui, il lit sa distance maximale. Le programme la lit comme d'habitude, par TRIG et ECHO. Vue fermée, la dernière distance reste et le curseur reprend la main.
 
-Un encart au bas de la vue signale ce qui cloche : pièce **en butée** (angle hors des bornes de sa liaison), pièce **non pilotée par la simulation** (son composant n'est pas dans le schéma), défaut du montage. À l'arrêt de la simulation, toutes les pièces reviennent à leur position de départ.
+Pendant la simulation, un encart reste affiché au bas de la vue. Il signale ce qui cloche, cadre jaune : pièce **en butée** (angle hors des bornes de sa liaison), pièce **non pilotée par la simulation** (son composant n'est pas dans le schéma), défaut du montage. Quand rien ne cloche, il affiche « Simulation en cours : aucun défaut », cadre vert. À l'arrêt de la simulation, l'encart disparaît et toutes les pièces reviennent à leur position de départ.
 
 ## Pièces en rouge
 

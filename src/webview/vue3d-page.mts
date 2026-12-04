@@ -134,6 +134,7 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
           sansWebgl: t('3D view unavailable: WebGL is disabled.'),
           butee: t('End stop'),
           sansSource: t('Not driven by the simulation'),
+          sansDefaut: t('Simulation running: no issue'),
           defauts: textesDefauts(),
           cube: {
             top: t('TOP'), bottom: t('BOTTOM'), front: t('FRONT'), rear: t('REAR'), right: t('RIGHT'), left: t('LEFT'),

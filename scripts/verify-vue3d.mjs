@@ -424,7 +424,7 @@ if (!donnees) {
     loader: { '.svg': 'text', '.webp': 'dataurl' },
   });
   const css = readFileSync(join(ROOT, 'media', 'styles.css'), 'utf8');
-  const textes = { role: 'rôle', repere: 'repère', mecanique: 'pièce mécanique', sansWebgl: 'sans WebGL', butee: 'En butée', sansSource: 'Non piloté', defauts: { 'ref-absente': 'Repère absent' } };
+  const textes = { role: 'rôle', repere: 'repère', mecanique: 'pièce mécanique', sansWebgl: 'sans WebGL', butee: 'En butée', sansSource: 'Non piloté', sansDefaut: 'Simulation sans défaut', defauts: { 'ref-absente': 'Repère absent' } };
   writeFileSync(join(CACHE, 'p.html'),
     `<!doctype html><meta charset=utf8><style>${css}</style><body style="margin:0">` +
     `<div id="vue3d" class="vue3d" style="left:0;top:0;width:800px;height:600px"><div class="vue3d__head">3D</div>` +
@@ -662,6 +662,9 @@ if (!donnees) {
         const pres = await lit(90);
         check(typeof loin === 'number' && loin > 10, 'servo à 0° : aimant hors de portée du Hall (> 10 mm)', String(loin));
         check(typeof pres === 'number' && pres <= 10, 'servo à 90° : aimant devant le Hall (≤ 10 mm)', String(pres));
+        // Recette A5.3 : montage sain en simulation → encart visible, « sans défaut », cadre vert.
+        const encart = JSON.parse(await ev(`JSON.stringify((() => { const e = document.querySelector('.vue3d__etat'); return { vu: !e.hidden && e.getBoundingClientRect().height > 0, texte: e.textContent, sain: e.classList.contains('vue3d__etat--sain'), lignes: window.vue.lignesEtat() }; })())`));
+        check(encart.vu && encart.texte === 'Simulation sans défaut' && encart.sain && encart.lignes.length === 0, 'montage sain en simulation : encart « sans défaut » affiché', JSON.stringify(encart));
         // Recette A5.1 : le palonnier (sous-pièces `palonnier*` du paquet) tourne
         // avec le servo autour de l'axe `horn`, et revient à l'arrêt.
         const pal = async () => JSON.parse(await ev('JSON.stringify(window.vue.palonnier("s"))'));
@@ -677,6 +680,7 @@ if (!donnees) {
           await ev('window.vue.arreter()');
           const pa = await pal();
           check(pa.every((c, i) => near(c, p0[i], 1e-6)), 'arreter : palonnier revenu à la pose du document', JSON.stringify(pa));
+          check(await ev('document.querySelector(".vue3d__etat").hidden'), 'arreter (montage sain) : encart masqué');
         }
         await ev('window.vue.fermer()');
       }

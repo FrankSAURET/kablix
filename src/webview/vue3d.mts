@@ -41,6 +41,8 @@ export interface TextesVue extends TextesBulle {
   butee: string;
   /** Liaison dont le composant n'est pas simulé (suivi de l'id). */
   sansSource: string;
+  /** Encart en simulation quand rien ne cloche (recette A5.3 : sans lui, pas d'encart du tout). */
+  sansDefaut?: string;
   /** Libellés du cube de navigation (anglais par défaut). */
   cube?: Partial<NavCubeLabels>;
 }
@@ -317,15 +319,19 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
           ...image.sansSource.map((l) => `${textes.sansSource} : ${l}`),
         ]
       : [];
-    const texte = lignes.join('|');
+    // En simulation, l'encart reste visible : défauts s'il y en a, sinon « aucun défaut ».
+    const sain = enCours && lignes.length === 0;
+    const affichees = sain ? [textes.sansDefaut ?? 'Simulation running: no issue'] : lignes;
+    const texte = affichees.join('|');
     if (etatSim.dataset.texte !== texte) {
       etatSim.dataset.texte = texte;
-      etatSim.replaceChildren(...lignes.map((l) => {
+      etatSim.replaceChildren(...affichees.map((l) => {
         const d = document.createElement('div');
         d.textContent = l;
         return d;
       }));
-      etatSim.hidden = lignes.length === 0;
+      etatSim.hidden = affichees.length === 0;
+      etatSim.classList.toggle('vue3d__etat--sain', sain);
     }
     rendre();
   };

@@ -1133,6 +1133,8 @@ const FR: Record<string, string> = {
     'En butée',
   'Not driven by the simulation':
     'Non piloté par la simulation',
+  'Simulation running: no issue':
+    'Simulation en cours : aucun défaut',
   'Unreadable assembly file':
     'Fichier de montage illisible',
   'Assembly file from a newer version':
