@@ -137,9 +137,9 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
           defauts: textesDefauts(),
           cube: {
             top: t('TOP'), bottom: t('BOTTOM'), front: t('FRONT'), rear: t('REAR'), right: t('RIGHT'), left: t('LEFT'),
-            orthographic: t('Orthographic'), perspective: t('Perspective'), fitAll: t('Fit view'), menu: t('View menu'),
+            fitAll: t('Fit view'),
             rotateLeft: t('Rotate left'), rotateRight: t('Rotate right'), rotateUp: t('Rotate up'), rotateDown: t('Rotate down'),
-            rollLeft: t('Roll counterclockwise'), rollRight: t('Roll clockwise'),
+            rollLeft: t('Rotate counterclockwise'), rollRight: t('Rotate clockwise'),
           },
         });
         if (moi !== jeton) vue.fermer();

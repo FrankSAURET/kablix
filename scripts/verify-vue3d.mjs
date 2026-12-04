@@ -28,8 +28,9 @@
 //   H. cube de navigation : `navcube.mts` comparé à la copie d'origine de
 //      Kompix Editor et ses tests Node rejoués contre lui (avec A) ; dans
 //      Chrome, VRAIE souris : clic sur HAUT, glisser sans saut, flèche,
-//      menu orthographique / vue d'ensemble / perspective, glisser sur le
-//      cube sans effet.
+//      disposition FreeCAD (132 px, pas de menu, cible), flèche courbe
+//      horaire, cible = vue d'ensemble, orthographique par l'API, glisser
+//      sur le cube sans effet.
 // A et B sont sautés (avec un avis) sans le dépôt de Kompix Editor ; C sans
 // Chrome. Contre-épreuve : sans `src/webview/vue3d.mts`, B et C échouent.
 //
@@ -561,16 +562,45 @@ if (!donnees) {
         await finAnim();
         const eb = await etat();
         check(Math.abs(angle(visee(ea), visee(eb)) - 90) < 0.5, 'flèche droite : la vue pivote de 90°', `${angle(visee(ea), visee(eb)).toFixed(2)}°`);
-        // Menu : orthographique, puis vue d'ensemble, puis retour en perspective.
-        await clic(...Object.values(await centreDe('[data-navcube="menu"]')));
-        await attendre(50);
-        check(!(await ev('document.querySelector(\'[data-navcube="menu-list"]\').hidden')), 'menu : ouvert au clic');
-        await clic(...Object.values(await centreDe('[data-navcube="orthographic"]')));
+        // Disposition FreeCAD (Frank, 04/12) : bloc de 132 px, plus de menu,
+        // bouton cible, « Tourner » et non plus « Rouler ».
+        const dispo = JSON.parse(await ev(`(() => { const n = document.querySelector('#vue3d-scene .navcube'); const r = n.getBoundingClientRect();
+          const t = (k) => n.querySelector('[data-navcube="' + k + '"]')?.querySelector('title')?.textContent ?? n.querySelector('[data-navcube="' + k + '"]')?.getAttribute('title') ?? '';
+          return JSON.stringify({ l: Math.round(r.width), h: Math.round(r.height), menu: !!n.querySelector('[data-navcube="menu"], [data-navcube="menu-list"]'),
+            fit: !!n.querySelector('[data-navcube="fit"]'), rl: t('rollLeft'), rr: t('rollRight') }); })()`));
+        check(dispo.l === 132 && dispo.h === 132, 'cube : bloc de 132 px comme FreeCAD', JSON.stringify(dispo));
+        check(!dispo.menu && dispo.fit, 'cube : plus de menu, un bouton cible', JSON.stringify(dispo));
+        check(/^Rotate counterclockwise$/.test(dispo.rl) && /^Rotate clockwise$/.test(dispo.rr), 'flèches courbes : « Rotate », plus « Roll »', JSON.stringify(dispo));
+        // Flèche courbe horaire, VRAIE souris : même visée, l'image tourne d'un quart
+        // de tour dans le sens horaire (point (dx, dy) → (−dy, dx), y vers le bas).
+        const cvs = await centreDe('[data-navcube="cube"]');
+        const zones = [];
+        for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) zones.push([x, y, z]);
+        const reperes = async () => JSON.parse(await ev(`JSON.stringify(${JSON.stringify(zones)}.map((c) => window.vue.cube().locate(c)))`));
+        const avantRoulis = await reperes();
+        const er0 = await etat();
+        await clic(...Object.values(await centreDe('[data-navcube="rollRight"]')));
+        await finAnim();
+        const er1 = await etat();
+        const apresRoulis = await reperes();
+        check(angle(visee(er0), visee(er1)) < 0.5, 'flèche courbe horaire : la visée ne change pas', `${angle(visee(er0), visee(er1)).toFixed(2)}°`);
+        let ecartMax = -1;
+        zones.forEach((_, k) => {
+          const a = avantRoulis[k], b = apresRoulis[k];
+          if (!a || !b || Math.hypot(a.x - cvs.x, a.y - cvs.y) < 15) return;
+          const dx = a.x - cvs.x, dy = a.y - cvs.y;
+          ecartMax = Math.max(ecartMax, Math.hypot(b.x - (cvs.x - dy), b.y - (cvs.y + dx)));
+        });
+        check(ecartMax >= 0 && ecartMax < 4, 'flèche courbe horaire : l\'image tourne de 90° dans le sens horaire', `écart ${ecartMax.toFixed(1)} px`);
+        // Bouton cible : vue d'ensemble, en perspective.
+        await clic(...Object.values(await centreDe('[data-navcube="fit"]')));
         await attendre(100);
-        check((await etat()).projection === 'orthographic', 'menu : bascule en orthographique');
-        check(await ev('document.querySelector(\'[data-navcube="menu-list"]\').hidden'), 'menu : refermé après le choix');
-        await clic(...Object.values(await centreDe('[data-navcube="menu"]')));
-        await attendre(50);
+        const efp = await etat();
+        check(efp.camera.every((c, i) => near(c, e0.camera[i], 1e-3)) && efp.projection === 'perspective', 'clic réel sur la cible : cadrage d\'ouverture', JSON.stringify(efp.camera));
+        // L'orthographique n'a plus de bouton : l'API la garde, le survol doit suivre.
+        await ev('window.vue.cube().setProjection("orthographic")');
+        await attendre(100);
+        check((await etat()).projection === 'orthographic', 'API : bascule en orthographique');
         await clic(...Object.values(await centreDe('[data-navcube="fit"]')));
         await attendre(100);
         const ef = await etat();
@@ -588,9 +618,7 @@ if (!donnees) {
         await attendre(100);
         const ec = await etat();
         check(ec.camera.every((c, i) => near(c, ef.camera[i], 1e-6)), 'glisser sur le cube : la caméra ne bouge pas');
-        await clic(...Object.values(await centreDe('[data-navcube="menu"]')));
-        await attendre(50);
-        await clic(...Object.values(await centreDe('[data-navcube="perspective"]')));
+        await ev('window.vue.cube().setProjection("perspective")');
         await attendre(100);
         const ep = await etat();
         check(ep.projection === 'perspective' && near(Math.hypot(...ep.camera.map((c, i) => c - ep.cible[i])), r0, r0 * 1e-3), 'retour en perspective : même taille apparente (recul d\'ouverture)');

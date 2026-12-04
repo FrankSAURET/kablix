@@ -19,7 +19,7 @@ Changer de projet ferme la vue.
 
 ## Cube de navigation
 
-Le cube en haut à droite de la vue montre son orientation, comme dans FreeCAD. Le trièdre X/Y/Z, à son coin, indique les axes du montage (Z vers le haut).
+Le cube en haut à droite de la vue montre son orientation ; il reprend le dessin de celui de FreeCAD (faces octogonales, arêtes et coins coupés). Il est à demi transparent tant que la souris n'est pas dessus. Le trièdre X/Y/Z, à son coin, indique les axes du montage (Z vers le haut).
 
 | Geste | Effet |
 | --- | --- |
@@ -27,8 +27,8 @@ Le cube en haut à droite de la vue montre son orientation, comme dans FreeCAD. 
 | Clic sur une arête | vue à 45° entre les deux faces |
 | Clic sur un coin | vue isométrique |
 | Flèches droites autour du cube | pivoter la vue d'un quart de tour dans ce sens |
-| Flèches courbes (coins du haut) | faire tourner l'image d'un quart de tour dans l'écran |
-| Menu (coin bas droit) | vue **orthographique** (sans perspective, cotes vraies) ou **perspective**, et **Recadrer** pour revenir à la vue d'ouverture |
+| Flèches courbes (au-dessus du cube) | tourner l'image d'un quart de tour dans l'écran : celle de gauche dans le sens antihoraire, celle de droite dans le sens horaire |
+| Cible (coin bas droit) | **Recadrer** : revenir à la vue d'ouverture |
 
 Le changement de vue est animé ; un glisser dans la scène l'interrompt. Glisser sur le cube ne fait rien.
 

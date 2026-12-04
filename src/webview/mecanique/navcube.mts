@@ -1,4 +1,4 @@
-// Cube de navigation de la vue 3D, façon FreeCAD.
+// Cube de navigation de la vue 3D, dessiné comme le NaviCube de FreeCAD 1.0.
 //
 // MODULE AUTONOME, RECOPIÉ À L'IDENTIQUE dans Kablix (`src/webview/mecanique/navcube.mts`,
 // même règle que `cinematique.mts`) : il n'importe QUE three. Ni kompix-core, ni
@@ -8,9 +8,19 @@
 // Repère : Z en haut (`camera.up = (0, 0, 1)`), AVANT = caméra côté −Y.
 //
 // Deux parties :
-//  - calcul pur (poses, flèches, interpolation, projection), testable sous Node ;
+//  - calcul pur (poses, flèches, géométrie du cube et des boutons, interpolation,
+//    projection), testable sous Node ;
 //  - affichage (canevas WebGL à part, au-dessus de la scène), qui ne touche le DOM
 //    que dans `createNavCube`.
+//
+// Dessin d'après NaviCube.cpp de FreeCAD 1.0 (code réécrit, valeurs reprises) :
+//  - polyèdre fermé de 26 polygones : faces en octogone, arêtes en bandes
+//    chanfreinées, coins en hexagone ; chanfrein `ChamferSize` = 0,12 du demi-côté ;
+//  - couleurs à plat, sans éclairage : fond E2E8EF à 75 %, survol AAE2FF, contour
+//    et textes noirs ; bloc à 50 % d'opacité tant que la souris n'est pas dessus ;
+//  - caméra du cube à 5,1 du centre, cadre ±2,1 en orthographique, angle de
+//    2·atan(1,1·tan 22,5°) en perspective ;
+//  - bloc carré de `CubeSize` = 132 px, flèches et bouton dans ce même carré.
 //
 // Choix :
 //  - canevas propre au cube : ses événements n'atteignent jamais OrbitControls,
@@ -18,7 +28,7 @@
 //  - pôles (vues HAUT et BAS) : `camera.up` reste Z, la caméra est décalée de
 //    `POLE_EPS` rad vers le haut d'écran voulu (AVANT en bas en vue de dessus) ;
 //    OrbitControls borne l'angle polaire à 1e-6 : rien ne saute au glisser suivant ;
-//  - roulis (flèches courbes, ou flèche droite qui renverse la vue) : `camera.up`
+//  - flèches courbes (ou flèche droite qui renverse la vue) : `camera.up`
 //    devient le haut de l'écran et l'orbite suit ce nouveau haut. OrbitControls
 //    ne relit `object.up` qu'à son constructeur (`_quat`, champ interne de three
 //    0.186.1) : `setOrbitUp` le recalcule. Une vue du cube (face, arête, coin) ou
@@ -42,7 +52,7 @@ export type Cell = readonly [number, number, number];
 export type CellKind = 'face' | 'edge' | 'corner';
 
 /** Flèches autour du cube : pivots de 90° autour des axes de l'écran,
- *  roulis dans le plan de l'écran. */
+ *  rotation dans le plan de l'écran (flèches courbes). */
 export type Arrow = 'left' | 'right' | 'up' | 'down' | 'rollLeft' | 'rollRight';
 
 export type Projection = 'perspective' | 'orthographic';
@@ -87,8 +97,8 @@ export function isUpright(p: Pose, tol = 1e-6): boolean {
 
 /** Effet d'une flèche. Droite/gauche : pivot autour du haut de l'écran (droite =
  *  aller voir le côté droit) ; haut/bas : autour de l'axe horizontal de l'écran
- *  (haut = aller voir le dessus) ; roulis gauche = l'image tourne dans le sens
- *  inverse des aiguilles d'une montre. */
+ *  (haut = aller voir le dessus) ; flèche courbe gauche = l'image tourne dans le
+ *  sens antihoraire, droite = sens horaire. */
 export function arrowPose(p: Pose, a: Arrow, angle = Math.PI / 2): Pose {
   const right = new THREE.Vector3().crossVectors(p.dir, p.up);
   const [axis, sign] = a === 'right' ? [p.up, 1] : a === 'left' ? [p.up, -1] : a === 'up' ? [right, -1]
@@ -187,22 +197,105 @@ export function toPerspective(ortho: THREE.OrthographicCamera, persp: THREE.Pers
   persp.updateMatrixWorld(true);
 }
 
+// --- Géométrie FreeCAD (d'après NaviCube.cpp de FreeCAD 1.0) -----------------
+
+/** Chanfrein des arêtes, en fraction du demi-côté (`ChamferSize` de FreeCAD). */
+export const CHAMFER = 0.12;
+/** Côté du bloc en px CSS (`CubeSize` de FreeCAD). */
+export const CUBE_SIZE = 132;
+/** Couleurs de FreeCAD : `BaseColor` (E2E8EF, alpha C0), `HiliteColor` (AAE2FF),
+ *  `EmphaseColor` (noir sur fond clair), `InactiveOpacity` (50 %). */
+export const NAVCUBE_COLORS = { base: '#e2e8ef', baseAlpha: 0xc0 / 255, hilite: '#aae2ff', emphase: '#000000', inactiveOpacity: 0.5 } as const;
+/** Caméra du cube : distance au centre, cadre orthographique, angle perspective (°). */
+export const CUBE_CAMERA = { dist: 5.1, near: 0.1, far: 10.1, orthoHalf: 2.1, fov: THREE.MathUtils.radToDeg(2 * Math.atan(1.1 * Math.tan(Math.PI / 8))) } as const;
+
+/** Polygone d'une zone sur le cube de demi-côté 1, sommets dans l'ordre
+ *  trigonométrique vu de l'extérieur. Les 26 polygones ferment le volume :
+ *  face = octogone dans son plan, arête = bande à cheval sur deux faces,
+ *  coin = hexagone coupant le sommet. Sommets à 1 − 2c et 1 − 4c du centre. */
+export function cellPolygon(c: Cell, chamfer = CHAMFER): THREE.Vector3[] {
+  const a = 1 - 2 * chamfer, b = 1 - 4 * chamfer;
+  const nz = [0, 1, 2].filter((i) => c[i] !== 0);
+  const pts: number[][] = [];
+  const put = (vals: Record<number, number>): void => { pts.push([vals[0], vals[1], vals[2]]); };
+  if (nz.length === 1) {
+    const [i] = nz, [j, k] = [0, 1, 2].filter((n) => n !== i);
+    for (const [u, w] of [[a, b], [b, a], [-b, a], [-a, b], [-a, -b], [-b, -a], [b, -a], [a, -b]]) put({ [i]: c[i], [j]: u, [k]: w });
+  } else if (nz.length === 2) {
+    const [i, j] = nz, k = 3 - i - j;
+    for (const s of [-1, 1]) {
+      put({ [i]: c[i], [j]: c[j] * a, [k]: s * b });
+      put({ [i]: c[i] * a, [j]: c[j], [k]: s * b });
+    }
+  } else {
+    for (const i of [0, 1, 2]) {
+      const [j, k] = [0, 1, 2].filter((n) => n !== i);
+      put({ [i]: c[i], [j]: c[j] * b, [k]: c[k] * a });
+      put({ [i]: c[i], [j]: c[j] * a, [k]: c[k] * b });
+    }
+  }
+  // Tri par angle autour de la normale (sens direct vu de dehors).
+  const v = pts.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+  const n = new THREE.Vector3(...c).normalize();
+  const m = v.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(v.length);
+  const u = v[0].clone().sub(m).normalize();
+  const w = new THREE.Vector3().crossVectors(n, u);
+  const ang = (p: THREE.Vector3): number => { const d = p.clone().sub(m); return Math.atan2(d.dot(w), d.dot(u)); };
+  return v.sort((p, q) => ang(p) - ang(q));
+}
+
+/** Carré du libellé d'une face (côté 2 − 4c, comme FreeCAD), centré sur la face. */
+export const labelSide = (chamfer = CHAMFER): number => 2 * (1 - 2 * chamfer);
+
+/** Boutons plats tracés autour du cube. */
+export type NavButton = Arrow;
+
+// Tracés de FreeCAD (unités : 1/200 du bloc, origine au centre, y vers le bas).
+// Flèche courbe : courbe extérieure, courbe intérieure, pointe (sommet = indice 11).
+const CURVED = [[66.6, -66.6], [58.3, -74.0], [49.2, -80.3], [39.4, -85.5], [29.0, -89.5],
+  [25.3, -78.1], [34.3, -74.3], [42.8, -69.9], [50.8, -64.4], [58.1, -58.1],
+  [53.8, -53.8], [74.7, -46.8], [70.7, -70.4]];
+const TRIANGLE = [[100, 0], [80, -18], [80, 18]];
+/** Indice du sommet de la pointe des flèches courbes, puis des deux points de sa base. */
+export const CURVED_TIP = 11;
+export const CURVED_BASE = [10, 12] as const;
+
+/** Contour d'un bouton en fraction du bloc (0..1, x vers la droite, y vers le
+ *  bas). Flèches droites sur les bords, pointe vers l'extérieur ; flèches
+ *  courbes en haut : la gauche (antihoraire) pointe vers la gauche, la droite
+ *  (horaire) vers la droite. */
+export function buttonShape(b: NavButton): [number, number][] {
+  const src = b === 'rollLeft' || b === 'rollRight' ? CURVED : TRIANGLE;
+  const mirror = b === 'left' || b === 'up' || b === 'rollLeft';
+  const swap = b === 'up' || b === 'down';
+  return src.map(([px, py]) => {
+    let x = 0.5 + px * 0.005;
+    const y = 0.5 + py * 0.005;
+    if (mirror) x = 1 - x;
+    return swap ? [y, x] : [x, y];
+  });
+}
+
+/** Bouton Recadrer (cible) : centre et rayon en fraction du bloc, à la place du
+ *  menu de FreeCAD (coin bas droit, 0,84 ; 0,84). */
+export const FIT_BUTTON = { cx: 0.84, cy: 0.84, r: 0.075 } as const;
+
 // ---------------------------------------------------------------------------
 // Affichage
 // ---------------------------------------------------------------------------
 
 export interface NavCubeLabels {
   top: string; bottom: string; front: string; rear: string; right: string; left: string;
-  orthographic: string; perspective: string; fitAll: string; menu: string;
+  fitAll: string;
   rotateLeft: string; rotateRight: string; rotateUp: string; rotateDown: string;
   rollLeft: string; rollRight: string;
 }
 
 export const DEFAULT_LABELS: NavCubeLabels = {
   top: 'TOP', bottom: 'BOTTOM', front: 'FRONT', rear: 'REAR', right: 'RIGHT', left: 'LEFT',
-  orthographic: 'Orthographic', perspective: 'Perspective', fitAll: 'Fit view', menu: 'View menu',
+  fitAll: 'Fit view',
   rotateLeft: 'Rotate left', rotateRight: 'Rotate right', rotateUp: 'Rotate up', rotateDown: 'Rotate down',
-  rollLeft: 'Roll counterclockwise', rollRight: 'Roll clockwise',
+  rollLeft: 'Rotate counterclockwise', rollRight: 'Rotate clockwise',
 };
 
 export interface NavCubeOptions {
@@ -216,20 +309,21 @@ export interface NavCubeOptions {
   onChange: () => void;
   /** Caméra active changée (bascule ortho/perspective) : poignées, lancer de rayon… */
   onCamera?: (cam: THREE.PerspectiveCamera | THREE.OrthographicCamera) => void;
-  /** Vue d'ensemble (entrée du menu). */
+  /** Vue d'ensemble (bouton Recadrer ; absent = bouton caché). */
   fit?: () => void;
   labels?: Partial<NavCubeLabels>;
-  /** Côté du cube en px CSS (80 par défaut ; flèches et menu en plus). */
+  /** Côté du bloc en px CSS, flèches et bouton compris (132 par défaut, comme FreeCAD). */
   size?: number;
   /** Durée d'un changement de vue (ms, 300 par défaut). */
   duration?: number;
 }
 
 export interface NavCube {
-  /** Bloc du cube (flèches et menu compris) : `hidden` pour le cacher. */
+  /** Bloc du cube (flèches et bouton compris) : `hidden` pour le cacher. */
   readonly element: HTMLDivElement;
   camera(): THREE.PerspectiveCamera | THREE.OrthographicCamera;
   projection(): Projection;
+  /** Projection de la scène (plus de choix dans le bloc : appel de l'hôte). */
   setProjection(p: Projection): void;
   /** Vue animée vers une zone du cube ou une pose quelconque. */
   viewTo(target: Cell | Pose): void;
@@ -245,220 +339,195 @@ export interface NavCube {
   dispose(): void;
 }
 
-/** Bord des zones (arêtes et coins), en fraction du demi-côté. */
-const BORDER = 0.3;
-const span = (v: number): [number, number] => (v < 0 ? [-1, -1 + BORDER] : v > 0 ? [1 - BORDER, 1] : [-1 + BORDER, 1 - BORDER]);
 const cellId = (c: Cell): string => c.join(',');
 const SVG_NS = 'http://www.w3.org/2000/svg';
-
-/** Couleur CSS → THREE.Color (gère le #rrggbbaa des thèmes de VS Code). */
-function cssColor(v: string, fallback: string): THREE.Color {
-  let s = v.trim() || fallback;
-  if (/^#[0-9a-f]{8}$/i.test(s)) s = s.slice(0, 7);
-  else if (/^#[0-9a-f]{4}$/i.test(s)) s = s.slice(0, 4);
-  try { return new THREE.Color().setStyle(s); } catch { return new THREE.Color(fallback); }
-}
+const FACES: [Cell, keyof NavCubeLabels][] = [[[0, 0, 1], 'top'], [[0, 0, -1], 'bottom'], [[0, -1, 0], 'front'], [[0, 1, 0], 'rear'], [[1, 0, 0], 'right'], [[-1, 0, 0], 'left']];
+const ARROW_LABEL: Record<Arrow, keyof NavCubeLabels> = { up: 'rotateUp', down: 'rotateDown', left: 'rotateLeft', right: 'rotateRight', rollLeft: 'rollLeft', rollRight: 'rollRight' };
 
 export function createNavCube(o: NavCubeOptions): NavCube {
-  const size = o.size ?? 80;
+  const size = o.size ?? CUBE_SIZE;
   const duration = o.duration ?? 300;
-  const margin = 20;
   const labels: NavCubeLabels = { ...DEFAULT_LABELS, ...o.labels };
   const controls = o.controls;
   const persp = o.camera;
   let ortho: THREE.OrthographicCamera | null = null;
   let active: THREE.PerspectiveCamera | THREE.OrthographicCamera = persp;
 
-  // --- DOM : bloc en haut à droite, seuls ses éléments actifs prennent la souris.
+  // --- DOM : bloc carré en haut à droite ; canevas du cube sur tout le bloc,
+  // boutons (SVG) par-dessus. Seuls le canevas et les tracés prennent la souris.
   const root = document.createElement('div');
   root.className = 'navcube';
   Object.assign(root.style, {
-    position: 'absolute', top: '6px', right: '6px', width: `${size + 2 * margin}px`, height: `${size + 2 * margin + 4}px`,
-    pointerEvents: 'none', userSelect: 'none', zIndex: '2',
+    position: 'absolute', top: '6px', right: '6px', width: `${size}px`, height: `${size}px`,
+    pointerEvents: 'none', userSelect: 'none', zIndex: '2', opacity: String(NAVCUBE_COLORS.inactiveOpacity),
   });
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(window.devicePixelRatio);
   renderer.setSize(size, size);
   const canvas = renderer.domElement;
-  Object.assign(canvas.style, { position: 'absolute', left: `${margin}px`, top: `${margin}px`, pointerEvents: 'auto', touchAction: 'none', cursor: 'default' });
+  Object.assign(canvas.style, { position: 'absolute', left: '0', top: '0', pointerEvents: 'auto', touchAction: 'none', cursor: 'default' });
   canvas.dataset.navcube = 'cube';
   root.appendChild(canvas);
 
-  // --- Scène du cube : 26 boîtes (faces, arêtes, coins), libellés, trièdre.
+  // --- Scène du cube : 26 polygones à plat (sans éclairage), contours, libellés, trièdre.
   const scene = new THREE.Scene();
-  const cam = new THREE.OrthographicCamera(-2.2, 2.2, 2.2, -2.2, 0.1, 20);
-  scene.add(new THREE.AmbientLight(0xffffff, 1.7));
-  const light = new THREE.DirectionalLight(0xffffff, 1.3);
-  light.position.set(0.3, 0.6, 1);
-  cam.add(light);
-  scene.add(cam);
-  const cells = new Map<string, THREE.Mesh<THREE.BoxGeometry, THREE.MeshLambertMaterial>>();
-  const lineMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.45 });
+  const camPersp = new THREE.PerspectiveCamera(CUBE_CAMERA.fov, 1, CUBE_CAMERA.near, CUBE_CAMERA.far);
+  const h = CUBE_CAMERA.orthoHalf;
+  const camOrtho = new THREE.OrthographicCamera(-h, h, h, -h, CUBE_CAMERA.near, CUBE_CAMERA.far);
+  const cubeCam = (): THREE.Camera => (active === persp ? camPersp : camOrtho);
+  const srgb = (hex: string): THREE.Color => new THREE.Color().setStyle(hex, THREE.SRGBColorSpace);
+  const cBase = srgb(NAVCUBE_COLORS.base), cHilite = srgb(NAVCUBE_COLORS.hilite);
+  const lineMat = new THREE.LineBasicMaterial({ color: srgb(NAVCUBE_COLORS.emphase) });
+  const cells = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>>();
+  const centers = new Map<string, THREE.Vector3>();
   for (const c of CELLS) {
-    const [x0, x1] = span(c[0]), [y0, y1] = span(c[1]), [z0, z1] = span(c[2]);
-    const geo = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
-    const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial());
-    mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    const poly = cellPolygon(c);
+    // Éventail de triangles (polygones convexes).
+    const pos: number[] = [];
+    for (let i = 1; i < poly.length - 1; i++) for (const p of [poly[0], poly[i], poly[i + 1]]) pos.push(p.x, p.y, p.z);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      transparent: true, opacity: NAVCUBE_COLORS.baseAlpha, side: THREE.FrontSide,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+    }));
     mesh.userData.cell = c;
-    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), lineMat));
+    const border = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(poly), lineMat);
+    border.renderOrder = 1;
+    border.raycast = () => {};
+    mesh.add(border);
     scene.add(mesh);
     cells.set(cellId(c), mesh);
+    centers.set(cellId(c), poly.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(poly.length));
   }
-  // Libellés : un plan par face, orienté comme le haut d'écran de sa vue.
-  const FACES: [Cell, keyof NavCubeLabels][] = [[[0, 0, 1], 'top'], [[0, 0, -1], 'bottom'], [[0, -1, 0], 'front'], [[0, 1, 0], 'rear'], [[1, 0, 0], 'right'], [[-1, 0, 0], 'left']];
+  // Libellés : un carré par face, orienté comme le haut d'écran de sa vue.
   const faceLabels: { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; key: keyof NavCubeLabels }[] = [];
   for (const [c, key] of FACES) {
     const p = cellPose(c);
     const n = new THREE.Vector3(...c);
     const r = new THREE.Vector3().crossVectors(p.dir, p.up);
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2 - 2 * BORDER, 2 - 2 * BORDER), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(labelSide(), labelSide()), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
     mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, p.up, n));
-    mesh.position.copy(n).multiplyScalar(1.004);
+    mesh.position.copy(n).multiplyScalar(1.001);
+    mesh.renderOrder = 2;
     mesh.raycast = () => {};
     scene.add(mesh);
     faceLabels.push({ mesh, key });
   }
-  // Trièdre X/Y/Z au coin (−, −, −), toujours visible (couleurs des poignées).
-  const triad = new THREE.Group();
+  // Trièdre X/Y/Z le long des arêtes du coin (−, −, −), comme FreeCAD (de −1,05
+  // à 0,5 sur l'axe, à −1,1 sur les deux autres) ; lettres gardées.
   const AXES: [THREE.Vector3, number, string][] = [[new THREE.Vector3(1, 0, 0), 0xe53935, 'X'], [new THREE.Vector3(0, 1, 0), 0x43a047, 'Y'], [new THREE.Vector3(0, 0, 1), 0x1e88e5, 'Z']];
-  const origin = new THREE.Vector3(-1.12, -1.12, -1.12);
+  const origin = new THREE.Vector3(-1.1, -1.1, -1.1);
   for (const [axis, color, name] of AXES) {
-    const tip = origin.clone().addScaledVector(axis, 2.3);
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([origin, tip]), new THREE.LineBasicMaterial({ color, depthTest: false }));
-    line.renderOrder = 10;
-    triad.add(line);
-    const tex = textTexture(name, `#${color.toString(16).padStart(6, '0')}`, 64, 'bold 48px sans-serif');
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
-    sprite.scale.setScalar(0.45);
-    sprite.position.copy(tip).addScaledVector(axis, 0.18);
-    sprite.renderOrder = 11;
-    triad.add(sprite);
+    const from = origin.clone().addScaledVector(axis, 0.05);
+    const tip = origin.clone().addScaledVector(axis, 1.6);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([from, tip]), new THREE.LineBasicMaterial({ color }));
+    line.raycast = () => {};
+    scene.add(line);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture(name, `#${color.toString(16).padStart(6, '0')}`, 64, 48), transparent: true }));
+    sprite.scale.setScalar(0.4);
+    sprite.position.copy(tip).addScaledVector(axis, 0.16);
+    sprite.raycast = () => {};
+    scene.add(sprite);
   }
-  scene.add(triad);
 
-  // --- Flèches et menu (boutons DOM : un clic, sans conflit avec la scène).
-  const button = (name: string, title: string, left: number, top: number, w: number, h: number, path: string): HTMLButtonElement => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.title = title;
-    b.dataset.navcube = name;
-    Object.assign(b.style, {
-      position: 'absolute', left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px`, padding: '0', margin: '0',
-      border: 'none', background: 'transparent', color: 'var(--vscode-foreground, #888)', opacity: '0.55', cursor: 'pointer', pointerEvents: 'auto',
-    });
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('width', String(w));
-    svg.setAttribute('height', String(h));
-    svg.style.display = 'block';
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', path);
-    p.setAttribute('fill', 'currentColor');
-    svg.appendChild(p);
-    b.appendChild(svg);
-    b.addEventListener('pointerenter', () => { b.style.opacity = '1'; });
-    b.addEventListener('pointerleave', () => { b.style.opacity = '0.55'; });
-    root.appendChild(b);
-    return b;
+  // --- Boutons plats (tracés de FreeCAD) dans un SVG sur tout le bloc.
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 200 200');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  Object.assign(svg.style, { position: 'absolute', left: '0', top: '0', pointerEvents: 'none', overflow: 'visible' });
+  root.appendChild(svg);
+  const baseFill = `rgba(226, 232, 239, ${NAVCUBE_COLORS.baseAlpha.toFixed(3)})`;
+  const shapeStyle = (el: SVGElement, fill: string): void => {
+    el.setAttribute('fill', fill);
+    el.setAttribute('stroke', NAVCUBE_COLORS.emphase);
+    el.setAttribute('stroke-width', '1.1');
+    el.setAttribute('vector-effect', 'non-scaling-stroke');
+    el.setAttribute('stroke-linejoin', 'round');
   };
-  const mid = margin + size / 2;
-  const A = 16;
-  const tri = { up: 'M8 3 L14 12 L2 12 Z', down: 'M8 13 L2 4 L14 4 Z', left: 'M3 8 L12 2 L12 14 Z', right: 'M13 8 L4 14 L4 2 Z' };
-  // Flèches courbes : arc d'un quart de tour, pointe au bout.
-  const rollL = 'M13 13 A8 8 0 0 0 5 5 L7 3 L1 2 L2 8 L4 6 A6.5 6.5 0 0 1 11.5 13 Z';
-  const rollR = 'M3 13 A8 8 0 0 1 11 5 L9 3 L15 2 L14 8 L12 6 A6.5 6.5 0 0 0 4.5 13 Z';
-  const arrows: [Arrow, HTMLButtonElement][] = [
-    ['up', button('up', labels.rotateUp, mid - A / 2, 2, A, A, tri.up)],
-    ['down', button('down', labels.rotateDown, mid - A / 2, margin + size + 2, A, A, tri.down)],
-    ['left', button('left', labels.rotateLeft, 2, mid - A / 2, A, A, tri.left)],
-    ['right', button('right', labels.rotateRight, margin + size + 2, mid - A / 2, A, A, tri.right)],
-    ['rollLeft', button('rollLeft', labels.rollLeft, 2, 2, A, A, rollL)],
-    ['rollRight', button('rollRight', labels.rollRight, margin + size + 2, 2, A, A, rollR)],
-  ];
-  for (const [a, b] of arrows) b.addEventListener('click', () => api.arrow(a));
-  const menuButton = button('menu', labels.menu, margin + size + 2, margin + size + 2, A, A, 'M2 4 H14 V6 H2 Z M2 7 H14 V9 H2 Z M2 10 H14 V12 H2 Z');
-
-  const menu = document.createElement('div');
-  menu.dataset.navcube = 'menu-list';
-  menu.hidden = true;
-  Object.assign(menu.style, {
-    position: 'absolute', right: '0', top: `${size + 2 * margin + 6}px`, minWidth: '150px', padding: '4px 0', pointerEvents: 'auto',
-    background: 'var(--vscode-menu-background, #252526)', color: 'var(--vscode-menu-foreground, #ccc)',
-    border: '1px solid var(--vscode-menu-border, var(--vscode-panel-border, #454545))', borderRadius: '4px', boxShadow: '0 2px 8px rgba(0,0,0,.35)',
-  });
-  const item = (name: string, run: () => void): HTMLButtonElement => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.navcube = name;
-    Object.assign(b.style, {
-      display: 'block', width: '100%', textAlign: 'left', padding: '3px 10px', margin: '0', border: 'none', borderRadius: '0',
-      background: 'transparent', color: 'inherit', font: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap',
-    });
-    b.addEventListener('pointerenter', () => { b.style.background = 'var(--vscode-menu-selectionBackground, #04395e)'; b.style.color = 'var(--vscode-menu-selectionForeground, #fff)'; });
-    b.addEventListener('pointerleave', () => { b.style.background = 'transparent'; b.style.color = 'inherit'; });
-    b.addEventListener('click', () => { menu.hidden = true; run(); });
-    menu.appendChild(b);
-    return b;
+  /** Bouton : élément SVG cliquable, éclairé au survol comme FreeCAD. */
+  const hoverable = (el: SVGElement, name: string, title: string, fills: SVGElement[]): SVGTitleElement => {
+    el.dataset.navcube = name;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', title);
+    el.style.pointerEvents = 'visiblePainted';
+    el.style.cursor = 'pointer';
+    const t = document.createElementNS(SVG_NS, 'title');
+    t.textContent = title;
+    el.appendChild(t);
+    el.addEventListener('pointerenter', () => { for (const f of fills) f.setAttribute('fill', NAVCUBE_COLORS.hilite); });
+    el.addEventListener('pointerleave', () => { for (const f of fills) f.setAttribute('fill', baseFill); });
+    svg.appendChild(el);
+    return t;
   };
-  const itemOrtho = item('orthographic', () => api.setProjection('orthographic'));
-  const itemPersp = item('perspective', () => api.setProjection('perspective'));
-  const sep = document.createElement('div');
-  Object.assign(sep.style, { height: '1px', margin: '4px 0', background: 'var(--vscode-menu-separatorBackground, #454545)' });
-  menu.appendChild(sep);
-  const itemFit = item('fit', () => { api.stop(); o.fit?.(); });
-  itemFit.hidden = !o.fit;
-  root.appendChild(menu);
-  menuButton.addEventListener('click', () => { menu.hidden = !menu.hidden; fillMenu(); });
-  // Un clic ailleurs referme le menu.
-  const outside = (e: PointerEvent): void => {
-    if (!menu.hidden && !menu.contains(e.target as Node) && e.target !== menuButton && !menuButton.contains(e.target as Node)) menu.hidden = true;
-  };
-  document.addEventListener('pointerdown', outside, true);
-  function fillMenu(): void {
-    const mark = (on: boolean, text: string): string => `${on ? '✓' : ' '} ${text}`;
-    itemOrtho.textContent = mark(active !== persp, labels.orthographic);
-    itemPersp.textContent = mark(active === persp, labels.perspective);
-    itemFit.textContent = `  ${labels.fitAll}`;
-    menuButton.title = labels.menu;
-    for (const [a, b] of arrows) b.title = labels[a === 'up' ? 'rotateUp' : a === 'down' ? 'rotateDown' : a === 'left' ? 'rotateLeft' : a === 'right' ? 'rotateRight' : a];
+  const titles: [keyof NavCubeLabels, SVGElement, SVGTitleElement][] = [];
+  for (const a of ['up', 'down', 'left', 'right', 'rollLeft', 'rollRight'] as Arrow[]) {
+    const poly = document.createElementNS(SVG_NS, 'polygon');
+    poly.setAttribute('points', buttonShape(a).map(([x, y]) => `${(x * 200).toFixed(2)},${(y * 200).toFixed(2)}`).join(' '));
+    shapeStyle(poly, baseFill);
+    titles.push([ARROW_LABEL[a], poly, hoverable(poly, a, labels[ARROW_LABEL[a]], [poly])]);
+    poly.addEventListener('click', () => api.arrow(a));
   }
-  fillMenu();
+  // Recadrer : cible (cercle et croix de visée) dessinée sur 16 × 16, posée à la
+  // place du menu de FreeCAD.
+  const fitG = document.createElementNS(SVG_NS, 'g');
+  const R = FIT_BUTTON.r * 200;
+  fitG.setAttribute('transform', `translate(${FIT_BUTTON.cx * 200 - R} ${FIT_BUTTON.cy * 200 - R}) scale(${(2 * R) / 16})`);
+  const disc = document.createElementNS(SVG_NS, 'circle');
+  disc.setAttribute('cx', '8'); disc.setAttribute('cy', '8'); disc.setAttribute('r', '7.5');
+  shapeStyle(disc, baseFill);
+  fitG.appendChild(disc);
+  const ring = document.createElementNS(SVG_NS, 'circle');
+  ring.setAttribute('cx', '8'); ring.setAttribute('cy', '8'); ring.setAttribute('r', '4');
+  shapeStyle(ring, 'none');
+  ring.setAttribute('stroke-width', '1.5');
+  const cross = document.createElementNS(SVG_NS, 'path');
+  cross.setAttribute('d', 'M8 2.5 V6 M8 10 V13.5 M2.5 8 H6 M10 8 H13.5 M8 7.6 V8.4');
+  shapeStyle(cross, 'none');
+  cross.setAttribute('stroke-width', '1.5');
+  cross.setAttribute('stroke-linecap', 'round');
+  fitG.append(ring, cross);
+  titles.push(['fitAll', fitG, hoverable(fitG, 'fit', labels.fitAll, [disc])]);
+  fitG.addEventListener('click', () => { api.stop(); o.fit?.(); });
+  if (!o.fit) fitG.style.display = 'none';
   o.container.appendChild(root);
 
-  // --- Couleurs du thème (VS Code : variables --vscode-*, classe du body).
+  // Opacité de FreeCAD : 50 % au repos, pleine sous la souris.
+  root.addEventListener('pointerover', () => { root.style.opacity = '1'; });
+  root.addEventListener('pointerout', (e) => {
+    if (!root.contains(e.relatedTarget as Node | null)) root.style.opacity = String(NAVCUBE_COLORS.inactiveOpacity);
+  });
+
   let hover: string | null = null;
-  const colors = { face: new THREE.Color(), edge: new THREE.Color(), corner: new THREE.Color(), hover: new THREE.Color(), text: '#ccc' };
-  function theme(): void {
-    const cs = getComputedStyle(document.body);
-    const fg = cssColor(cs.getPropertyValue('--vscode-foreground'), '#cccccc');
-    const bg = cssColor(cs.getPropertyValue('--vscode-editorWidget-background'), '#d4d4d4');
-    colors.face.copy(bg).lerp(fg, 0.08);
-    colors.edge.copy(bg).lerp(fg, 0.22);
-    colors.corner.copy(bg).lerp(fg, 0.32);
-    colors.hover.copy(cssColor(cs.getPropertyValue('--vscode-focusBorder'), '#007fd4'));
-    colors.text = `#${fg.getHexString()}`;
-    lineMat.color.copy(fg);
-    for (const { mesh, key } of faceLabels) {
+  function texts(): void {
+    for (const [key, el, t] of titles) { t.textContent = labels[key]; el.setAttribute('aria-label', labels[key]); }
+    // Taille des libellés comme FreeCAD : chacun remplit la largeur, puis on
+    // rapproche les tailles (plus petite + 30 % de l'écart), à 90 %.
+    const T = 256;
+    const fits = faceLabels.map(({ key }) => fitSize(labels[key], T));
+    const lo = Math.min(...fits), hi = lo + (Math.max(...fits) - lo) * 0.3;
+    faceLabels.forEach(({ mesh, key }, i) => {
       mesh.material.map?.dispose();
-      mesh.material.map = textTexture(labels[key], colors.text, 256, 'bold 64px sans-serif');
+      mesh.material.map = textTexture(labels[key], NAVCUBE_COLORS.emphase, T, Math.min(fits[i], hi) * 0.9);
       mesh.material.needsUpdate = true;
-    }
+    });
     paint();
   }
   function paint(): void {
     for (const [id, m] of cells) {
-      const k = cellKind(m.userData.cell as Cell);
-      m.material.color.copy(id === hover ? colors.hover : k === 'face' ? colors.face : k === 'edge' ? colors.edge : colors.corner);
+      const on = id === hover;
+      m.material.color.copy(on ? cHilite : cBase);
+      m.material.opacity = on ? 1 : NAVCUBE_COLORS.baseAlpha;
     }
     draw();
   }
-  const themeWatch = new MutationObserver(theme);
-  themeWatch.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // --- Dessin : la caméra du cube copie l'orientation de celle de la scène.
   function draw(): void {
+    const cam = cubeCam();
     cam.quaternion.copy(active.quaternion);
-    cam.position.set(0, 0, 6).applyQuaternion(active.quaternion);
+    cam.position.set(0, 0, CUBE_CAMERA.dist).applyQuaternion(active.quaternion);
     cam.updateMatrixWorld(true);
     renderer.render(scene, cam);
   }
@@ -469,7 +538,7 @@ export function createNavCube(o: NavCubeOptions): NavCube {
   const ray = new THREE.Raycaster();
   const cellAt = (clientX: number, clientY: number): Cell | null => {
     const r = canvas.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), cam);
+    ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), cubeCam());
     const hit = ray.intersectObjects([...cells.values()], false)[0];
     return hit ? (hit.object.userData.cell as Cell) : null;
   };
@@ -579,7 +648,6 @@ export function createNavCube(o: NavCubeOptions): NavCube {
       controls.object = active;
       o.onCamera?.(active);
       controls.update();
-      fillMenu();
       onChange();
     },
     viewTo(target) {
@@ -602,15 +670,14 @@ export function createNavCube(o: NavCubeOptions): NavCube {
     animating: () => anim !== null,
     setLabels(l) {
       Object.assign(labels, l);
-      fillMenu();
-      theme();
+      texts();
     },
     update: draw,
     locate(c) {
       draw();
-      const m = cells.get(cellId(c));
-      if (!m) return null;
-      const p = m.position.clone().project(cam);
+      const ctr = centers.get(cellId(c));
+      if (!ctr) return null;
+      const p = ctr.clone().project(cubeCam());
       const r = canvas.getBoundingClientRect();
       const x = r.left + ((p.x + 1) / 2) * r.width, y = r.top + ((1 - p.y) / 2) * r.height;
       const hit = cellAt(x, y);
@@ -620,8 +687,6 @@ export function createNavCube(o: NavCubeOptions): NavCube {
       stop();
       controls.removeEventListener('change', onControls);
       controls.removeEventListener('start', onStart);
-      document.removeEventListener('pointerdown', outside, true);
-      themeWatch.disconnect();
       scene.traverse((obj) => {
         const m = obj as THREE.Mesh;
         m.geometry?.dispose();
@@ -632,23 +697,33 @@ export function createNavCube(o: NavCubeOptions): NavCube {
       root.remove();
     },
   };
-  theme();
+  texts();
   return api;
 }
 
-/** Texte centré sur fond transparent, réduit pour tenir dans la largeur. */
-function textTexture(text: string, color: string, px: number, font: string): THREE.CanvasTexture {
+const FONT = (px: number): string => `${px}px Arial, Helvetica, sans-serif`;
+
+/** Taille de police (px) qui fait tenir le texte dans un carré de `box` px. */
+function fitSize(text: string, box: number): number {
+  const g = document.createElement('canvas').getContext('2d')!;
+  g.font = FONT(100);
+  const m = g.measureText(text);
+  const hgt = (m.actualBoundingBoxAscent || 72) + (m.actualBoundingBoxDescent || 0);
+  return (100 * box) / Math.max(m.width, hgt, 1);
+}
+
+/** Texte centré (à l'encre près) sur fond transparent. */
+function textTexture(text: string, color: string, box: number, px: number): THREE.CanvasTexture {
   const c = document.createElement('canvas');
-  c.width = c.height = px;
+  c.width = c.height = box;
   const g = c.getContext('2d')!;
-  g.font = font;
-  const w = g.measureText(text).width;
-  const max = px * 0.86;
-  if (w > max) g.font = font.replace(/(\d+)px/, (_, n) => `${Math.floor(Number(n) * max / w)}px`);
+  g.font = FONT(px);
+  const m = g.measureText(text);
+  const asc = m.actualBoundingBoxAscent || px * 0.72, desc = m.actualBoundingBoxDescent || 0;
   g.fillStyle = color;
   g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(text, px / 2, px / 2);
+  g.textBaseline = 'alphabetic';
+  g.fillText(text, box / 2, box / 2 + (asc - desc) / 2);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;

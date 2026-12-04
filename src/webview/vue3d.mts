@@ -15,8 +15,8 @@
 // lot D7b : rayon des télémètres jusqu'au premier obstacle).
 //
 // Cube de navigation façon FreeCAD en haut à droite (`mecanique/navcube.mts`,
-// copie de Kompix Editor) : vues de face/arête/coin, flèches, menu
-// orthographique/perspective et vue d'ensemble. Il peut changer la caméra
+// copie de Kompix Editor) : vues de face/arête/coin, flèches et bouton
+// cible (vue d'ensemble). Il peut changer la caméra
 // active : `actif` est relu par le rendu, le survol et le redimensionnement.
 
 import * as THREE from 'three';
@@ -134,7 +134,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
   const rendre = (): void => renderer.render(scene, actif);
   controles.addEventListener('change', rendre);
 
-  // Vue d'ensemble (menu du cube) : cadrage d'ouverture, Z de nouveau en haut.
+  // Vue d'ensemble (bouton cible du cube) : cadrage d'ouverture, Z de nouveau en haut.
   const vueEnsemble = (): void => {
     setOrbitUp(controles, Z_UP);
     controles.target.copy(centre);
