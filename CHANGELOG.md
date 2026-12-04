@@ -4,6 +4,14 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 [Voir en ligne](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md) · [View online](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md)
 
+## 2026.12.1 (prochaine publication)
+
+### Correction
+
+**Atelier**
+
+- Après une mise à jour automatique d'extension, un atelier resté à l'écran mais plus relié à Kablix (▶ bloqué sur « Compilation… », ■ sans effet) est maintenant signalé, avec un bouton pour recharger la fenêtre.
+
 ## 2026.12.0 (2 décembre 2026)
 
 ### Modification

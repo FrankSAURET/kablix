@@ -16,6 +16,19 @@
 
 ---
 
+# v2026.12.0.335 — atelier orphelin après mise à jour automatique (rapport 2fc7af18)
+
+1. ℹ️ **Rapport 2fc7af18** (03/12, même poste que 05a0531b, build 333, croquis sur U:) : « Compilation lancée reste bloqué dessus. On peut retoucher le câblage mais pas arrêter la simulation ».
+2. ℹ️ **Cause, lue dans les journaux** : 15:48:11 Spot.projix s'ouvre sous Kablix 325 ; 15:48:17 VS Code met Kablix à jour tout seul (2026.12.0) ; 15:50:20 il note son veto (« éditeur Spot.projix ouvert ») puis redémarre l'hôte d'extensions quand même (15:50:21). La page de l'atelier reste affichée, avec le code **325**, mais n'est reliée à aucun hôte : le câblage se modifie (tout est dans la page), ▶ part dans le vide. Le code 325 n'a ni l'accusé à 8 s ni le ■ pendant la compilation (v329) : blocage à vie. 16:40 : réinstallation de Kablix ; les clics sur l'icône voient l'onglet fantôme mais le laissent, car modifié (●). Même défaut de VS Code que 3a526ef1 (v328), forme « page vivante » cette fois.
+3. ℹ️ Une page chargée par un build ≥ 329 dirait déjà « Kablix ne répond pas : rechargez la fenêtre » au bout de 8 s, et ■ la rendrait au dessin. Le trou était côté hôte.
+4. ✅ [openproject.ts](src/openproject.ts) : fantôme modifié → **avertissement** « « Spot.projix » n'est plus relié à Kablix… » avec bouton **Recharger la fenêtre** (un seul à la fois par onglet), au lieu du « laissé tel quel » muet. Réparation commune `repairGhostProjix` (icône et démarrage).
+5. ✅ **Au démarrage** (`checkOrphanProjixAtStartup`, appelé après `registerProjixEditor`) : chaque .projix visible (au premier plan de son groupe) non résolu en 15 s est réparé (fermé puis rouvert) ou signalé s'il est modifié. Les onglets en arrière-plan sont ignorés (VS Code ne les résout qu'à l'affichage).
+6. ✅ Banc `verify:reveal` 47/47 (9 contrôles ajoutés). Contre-épreuve : 6 ❌ sur l'ancien code.
+7. ✅ Texte FR (`bundle.l10n.fr.json`). ⏳ ES/ZH avant publication (`verify:i18n` les signale).
+8. ⏳ Dire à l'élève : après une mise à jour de Kablix, si l'atelier ne répond plus, Ctrl+Maj+P → « Recharger la fenêtre ».
+
+---
+
 # v2026.12.0.334 — PAT supprimés, publication par étiquette seulement
 
 1. ✅ **PAT supprimés** : variable `OVSX_PAT` (utilisateur Windows), secret `MARKETPLACE_TOKEN` du dépôt drawio-diagrams-editor. Aucune connexion `vsce login` mémorisée. ✅ Révocation côté sites (Azure DevOps, open-vsx.org) : faite par Frank le 02/12.

@@ -131,23 +131,102 @@ export async function openOrRevealProjix(
       log('icône : onglet .projix existant révélé');
       return;
     }
-    // Onglet fantôme. Modifié (●) : le fermer ouvrirait la question
-    // « enregistrer ? » sur un document que l'extension ne voit pas — on le
-    // laisse, la trace le dira.
-    if (tab.isDirty) {
-      log('icône : onglet .projix non résolu mais modifié, laissé tel quel');
-      return;
-    }
-    log('icône : onglet .projix fantôme (jamais résolu), fermé puis rouvert');
-    try {
-      await vscode.window.tabGroups.close(tab, true);
-      await vscode.commands.executeCommand('vscode.openWith', uri, PROJIX_VIEW_TYPE, column);
-      return;
-    } catch (err) {
-      log(`icône : réouverture de l'onglet fantôme en échec (${String(err)}), nouveau projet`);
-    }
+    if (await repairGhostProjix(tab, 'icône', log)) return;
   }
   await openNewProjix(context);
+}
+
+/**
+ * Onglet fantôme : fermé puis rouvert (même uri, même colonne). Modifié (●) :
+ * on ne le ferme pas (la question « enregistrer ? » porterait sur un document
+ * que l'hôte actuel ne connaît pas) mais on AVERTIT l'utilisateur — rapport
+ * 2fc7af18 : la page de l'atelier, chargée par l'ancien hôte, restait affichée
+ * et modifiable, mais ▶ partait dans le vide et rien ne l'arrêtait.
+ * Vrai si l'onglet est traité (rouvert ou signalé), faux si la réouverture a
+ * échoué.
+ */
+async function repairGhostProjix(
+  tab: vscode.Tab,
+  origine: string,
+  log: (message: string) => void
+): Promise<boolean> {
+  if (!(tab.input instanceof vscode.TabInputCustom)) return false;
+  const uri = tab.input.uri;
+  if (tab.isDirty) {
+    log(`${origine} : onglet .projix non résolu mais modifié, utilisateur averti`);
+    void warnOrphanProjix(tab, log);
+    return true;
+  }
+  log(`${origine} : onglet .projix fantôme (jamais résolu), fermé puis rouvert`);
+  try {
+    await vscode.window.tabGroups.close(tab, true);
+    await vscode.commands.executeCommand('vscode.openWith', uri, PROJIX_VIEW_TYPE, tab.group.viewColumn);
+    return true;
+  } catch (err) {
+    log(`${origine} : réouverture de l'onglet fantôme en échec (${String(err)}), nouveau projet`);
+    return false;
+  }
+}
+
+/** Onglets orphelins dont l'avertissement est affiché (un seul à la fois). */
+const orphanWarned = new Set<string>();
+
+/**
+ * Atelier orphelin : VS Code a redémarré l'hôte d'extensions (mise à jour
+ * automatique) sous un .projix ouvert, malgré son propre veto. La page reste à
+ * l'écran mais n'est plus reliée à aucun hôte : ni enregistrement, ni
+ * compilation, ni simulation. Seul un rechargement de la fenêtre la reconnecte.
+ */
+async function warnOrphanProjix(tab: vscode.Tab, log: (message: string) => void): Promise<void> {
+  if (!(tab.input instanceof vscode.TabInputCustom)) return;
+  const key = tab.input.uri.toString();
+  if (orphanWarned.has(key)) return;
+  orphanWarned.add(key);
+  try {
+    const reload = l10n.t('Reload Window');
+    const choice = await vscode.window.showWarningMessage(
+      l10n.t(
+        '“{0}” is no longer connected to Kablix: VS Code restarted its extensions (update) while it was open. It can no longer be saved, compiled or simulated. Reload the window to reconnect it.',
+        tab.label
+      ),
+      reload
+    );
+    if (choice === reload) {
+      log('atelier orphelin : rechargement de la fenêtre demandé');
+      await vscode.commands.executeCommand('workbench.action.reloadWindow');
+    }
+  } finally {
+    orphanWarned.delete(key);
+  }
+}
+
+/** Délai laissé à un onglet visible pour se résoudre après l'activation. */
+const ORPHAN_WAIT_MS = 15000;
+
+/**
+ * À l'activation : un .projix VISIBLE (onglet au premier plan de son groupe)
+ * doit être résolu par l'hôte dans la foulée. Sinon c'est un fantôme laissé par
+ * un redémarrage de l'hôte d'extensions : réparé, ou signalé s'il est modifié.
+ * Sans ça, l'utilisateur ne découvrait l'orphelin qu'en cliquant ▶ (rapport
+ * 2fc7af18).
+ */
+export async function checkOrphanProjixAtStartup(
+  options: { log?: (message: string) => void; waitMs?: number } = {}
+): Promise<void> {
+  const log = options.log ?? (() => undefined);
+  const visibles = vscode.window.tabGroups.all
+    .map((g) => g.activeTab)
+    .filter(
+      (t): t is vscode.Tab =>
+        !!t && t.input instanceof vscode.TabInputCustom && t.input.viewType === PROJIX_VIEW_TYPE
+    );
+  await Promise.all(
+    visibles.map(async (tab) => {
+      const key = (tab.input as vscode.TabInputCustom).uri.toString();
+      if (await waitProjixResolved(key, options.waitMs ?? ORPHAN_WAIT_MS)) return;
+      await repairGhostProjix(tab, 'démarrage', log);
+    })
+  );
 }
 
 /**

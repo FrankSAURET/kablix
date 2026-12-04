@@ -363,5 +363,7 @@
   "Kablix: arduino-cli is not installed on this computer: a .ino sketch cannot be compiled.": "Kablix : arduino-cli n’est pas installé sur cet ordinateur : impossible de compiler un croquis .ino.",
   "Kablix: installing the Arduino VS Code IDE extension…": "Kablix : installation de l’extension Arduino VS Code IDE…",
   "Kablix: the Arduino environment could not be installed.": "Kablix : l’installation de l’environnement Arduino a échoué.",
-  "Kablix: the Arduino VS Code IDE extension is installed. Reload the window, then compile again to install the Arduino environment.": "Kablix : l’extension Arduino VS Code IDE est installée. Rechargez la fenêtre, puis compilez à nouveau pour installer l’environnement Arduino."
+  "Kablix: the Arduino VS Code IDE extension is installed. Reload the window, then compile again to install the Arduino environment.": "Kablix : l’extension Arduino VS Code IDE est installée. Rechargez la fenêtre, puis compilez à nouveau pour installer l’environnement Arduino.",
+  "Reload Window": "Recharger la fenêtre",
+  "“{0}” is no longer connected to Kablix: VS Code restarted its extensions (update) while it was open. It can no longer be saved, compiled or simulated. Reload the window to reconnect it.": "« {0} » n’est plus relié à Kablix : VS Code a redémarré ses extensions (mise à jour) pendant qu’il était ouvert. Il ne peut plus être enregistré, compilé ni simulé. Rechargez la fenêtre pour le reconnecter."
 }

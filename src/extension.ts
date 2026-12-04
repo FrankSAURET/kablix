@@ -11,7 +11,7 @@ import { announceComponentLibrary } from './announce';
 import { showPartHelp, SHOW_PART_HELP } from './partHelp';
 import { ComponentManagerPanel } from './componentManager';
 import { checkComponentsOnStartup } from './componentUpdates';
-import { openNewProjix, openOrRevealProjix } from './openproject';
+import { checkOrphanProjixAtStartup, openNewProjix, openOrRevealProjix } from './openproject';
 import { KompixLibrary } from './kompixLibrary';
 import { PicoUploader } from './picoUploader';
 import { watchMicroPythonFiles } from './micropythonProject';
@@ -173,6 +173,9 @@ export function activate(context: vscode.ExtensionContext): void {
   // Éditeur personnalisé des projets .projix : l'onglet EST le document, d'où le
   // point ● « non enregistré » NATIF, Ctrl+S natif et le prompt de fermeture natif.
   registerProjixEditor(context);
+  // Atelier visible jamais résolu : fantôme d'un redémarrage de l'hôte
+  // d'extensions (mise à jour auto) → réparé, ou signalé s'il est modifié.
+  void checkOrphanProjixAtStartup({ log: (m) => trace(m) });
 
   context.subscriptions.push(
     commande('kablix.openSimulator', () => {

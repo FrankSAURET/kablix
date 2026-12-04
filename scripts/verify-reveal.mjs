@@ -47,6 +47,10 @@ export const window = {
   },
   setStatusBarMessage: (m) => globalThis.__vs.status.push(m),
   showErrorMessage: (m) => globalThis.__vs.errors.push(m),
+  showWarningMessage: async (m, ...items) => {
+    globalThis.__vs.warnings.push({ m, items });
+    return globalThis.__vs.warnAnswer;
+  },
 };
 export const commands = {
   executeCommand: async (name, ...args) => {
@@ -122,7 +126,7 @@ function setWorld(spec, { failing = [], failingUri, ghost = false } = {}) {
   // Par défaut VS Code résout l'onglet ouvert ; `ghost` : il ne le résout jamais
   // (hôte d'extensions redémarré sous un .projix ouvert, rapport 3a526ef1).
   const onOpen = ghost ? undefined : (uri) => O.noteProjixResolved?.(uri);
-  globalThis.__vs = { groups, calls: [], status: [], errors: [], failing, failingUri, onOpen, closed: [] };
+  globalThis.__vs = { groups, calls: [], status: [], errors: [], warnings: [], failing, failingUri, onOpen, closed: [] };
 }
 
 /** Appels `vscode.openWith` émis depuis la remise à zéro du monde. */
@@ -284,13 +288,76 @@ ok('onglet fantôme : la trace le dit', logs.some((m) => /fantôme/.test(m)), lo
 // Fantôme MODIFIÉ (●) : on ne le ferme pas (question « enregistrer ? » sur un
 // document que l'extension ne voit pas).
 logs.length = 0;
-const dirtyGhost = { ...projixTab('fantome-modifie.projix'), isDirty: true };
+const dirtyGhost = { ...projixTab('fantome-modifie.projix'), label: 'Spot.projix', isDirty: true };
 setWorld([{ tabs: [dirtyGhost], isActive: true }], { ghost: true });
 await O.openOrRevealProjix(makeContext(), { log, resolveWaitMs: 30 });
 ok(
   'onglet fantôme modifié : ni fermé ni doublé',
   globalThis.__vs.closed.length === 0 && openings().length === 1,
   JSON.stringify(openings())
+);
+// Rapport 2fc7af18 : la page orpheline restait modifiable, ▶ bloqué à vie. On
+// avertit, et le bouton recharge la fenêtre.
+const flush = () => new Promise((r) => setTimeout(r, 10));
+await flush();
+ok(
+  'onglet fantôme modifié : l’utilisateur est averti, avec le nom de l’atelier et un bouton de rechargement',
+  globalThis.__vs.warnings.length === 1 &&
+    /Spot\.projix/.test(globalThis.__vs.warnings[0].m) &&
+    globalThis.__vs.warnings[0].items.includes('Reload Window'),
+  JSON.stringify(globalThis.__vs.warnings)
+);
+ok(
+  'onglet fantôme modifié : sans clic sur le bouton, aucun rechargement',
+  !globalThis.__vs.calls.some((c) => c.name === 'workbench.action.reloadWindow')
+);
+logs.length = 0;
+setWorld([{ tabs: [{ ...dirtyGhost }], isActive: true }], { ghost: true });
+globalThis.__vs.warnAnswer = 'Reload Window';
+await O.openOrRevealProjix(makeContext(), { log, resolveWaitMs: 30 });
+await flush();
+ok(
+  'onglet fantôme modifié : le bouton recharge la fenêtre',
+  globalThis.__vs.calls.some((c) => c.name === 'workbench.action.reloadWindow'),
+  JSON.stringify(globalThis.__vs.calls.map((c) => c.name))
+);
+ok('onglet fantôme modifié : la trace dit « averti »', logs.some((m) => /averti/.test(m)), logs.join(' | '));
+
+// Au DÉMARRAGE (activation) : un .projix visible jamais résolu est traité sans
+// attendre un clic sur l'icône.
+logs.length = 0;
+setWorld([{ tabs: [projixTab('demarrage.projix')], isActive: true }], { ghost: true });
+await O.checkOrphanProjixAtStartup?.({ log, waitMs: 30 });
+ok(
+  'démarrage : fantôme visible non modifié → fermé puis rouvert',
+  globalThis.__vs.closed.length === 1 && openings().length === 1 && openings()[0].uri === 'demarrage.projix',
+  JSON.stringify(openings())
+);
+setWorld([{ tabs: [{ ...projixTab('demarrage-modifie.projix'), label: 'Spot.projix', isDirty: true }], isActive: true }], {
+  ghost: true,
+});
+await O.checkOrphanProjixAtStartup?.({ log, waitMs: 30 });
+await flush();
+ok(
+  'démarrage : fantôme visible modifié → averti, ni fermé ni rouvert',
+  globalThis.__vs.warnings.length === 1 && globalThis.__vs.closed.length === 0 && openings().length === 0,
+  JSON.stringify(globalThis.__vs.warnings)
+);
+// Onglet sain qui se résout PENDANT l'attente : rien à faire.
+setWorld([{ tabs: [projixTab('lent.projix')], isActive: true }], { ghost: true });
+setTimeout(() => O.noteProjixResolved('lent.projix'), 10);
+await O.checkOrphanProjixAtStartup?.({ log, waitMs: 200 });
+ok(
+  'démarrage : onglet résolu pendant l’attente → ni fermé ni signalé',
+  globalThis.__vs.closed.length === 0 && globalThis.__vs.warnings.length === 0
+);
+// Onglet .projix en arrière-plan : VS Code ne le résout qu'à l'affichage, ce
+// n'est pas un fantôme.
+setWorld([{ tabs: [textTab('main.ino'), projixTab('cache.projix')], active: 0, isActive: true }], { ghost: true });
+await O.checkOrphanProjixAtStartup?.({ log, waitMs: 30 });
+ok(
+  'démarrage : .projix en arrière-plan ignoré',
+  globalThis.__vs.closed.length === 0 && globalThis.__vs.warnings.length === 0
 );
 
 // Onglet sain : jamais fermé.
@@ -324,6 +391,10 @@ ok(
   /async resolveCustomEditor\([\s\S]{0,400}?noteProjixResolved\(document\.uri\)[\s\S]{0,200}?noteProjixDisposed\(document\.uri\)/.test(
     readFileSync(join(ROOT, 'src', 'projix-editor.ts'), 'utf8')
   )
+);
+ok(
+  'extension.ts : les ateliers fantômes sont cherchés dès l’activation',
+  /registerProjixEditor\(context\);[\s\S]{0,300}?checkOrphanProjixAtStartup\(/.test(extSrc)
 );
 ok(
   'extension.ts : l’icône n’appelle plus openNewProjix directement (source du doublon)',
