@@ -150,7 +150,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
 
 1. ✅ STEP découpé par solide, couleurs gardées (« oui on garde les couleurs », point 8 du lot v2026.10.0.79) : fait en v2026.10.0.80, découpe par couleur (variante choisie, ⏳ à confirmer par Frank).
 2. ✅ GLB compressé (meshopt) pour stocker les maillages : couleurs, noms, normales lissées ; GLB rendu au sélecteur d'import. Fait en v2026.10.0.81 (⏳ lecture GLB côté Kablix : lot de recopie).
-3. ⬜ STEP d'origine archivé compressé (`.stpZ`) dans le paquet, lien pièce → source, retessellation si possible.
+3. ✅ STEP d'origine archivé compressé (`.stpZ`) dans le paquet, lien pièce → source, retessellation si possible : fait en v2026.10.0.82 (×5,9 sur 19 STEP, FreeCAD le lit, commande « Refaire le maillage depuis le STEP… »).
 4. ⬜ Création d'axes / points d'ancrage (face, trou, arête ; recette B1.7).
 5. ⬜ Composants du dossier `imports/` (hors `0-Réserve`), un par lot, volume réel importé à la place du volume dessiné :
    1. ⬜ `roue`
@@ -223,7 +223,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 39. ⏳ D3 : libellés et descriptions des paquets méca en ES/ZH avant publication (EN et FR faits).
 40. ⬜ Frank : valider la convention de trait laser (rouge `#ff0000`, 0,1 mm, sans remplissage ; couleur 1 en DXF) selon sa découpeuse et son logiciel (LightBurn ?).
 41. ⏳ D4 : recette F5 à ajouter dans `Recette mécatronique.md` (partie K) (modifié hors lot, pas touché) — export laser d'une pièce et d'une planche (SVG puis DXF, ouverts dans Inkscape/LightBurn à la bonne taille), export STL d'une pièce et de l'ensemble (ouverts dans Bambu Studio), import d'un `.scad` (avec et sans OpenSCAD trouvé).
-42. ⏳ D4 : pièces maillées absentes du STL de l'ensemble (leur maillage n'est décodé que par three.js) ; le `.scad` source n'est pas gardé dans le paquet (seul son STL) ; la pièce à exporter se choisit dans une liste, pas par la sélection de la visionneuse.
+42. ⏳ D4 : ~~pièces maillées absentes du STL de l'ensemble~~ (fait en v2026.10.0.81) ; ~~le `.scad` source n'est pas gardé dans le paquet~~ (gardé sous `sources/` depuis v2026.10.0.82, sans ses `include`) ; la pièce à exporter se choisit dans une liste, pas par la sélection de la visionneuse.
 43. ⏳ D4 : chaînes des commandes de fabrication en ES/ZH avant publication (base anglaise et FR faites).
 44. ⏳ D6b′ : la session Kablix recopie `kinematics.ts` dans `src/webview/mecanique/cinematique.mts` (imports exceptés), rejoue `verify:cinematique` et `verify:volumes` (rotation sur place du robot deux roues à recaler sur la voie de 147 mm) et coche D6b′ dans le `todo.md` de Kablix-mecatronique.
 45. ⬜ Frank : valider les deux paquets Béta `hcsr04` et `hall` de `components/meca/` et leurs dimensions (HC-SR04 : carte 45 × 20 × 1,6, transducteurs Ø 16 × 12 à entraxe 26 ; Hall : TO-92 aplati 4,5 × 3,5 × 1,6), choisies sans lui.
@@ -574,6 +574,22 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 ## ne pas faire pour l'instant
 
 ---
+
+# v2026.10.0.82 (Kompix Editor) — STEP d'origine archivé dans le paquet (Frank, 06/12/2026)
+
+1. ✅ **Archive `.stpZ`** (`packages/kompix-core/src/source.ts`, nouveau) : à l'import d'un STEP, le fichier d'origine est rangé en gzip sous `sources/<nom>.stpZ` (`gzipStep` / `gunzipStep` sur `CompressionStream` natif, aucune dépendance neuve, lock non touché ; nom simplifié et unique par `uniqueSourcePath`). Un `.scad` importé est gardé tel quel sous `sources/<nom>.scad` (point 42).
+2. ✅ **FreeCAD lit le `.stpZ`** : vérifié dans `C:/Program Files/FreeCAD/Mod/Import/Init.py` (type « STEPZ Zip File Type (*.stpZ *.stpz *.STPZ) », module `stepZ.py`, gzip) et par un essai réel (`freecadcmd`, `C:/tmp/kompix-nuit3/freecad/lire.py`) sur le `.stpZ` de WC1602A : `valide=True solides=1 boite=80.00 x 36.00 x 15.00`.
+3. ✅ **Lien pièce → source** : champ facultatif `meshSource: { file, piece? }` de `AssemblyPiece` (`model3d.ts`), posé par `stepToPieces` (`piece` = id de la pièce dans la découpe par couleur, stable d'une lecture à l'autre). `validateModel3d` contrôle : objet avec `file`, sous `sources/` en `.stpZ` ou `.scad`, présent dans l'archive, `piece` chaîne, et `mesh` obligatoire. Décrit dans `docs/format-v2.md`.
+4. ✅ **Commande « Refaire le maillage depuis le STEP… »** (`kompixEditor.remeshFromStep`, éditeur Kompix ouvert) : choix du STEP s'il y en a plusieurs, quatre finesses (corde de 0,2 mm à 0,005 mm, angle de 0,5 à 0,08 rad, affiché en degrés ; `tessellationParams` → `linearDeflectionType: 'absolute_value'` d'occt-import-js 0.0.23), `stepRemesh` refait les GLB, UNE annulation (`replaceMeshes`), message des tailles avant/après et des pièces introuvables. La retessellation était possible : faite.
+5. ✅ **Paquet, enregistrement, sauvegarde de secours** (`document.ts`) : table `sources` à part (rien envoyé à la webview), `carried()` = maillages ∪ sources pour `bytes()`, `markSaved`, `sideFiles`, `orphanSideFiles` ; `addMeshes` reçoit la source avec ses maillages et l'annule avec eux. Même comportement accepté que le point 8 : un import annulé après enregistrement laisse son fichier source dans le paquet tant qu'il n'est pas réenregistré ; la sauvegarde de secours d'un `.model3d.json` n'emporte pas ses fichiers voisins (inchangé).
+6. ✅ **Kablix ne casse pas** (lecture seule de `src/systemeVolumes.ts`) : `volumeDePaquet` ne lit que `manifest.json`, `model3d.json` et les fichiers cités par `p.mesh` ; `sources/…` est ignoré, `meshSource` aussi par `volumeLisible`.
+7. ✅ **Mesures** (19 STEP de `components/imports/` hors `0-Réserve`, script `C:/tmp/kompix-nuit3/mesures.mjs`, tableau `C:/tmp/kompix-nuit3/mesures.md`) : **14 654 Ko → 2 498 Ko (×5,9)**, tous relus octet pour octet, gzip en 2 à 148 ms. Exemples : roue 65 mm 5 425,6 → 940,8 Ko ; HC-SR04 2 397,4 → 404,7 ; écran ILI9341 1 672,6 → 269,0 ; WC1602A 316,7 → 57,3 ; roulement 608ZZ 38,4 → 7,9.
+8. ✅ **Tests** : `source.test.ts` (7 : aller-retour gzip, vrais STEP de `imports/`, chemins, finesse, lien + validation + paquet, validation de `meshSource`, remaillage plus fin = plus de triangles et absents dits) ; `document.test.ts` (+2 : STEP archivé dans le paquet, `.scad` voisin d'un `.model3d.json`). Suite : kompix-core 371/371, éditeur 315/316 (échec connu `led-strip.kompix`) ; typecheck vert.
+9. ⏳ Un `.scad` est gardé seul : ses `include`/`use` ne suivent pas ; pas de remaillage depuis un `.scad` (la commande ne vise que les STEP).
+10. ⏳ Chemin `.projix` de Kablix (`system/`) : pas de source archivée ni de lien, inchangé.
+11. ⏳ Aucune action dans l'inspecteur : la commande de la palette suffit pour l'instant.
+12. ⏳ À reporter dans la recette, partie K : « Importer… » un STEP (`608ZZ_Ball_Bearing.step`) puis enregistrer → le `.kompix` contient `sources/608zz-ball-bearing.stpZ` (ouvrir le paquet comme un zip ; le `.stpZ` s'ouvre dans FreeCAD) ; Ctrl+Z de l'import avant enregistrement → la source part avec les pièces ; commande « Refaire le maillage depuis le STEP… », finesse « Très fin » → message des tailles, alésage plus lisse, Ctrl+Z rend l'ancien maillage ; « Importer… » un `.scad` → `sources/<nom>.scad` dans le paquet ; ouvrir le composant dans Kablix → aucun changement.
+13. ✅ CHANGELOG (Import de pièces), buildNumber 2026.10.0.82, `.vsix` construit (pas installé, nuit).
 
 # v2026.10.0.81 (Kompix Editor) — GLB compressé pour les maillages (Frank, 06/12/2026)
 
