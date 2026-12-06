@@ -148,7 +148,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 
 Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposées dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.1.md` à `.4.md`, puis `.50.md` répétable). Règle de Frank : « on ne fait que les composants du dossier import à l'exclusion de ceux qui sont dans le dossier 0-Réserve » — suite C6 (`npn`/`pnp`) suspendue. Frank va ajouter dans `components/imports/` des composants dessinés par lui : chaque lot composant relit le dossier.
 
-1. ⬜ STEP découpé par solide, couleurs gardées (« oui on garde les couleurs », point 8 du lot v2026.10.0.79).
+1. ✅ STEP découpé par solide, couleurs gardées (« oui on garde les couleurs », point 8 du lot v2026.10.0.79) : fait en v2026.10.0.80, découpe par couleur (variante choisie, ⏳ à confirmer par Frank).
 2. ⬜ GLB compressé (meshopt) pour stocker les maillages : couleurs, noms, normales lissées ; GLB rendu au sélecteur d'import.
 3. ⬜ STEP d'origine archivé compressé (`.stpZ`) dans le paquet, lien pièce → source, retessellation si possible.
 4. ⬜ Création d'axes / points d'ancrage (face, trou, arête ; recette B1.7).
@@ -582,6 +582,27 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 3. ✅ Todo : section « Priorité de nuit (Frank, 06/12/2026) — modèles importés » (partie Kompix Editor), liste des 17 composants ; suite C6 suspendue.
 4. ℹ️ Lot sans code : pas de `.vsix`, pas d'entrée au CHANGELOG. `components/imports/` et `Recette mécatronique.md` non enregistrés (attente de Frank).
 
+# v2026.10.0.80 (Kompix Editor) — STEP découpé par solide, couleurs gardées (Frank, 06/12/2026)
+
+1. ✅ **Import éditeur (`stepToPieces`) : une pièce par couleur dans un nœud.** Option neuve `decouper: 'noeud' | 'couleur' | 'solide'` de `stepToSystem` (`kompix-core/src/step.ts`, fonction `split`) ; `stepToPieces` passe `couleur` par défaut. Les rôles (`servo:S1`…) gardent leurs règles.
+2. ✅ **Noms** : une seule couleur dans le nœud → nom du nœud (comme avant) ; sinon nom commun des solides du groupe, à défaut `<nœud>-<rrggbb>` (`<nœud>-sans-couleur`) ou `<nœud>-<n>` (`solide`) ; uniques dans le nœud (`-2`…), id par la règle commune, `parseRole` inchangé.
+3. ✅ **`.projix` inchangé** : défaut `noeud`, tests D8a/D8b verts tels quels (`step.test.ts` 14/14). `docs/step.md` : section « Découpe des solides d'un nœud ».
+4. ✅ **Couleurs justes (défaut trouvé en route)** : OpenCascade rend les couleurs en LINÉAIRE (`COLOUR_RGB` 0,627 → 0,353 ; bleu du HC-SR04 0,05/0,33/0,68 → 0,004/0,09/0,42) ; l'import éditeur les mettait telles quelles, donc trop sombres. `linearHexToSrgb` remet la couleur du fichier dans `fill` et le nom. `extra.couleur` du `.projix` laissé linéaire.
+5. ✅ **Groupés, une annulation** : toutes les pièces d'un STEP vont dans le même ensemble, `pos` = centre de boîte en coordonnées du fichier (pose relative conservée), `addMeshes` = une entrée d'historique (vérifié sur l'essai : 25 → 26 → Ctrl+Z 25 ; 26 → 39 → Ctrl+Z 26).
+6. ✅ **Tests** (`step-pieces.test.ts`) : STEP simulé (nœud à solides de couleurs différentes, solides sans nom, sans couleur, de même couleur, nommés ; découpes `solide` et `noeud`) + 5 vrais fichiers de `components/imports/` en lecture seule (sautés s'ils manquent, dossier hors git). Relevé, découpe `couleur` :
+   - `led-ring/1463 16x NeoPixel Ring.step` : 17 solides → **1 pièce** `16x NeoPixel Ring v3` `#a0a0a0` — le fichier Adafruit donne la MÊME couleur aux 16 LED et à la carte.
+   - `hcsr04/HC-SR04_couleurs.step` : 167 → **13** (un nœud par sous-ensemble : PCB `#0d55ad`, transducteurs `#ccced4`, quartz, broches, connecteur, boîtiers et pattes de CI, grilles, feutres noirs, sérigraphie ; 7 sans couleur dans le fichier).
+   - `lcd/WC1602A.step` : 1 → **1** (sans couleur).
+   - `7seg/1.2in 7 Segment Display.step` : 49 → **4** (boîtier `#f6f6f3`, 16 broches `#a0a0a0`, 4 points `#ff968e`, 28 segments `#f7766a`).
+   - `0-Réserve/moteur-dc/3777 TT Motor.step` (lecture seule) : 8 → **5** (deux demi-carters jaunes `#fff985` ensemble, axe, pièces gris clair, pièce noire `#161616`, 2 cosses).
+   - Suite : kompix-core 353/353 ; éditeur 310/311 (échec connu `led-strip.kompix`, 12 LED chez Frank). Typecheck vert. Banc Chrome non rejoué (visionneuse non modifiée).
+7. ✅ **Essai réel** sur une copie de `essai.model3d.json` (`C:/tmp/kompix-nuit1/essai/`) : anneau + HC-SR04 importés, 25 → 39 pièces, `validateModel3d` sans erreur, enregistré puis relu valide. Captures de la vraie visionneuse : `C:/tmp/kompix-nuit1/essai/led-ring.png`, `C:/tmp/kompix-nuit1/essai/hcsr04.png`.
+8. ⏳ **Frank — variante choisie** : par (nœud, couleur) plutôt que par solide : nombre de pièces raisonnable (7 segments 4 au lieu de 49, moteur TT 5 au lieu de 8), couleurs justes. Revers : l'anneau reste UNE pièce grise, faute de couleur des LED dans le fichier. `stepToPieces(…, 'solide')` existe (17 pièces pour l'anneau) mais n'est pas proposé dans l'interface : à ajouter (réglage ou bouton « Séparer ») si Frank le veut.
+9. ⏳ **Couleurs par face** (`brep_faces`) non lues par la découpe : le boîtier du 7 segments a 2 faces sombres (`#191919`, la façade) qui sortent blanches. Le GLB (lot 2 de la nuit) pourra porter une couleur par face.
+10. ⏳ **Kablix** : `extra.couleur` d'un `.projix` issu d'un STEP est linéaire (trop sombre) ; à corriger côté Kablix (D8) ou dans `stepToSystem`, décision de Frank.
+11. ⏳ À reporter dans la recette, partie K : « Importer… » `1463 16x NeoPixel Ring.step` → 1 pièce gris clair ; `HC-SR04_couleurs.step` → 13 pièces, carte bleue, transducteurs gris clair ; `3777 TT Motor.step` → 5 pièces, carter jaune vif ; Ctrl+Z retire tout l'import d'un coup.
+12. ✅ CHANGELOG (Import de pièces), buildNumber 2026.10.0.80, `.vsix` construit (pas installé, nuit).
+
 # v2026.10.0.79 (Kompix Editor) — Un seul bouton « Importer… », plus de questions, réglages dans les propriétés (Frank, 06/12/2026)
 
 1. ✅ **Plus aucune question à l'import** (bouton, Maj-glisser, clic droit, commande OpenSCAD) : mm, Z en haut, pièce pleine, ensemble affiché sinon le premier (`IMPORT_DEFAULTS`, `importAssembly` dans `kompix-core/src/mesh.ts`). Aucun champ nouveau au format : `meshScale`, `meshUp`, `habillage` existaient déjà et passent par `validateModel3d`.
@@ -591,7 +612,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 5. ✅ Chaînes : base EN, FR à jour (`bundle.l10n.fr.json`), clés obsolètes des questions retirées.
 6. ✅ Tests : `step-pieces.test.ts` (STEP simulé multi-pièces, `robot-mini.step` réel, chemins pris, problèmes, STL ASCII, valeurs par défaut) ; `document.test.ts` (`addMeshes` une annulation + relecture, propriétés changées puis relues). Suite : tout vert sauf `led-strip.test.ts` (attend 10 LED, `led-strip.kompix` modifié chez Frank en a 12). Typecheck et banc Chrome verts.
 7. ✅ Essai réel sur une copie de `essai.model3d.json` (scratchpad) : `Servo-sg90.step` et `WC1602A.step` → 1 pièce chacun (un seul solide dans le fichier), `engrenage.scad` → 21,99 × 21,99 × 5 mm par OpenSCAD ; 19 → 22 pièces, document valide, axe Y + Décor relus après enregistrement.
-8. ⏳ À trancher par Frank : règle de `step.ts` gardée — des solides SANS nom sous un même nœud sont réunis en une pièce (`3777 TT Motor.step` : 8 solides → 1 pièce, couleur du premier ; `16x NeoPixel Ring` : 17 → 1). Découper par solide = changer cette règle à l'import.
+8. ✅ Tranché par Frank (« on garde les couleurs ») et fait en v2026.10.0.80 (STEP découpé par couleur). Constat d'origine : des solides SANS nom sous un même nœud étaient réunis en une pièce (`3777 TT Motor.step` : 8 solides → 1 pièce, couleur du premier ; `16x NeoPixel Ring` : 17 → 1).
 9. ⏳ glTF (`.glb`) non remis dans le sélecteur : retiré exprès en v2026.10.0.74 (test `glTF retiré de l'import`). À rouvrir si Frank le veut.
 10. ✅ Recette : K6.13 à K6.17 ajoutés (fichier non enregistré, modifié chez Frank).
 
