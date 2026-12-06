@@ -10,6 +10,8 @@
 
 </div>
 
+> Only French and English are maintained. Other languages are no longer updated. A language can come back on request: [open a feature request](https://github.com/FrankSAURET/kablix/issues/new?template=feature_request.md). These translations will remain AI-made.
+
 ---
 > Heads-up, new: extra parts are downloadable through the “Manage components” button.
 # Kablix

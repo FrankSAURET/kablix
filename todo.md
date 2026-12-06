@@ -16,6 +16,14 @@
 
 ---
 
+# v2026.12.1.338 — fin de la maintenance ES/ZH
+
+1. ✅ Consigne dans [CLAUDE.md](CLAUDE.md) (Traductions) : FR et EN seuls maintenus, rien supprimé, plus de ⏳ ES/ZH.
+2. ✅ Avis dans les 4 README, entre les traits des liens de langues, avec lien direct vers la demande de fonctionnalité GitHub.
+3. ✅ CHANGELOG : section `2026.12.2 (prochaine publication)` ouverte.
+
+---
+
 # v2026.12.1.337 — publication 2026.12.1
 
 1. ✅ Version publique `2026.12.1` (package.json, lock), CHANGELOG daté du 6 décembre 2026, CLAUDE.md à jour.

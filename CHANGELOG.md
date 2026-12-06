@@ -4,6 +4,14 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 [Voir en ligne](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md) · [View online](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md)
 
+## 2026.12.2 (prochaine publication)
+
+### Modification
+
+**Langues**
+
+- Seuls le français et l'anglais restent maintenus. L'espagnol et le chinois ne sont plus mis à jour, mais restent disponibles. Une langue peut reprendre sur demande de fonctionnalité GitHub (traduction faite par IA).
+
 ## 2026.12.1 (6 décembre 2026)
 
 ### Correction

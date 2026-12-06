@@ -6,6 +6,8 @@
 
 [English](README.en.md) · [Español](README.es.md) · [中文](README.zh-CN.md)
 
+> Seuls le français et l'anglais sont maintenus. Les autres langues ne sont plus mises à jour. Une langue peut reprendre sur demande : [ouvrir une demande de fonctionnalité](https://github.com/FrankSAURET/kablix/issues/new?template=feature_request.md). Ces traductions resteront faites par IA.
+
 ---
 
 > Attention Nouveauté : Les nouveaux composants sont téléchargeables via le bouton « gérer  les composants ».

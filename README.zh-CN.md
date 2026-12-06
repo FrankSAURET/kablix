@@ -10,6 +10,8 @@
 
 </div>
 
+> 目前仅维护法语和英语版本，本中文翻译已不再更新。如有需要可恢复：[提交功能请求](https://github.com/FrankSAURET/kablix/issues/new?template=feature_request.md)。这些翻译仍将由 AI 完成。
+
 ---
 > 新功能提示：可以通过 “管理元件” 按钮下载更多元件。
 # Kablix

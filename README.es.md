@@ -10,6 +10,8 @@
 
 </div>
 
+> Solo se mantienen el francés y el inglés. Esta traducción al español ya no se actualiza. Puede reanudarse a petición: [abrir una solicitud de funcionalidad](https://github.com/FrankSAURET/kablix/issues/new?template=feature_request.md). Estas traducciones seguirán haciéndose con IA.
+
 ---
 > Atención, novedad: se pueden descargar componentes adicionales con el botón «Gestionar los componentes».
 # Kablix
