@@ -144,7 +144,34 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 7. ✅ Éditeur (Kablix n'a pas d'équivalent) : `packages/kompix-editor/src/html.ts` (options `−x`, `−y`, `−z` de la liste « Direction ») et `src/webview/main.ts` (lecture/écriture de `inverse`, affichage `−z` dans la liste des axes et la cible de contrainte).
 8. ⏳ Côté Kablix (lot de recopie, pas fait ici) : `src/webview/mecanique/cinematique.mts`, `socle.mts`, `modele3d.mts`, palonnier de `vue3d.mts`, démonstrateurs `bras-servo-aimant` et `radar-ultrason` (pose des pièces fixées au bout du palonnier, désormais vers +Y au repos), bancs ; plus la pièce `hall:` absente du montage d'exemple.
 
-### Priorité de nuit (Frank, 04/12/2026) — avant tout le reste
+### Priorité de nuit (Frank, 06/12/2026) — modèles importés, avant tout le reste
+
+Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposées dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.1.md` à `.4.md`, puis `.50.md` répétable). Règle de Frank : « on ne fait que les composants du dossier import à l'exclusion de ceux qui sont dans le dossier 0-Réserve » — suite C6 (`npn`/`pnp`) suspendue. Frank va ajouter dans `components/imports/` des composants dessinés par lui : chaque lot composant relit le dossier.
+
+1. ⬜ STEP découpé par solide, couleurs gardées (« oui on garde les couleurs », point 8 du lot v2026.10.0.79).
+2. ⬜ GLB compressé (meshopt) pour stocker les maillages : couleurs, noms, normales lissées ; GLB rendu au sélecteur d'import.
+3. ⬜ STEP d'origine archivé compressé (`.stpZ`) dans le paquet, lien pièce → source, retessellation si possible.
+4. ⬜ Création d'axes / points d'ancrage (face, trou, arête ; recette B1.7).
+5. ⬜ Composants du dossier `imports/` (hors `0-Réserve`), un par lot, volume réel importé à la place du volume dessiné :
+   1. ⬜ `roue`
+   2. ⬜ `engrenage` (BOSL2)
+   3. ⬜ `roulement` (paquet `palier` renommé, recette B1.6)
+   4. ⬜ `hcsr04`
+   5. ⬜ `hall` (recette B1.9)
+   6. ⬜ `led-ring`
+   7. ⬜ `neopixel-matrix`
+   8. ⬜ `neopixel`
+   9. ⬜ `led-strip` (paquet modifié chez Frank : ⏳ probable)
+   10. ⬜ `7seg`
+   11. ⬜ `lcd`
+   12. ⬜ `led-bar`
+   13. ⬜ `oled-ssd1306`
+   14. ⬜ `ili9341`
+   15. ⬜ `dht11`
+   16. ⬜ `photoresistor` (LDR nue → `ldr.kompix`)
+   17. ⬜ `relais` (SANYOU SRD ≠ OMRON G5V du paquet : ⏳ probable)
+
+### Priorité de nuit (Frank, 04/12/2026) — terminée
 
 Consigne : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.4.md` (import de maillage fait en v2026.10.0.65 ; ordre des couleurs, ligne Simulation, note d'éclaté en v2026.10.0.66 ; cible de contrainte, sauvegarde de secours, deux onglets en v2026.10.0.67 ; billes d'axe en v2026.10.0.68 ; partie C en v2026.10.0.69). Priorité de nuit terminée : à Frank de refaire la recette.
 
@@ -159,7 +186,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 2. ✅ Les 22 collisions de l'araignée montée sont RÉELLES (analyse v2026.10.0.74, détail en recette § K4.8) : servo du tibia posé au plan médian du fémur (1,5 mm), pattes voisines superposées (jusqu'à 3 mm), supports du corps (0,6 mm). **Abandonné** (Frank, 06/12/2026) : le modèle de l'araignée n'est pas corrigé.
 3. ✅ « Habillage » renommé « Décor (sans collision) » (v2026.10.0.74, recette § K6.5).
 4. ⬜ Frank : valider le ruban de LED converti (`components/led-strip.kompix`, Béta tant qu'il ne l'a pas dit).
-5. ⬜ C6 — Conversion du reste en 3D. Anneau de LED fait (C6a, v2026.10.0.23), matrice NeoPixel faite (C6b, v2026.10.0.24), afficheur 7 segments fait (C6c, v2026.10.0.25), afficheur LCD texte fait (C6d, v2026.10.0.26), barre de 10 LED faite (C6e, v2026.10.0.27), écran OLED SSD1306 fait (C6f, v2026.10.0.28), écran TFT ILI9341 fait (C6g, v2026.10.0.29), LED NeoPixel seule faite (C6h, v2026.10.0.30), capteurs DHT22 et DHT11 faits (C6i, v2026.10.0.31), détecteur de mouvement PIR fait (C6j, v2026.10.0.32), capteur de flamme fait (C6k, v2026.10.0.33), capteur de gaz fait (C6l, v2026.10.0.34), capteur de son fait (C6m, v2026.10.0.35), capteur de lumière fait (C6n, v2026.10.0.36 : famille `ao-do-sensor` complète), capteur de température NTC fait (C6o, v2026.10.0.37), capteur de pouls fait (C6p, v2026.10.0.38), capteur d'inclinaison fait (C6q, v2026.10.0.39), relais OMRON G5V fait (C6r, v2026.10.0.40), pilote PWM PCA9685 fait (C6s, v2026.10.0.41), clavier matriciel fait (C6t, v2026.10.0.42), LED 5 mm faite (C6u, v2026.10.0.43 : premier composant nu), résistance faite (C6v, v2026.10.0.44), boutons-poussoirs 12 mm et 6 mm faits (C6w, v2026.10.0.45), potentiomètre rotatif fait (C6x, v2026.10.0.46), potentiomètre ajustable fait (C6y, v2026.10.0.47), potentiomètre à glissière fait (C6z, v2026.10.0.48), buzzer fait (C6aa, v2026.10.0.49), LED RVB faite (C6ab, v2026.10.0.50), interrupteur à glissière fait (C6ac, v2026.10.0.51), interrupteurs DIP ×8 faits (C6ad, v2026.10.0.52), joystick analogique fait (C6ae, v2026.10.0.53), ventilateur fait (C6af, v2026.10.0.54), diode faite (C6ag, v2026.10.0.55), photodiode faite (C6ah, v2026.10.0.56), phototransistor fait (C6ai, v2026.10.0.57), photorésistance faite (C6aj, v2026.10.0.58), thermistance CTN faite (C6ak, v2026.10.0.60), thermistance CTP faite (C6al, v2026.10.0.61 : composants nus à deux pattes simples finis), condensateur fait (C6am, v2026.10.0.62 : trois habillages film / tantale / chimique), transistor PN2222A fait (C6an, v2026.10.0.71 : boîtier TO-92 partagé, modèle `bjt`) ; reste : le reste des composants — suivant proposé : `npn` / `pnp`.
+5. ⬜ C6 — Conversion du reste en 3D. Anneau de LED fait (C6a, v2026.10.0.23), matrice NeoPixel faite (C6b, v2026.10.0.24), afficheur 7 segments fait (C6c, v2026.10.0.25), afficheur LCD texte fait (C6d, v2026.10.0.26), barre de 10 LED faite (C6e, v2026.10.0.27), écran OLED SSD1306 fait (C6f, v2026.10.0.28), écran TFT ILI9341 fait (C6g, v2026.10.0.29), LED NeoPixel seule faite (C6h, v2026.10.0.30), capteurs DHT22 et DHT11 faits (C6i, v2026.10.0.31), détecteur de mouvement PIR fait (C6j, v2026.10.0.32), capteur de flamme fait (C6k, v2026.10.0.33), capteur de gaz fait (C6l, v2026.10.0.34), capteur de son fait (C6m, v2026.10.0.35), capteur de lumière fait (C6n, v2026.10.0.36 : famille `ao-do-sensor` complète), capteur de température NTC fait (C6o, v2026.10.0.37), capteur de pouls fait (C6p, v2026.10.0.38), capteur d'inclinaison fait (C6q, v2026.10.0.39), relais OMRON G5V fait (C6r, v2026.10.0.40), pilote PWM PCA9685 fait (C6s, v2026.10.0.41), clavier matriciel fait (C6t, v2026.10.0.42), LED 5 mm faite (C6u, v2026.10.0.43 : premier composant nu), résistance faite (C6v, v2026.10.0.44), boutons-poussoirs 12 mm et 6 mm faits (C6w, v2026.10.0.45), potentiomètre rotatif fait (C6x, v2026.10.0.46), potentiomètre ajustable fait (C6y, v2026.10.0.47), potentiomètre à glissière fait (C6z, v2026.10.0.48), buzzer fait (C6aa, v2026.10.0.49), LED RVB faite (C6ab, v2026.10.0.50), interrupteur à glissière fait (C6ac, v2026.10.0.51), interrupteurs DIP ×8 faits (C6ad, v2026.10.0.52), joystick analogique fait (C6ae, v2026.10.0.53), ventilateur fait (C6af, v2026.10.0.54), diode faite (C6ag, v2026.10.0.55), photodiode faite (C6ah, v2026.10.0.56), phototransistor fait (C6ai, v2026.10.0.57), photorésistance faite (C6aj, v2026.10.0.58), thermistance CTN faite (C6ak, v2026.10.0.60), thermistance CTP faite (C6al, v2026.10.0.61 : composants nus à deux pattes simples finis), condensateur fait (C6am, v2026.10.0.62 : trois habillages film / tantale / chimique), transistor PN2222A fait (C6an, v2026.10.0.71 : boîtier TO-92 partagé, modèle `bjt`) ; reste : le reste des composants — suivant proposé : `npn` / `pnp`. ⏳ **Suspendu** (Frank, 06/12/2026) : la nuit ne fait que les composants de `components/imports/` (priorité de nuit ci-dessus).
 6. ⏳ B6 — STEP (OpenCascade WASM) : demandé par Frank (piste 11, D8). Conversion faite au lot D8a (v2026.10.0.21, [docs/step.md](../Kablix/kompix_editor/docs/step.md)) ; téléchargement du WASM à la demande et commande d'import faits au lot D8b (v2026.10.0.22) ; démonstrateur côté Kablix = D8c (point 57).
 7. ⏳ Maillages : textures perdues (couleur de base des matériaux seulement) ; .gltf à fichiers séparés refusé (utiliser .glb) ; collision par la boîte englobante, pas par la forme.
 8. ⏳ Maillages : pas encore de suppression de pièce dans l'éditeur ; un import annulé APRÈS un enregistrement laisse son fichier dans le paquet (inutilisé, sans effet) ; la sauvegarde de secours d'un `.model3d.json` n'emporte pas ses maillages non enregistrés.
@@ -547,6 +574,13 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 ## ne pas faire pour l'instant
 
 ---
+
+# v2026.11.5.449 — Plan de nuit retouché : modèles importés (Frank, 06/12/2026)
+
+1. ✅ **Plan commun** `C:/Users/Frank/.claude/nuit/plan-imports.md` : décisions de Frank (composants de `imports/` seulement, hors `0-Réserve` ; GLB + STEP archivé + création d'axes ; couleurs gardées ; composants dessinés par Frank à venir dans `imports/`), chemins, licences, fichiers à ne pas toucher.
+2. ✅ **Cinq consignes** dans `C:/Users/Frank/.claude/nuit/a-lancer/` : `kompix_editor.1.md` (STEP par solide), `.2.md` (GLB meshopt), `.3.md` (STEP archivé `.stpZ`), `.4.md` (création d'axes), `.50.md` (un composant importé par lot, se redépose en `.51`, `.52`… tant qu'il en reste).
+3. ✅ Todo : section « Priorité de nuit (Frank, 06/12/2026) — modèles importés » (partie Kompix Editor), liste des 17 composants ; suite C6 suspendue.
+4. ℹ️ Lot sans code : pas de `.vsix`, pas d'entrée au CHANGELOG. `components/imports/` et `Recette mécatronique.md` non enregistrés (attente de Frank).
 
 # v2026.10.0.79 (Kompix Editor) — Un seul bouton « Importer… », plus de questions, réglages dans les propriétés (Frank, 06/12/2026)
 
