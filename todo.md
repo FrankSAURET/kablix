@@ -16,6 +16,14 @@
 
 ---
 
+# v2026.12.1.337 — publication 2026.12.1
+
+1. ✅ Version publique `2026.12.1` (package.json, lock), CHANGELOG daté du 6 décembre 2026, CLAUDE.md à jour.
+2. ⏳ ES/ZH des textes de v335-v336 toujours absents (non demandés avant cette publication).
+3. ✅ Étiquette `v2026.12.1` posée par `npm run publier` → flux Trusted Publishing.
+
+---
+
 # v2026.12.0.336 — contrôle de liaison page ↔ hôte
 
 1. ℹ️ Suite de 2fc7af18 : la v335 répare côté hôte ; ici, la page elle-même détecte qu'elle est orpheline.
