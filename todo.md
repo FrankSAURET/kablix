@@ -548,6 +548,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.10.0.79 (Kompix Editor) — Un seul bouton « Importer… », plus de questions, réglages dans les propriétés (Frank, 06/12/2026)
+
+1. ✅ **Plus aucune question à l'import** (bouton, Maj-glisser, clic droit, commande OpenSCAD) : mm, Z en haut, pièce pleine, ensemble affiché sinon le premier (`IMPORT_DEFAULTS`, `importAssembly` dans `kompix-core/src/mesh.ts`). Aucun champ nouveau au format : `meshScale`, `meshUp`, `habillage` existaient déjà et passent par `validateModel3d`.
+2. ✅ **Réglages dans les propriétés** : liste « Unité » (mm/cm/m/in/autre) liée à l'échelle dans l'inspecteur (`html.ts`, `webview/main.ts`) ; échelle, axe vertical et Décor déjà annulables (Ctrl+Z), enregistrés, relus.
+3. ✅ **Bouton « Importer… »** (ex « Importer un maillage… ») : STL, 3MF, STEP/STP, SCAD. `.scad` : même chemin que la commande OpenSCAD (`renderScad` dans `fabrication-commands.ts`, message + bouton si OpenSCAD absent) ; `.scad` lâché depuis le système : écrit dans un dossier temporaire puis rendu. Clic droit de l'Explorateur : `.scad` ajouté.
+4. ✅ **STEP = assemblage** : `stepToPieces` (`kompix-core/src/step-pieces.ts`, nouveau) réutilise `stepToSystem` (`recentrer`) : une pièce maillée par pièce du STEP, nom, couleur (`fill`), place (`pos` = centre de boîte), chemins uniques ; ajoutées par `PoseDocument.addMeshes` en une seule entrée d'historique. `stlBox` lit STL binaire et ASCII.
+5. ✅ Chaînes : base EN, FR à jour (`bundle.l10n.fr.json`), clés obsolètes des questions retirées.
+6. ✅ Tests : `step-pieces.test.ts` (STEP simulé multi-pièces, `robot-mini.step` réel, chemins pris, problèmes, STL ASCII, valeurs par défaut) ; `document.test.ts` (`addMeshes` une annulation + relecture, propriétés changées puis relues). Suite : tout vert sauf `led-strip.test.ts` (attend 10 LED, `led-strip.kompix` modifié chez Frank en a 12). Typecheck et banc Chrome verts.
+7. ✅ Essai réel sur une copie de `essai.model3d.json` (scratchpad) : `Servo-sg90.step` et `WC1602A.step` → 1 pièce chacun (un seul solide dans le fichier), `engrenage.scad` → 21,99 × 21,99 × 5 mm par OpenSCAD ; 19 → 22 pièces, document valide, axe Y + Décor relus après enregistrement.
+8. ⏳ À trancher par Frank : règle de `step.ts` gardée — des solides SANS nom sous un même nœud sont réunis en une pièce (`3777 TT Motor.step` : 8 solides → 1 pièce, couleur du premier ; `16x NeoPixel Ring` : 17 → 1). Découper par solide = changer cette règle à l'import.
+9. ⏳ glTF (`.glb`) non remis dans le sélecteur : retiré exprès en v2026.10.0.74 (test `glTF retiré de l'import`). À rouvrir si Frank le veut.
+10. ✅ Recette : K6.13 à K6.17 ajoutés (fichier non enregistré, modifié chez Frank).
+
 # v2026.11.5.448 — Todo et recette communs avec Kompix Editor (Frank, 06/12/2026)
 
 1. ✅ **Todo unique** : la liste « à faire » de Kompix Editor devient la partie « Kompix Editor » de ce fichier (numéros de points gardés, renvois « point N du `todo.md` de Kompix Editor » toujours valables) ; son journal (v2026.10.0.2 à .77) suit celui de Kablix, titres marqués `(Kompix Editor)`.
