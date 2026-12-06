@@ -1,4 +1,13 @@
-# À faire
+# À faire — piste mécatronique (Kablix + Kompix Editor)
+
+Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). Recette commune : [Recette mécatronique.md](Recette%20mécatronique.md) (parties A et B pour la piste, partie K pour l'éditeur Kompix Editor).
+
+- **Kablix** : branche `mecatronique`, dossier `C:\- VS Code\Extensions\Kablix-mecatronique`, numéros `2026.11.5.N`.
+- **Kompix Editor** : dépôt à part `C:\- VS Code\Extensions\Kablix\kompix_editor` (branche `main`), numéros `2026.10.0.N`. Une session Kompix Editor tient CE fichier (pas de `todo.md` chez elle) : sa partie « Kompix Editor » ci-dessous, et son lot dans le journal, titre `# v2026.10.0.N (Kompix Editor) — …`, enregistré et envoyé dans le dépôt Kablix (branche `mecatronique`).
+- Les renvois « point N du `todo.md` de Kompix Editor » désignent le point N de la partie « Kompix Editor » ci-dessous (numéros gardés).
+- Journal : un seul, les lots des deux projets mêlés, le plus récent en haut. Avant la fusion, chaque projet avait le sien : le journal Kompix Editor (v2026.10.0.2 à .77) suit celui de Kablix.
+
+## Kablix
 
 1. ✅ **Retouches de Frank sur le cube de la vue 3D** (04/12) : fait en v437 (lot Kompix Editor `v2026.10.0.63` recopié, voir la section v437). ⏳ **Essai F5 par Frank** (Kompix Editor ET Kablix) ; écarts restants à FreeCAD : point 374 du `todo.md` de Kompix Editor.
    1. ✅ « rouler dans le sens horaire » doit devenir « tourner dans le sens horaire » et pareil dans l'autre sens.
@@ -115,9 +124,443 @@
    - ℹ️ **Numéros (22/11)** : `main` fusionné dans `mecatronique` ; les lots de la branche, nés en `2026.11.4.325` à `.333` (doublons de `main` en 325-327), sont renumérotés `2026.11.5.328` à `.336` (les messages des enregistrements gardent l'ancien numéro). **Règle** : le `buildNumber` d'un lot = le plus grand des deux branches (`git show main:package.json`) + 1 ; fusionner `main` dans `mecatronique` après chaque publication.
 5. ✅ **Recette de test** (Frank, 24/11 ; ordre du 28/11 : D9s, puis la recette, puis la fin des composants) : [Recette mécatronique.md](Recette%20mécatronique.md) écrite (v384), Kablix ET Kompix Editor, une case Résultat par étape. ⏳ **À dérouler par Frank** ; ses ❌/❓ deviennent les lots suivants.
 
+## Kompix Editor
+
+1. ✅ Pointillés le long de l'axe de rotation d'une liaison pivot (ou pivot glissant, hélicoïdale), « Aligner les axes » ; rond bleu à point blanc dans la liste (v2026.10.0.77).
+2. ✅ Sphère gardée pour une rotule, « Superposer » sur la rotule d'un autre objet ; rond rouge dans la liste (v2026.10.0.77).
+3. ✅ Pointillés d'une liaison linéaire rectiligne, « Superposer » ; trait vert épais dans la liste (v2026.10.0.77).
+4. ✅ Liaisons cachées avec leurs pièces, case dans la liste pour les montrer ou les cacher ; visibles par défaut avec une pièce visible (v2026.10.0.77). Recette § K4.9 à K4.14 à faire par Frank.
+
+### Servo aligné sur la feuille Kablix — livré en v2026.10.0.70 (recette mécatronique A5.1, Frank 04/12/2026) : à recopier dans Kablix
+
+À recopier À L'IDENTIQUE par la session Kablix (branche `mecatronique`, lot suivant ; le banc de dérive compare `cinematique.mts` à `kinematics.ts`) :
+
+1. ✅ `packages/kompix-core/src/model3d.ts` — type `Axis` : champ facultatif `inverse?: true` (direction retournée, −dir).
+2. ✅ `packages/kompix-core/src/assemble.ts` — `axisVector(dir, inverse?)` (signe −1 si `inverse`) ; `coaxial` appelle `axisVector(a.dir, a.inverse)` ; `AxisPatch` gagne `inverse?: boolean` ; `setAxis` pose / retire `inverse` et le retire d'un axe sans `dir`.
+3. ✅ `packages/kompix-core/src/kinematics.ts` — `axisDir = (a) => axisVector(a.dir ?? 'z', a.inverse)` (seule ligne de calcul changée, plus son commentaire) : pivot horaire autour de `dir`, glissière vers −dir, roue en sens opposé.
+4. ✅ `packages/kompix-core/src/validate.ts` — `validateModel3d` : `inverse` présent et ≠ `true` → erreur `model3d.assemblies.<e>.axes.<a>.inverse`.
+5. ✅ `packages/kompix-core/src/montage.ts` — `Articulation` gagne `inverse?: true`, recopié par `articulations()` quand l'axe a une `dir` (le choix de famille par `dir` égal reste inchangé : seule la droite compte).
+6. ✅ `components/meca/servo.kompix` version `2026.12.0` (fabriqué par `packages/kompix-core/scripts/build-meca.ts`) : `horn` = `{ x: 0, y: 0, z: 30.7, dir: 'z', inverse: true }` ; sous-pièce `palonnier-bras` au repos vers +Y (contour `versY(bras(3.5, 16, 2))`, bras de y = −3,5 à +18, x = ±3,5, trous Ø 1 à y = 8, 11, 14, dessus z = 30,7) ; `palonnier-moyeu`, corps, pattes, bossage inchangés. Rendu vérifié en capture de la visionneuse (vue de dessus : palonnier vers +Y, « horn −z »).
+7. ✅ Éditeur (Kablix n'a pas d'équivalent) : `packages/kompix-editor/src/html.ts` (options `−x`, `−y`, `−z` de la liste « Direction ») et `src/webview/main.ts` (lecture/écriture de `inverse`, affichage `−z` dans la liste des axes et la cible de contrainte).
+8. ⏳ Côté Kablix (lot de recopie, pas fait ici) : `src/webview/mecanique/cinematique.mts`, `socle.mts`, `modele3d.mts`, palonnier de `vue3d.mts`, démonstrateurs `bras-servo-aimant` et `radar-ultrason` (pose des pièces fixées au bout du palonnier, désormais vers +Y au repos), bancs ; plus la pièce `hall:` absente du montage d'exemple.
+
+### Priorité de nuit (Frank, 04/12/2026) — avant tout le reste
+
+Consigne : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.4.md` (import de maillage fait en v2026.10.0.65 ; ordre des couleurs, ligne Simulation, note d'éclaté en v2026.10.0.66 ; cible de contrainte, sauvegarde de secours, deux onglets en v2026.10.0.67 ; billes d'axe en v2026.10.0.68 ; partie C en v2026.10.0.69). Priorité de nuit terminée : à Frank de refaire la recette.
+
+1. ✅ Retours de la recette [Recette mécatronique.md](Recette%20mécatronique.md) (partie K) : tous les ❌ corrigés (v2026.10.0.65 à .67), étapes incomprises réécrites et association `.kompix` dans l'Explorateur Windows (v2026.10.0.69). Reste à Frank : revérifier les ⬜ marqués « Corrigé » ou « réécrite ».
+2. ✅ Billes rouges d'axe (demande de Frank) : pointillés X/Y/Z et reflets faits en v2026.10.0.68.
+
+### Suite
+
+Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), « Ordre proposé »). Kablix n'est pas touché tant que Frank ne l'a pas demandé.
+
+1. ⬜ Frank : valider l'araignée et la patte converties (Béta tant qu'il ne l'a pas dit). Rotation en miroir confirmée (recette § K3.7 ✅).
+2. ✅ Les 22 collisions de l'araignée montée sont RÉELLES (analyse v2026.10.0.74, détail en recette § K4.8) : servo du tibia posé au plan médian du fémur (1,5 mm), pattes voisines superposées (jusqu'à 3 mm), supports du corps (0,6 mm). **Abandonné** (Frank, 06/12/2026) : le modèle de l'araignée n'est pas corrigé.
+3. ✅ « Habillage » renommé « Décor (sans collision) » (v2026.10.0.74, recette § K6.5).
+4. ⬜ Frank : valider le ruban de LED converti (`components/led-strip.kompix`, Béta tant qu'il ne l'a pas dit).
+5. ⬜ C6 — Conversion du reste en 3D. Anneau de LED fait (C6a, v2026.10.0.23), matrice NeoPixel faite (C6b, v2026.10.0.24), afficheur 7 segments fait (C6c, v2026.10.0.25), afficheur LCD texte fait (C6d, v2026.10.0.26), barre de 10 LED faite (C6e, v2026.10.0.27), écran OLED SSD1306 fait (C6f, v2026.10.0.28), écran TFT ILI9341 fait (C6g, v2026.10.0.29), LED NeoPixel seule faite (C6h, v2026.10.0.30), capteurs DHT22 et DHT11 faits (C6i, v2026.10.0.31), détecteur de mouvement PIR fait (C6j, v2026.10.0.32), capteur de flamme fait (C6k, v2026.10.0.33), capteur de gaz fait (C6l, v2026.10.0.34), capteur de son fait (C6m, v2026.10.0.35), capteur de lumière fait (C6n, v2026.10.0.36 : famille `ao-do-sensor` complète), capteur de température NTC fait (C6o, v2026.10.0.37), capteur de pouls fait (C6p, v2026.10.0.38), capteur d'inclinaison fait (C6q, v2026.10.0.39), relais OMRON G5V fait (C6r, v2026.10.0.40), pilote PWM PCA9685 fait (C6s, v2026.10.0.41), clavier matriciel fait (C6t, v2026.10.0.42), LED 5 mm faite (C6u, v2026.10.0.43 : premier composant nu), résistance faite (C6v, v2026.10.0.44), boutons-poussoirs 12 mm et 6 mm faits (C6w, v2026.10.0.45), potentiomètre rotatif fait (C6x, v2026.10.0.46), potentiomètre ajustable fait (C6y, v2026.10.0.47), potentiomètre à glissière fait (C6z, v2026.10.0.48), buzzer fait (C6aa, v2026.10.0.49), LED RVB faite (C6ab, v2026.10.0.50), interrupteur à glissière fait (C6ac, v2026.10.0.51), interrupteurs DIP ×8 faits (C6ad, v2026.10.0.52), joystick analogique fait (C6ae, v2026.10.0.53), ventilateur fait (C6af, v2026.10.0.54), diode faite (C6ag, v2026.10.0.55), photodiode faite (C6ah, v2026.10.0.56), phototransistor fait (C6ai, v2026.10.0.57), photorésistance faite (C6aj, v2026.10.0.58), thermistance CTN faite (C6ak, v2026.10.0.60), thermistance CTP faite (C6al, v2026.10.0.61 : composants nus à deux pattes simples finis), condensateur fait (C6am, v2026.10.0.62 : trois habillages film / tantale / chimique), transistor PN2222A fait (C6an, v2026.10.0.71 : boîtier TO-92 partagé, modèle `bjt`) ; reste : le reste des composants — suivant proposé : `npn` / `pnp`.
+6. ⏳ B6 — STEP (OpenCascade WASM) : demandé par Frank (piste 11, D8). Conversion faite au lot D8a (v2026.10.0.21, [docs/step.md](../Kablix/kompix_editor/docs/step.md)) ; téléchargement du WASM à la demande et commande d'import faits au lot D8b (v2026.10.0.22) ; démonstrateur côté Kablix = D8c (point 57).
+7. ⏳ Maillages : textures perdues (couleur de base des matériaux seulement) ; .gltf à fichiers séparés refusé (utiliser .glb) ; collision par la boîte englobante, pas par la forme.
+8. ⏳ Maillages : pas encore de suppression de pièce dans l'éditeur ; un import annulé APRÈS un enregistrement laisse son fichier dans le paquet (inutilisé, sans effet) ; la sauvegarde de secours d'un `.model3d.json` n'emporte pas ses maillages non enregistrés.
+9. ⏳ Vue Kablix : les pièces maillées n'y paraissent pas (iso3d ne sait que les plaques) ; à traiter côté Kablix, sur demande de Frank.
+10. ⏳ Contraintes durables (solveur qui les retient et les rejoue) : pas prévu, les contraintes restent des gestes ponctuels ; à rouvrir si Frank le demande. Voir aussi le solveur cinématique du montage (v2026.10.0.15, [docs/cinematique.md](../Kablix/kompix_editor/docs/cinematique.md)).
+11. ⏳ Vue Kablix : iso3d ne tourne pas les pièces (`rot`) ; à traiter côté Kablix, sur demande de Frank.
+12. ⏳ Visionneuse : image plaquée (`img`, photo d'une carte) et profils seuls (`profils.mts`) pas encore affichés.
+13. ⏳ Traductions EN/ES/ZH de la visionneuse : avant publication (base anglaise et FR faits).
+14. ⏳ Étape 1.2 — Kablix utilise `kompix-core` : sur demande de Frank seulement (voir [docs/inventaire-imports.md](../Kablix/kompix_editor/docs/inventaire-imports.md)).
+15. ⏳ Défaut des paquets `ds18b20` / `ds18b20-etanche` (`pinRoles` vers des pattes inexistantes) : à corriger dans Kablix, sur demande de Frank.
+16. ⏳ Araignée et patte : propriétés et simulation restent celles de Kablix (C1/C3) ; leur dessin 2D est une capture figée du rendu Kablix.
+17. ⏳ Hôte de l'éditeur (historique, enregistrement, relecture) testé hors VS Code (`PoseDocument`) ; le passage par VS Code lui-même se vérifie à la main (F5).
+18. ⏳ C1 côté Kablix : son inspecteur et son créateur de composants ne lisent pas encore les propriétés typées (`type`, `choices`, `showIf`) ; à faire dans Kablix, sur demande de Frank.
+19. ⏳ C2 côté Kablix : son chargeur de paquets ne lance pas encore `shape.mjs` et ne garde pas l'ancre en place ; à faire dans Kablix, sur demande de Frank.
+20. ⏳ Bac à sable du script de forme : `node:vm` arrête un script maladroit (boucle, `eval`, `require`), pas un paquet hostile. À durcir (fil d'exécution séparé) avant d'ouvrir des paquets de tiers.
+21. ⏳ C3 côté Kablix : ses moteurs gardent leurs propres décodeurs (`ws2812.mts`, `spi-led-strip.mts`) et leurs branchements écrits en dur (`neopixelBindings`, `spiStripBindings`) ; les remplacer par `kompix-core` (`led-chain`, `resolveSim`) se fait dans Kablix, sur demande de Frank.
+22. ⏳ C4 côté Kablix : ses éléments (ruban, anneau, matrice) peignent leurs LED eux-mêmes ; un paquet `.kompix` à LED (`.pixel`, pièce `pixel`) s'allumera dans Kablix quand son chargeur appellera `pixelStyle`, sur demande de Frank.
+23. ⏳ C5 côté Kablix : copier `led-strip.kompix` dans `kablix_components/`, lancer les `testkablix` ruban (uno/pico/pico2 × WS2812/APA102/WS2801) avant et après, puis retirer `<kablix-led-strip>` ; dépend des points 18, 19, 21, 22. Sur demande de Frank.
+24. ⬜ Frank : dérouler la recette à la main [Recette mécatronique.md](Recette%20mécatronique.md) (partie K) (F5) ; elle regroupe aussi les points 1 à 4. Retours de Frank (04/12/2026) en cours de traitement : import de maillage corrigé (v2026.10.0.65), section 6 à dérouler ; § K3.8, 7.1, 7.7, 7.8 corrigés (v2026.10.0.66), à revérifier ; § K3.13, 3.14, 4.5, 4.6 corrigés (v2026.10.0.67), à revérifier — § K3.13 avec l'extension installée, pas en F5 ; § K1.3, 7.10, 9.1, 9.2 réécrites (fichiers fournis dans `recette/`) et § K1.8 (association Windows) ajoutée (v2026.10.0.69), à dérouler.
+25. ⏳ Paquet `.vsix` : README d'extension en anglais avant publication.
+26. ✅ `kompix-editor.ico` sert d'icône aux `.kompix` associés dans l'Explorateur Windows, comme `.projix` dans Kablix (v2026.10.0.69, sur accord de l'utilisateur seulement) ; Frank : vérifier § K1.8 de `Recette mécatronique.md` (partie K).
+27. ⏳ D1 : commande « exporter le montage vers un .projix » dans l'éditeur, sur demande de Frank (le module `system.ts` est prêt).
+28. ⏳ D1 : `systemFromAssembly(model, assembly)` (ensemble `model3d.json` → pièces `kompix` posées) non fait : une pièce d'ensemble est une plaque, pas un composant de bibliothèque ; sens à préciser par Frank.
+29. ⬜ Frank : `components/led-strip.kompix` modifié hors lot (10 → 12 LED par défaut) fait échouer le test `led-strip.kompix : v2 valide…` (attend 10) ; garder la modification et corriger le test, ou revenir à 10 ?
+30. ⏳ D2 : animer les liaisons du montage dans la visionneuse (curseurs par variable, roulage), sur demande de Frank (le module `kinematics.ts` est prêt).
+31. ✅ D2 : écarts au contrat reportés dans la spécification de Kablix par la session Kablix (Kablix v2026.11.5.332).
+32. ⏳ D5 : `checkRoles` (contrôles sur tout le montage : doublons, type de `source`) pas encore affiché : il attend l'éditeur du document système (point 27) ; l'inspecteur n'affiche que `parseRole`.
+33. ✅ D5 : choix à reporter dans la spécification de Kablix par la session Kablix (`role-ref-different` laisse la pièce active sur le repère de `ref` ; type de `source` contrôlé aussi avec schéma ; `:Act1` = `role-inconnu`), liste dans [docs/nommage.md](../Kablix/kompix_editor/docs/nommage.md). Fait côté Kablix (v2026.11.5.338).
+34. ⏳ D5 : chaînes de l'inspecteur (« Role: {0} of {1} »…) en EN/ES/ZH avant publication (base anglaise et FR faits).
+35. ⬜ Frank : valider les sept composants Béta de `components/meca/` et leurs dimensions (choisies sans lui, d'après les pièces du commerce : voir [docs/bibliotheque.md](../Kablix/kompix_editor/docs/bibliotheque.md)).
+36. ✅ D3 : écarts à reporter dans la spécification de Kablix par la session Kablix (fait côté Kablix, v2026.11.5.340) — axe de l'aimant `pose` (pas `horn`), roues en pivot sur le châssis et non sur le moteur, `sim.model` servo/moteur-dc/aimant, types `servo`/`moteur-dc`/`aimant` identiques aux éléments intégrés de Kablix (collision possible dans son chargeur) ; liste dans [docs/bibliotheque.md](../Kablix/kompix_editor/docs/bibliotheque.md).
+37. ⏳ D3 : `roue` et `engrenage` sont des formes calculées : pas de volume dans Kablix avant le point 19.
+38. ⏳ D3 : aucune fiche d'aide (`help/fr.md`) dans les paquets méca ; le document système ne porte pas les propriétés d'une pièce (diamètre de roue, nombre de dents) : rayon et dents se recopient à la main dans les liaisons.
+39. ⏳ D3 : libellés et descriptions des paquets méca en ES/ZH avant publication (EN et FR faits).
+40. ⬜ Frank : valider la convention de trait laser (rouge `#ff0000`, 0,1 mm, sans remplissage ; couleur 1 en DXF) selon sa découpeuse et son logiciel (LightBurn ?).
+41. ⏳ D4 : recette F5 à ajouter dans `Recette mécatronique.md` (partie K) (modifié hors lot, pas touché) — export laser d'une pièce et d'une planche (SVG puis DXF, ouverts dans Inkscape/LightBurn à la bonne taille), export STL d'une pièce et de l'ensemble (ouverts dans Bambu Studio), import d'un `.scad` (avec et sans OpenSCAD trouvé).
+42. ⏳ D4 : pièces maillées absentes du STL de l'ensemble (leur maillage n'est décodé que par three.js) ; le `.scad` source n'est pas gardé dans le paquet (seul son STL) ; la pièce à exporter se choisit dans une liste, pas par la sélection de la visionneuse.
+43. ⏳ D4 : chaînes des commandes de fabrication en ES/ZH avant publication (base anglaise et FR faites).
+44. ⏳ D6b′ : la session Kablix recopie `kinematics.ts` dans `src/webview/mecanique/cinematique.mts` (imports exceptés), rejoue `verify:cinematique` et `verify:volumes` (rotation sur place du robot deux roues à recaler sur la voie de 147 mm) et coche D6b′ dans le `todo.md` de Kablix-mecatronique.
+45. ⬜ Frank : valider les deux paquets Béta `hcsr04` et `hall` de `components/meca/` et leurs dimensions (HC-SR04 : carte 45 × 20 × 1,6, transducteurs Ø 16 × 12 à entraxe 26 ; Hall : TO-92 aplati 4,5 × 3,5 × 1,6), choisies sans lui.
+46. ⬜ Frank : confirmer le nom du rôle `ultrason` et la convention du faisceau (axe nommé `faisceau`, point = départ du rayon, rayon dans le sens POSITIF de `dir`, `hcsr04` sans `faisceau` = capteur inerte).
+47. ⏳ D7b : la session Kablix recopie le rôle `ultrason` dans `src/systeme.ts` (table `ROLES`, contrôle `role-type`), écrit le lancer de rayon (`capteurs.mts` : axe `faisceau` → premier obstacle → distance en cm au moteur ultrason de `sim.mts`) et coche D7b dans le `todo.md` de Kablix-mecatronique.
+48. ⏳ D7b : `sim.model` `hcsr04` et `hall` nouveaux dans kompix-core (pattes de rôle), à reporter dans la spécification de Kablix par la session Kablix ; le brochage réglable du Hall (`vplus`/`gnd`/`s`) n'est pas suivi par `resolveSim` (pattes par défaut V+, GND, S).
+49. ⏳ D7b : libellés et descriptions des paquets `hcsr04` et `hall` en ES/ZH avant publication (EN et FR faits).
+50. ⬜ Frank : confirmer les règles de conversion STEP de D8a, prises sans lui ([docs/step.md](../Kablix/kompix_editor/docs/step.md)) — une pièce par nœud porteur, rôle sur un sous-assemblage = sous-arborescence fusionnée, maillage à rôle dans un nœud sans rôle = sa propre pièce (ajout : OCCT aplatit les sous-assemblages), id dérivé du nom, pose nulle en coordonnées globales, `recentrer` = centre de la boîte, couleur dans `extra.couleur`.
+51. ✅ D8b : téléchargement à la demande du WASM `occt-import-js` 0.0.23 (version épinglée, SHA-256, cache dans le stockage global) et commande « Importer un assemblage STEP… » qui écrit `system.json` + `system/` dans un `.projix` (v2026.10.0.22).
+52. ⏳ `package-lock.json` : lignes `occt-import-js` (devDependency de kompix-core, +10 lignes) à enregistrer avec les modifications de Frank (lock déjà modifié hors lot, non enregistré).
+53. ⏳ D8a : la session Kablix reporte les règles de conversion dans `docs/systeme_specification.md` de Kablix et écrit la consigne de D8b (D8c ensuite côté Kablix).
+54. ⏳ Frank : confirmer les choix de D8b pris sans lui — jsDelivr puis unpkg, empreintes en dur, cache `globalStorage/occt/0.0.23/` (colle rangée en `.cjs`), accord modal avant le téléchargement, `.projix` cible existant seulement, modale « Remplacer » si un montage existe (même illisible), pose sans `recentrer`, problèmes dans le canal de sortie « Kompix », pas de repli sur unpkg quand l'empreinte de jsDelivr est fausse.
+55. ⏳ Frank : essai F5 de « Importer un assemblage STEP… » (palette et clic droit sur un `.step`, premier usage avec téléchargement, refus, hors ligne, projet avec montage existant, puis ouverture du `.projix` dans Kablix) ; recette à ajouter dans `Recette mécatronique.md` (partie K) (modifié hors lot, pas touché).
+56. ⏳ D8b : chaînes de la commande d'import STEP en ES/ZH avant publication (base anglaise et FR faites).
+57. ⏳ D8b : la session Kablix relit le lot, reporte le téléchargement et la commande dans `docs/systeme_specification.md` de Kablix, puis fait D8c (démonstrateur et banc d'un projet issu d'un STEP dans la vue 3D).
+58. ⬜ Frank : valider l'anneau de LED converti (`components/led-ring.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (couronne Ø 68 / Ø 52 × 1,6, LED 5050 sur Ø 60, pastilles 2 × 2,5 au dos, au sud).
+59. ⬜ Frank : nombre de LED de l'anneau réglable (12, 16, 24… comme les anneaux du commerce) ? Kablix n'en expose pas : le paquet garde 16 LED fixes. Si oui, l'anneau passe en forme calculée (`shape.mjs`).
+60. ⏳ C6a côté Kablix : remplacer `<kablix-led-ring>` par `led-ring.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+61. ⏳ C6a : libellé et description du paquet `led-ring` en ES/ZH avant publication (EN et FR faits).
+62. ⬜ Frank : valider la matrice NeoPixel convertie (`components/neopixel-matrix.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (carte 65 × 65 × 1,6, LED 5050 au pas de 8, pastilles 2 × 2,5 au dos, bord sud).
+63. ⬜ Frank : taille de la matrice réglable (lignes, colonnes) et câblage en serpentin ? Kablix n'en expose pas : le paquet garde 8 × 8 fixes, ligne par ligne comme `sim.mts`. La fiche d'aide de Kablix parle pourtant de « serpentin selon le câblage » (écart de la fiche, copiée telle quelle).
+64. ⏳ C6b côté Kablix : remplacer `<kablix-neopixel-matrix>` par `neopixel-matrix.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+65. ⏳ C6b : libellé et description du paquet `neopixel-matrix` en ES/ZH avant publication (EN et FR faits).
+66. ⏳ Frank : valider l'afficheur 7 segments converti (`components/7seg.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (0,56″ : boîtier 12,6 par chiffre × 19 × 7,6, segments en relief de 0,2, broches 0,5 × 0,5 × 6 en deux rangées à ± 7,62 au pas de 2,54).
+67. ⏳ Frank : nombre de chiffres quelconque (3, 6, 8…) ? Kablix n'a que 1, 2 et 4 (`VARIANTS`) ; le paquet suit, toute autre valeur → 1 chiffre.
+68. ⏳ Frank : essai des segments dans l'éditeur (allumer A…G, DP comme l'essai des LED) ? Pas fait : les segments ne sont pas des `pixel`.
+69. ⏳ C6c côté Kablix : remplacer `<kablix-7segment>` par `7seg.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+70. ⏳ C6c : libellé, description, propriétés et choix du paquet `7seg` en ES/ZH avant publication (EN et FR faits).
+71. ⏳ Frank : valider l'afficheur LCD texte converti (`components/lcd.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (carte 80 × 36 ou 98 × 60 × 1,6, trous Ø 3,2 à 2,5 des bords, cadre 71 × 24 × 7 ou 97 × 40 × 9,5, vitre 64,5 × 16 ou 76 × 25,2, broches 0,64 × 0,64 × 6 au pas de 2,54, module PCF8574 42 × 19 × 1,6 au dos) ; broches parallèles au bord SUD comme le dessin de Kablix, alors que la consigne les voulait au bord haut (modules du commerce) : à trancher.
+72. ⏳ Frank : texte affiché dans le volume 3D du LCD (rien aujourd'hui : la vitre est unie ; le dessin 2D garde la zone de caractères pour l'hôte).
+73. ⏳ C6d côté Kablix : remplacer `<kablix-lcd1602>` par `lcd.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (le format n'a pas de propriété dérivée : `cols`/`rows` viennent du modèle nommé `lcd`, pas des `attrs`).
+74. ⏳ C6d : libellé, description, propriétés et choix du paquet `lcd` en ES/ZH avant publication (EN et FR faits).
+75. ⏳ Frank : valider la barre de 10 LED convertie (`components/led-bar.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (DIP-20 type KYX-B10BGYR : boîtier 10,1 × 25,4 × 7,9, segments 6,8 × 1,8 en relief de 0,2 au pas de 2,54, broches 0,5 × 0,5 × 6 en deux rangées à ± 3,81, anodes à l'ouest) ; repli d'une couleur inconnue sur `GYR` (défaut du catalogue) et couleurs unies prises en CSS (`green` = `#008000`, sombre) : à confirmer.
+76. ⏳ Frank : palette `BCYR` présente dans `<kablix-led-bar-graph>` mais absente du catalogue de Kablix ; le paquet suit le catalogue (le modèle nommé `led-bar` la connaît). L'ajouter aux choix ?
+77. ⏳ C6e côté Kablix : remplacer `<kablix-led-bar-graph>` par `led-bar.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+78. ⏳ C6e : libellé, description, propriété et choix du paquet `led-bar` en ES/ZH avant publication (EN et FR faits).
+79. ⏳ Frank : valider l'écran OLED converti (`components/oled-ssd1306.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin : carte 48,26 × 35,56 × 1,6 = cadre 190 × 140, alors que le contour dessiné ferait 43,9 × 32,4 ; coins arrondis de 3,81 ; dalle 31,202 × 17,461 × 1,5 ; broches 0,64 × 0,64 × 6). Un module 0,96″ du commerce est plus petit (≈ 27 × 27) : à trancher.
+80. ⏳ Frank : image de l'écran dans le volume 3D de l'OLED (rien aujourd'hui : dalle noire unie ; le dessin 2D garde le rectangle de l'écran pour l'hôte).
+81. ⏳ C6f côté Kablix : remplacer `<kablix-ssd1306>` par `oled-ssd1306.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+82. ⏳ C6f : libellé, description, propriété et choix du paquet `oled-ssd1306` en ES/ZH avant publication (EN et FR faits).
+83. ⏳ Frank : valider l'écran TFT converti (`components/ili9341.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin : carte 49,4 × 77,6 × 1,6 au contour de `path9`, 4 trous Ø 3,58 ; dalle 43,3 × 61,9 × 2 ; broches 0,64 × 0,64 × 6). Un module 2,8″ du commerce mesure ≈ 50 × 86 (proche).
+84. ⏳ Frank : image de l'écran dans le volume 3D du TFT (rien aujourd'hui : dalle noire unie ; le dessin 2D garde `rect60` pour l'hôte).
+85. ⏳ C6g côté Kablix : remplacer `<kablix-ili9341>` par `ili9341.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+86. ⏳ C6g : libellé et description du paquet `ili9341` en ES/ZH avant publication (EN et FR faits).
+87. ⏳ Frank : valider la LED NeoPixel seule convertie (`components/neopixel.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (LED 5050 nue à l'échelle propre du dessin, 3,7795 px/mm : boîtier blanc 5 × 5 × 1,6 sous `rect14` ; 4 pattes 0,9 de long, 0,3 d'épaisseur, au ras du dessous, réduites à leur partie hors du boîtier, 0,333 à l'ouest et 0,317 à l'est, au lieu de 0,35, pour ne pas heurter le boîtier ; pas de carte).
+88. ⏳ Frank : forme marquée `pixel` dans le dessin de la NeoPixel — les quatre cercles R, V, B, halo (`ellipse23` à `ellipse26`) regroupés en `<g class="pixel">`, et non le halo `ellipse26` seul (son `opacity="0"` serait resté avec `pixelStyle`). À confirmer.
+89. ⏳ NeoPixel : sur une plaque d'essai, on emploie plutôt un module (carte à LED 5050) ou une LED traversante de 5 mm (type PL9823) ; ni l'un ni l'autre n'est fait.
+90. ⏳ C6h côté Kablix : remplacer `<kablix-neopixel>` par `neopixel.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+91. ⏳ C6h : libellé et description du paquet `neopixel` en ES/ZH avant publication (EN et FR faits).
+92. ⏳ Frank : valider les capteurs DHT22 et DHT11 convertis (`components/dht22.kompix`, `components/dht11.kompix`, Béta tant qu'il ne l'a pas dit) et leurs cotes, choisies sans lui (à l'échelle du dessin, couchés face avant vers le haut : DHT22 boîtier blanc 15 × 24,1 × 7,7, DHT11 bleu 12,1 × 14,7 × 5,5 ; broches 0,5 × 0,25 au ras du dessous, du bas du boîtier jusqu'à la pastille, 6,24 ou 5,09 de long) ; choix de deux paquets plutôt qu'un à propriété `model` (deux types au catalogue de Kablix).
+93. ⏳ Frank : rendu de la face ajourée des DHT — plaque `grille` de 0,1 posée sur la face avant, à la couleur du fond des ouvertures (`rect35` gris du DHT22, cases de `rect4672` en `#343434` pour le DHT11), sans trous réels. À confirmer ou à remplacer par des ouvertures.
+94. ⏳ C6i côté Kablix : remplacer `<kablix-dht22>` / `<kablix-dht11>` par `dht22.kompix` / `dht11.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (curseurs de simulation : deux plages par paquet, portées par `sim.ranges` du modèle `dht`, le format n'a qu'un `control`).
+95. ⏳ C6i : libellés et descriptions des paquets `dht22` et `dht11` en ES/ZH avant publication (EN et FR faits) ; fiche d'aide EN du DHT22 copiée de Kablix avec l'ancien nom de patte `SDA` (à corriger dans Kablix, puis paquet refait).
+96. ⏳ Frank : valider le détecteur de mouvement PIR converti (`components/pir.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin : carte bleue 24 × 19,66 × 1,6 au contour de `path31` et non au carré `rect31` comme le proposait la consigne ; socle `rect31` 17,33 × 17,33 × 1 ; dôme en demi-sphère Ø 16,41 approchée par 6 disques `dome-1`…`dome-6` au lieu d'une pièce `dome` unique, le format n'extrudant que des contours plans ; broches 0,64 × 0,64 couchées sous la carte, 7,4 de long). Le module réel HC-SR501 mesure 32 × 24 : le dessin est plus petit.
+97. ⏳ Frank : potentiomètres (sensibilité, temporisation) et cavalier du module réel absents du dessin de Kablix, donc du volume du PIR. À dessiner ?
+98. ⏳ C6j côté Kablix : remplacer `<kablix-pir-motion-sensor>` par `pir.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (déclenchement au survol de la souris et Ctrl+clic restent dans l'élément de Kablix).
+99. ⏳ C6j : libellé et description du paquet `pir` en ES/ZH avant publication (EN et FR faits).
+100. ⏳ Frank : valider le capteur de flamme converti (`components/flame.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin EFFECTIF, pas Wokwi × 10/9,6 : carte `#1c2546` 35,98 × 16,27 × 1,6 percée de ses 3 trous ; photodiode `capteur` couchée hors de la carte, à l'ouest, comme sur le dessin, épaisseur = diamètre dessiné 5,26, au niveau du dessus de la carte ; potentiomètre 8,49 × 8,49 × 5 ; broches 0,64 × 0,64 couchées SUR la carte, 7,26 de long, du début des barres grises jusqu'au droit des pastilles).
+101. ⏳ Frank : composants CMS du capteur de flamme — comparateur (SOIC-8, 4,26 × 6,16 × 1,5) gardé, résistances et LED CMS (moins de 0,6 de haut) omises. À confirmer.
+102. ⏳ Frank : `pinScale` du capteur de flamme traité dans le paquet (positions effectives + groupe `scale(10/9,6)`, cadre et viewBox 208,3333 × 64,0625) plutôt que par un facteur d'échelle dans le format (il n'en a pas). À confirmer.
+103. ⏳ C6k côté Kablix : remplacer `<kablix-flame-sensor>` par `flame.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (curseur d'intensité de flamme en simulation : reste dans l'élément de Kablix).
+104. ⏳ C6k : libellé, description et libellé de propriété du paquet `flame` en ES/ZH avant publication (EN et FR faits).
+105. ⏳ C6k : `sim.model` `ao-do-sensor` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+106. ⏳ Frank : valider le capteur de gaz converti (`components/gas-sensor.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin : carte `#0664af` 28,74 × 15,53 × 1,6 percée de 4 trous ; capteur MQ cylindre Ø 16,29, couleur du boîtier `#dedede` ; embases 1,8 × 1,8 × 2,5 ; tiges 0,64 × 0,64 de 6,15 de long à mi-hauteur des embases).
+107. ⏳ Frank : hauteur du capteur MQ du capteur de gaz fixée à 10 mm (le MQ-2 réel fait environ 20 × 15 avec son socle). À confirmer.
+108. ⏳ Frank : potentiomètre de sensibilité du module MQ réel absent du dessin de Kablix, donc du volume du capteur de gaz. À dessiner ?
+109. ⏳ Frank : LED CMS du capteur de gaz gardées en plaques 2,23 × 1 × 0,8 (`led-alim`, `led-dout` : les deux LED que Kablix allume en simulation), contrairement au capteur de flamme où elles sont omises. À confirmer.
+110. ⏳ C6l côté Kablix : remplacer `<kablix-gas-sensor>` par `gas-sensor.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (curseur d'intensité `Gaz` en simulation : reste dans l'élément de Kablix).
+111. ⏳ C6l : libellé, description et libellé de propriété du paquet `gas-sensor` en ES/ZH avant publication (EN et FR faits).
+112. ⏳ Frank : valider le capteur de son converti (`components/sound.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin : carte `#931917` 28,72 × 12,81 × 1,6 au contour de `path32`, encoche est et trou de fixation Ø 4,28 compris ; micro cylindre Ø 5,74 ; embases 1,66 × 1,66 × 2,5 ; tiges 0,64 × 0,64 de 5,94 de long à mi-hauteur des embases).
+113. ⏳ Frank : micro du capteur de son placé au cercle `circle73` (côté est, au-dessus de l'encoche, centre dessiné (132,07 ; 33,21)) et NON à l'anneau `path39` prévu par la consigne : `path39` entoure le trou de la carte, c'est la pastille du trou de fixation (l'image d'aide de Kablix montre le micro à l'est, le trou au milieu). À confirmer.
+114. ⏳ Frank : hauteurs du capteur de son fixées sans lui — micro 5 mm, potentiomètre 5 mm (vis en disque de 0,3 dessus), comparateur SOIC 1,5 mm. À confirmer.
+115. ⏳ Frank : petits composants CMS du capteur de son gardés en plaques de 0,6 (LED `led-alim`, `led-dout` et six résistances `resistance-1…6`) ; pastilles traversantes et pastille du trou omises (plates). À confirmer.
+116. ⏳ C6m côté Kablix : remplacer `<kablix-small-sound-sensor>` par `sound.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (curseur d'intensité `Son` en simulation : reste dans l'élément de Kablix).
+117. ⏳ C6m : libellé, description et libellé de propriété du paquet `sound` en ES/ZH avant publication (EN et FR faits).
+118. ⏳ Frank : valider le capteur de lumière converti (`components/photoresistor.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin : carte `#1c2546` 35,40 × 16,01 × 1,6 au contour de `path33`, trois trous Ø 1,79 / 1,79 / 3,93 ; embases 1,71 × 1,71 × 2,5 ; tiges 0,64 × 0,64 de 5,67 de long à mi-hauteur des embases).
+119. ⏳ Frank : pose et taille de la photorésistance du capteur de lumière — pavé arrondi au rectangle `path36` (1,95 × 4,73), hauteur 4,73 (disque Ø 4,73 vu de chant, face vers l'ouest), base au niveau de la face de la carte comme la photodiode de la flamme, hors de la carte ; pattes `patte-ldr-1/2` 0,39 × 0,39 sur la face de la carte jusqu'au centre des pastilles. La géométrie fixe n'extrude qu'à la verticale : pas de vrai disque couché. À confirmer.
+120. ⏳ Frank : hauteurs du capteur de lumière fixées sans lui — potentiomètre 5 mm (vis en disque de 0,3 dessus), comparateur SOIC 1,5 mm. À confirmer.
+121. ⏳ Frank : petits composants CMS du capteur de lumière gardés en plaques de 0,6 (six corps `cms-1…6`, LED `led-alim`, `led-do`) ; plages, 8 pattes du comparateur, pastilles et anneaux (`path64` décalé de 0,72 px du trou, `ellipse37`/`ellipse38`) omis, plats. À confirmer.
+122. ⏳ C6n côté Kablix : remplacer `<kablix-photoresistor-sensor>` par `photoresistor.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (curseur d'intensité `Lumière` en simulation : reste dans l'élément de Kablix).
+123. ⏳ C6n : libellé, description et libellé de propriété du paquet `photoresistor` en ES/ZH avant publication (EN et FR faits).
+124. ⏳ Frank : prochain lot de C6 — `ntc-temp` (C6o, v2026.10.0.37), `heartbeat` (C6p, v2026.10.0.38), `tilt` (C6q, v2026.10.0.39) `relais` (C6r, v2026.10.0.40), `pca9685` (C6s, v2026.10.0.41) et `keypad` (C6t, v2026.10.0.42) pris de nuit sans lui, dans l'ordre de la proposition, puis `led` (C6u, v2026.10.0.43), premier des composants nus, `resistor` (C6v, v2026.10.0.44) et les boutons-poussoirs `button` / `button-6mm` (C6w, v2026.10.0.45) et le potentiomètre `pot` (C6x, v2026.10.0.46), puis l'ajustable `pot-rot2` (C6y, v2026.10.0.47), puis la glissière `slide-pot` (C6z, v2026.10.0.48), puis le buzzer `buzzer` (C6aa, v2026.10.0.49), puis la LED RVB `rgb-led` (C6ab, v2026.10.0.50), puis l'interrupteur à glissière `slide-switch` (C6ac, v2026.10.0.51), puis les interrupteurs DIP `dip-switch` (C6ad, v2026.10.0.52), puis le joystick analogique `joystick` (C6ae, v2026.10.0.53), puis le ventilateur `ventilo` (C6af, v2026.10.0.54), puis la diode `diode` (C6ag, v2026.10.0.55), puis la photodiode `photodiode` (C6ah, v2026.10.0.56), puis le phototransistor `phototransistor` (C6ai, v2026.10.0.57), puis la photorésistance `ldr` (C6aj, v2026.10.0.58), puis la thermistance CTN `ntc` (C6ak, v2026.10.0.60), puis la thermistance CTP `ptc` (C6al, v2026.10.0.61), puis le condensateur `condo-np` (C6am, v2026.10.0.62), puis le transistor `pn2222a` (C6an, v2026.10.0.71) ; suivant proposé : `npn` / `pnp`. Rien de commencé. À confirmer ou réordonner.
+125. ⏳ Frank : valider le capteur de température NTC converti (`components/ntc-temp.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin : carte 23,92 × 18,99 × 1,6 au contour de `path32`, 12 trous — 4 de Ø 3,135 dont le trou en goutte, 2 de Ø 2,196, 6 de Ø 1,957 ; embases 1,734 × 1,734 × 2,5 ; tiges 0,64 × 0,64 de 6,106 de long).
+126. ⏳ Frank : pose et taille de la perle de la thermistance — pavé au rectangle englobant de `path52` (4,03 × 2,79), hauteur 4,03, base au niveau de la face de la carte, hors de la carte côté ouest. À confirmer.
+127. ⏳ Frank : pattes de la thermistance en segments DROITS (≈ 9,0 et 8,6 mm, section 0,4) au lieu des courbes du dessin. À confirmer.
+128. ⏳ Frank : résistance série CMS en plaques de 0,6 (corps 1,355 × 1,936, bornes 1,267 × 0,950) ; anneaux `circle41…48`, ovales et cadres de sérigraphie omis, plats. À confirmer.
+129. ⏳ C6o côté Kablix : remplacer `<kablix-ntc-temperature-sensor>` par `ntc-temp.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (curseur `temperature` en simulation : reste dans l'élément de Kablix).
+130. ⏳ C6o : libellé et description du paquet `ntc-temp` en ES/ZH avant publication (EN et FR faits).
+131. ⏳ Frank : valider le capteur de pouls converti (`components/heartbeat.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin : carte `#19365e` 18,5 × 14,4 × 1,6 au contour de `path26`, deux trous de fixation ; embases 2,5 de haut ; broches 0,64 × 0,64 coudées vers l'est jusqu'au droit des pastilles).
+132. ⏳ Frank : pose de la LED du capteur de pouls — LED couchée sur la carte (pavé au contour de `path51`, bout arrondi au sud, hauteur = diamètre dessiné 4,93, axe au milieu de la collerette), collerette `rect61` posée sur la carte (hauteur = sa largeur 5,53), pattes `patte-led-1/2` 0,4 d'épaisseur droites jusqu'aux pastilles. La géométrie fixe n'extrude qu'à la verticale : pas de vrai cylindre couché. À confirmer.
+133. ⏳ Frank : nature et pose de l'élément sud du capteur de pouls (`rect40`, gris clair, hors de la carte au sud, sous le voile `rect64`) — rendu en pavé posé au niveau du dessus de la carte, hauteur = sa plus petite cote (≈ 4,26), pattes `patte-sud-1/2` 0,4 réduites à leur partie hors du rectangle. Capteur optique, bouton, autre ? À trancher.
+134. ⏳ Frank : petits composants CMS du capteur de pouls gardés en plaques de 0,6 (deux résistances `resistance-1/2` et leurs bornes) ; pastilles et sérigraphie omises, plates. À confirmer.
+135. ⏳ C6p côté Kablix : remplacer `<kablix-heart-beat-sensor>` par `heartbeat.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (curseur `bpm` et courbe à l'horloge réelle en simulation : restent dans l'élément de Kablix).
+136. ⏳ C6p : libellé et description du paquet `heartbeat` en ES/ZH avant publication (EN et FR faits).
+137. ⏳ C6p : `sim.model` `heartbeat` nouveau dans kompix-core (constantes de `pulseWaveform` de Kablix, horloge réelle), à reporter dans la spécification de Kablix par la session Kablix.
+138. ⏳ Frank : valider le capteur d'inclinaison converti (`components/tilt.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin, cadre non entier 105,82864 × 60 : carte `#19365e` 18,67 × 14,58 × 1,6 au contour de `path24`, 4 trous ; embases 1,72 × 1,72 × 2,5 ; tiges 0,64 × 0,64 de 6,15 coudées vers l'est jusqu'au droit des pastilles).
+139. ⏳ Frank : corps du capteur d'inclinaison en PRISME diagonal (contour de `path66`, hauteur = petit côté 4,56, base à 2,2 : posé sur les CMS, car il passe au-dessus de la résistance nord) au lieu d'un vrai cylindre couché, que la géométrie fixe ne sait pas faire (extrusion verticale seulement). Pattes `patte-capteur-1/2` en barres de 0,6 sous le corps. À confirmer.
+140. ⏳ Frank : petits trous de fixation du capteur d'inclinaison (`g59`, `g63`, 4 disques de Ø 3,0 dessinés) NON percés — la patte nord-est du capteur passe sur l'un d'eux ; les 4 trous de `path24` le sont. À confirmer.
+141. ⏳ Frank : CMS du capteur d'inclinaison en plaques de 0,6 (deux résistances et leurs bornes) ; pastilles `g29`, anneaux et sérigraphie omis, plats. À confirmer.
+142. ⏳ Aide EN du tilt à refaire côté Kablix avant publication : `docs/en/composants/tilt.md` parle encore d'une propriété `state` qui n'existe plus ; recopiée telle quelle dans le paquet (l'aide FR, corrigée le 27/11, est à jour).
+143. ⏳ C6q côté Kablix : remplacer `<kablix-tilt-switch>` par `tilt.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (commande à la souris et déformation en trapèze en simulation : restent dans l'élément de Kablix).
+144. ⏳ Frank, idée seulement (rien de fait) : l'état incliné du `tilt` pourrait venir un jour de l'orientation de la pièce dans la scène 3D de Kablix (rôle mécanique). À trancher.
+145. ⏳ C6q : libellé et description du paquet `tilt` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `tilt` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+146. ⏳ Frank : valider le relais converti (`components/relais.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin, cadre non entier 80,0002 × 60,0003 : boîtier `#252525` 12,06 × 7,28 au contour arrondi de `rect300-8` ; pattes 0,508 de section).
+147. ⏳ Frank : hauteur du boîtier du relais fixée à 9,6 mm sans lui (G5V du commerce : 10 mm environ). À confirmer.
+148. ⏳ Frank : pattes du relais en barres plates COUCHÉES au sol (z 0 à 0,508), de la pastille à la face du boîtier, au lieu de broches traversantes verticales, que la géométrie fixe ne sait pas plier. À confirmer.
+149. ⏳ Relais : l'inscription (OMRON, G5V-1, « <volts>VDC ») n'existe que dans le 2D, pas dans le volume (aucun texte 3D dans le format).
+150. ⏳ Relais : le schéma interne de Kablix (bobine et contact, vue interne) n'est pas porté par le format `.kompix` ; reste dans l'élément de Kablix.
+151. ⏳ C6r côté Kablix : remplacer `<kablix-relais>` par `relais.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (forme calculée, état du contact en simulation : restent dans l'élément de Kablix).
+152. ⏳ Frank, idée seulement (rien de fait) : le relais pourrait animer la scène 3D de Kablix (contact qui bascule, rôle mécanique piloté par la bobine). À trancher.
+153. ⏳ C6r : libellé, description et libellé de propriété du paquet `relais` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `relais` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+154. ⏳ Frank : `relais` choisi comme lot suivant sans lui (point 124).
+155. ⏳ `tools/capture-kablix.mjs` relève maintenant le style calculé des textes (`texts` dans la capture) : les captures antérieures n'ont pas ce champ ; à refaire seulement si un composant à textes le demande.
+156. ⏳ Frank : valider le pilote PWM PCA9685 converti (`components/pca9685.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin, cadre 300 × 200 : carte `#044b7f` 68,47 × 48,16 × 1,6 au contour de `path114`, 5 trous ; Grove 8,21 × 13,01 × 6,3 ; bornier 9,92 × 10,84 × 10 et vis Ø 2,28 ; puce 9,53 × 4,50 × 1,2 ; embases 2,54 × 7,62 × 2,5 ; broches 0,64 de section, 6 mm au-dessus des embases).
+157. ⏳ Frank : volume du PCA9685 simplifié — condensateurs, quartz, petits CMS, pattes de la puce et sérigraphie omis (plats) ; broches Grove et bornier couchées au lieu de coudées. À confirmer.
+158. ⏳ PCA9685 : désaccord case à cocher / chaîne — Kablix juge un pad par sa chaîne (non vide = haut : « 0 » est haut), le paquet par un booléen ; `pca9685Sim` suit Kablix pour les chaînes. À trancher par Frank si Kablix passe aux propriétés typées (point 18).
+159. ⏳ PCA9685 : pistes internes de la carte (`PCA9685_STRIPS`) portées par le modèle (`rails`), faute de champ du format hors `shield` ; Kablix devra les lire là au remplacement.
+160. ⏳ PCA9685 : effet « Boum » (fumée à la surtension) non porté ; reste dans l'élément de Kablix.
+161. ⏳ C6s côté Kablix : remplacer `<kablix-pca9685>` par `pca9685.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (adresse par pads, sorties servo et effet de surtension : restent dans l'élément de Kablix).
+162. ⏳ Frank, idée seulement (rien de fait) : un servo 3D de la scène de Kablix piloté par un canal du PCA9685 (rôle mécanique). À trancher.
+163. ⏳ C6s : libellé, description et libellés de propriétés du paquet `pca9685` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `pca9685` et le champ `bool` nouveaux dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+164. ⏳ Frank : `pca9685` choisi comme lot suivant sans lui (point 124).
+165. ⏳ Consigne C6s : comptes annoncés différents du dessin réel — 267 `<use>` (et non 347, tous dans `<defs>`) ; un seul `<text>` (vide, hors cadre), inscriptions en tracés. Le test vérifie les comptes réels.
+166. ⏳ Frank : valider le clavier matriciel converti (`components/keypad.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (à l'échelle du dessin : membrane 3 col 53,12 × 80,01 × 2,5, 4 col 67,52 × 80,01 ; support 0,8, touches 0,2, nappe 0,2, connecteur 2,5 ; touches dures 3 col 53,15 × 71,48 × 10,6, 4 col 67,18 × 71,48, carte 1,6, touches 3 mm, broches 6 mm sous la carte).
+167. ⏳ Clavier : état enfoncé des touches et interaction (clic qui appuie, raccourcis clavier de `wireKeys`) non portés par le format ; restent dans l'élément de Kablix.
+168. ⏳ Clavier : la fiche d'aide FR reprise de Kablix ne dit rien de la propriété `hardkeys` (touches dures) ; à compléter côté Kablix, puis à reprendre.
+169. ⏳ C6t côté Kablix : remplacer `<kablix-membrane-keypad>` par `keypad.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (appui des touches en simulation : reste dans l'élément de Kablix).
+170. ⏳ Frank, idée seulement (rien de fait) : touches mobiles dans la scène 3D de Kablix (touche qui s'enfonce à l'appui). À trancher.
+171. ⏳ C6t : libellé, description et libellés de propriétés du paquet `keypad` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `keypad` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+172. ⏳ Frank : `keypad` choisi comme lot suivant sans lui (point 124).
+173. ⏳ Clavier : `hardkeys` est une case à cocher (booléen) dans le paquet, une chaîne dans Kablix (non vide et différente de « false » = touches dures) ; même désaccord case / chaîne que le point 158, à trancher avec lui.
+174. ⏳ Frank : valider la LED 5 mm convertie (`components/led.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui : collerette Ø 5,8 × 1 à méplat côté cathode, corps Ø 5 de Z = 1 à 5,8, dôme demi-ellipsoïde 2,5 × 2,8 en 4 tranches (sommet à 8,6), pattes 27 (A) et 25 (C) de section 0,5, corps translucide `#rrggbbb3`. La consigne donnait 5,8 + 2,5 + 1 ≠ 8,6 : partie droite comptée depuis le sol (collerette incluse), dôme de 2,8 pour tenir 8,6.
+175. ⏳ LED : états allumé (halo `#g30` visible, couleur de lumière) et grillé (`#3a3a3a`, éclat) non portés par le format ; l'essai des LED de l'éditeur ne sert que `led-chain`. Restent dans l'élément de Kablix.
+176. ⏳ LED : `flip` laissé au miroir de pose (`flipH`), pas une propriété (absent du catalogue et des projets ; capture retournée = miroir exact) ; `label` hors dessin, non porté. À confirmer par Frank.
+177. ⏳ Frank : `led` choisie sans lui comme premier composant nu (point 124).
+178. ⏳ C6u côté Kablix : remplacer `<kablix-led>` par `led.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (éclat, halo et grillage en simulation : restent dans l'élément de Kablix).
+179. ⏳ C6u : libellé, description, libellé de propriété et choix du paquet `led` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `led` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+180. ⏳ Frank : valider la résistance convertie (`components/resistor.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui : couche `corps` Ø 2,5 × 6,5, anneaux Ø 2,6 en habillage (4e or), pattes de section 0,6 repliées à 15,24 mm (couchée) ou patte 2 repliée par-dessus le corps à 5,08 mm (debout) ; `rp1` profil aluminium à 3 ailettes par côté 30 × 16 × 9 (`#dca11d`) ; `rp2` céramique 22 × 10 × 9 ; cosses 0,8 à mi-hauteur ; pattes 6 mm sous les pastilles.
+181. ⏳ Résistance : défaut des anneaux hérité de Kablix (`breakValue` : 995 Ω → noir-noir-brun, figé par un test de `resistor.test.ts`). À corriger dans Kablix ET dans le paquet si Frank le veut (refaire `shape-logic.mjs` puis le paquet, retoucher le test).
+182. ⏳ Résistance : échauffement (teinte) et grillage (dessin grillé) non portés par le format ; états de simulation, restent dans l'élément de Kablix. Le modèle `resistor` les décrit (seuil 50 %, grillage définitif).
+183. ⏳ Résistance : `showIf` porté (`orientation` montrée seulement pour la couche) ; suffixes SI de la saisie (4k7, 1M) et défaut de puissance selon le boîtier (`resistorDefaultPower`) non portés par le format, le défaut reste ¼ W. À voir avec Frank (champ de format ?).
+184. ⏳ Frank : `resistor` choisie sans lui comme deuxième composant nu (point 124).
+185. ⏳ C6v côté Kablix : remplacer `<kablix-resistor>` par `resistor.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+186. ⏳ C6v : libellé, description, libellés de propriété et choix du paquet `resistor` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `resistor` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+187. ⏳ Frank : `rp2` ramené à 22 mm de long au lieu des 48 de la fiche (corps dessiné de 21,3 mm, pastilles à 27,94 mm : un corps de 48 ne tient pas entre elles ; format 5 W du commerce). À confirmer.
+188. ⏳ Frank : valider les boutons-poussoirs convertis (`components/button.kompix` et `components/button-6mm.kompix`, Béta tant qu'il ne l'a pas dit) et leurs cotes, choisies sans lui : 12 mm `corps` 12 × 12 × 3,5 et `capuchon` Ø 11,5 × 4 ; 6 mm `corps` 6 × 6 × 3,5 et poussoir `capuchon` Ø 3,5 × 1,5 ; pattes en L section 0,6 sorties du flanc à 0,5 du sol, 3,5 sous le sol ; corps `#464646`, pattes `#999999` (12 mm) et `#b3b3b3` (6 mm).
+189. ⏳ Boutons : état enfoncé (`pressed`, cercle `.button-active-circle` visible) non porté par le format ; état de simulation, reste à l'hôte. `label` hors dessin, non porté.
+190. ⏳ Boutons : vis du 12 mm en `fill="#1b1b1"` dans le dessin de Kablix, valeur INVALIDE (rendue noire) ; gardée telle quelle dans le paquet. À corriger dans Kablix ET dans le paquet si Frank le veut (refaire la capture puis le paquet).
+191. ⏳ Boutons : libellés FR incohérents repris de Kablix, « Bouton » (12 mm) et « Bouton poussoir (6 mm) » ; à harmoniser dans Kablix et dans le paquet si Frank le veut.
+192. ⏳ Boutons : les fiches d'aide de Kablix (FR et EN) citent les propriétés `label` et `key`, absentes du catalogue et du paquet ; fiches reprises telles quelles, à corriger côté Kablix.
+193. ⏳ Frank : bouton-poussoir choisi sans lui comme troisième composant nu (point 124).
+194. ⏳ C6w côté Kablix : remplacer `<kablix-pushbutton>` et `<kablix-pushbutton-6mm>` par `button.kompix` et `button-6mm.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+195. ⏳ C6w : libellés, descriptions et libellé de propriété des paquets `button` et `button-6mm` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `pushbutton` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+196. ⏳ Frank : valider le potentiomètre converti (`components/pot.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui : `corps` Ø 16 × 7, `canon` Ø 7 × 5, `axe` Ø 6 × 15 à méplat (à 1,5 du centre), pattes en L section 0,8 sorties à 1 du sol, 3,5 sous le sol, au pas du dessin (2,54 mm) et non au pas de 5 mm d'un vrai 16 mm.
+197. ⏳ Frank : axe du potentiomètre TOURNANT (méplat qui suit la position, calculé par la forme) plutôt que fixe ; aucun rôle mécanique. À confirmer.
+198. ⏳ Potentiomètre : repères de pattes affichés par l'éditeur de Kablix (GND « 1 », VCC « 2 », SIG « V ») différents des numéros de `pinInfo` (1, 2, 3), et fiche d'aide FR qui liste VCC/SIG/GND (ordre inverse) ; non portés, à harmoniser côté Kablix si Frank le veut.
+199. ⏳ Potentiomètre : défauts du constructeur de l'élément (max 1023, value 0) différents du catalogue (max 100, value 50) ; le paquet suit le catalogue, `min`/`max` restent des attributs fixes. À trancher par Frank.
+200. ⏳ Potentiomètre : suffixes SI de la saisie (4k7, 10k) non portés, `ohms` est un nombre (même manque que la résistance, point 183).
+201. ⏳ Frank : potentiomètre choisi sans lui comme quatrième composant nu (point 124).
+202. ⏳ Suivants proposés, rien de commencé : potentiomètre ajustable `pot-rot2`, potentiomètre à glissière `slide-pot`, puis buzzer, LED RVB. À confirmer ou réordonner.
+203. ⏳ C6x côté Kablix : remplacer `<kablix-potentiometer>` par `pot.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (molette et glisser de la position en simulation : restent dans l'élément de Kablix).
+204. ⏳ C6x : libellé, description et libellés de propriétés du paquet `pot` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `potentiometer` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+205. ⏳ Frank : valider le potentiomètre ajustable converti (`components/pot-rot2.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (Bourns 3362) : `boitier` 6,8 × 6,8 × 4,5, vis Ø 3 (disque 0,5 + 4 secteurs 0,3 autour d'une fente de 0,5), pattes en L section 0,5 sorties à 1 du sol, 3,5 sous le sol, SIG à l'arrière, GND et VCC à l'avant au pas du dessin.
+206. ⏳ Frank : vis de l'ajustable TOURNANTE (empreinte en 4 secteurs qui suit la position, calculée par la forme) plutôt que fixe ; aucun rôle mécanique. À confirmer.
+207. ⏳ Ajustable : code EIA (« 103 ») imprimé sur le dessin mais pas sur le volume (le format n'a pas de texte en 3D).
+208. ⏳ Ajustable : repères de pattes affichés par l'éditeur de Kablix (GND « 1 », VCC « 2 », SIG « V ») absents du dessin, non portés ; à harmoniser côté Kablix si Frank le veut.
+209. ⏳ Ajustable : suffixes SI de la saisie (4k7, 10k) non portés, `ohms` est un nombre (même manque que les points 183 et 200).
+210. ⏳ Frank : ajustable choisi sans lui comme cinquième composant nu (point 124).
+211. ⏳ Suivants proposés, rien de commencé : potentiomètre à glissière `slide-pot`, puis buzzer, LED RVB. À confirmer ou réordonner.
+212. ⏳ C6y côté Kablix : remplacer `<kablix-pot-rot2>` par `pot-rot2.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
+213. ⏳ C6y : libellé, description et libellés de propriétés du paquet `pot-rot2` en ES/ZH avant publication (EN et FR faits).
+214. ⏳ Frank : valider le potentiomètre à glissière converti (`components/slide-pot.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, prises à l'échelle du dessin (1 unité du viewBox = 0,96 mm), ni mesurées ni choisies par lui : `boitier` 53,338 × 6,994 × 7, `manette` 8,233 × 4,371 × 8, course 28,8 mm (30 unités), pattes droites 0,8 × 0,8 × 3,5 sous les pastilles.
+215. ⏳ Frank : manette de la glissière MOBILE (suit la position, calculée par la forme) plutôt que fixe ; aucun rôle mécanique. À confirmer.
+216. ⏳ Frank : inversion de la glissière portée par une option `invert` (booléen) du modèle `potentiometer`, plutôt qu'un modèle à part ; `pot` et `pot-rot2` inchangés. À confirmer ; à reporter dans la spécification de Kablix par la session Kablix.
+217. ⏳ Glissière : commentaires de `slide-potentiometer-element.mts` contraires à la formule de `potFraction` (le paquet suit la formule : 0 % → SIG sur VCC) ; à corriger côté Kablix si Frank le veut.
+218. ⏳ Glissière : défaut `value` de l'élément (0) différent du catalogue (50) ; le paquet suit le catalogue. À trancher par Frank.
+219. ⏳ Glissière : repères de pattes affichés par l'éditeur de Kablix (GND « 1 », VCC « 2 », SIG « V ») inverses des numéros de `pinInfo`, non portés ; à harmoniser côté Kablix si Frank le veut.
+220. ⏳ Glissière : suffixes SI de la saisie (4k7, 10k) non portés, `ohms` est un nombre (même manque que les points 183, 200 et 209) ; `travelLength`, `min` et `max` restent des constantes.
+221. ⏳ Glissière : image de l'aide (`slide-pot.webp`, 612 octets) montre un ancien dessin, curseur à gauche ; reprise telle quelle, à refaire côté Kablix si Frank le veut.
+222. ⏳ Frank : glissière choisie sans lui comme sixième composant nu (point 124).
+223. ⏳ Suivants proposés, rien de commencé : buzzer, puis LED RVB. À confirmer ou réordonner.
+224. ⏳ C6z côté Kablix : remplacer `<kablix-slide-potentiometer>` par `slide-pot.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (glisser de la position en simulation : reste dans l'élément de Kablix).
+225. ⏳ C6z : libellé, description et libellés de propriétés du paquet `slide-pot` en ES/ZH avant publication (EN et FR faits).
+226. ⏳ Frank : valider le buzzer converti (`components/buzzer.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (buzzer 12 mm du commerce) : `boitier` Ø 12 × 9 noir, `boitier-face` Ø 12 × 0,5 percée d'un trou de son Ø 2, pattes rondes Ø 0,6 de 16 (patte 1) et 13 (patte 2).
+227. ⏳ Frank : pas des pattes du buzzer RÉEL (7,6 mm) en volume, alors que le dessin de Kablix les met à 10 px (2,54 mm) ; les pattes du volume ne tombent donc pas sous les pastilles du dessin. À confirmer.
+228. ⏳ Buzzer : note de musique animée (`.music-note`, visible pendant qu'il sonne) non portée par le format ; état de simulation, reste dans l'élément de Kablix.
+229. ⏳ Buzzer : le son lui-même (oscillateur Web Audio de Kablix) non porté ; seul le modèle `buzzer` (activation, fréquence, courant) l'est.
+230. ⏳ Buzzer : la fiche d'aide de Kablix (FR et EN) parle de polarité (patte 1 = +) alors que la simulation n'en a pas (`buzzerOn()` : actif dans les deux sens) ; fiche reprise telle quelle, à harmoniser côté Kablix si Frank le veut.
+231. ⏳ Buzzer : couleurs des traits de pattes du dessin (patte 1 noire, patte 2 rouge) contraires à l'aide (patte 1 = +) ; gardées telles que capturées, à corriger côté Kablix si Frank le veut.
+232. ⏳ Frank : buzzer choisi sans lui comme septième composant nu (point 124).
+233. ⏳ Suivant proposé, rien de commencé : LED RVB. À confirmer ou réordonner.
+234. ⏳ C6aa côté Kablix : remplacer `<kablix-buzzer>` par `buzzer.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (son et note de musique en simulation : restent dans l'élément de Kablix).
+235. ⏳ C6aa : libellé et description du paquet `buzzer` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `buzzer` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+236. ⏳ Frank : valider la LED RVB convertie (`components/rgb-led.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (comme la LED 5 mm de C6u) : collerette Ø 5,8 × 1 à méplat, corps Ø 5 et dôme translucides jusqu'à 8,6, pattes carrées de 0,5 de 25 (R, G, B) et 28 (COM).
+237. ⏳ Frank : pas des pattes de la LED RVB = pas du dessin (2,54 mm, pattes sous les pastilles, x = −3,81 à 3,81) : les pattes extrêmes sortent de la collerette Ø 5,8 ; une vraie LED RVB 5 mm a souvent un pas plus serré (≈ 1,27). Pas réel ou pas du dessin ? À trancher.
+238. ⏳ LED RVB : halo (5 cercles, 3 flous) gardé ÉTEINT et non piloté par le paquet ; `rgbLedHalo()` le calcule, l'hôte ne l'applique pas encore. Filtres gardés tels quels pour un hôte futur.
+239. ⏳ LED RVB : pas de vue éclatée (« explosion ») portée ; le format n'en a pas.
+240. ⏳ LED RVB : repères K/A (broche commune) et R/V/B des pattes affichés par Kablix sur la pose non portés.
+241. ⏳ LED RVB : ids des 4 filtres préfixés `rgb-led-ledFilter…` dans le paquet (id `ledFilter` déjà pris par flamme, son et lumière) ; à garder en tête si Kablix les cherche par leur nom d'origine.
+242. ⏳ Frank : LED RVB choisie sans lui comme huitième composant nu (point 124).
+243. ✅ Interrupteur à glissière `slide-switch` fait (C6ac, v2026.10.0.51) ; suivant proposé : point 253.
+244. ⏳ C6ab côté Kablix : remplacer `<kablix-rgb-led>` par `rgb-led.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (halo et repères en simulation : restent dans l'élément de Kablix).
+245. ⏳ C6ab : libellés, description, libellé de propriété et choix du paquet `rgb-led` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `rgb-led` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+246. ⏳ `flame.kompix` à reconstruire un jour : la fiche d'aide `docs/fr/composants/flame.md` de Kablix a changé (DOUT/AOUT/sensibilité) ; le paquet garde l'ancienne aide (non reconstruit dans ce lot).
+247. ⏳ Frank : valider l'interrupteur à glissière converti (`components/slide-switch.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes SS12D00, choisies sans lui : corps 8,6 × 3,6 × 2,7 aluminium sur deux semelles de 0,8, manette noire 1,5 × 1,5 × 4, pattes plates 0,5 × 0,3 de 4,3 au pas de 2,54.
+248. ⏳ Interrupteur à glissière : état basculé non porté. Kablix décale le curseur par CSS (`translate(2px)` sur `#handle`), le SVG capturé est identique aux deux positions ; le paquet montre le curseur au repos (côté patte 1), la manette 3D ne suit pas la position.
+249. ⏳ Défaut dans Kablix (non corrigé, lecture seule) : `translate(2px)` du curseur de `<kablix-slide-switch>` = 2 unités du viewBox, soit 0,5 mm, alors que la course réelle d'un SS12D00 est d'environ 2 mm. À corriger côté Kablix, sur demande de Frank.
+250. ⏳ Kablix n'a aucun test `slide-switch-uno` (seulement `slide-switch-pico` et `slide-switch-pico2`) : à ajouter côté Kablix, sur demande de Frank.
+251. ⏳ Interrupteur à glissière : id du dégradé `a` préfixé `slide-switch-a` dans le paquet ; à garder en tête si Kablix le cherche par son nom d'origine.
+252. ⏳ Frank : interrupteur à glissière choisi sans lui comme neuvième composant nu (point 124).
+253. ✅ Suivant proposé fait : interrupteurs DIP `dip-switch` (C6ad, v2026.10.0.52). Suite : point 263.
+254. ⏳ C6ac côté Kablix : remplacer `<kablix-slide-switch>` par `slide-switch.kompix`, sur demande de Frank seulement.
+255. ⏳ C6ac : libellés et description du paquet `slide-switch` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `slide-switch` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+256. ⏳ Frank : valider le paquet `dip-switch` (Béta) et ses cotes (DIP 8 positions traversant : corps 21,844 × 10,16 × 5, leviers 1,5 × 1,5 saillants de 1, pattes plates 0,5 × 0,25).
+257. ⏳ Interrupteurs DIP : état basculé non porté (leviers toujours ouverts dans le dessin et le volume ; Kablix pose `y = -7.2` sur un levier fermé, course 1,905 mm).
+258. ⏳ Interrupteurs DIP : textes « 1 2 3 4 5 6 7 8 » et « ON » absents du volume (gardés en 2D).
+259. ⏳ Interrupteurs DIP : rangées de pastilles de Kablix à 12,7 mm l'une de l'autre (7,62 sur un vrai DIP), gardées ; à revoir avec Frank si le dessin change.
+260. ⏳ Interrupteurs DIP : Kablix ne lit pas le montage côté au plus (`dipSwitchBindings` exige la masse en face) ; le modèle ne l'invente pas.
+261. ⏳ Interrupteurs DIP : id `switch` préfixé `dip-switch-switch` et `xlink:href` des huit `use` converti en `href` ; à garder en tête si Kablix cherche le levier par son nom d'origine.
+262. ⏳ Frank : interrupteurs DIP choisis sans lui comme dixième composant nu (point 124).
+263. ✅ Joystick analogique `joystick` fait (C6ae, v2026.10.0.53).
+264. ⏳ C6ad côté Kablix : remplacer `<kablix-dip-switch-8>` par `dip-switch.kompix`, sur demande de Frank seulement.
+265. ⏳ C6ad : libellés et description du paquet `dip-switch` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `dip-switch` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+266. ⏳ C6ad : la consigne situait `dipSwitchBindings` en `diagram/model.mts` l.3950-3966 ; il est en réalité l.3947-3962 (commentaire l.3947, fonction l.3948). Références du code corrigées.
+267. ⏳ Frank : valider le joystick converti (`components/joystick.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes KY-023 (carte 25,5 × 31,7, boîtier 16 × 16 × 11, capuchon Ø 21,2 × 6).
+268. ⏳ Frank : joystick choisi sans lui comme onzième composant nu (point 124).
+269. ⏳ Joystick : VERT et HORZ sont une fraction imposée de la plage analogique, même sans alimentation (VCC et GND ignorés, comme Kablix) ; à revoir si Frank veut un vrai diviseur.
+270. ⏳ Joystick : sens X repris de Kablix (flèche gauche = x = 1, HORZ monte vers la gauche) ; à confirmer.
+271. ⏳ Joystick : manette au repos seulement en 2D comme en 3D (inclinaison et appui non dessinés) ; filtre `noise` gardé en 2D, absent du volume ; carte dessinée rouge mais volume noir (KY-023) ; base `ellipse39` plus large que la carte, non modelée ; pattes droites (coudées sur le vrai module), trous des pattes non percés.
+272. ✅ Ventilateur `ventilo` fait (C6af, v2026.10.0.54) ; suite : point 285.
+273. ⏳ C6ae côté Kablix : remplacer `<kablix-analog-joystick>` par `joystick.kompix`, sur demande de Frank seulement.
+274. ⏳ C6ae : libellés et description du paquet `joystick` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `joystick` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+275. ⏳ Frank : valider le ventilateur `ventilo` (Béta) et ses cotes, choisies sans lui (ventilateur 40 mm type : cadre 48,768 × 10, ouverture Ø 46,6, trous Ø 1,65, moteur Ø 16,874, hélice de 1,5 à 9, pales à r 22,5).
+276. ⏳ Frank : ventilateur choisi sans lui comme douzième composant nu (point 124).
+277. ⏳ Ventilateur : physique de Kablix non portée dans kompix-core, laissée à l'hôte : recherche de la source dans la netlist, chute des diodes en série, commande par transistor (Gain × Ib, `chopped`, `limitPartId`).
+278. ⏳ Ventilateur : hélice en pièce séparée mais non pilotée (aucun axe cinématique ni rôle) ; rotation en 3D à brancher avec D6.
+279. ⏳ Ventilateur : `current` affiché avec suffixes SI dans Kablix (`suffixes: true`, sans pas) ; le format `.kompix` n'a pas de suffixes SI pour un nombre.
+280. ℹ️ Ventilateur (corrigé au lot C6ag) : l'`angle` cité par l'aide de Kablix est la rotation générique de l'éditeur (`editor.mts` l.7121-7128), pas une propriété du catalogue : pas de contradiction. L'aide annonce 7 pales (mesure réelle 7, repli du code 8, `SPOKES_FALLBACK`).
+281. ℹ️ Ventilateur (corrigé au lot C6ag) : les tests `ventilo-pico.projix`, `ventilo-pico.py` et `ventilo-pico2.projix` existent dans Kablix, à la racine de `testkablix/` (pas dans un sous-dossier) ; le point qui les disait absents était faux.
+282. ⏳ Ventilateur : dégradés renommés `ventilo-…` et `xlink:href` → `href` dans le paquet ; à garder en tête si Kablix cherche un dégradé par son nom d'origine.
+283. ⏳ Ventilateur : volume simplifié — pales en secteurs plats (ni vrillées ni inclinées), restant dans l'ouverture alors que le dessin 2D les fait déborder ; pas de bras de maintien du moteur ; fils courts arrêtés au cadre.
+284. ⏳ C6af côté Kablix : remplacer `<kablix-ventilo>` par `ventilo.kompix`, sur demande de Frank seulement.
+285. ✅ Diode `diode` faite (C6ag, v2026.10.0.55) ; suite : point 296.
+286. ⏳ C6af : libellés, description et propriétés du paquet `ventilo` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `fan` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+287. ℹ️ `tools/capture-kablix.mjs` complété : relève l'axe de l'enveloppe `.spin` et le nombre de pales d'une pièce tournante.
+288. ⏳ Frank : valider la diode `diode` (Béta) et ses cotes, choisies sans lui à l'échelle de la bibliothèque (corps Ø 2,436 × 6,137, bague Ø 2,536 côté K, pattes 0,508 repliées à ±5,08 jusqu'à −6 ; DO-41 réel : Ø 2,7 × 5,2, fils Ø 0,8).
+289. ⏳ Frank : diode choisie sans lui comme treizième composant nu (point 124) ; nom de lot `C6ag` dans la suite de la convention du `roadmap.md`.
+290. ⏳ Diode : physique de Kablix non portée par le format, laissée à l'hôte : recherche de chemin dans la netlist (`resistiveGraph`), addition des chutes le long du chemin, niveau des nets pilotés, appel de `flybackFault` sur les nœuds de la bobine ; kompix-core en donne les règles (`diodeEdges`, `diodeEdgeCrossable`, `voltsAfterDiodes`, `diodeNetLevel`, `diodeFlybackFault`).
+291. ⏳ Diode : vue interne de Kablix (`diode-interne.svg`, triangle et barre) non portée par le format v2 ; fichier gardé dans `components/source/diode/`.
+292. ⏳ Diode : dégradés renommés `diode-…`, `xlink:href` → `href`, `enable-background` retirés dans le paquet ; à garder en tête si Kablix cherche un dégradé par son nom d'origine.
+293. ⏳ C6ag côté Kablix : remplacer `<kablix-diode>` par `diode.kompix`, sur demande de Frank seulement.
+294. ⏳ C6ag : libellés, description et propriété du paquet `diode` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `diode` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+295. ⏳ Diode : relevé de la consigne vérifié dans Kablix-mecatronique ; écarts de lignes seulement : `oneWayLinks` poussés l.775-786 (relevé 773-779), `diodeForwardV` l.1523, `flybackFault` l.3486 (relevé 3482).
+296. ✅ Photodiode `photodiode` faite (C6ah, v2026.10.0.56) ; suite : point 310.
+297. ⏳ Frank : valider la photodiode `photodiode` (Béta) et ses cotes, choisies sans lui : celles de la LED 5 mm dupliquées (collerette Ø 5,8 × 1 à méplat côté K, corps Ø 5 jusqu'à 5,8, dôme jusqu'à 8,6, pattes 0,5 de 25 (K) et 27 (A)), teinte gris clair translucide `#e6e6e6b3`.
+298. ⏳ Frank : photodiode choisie sans lui comme quatorzième composant nu (point 124) ; nom de lot `C6ah` dans la suite de la convention du `roadmap.md`.
+299. ⏳ Photodiode : modèle `photo-device` générique (photodiode et phototransistor), choisi sans Frank plutôt qu'un modèle par composant ; replis du phototransistor (200 Ω / 1e7 Ω / 5, pattes `c`/`e`, 10 kΩ conseillés) relevés dans Kablix mais pas encore servis par un paquet.
+300. ⏳ Photodiode : physique de Kablix laissée à l'hôte : recherche des boucles rail haut → composant → masse dans la netlist (`photoDeviceBindings`), entrées ADC, textes de `reportPhotoFault` ; kompix-core en donne les règles (`photoDeviceOhms`, `photoDeviceDividerLevel`, `photoDeviceSeriesOhms`, `photoDeviceFault`).
+301. ⏳ Photodiode : curseur d'éclairement porté par `control` (premier paquet de la bibliothèque à le faire), choix fait sans Frank ; écarts au curseur de `<kablix-photodiode>` : pas fixe 0,05 (Kablix : `eemax` / 100), départ au milieu de la course (2,5) au lieu de `ee` = 1, affichage de l'hôte au lieu de 2 décimales. Le moteur de Kablix doit encore relier `controlValue` au modèle `photo-device` pour une pièce de bibliothèque.
+302. ⏳ Photodiode : vue interne de Kablix (`photodiode-interne.svg`) non portée par le format v2 ; fichier gardé dans `components/source/photodiode/`.
+303. ⏳ Photodiode : `#ff0000` de `path412` gardé tel quel (attribut `fill` masqué par `style` `fill:#000000`, silhouette noire, pas une pastille) ; à nettoyer dans `externe/photodiode.svg` côté Kablix si Frank le souhaite.
+304. ⏳ Photodiode : polarité non contrôlée par Kablix (les deux sens de branchement sont essayés), alors que le commentaire de l'élément (l.38) et l'aide disent « cathode vers le plus » ; le modèle reprend Kablix (non polarisé). À trancher par Frank.
+305. ⏳ Photodiode : suffixes SI de `ron` et `rdark` (affichage de Kablix) non portés par le format, comme pour `resistor` et `ventilo`.
+306. ⏳ C6ah côté Kablix : remplacer `<kablix-photodiode>` par `photodiode.kompix`, sur demande de Frank seulement.
+307. ⏳ C6ah : libellés, description, propriétés et curseur du paquet `photodiode` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `photo-device` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+308. ℹ️ Photodiode : repère R et catégorie Discretes dans Kablix (`kind` `resistor`, aucune entrée dans `refnames.mts`) ; le paquet n'a pas de champ `category` (aucun paquet n'en a).
+309. ℹ️ Photodiode : volume identique à celui de la LED 5 mm, cotes dupliquées dans `convert-photodiode.ts` (aucun code mis en commun, `led.kompix` inchangé au même octet).
+310. ✅ Suivant proposé pris : phototransistor `phototransistor` fait (C6ai, v2026.10.0.57) ; suite : point 311.
+311. ✅ Phototransistor `phototransistor` fait (C6ai, v2026.10.0.57) ; suite : points 312 à 324.
+312. ⏳ Frank : valider le phototransistor `phototransistor` (Béta) et ses cotes, choisies sans lui : celles de la LED 5 mm et de la photodiode dupliquées (méplat côté c, pattes 0,5 de 25 (c) et 27 (e)), teinte gris clair translucide `#e6e6e6b3`.
+313. ⏳ Frank : phototransistor choisi sans lui comme quinzième composant nu (point 124) ; nom de lot `C6ai` dans la suite de la convention du `roadmap.md`.
+314. ⏳ Phototransistor : polarité non contrôlée par Kablix (les deux sens essayés), alors que l'aide (l.5) le dit polarisé ; le modèle reprend Kablix (non polarisé). À trancher par Frank, avec le point 304.
+315. ⏳ Phototransistor : l'aide (l.36) et les textes de défaut de Kablix conseillent 10 kΩ ; le banc de Kablix (README testkablix l.90) et le paquet prennent 1 kΩ (50 % / 83 %). Avec 10 kΩ, l'écart de lecture reste de l'ordre de 9 %. Laissé tel quel, à trancher par Frank.
+316. ⏳ Phototransistor : vue interne de Kablix (`phototransistor-interne.svg`) non portée par le format v2 ; fichier gardé dans `components/source/phototransistor/`.
+317. ⏳ Phototransistor : curseur d'éclairement porté par `control` comme la photodiode ; mêmes écarts que le point 301 (pas 0,05 au lieu de `eemax` / 100, départ, affichage de l'hôte).
+318. ⏳ Phototransistor : suffixes SI de `ron` et `rdark` non portés par le format (comme point 305).
+319. ⏳ C6ai côté Kablix : remplacer `<kablix-phototransistor>` par `phototransistor.kompix`, sur demande de Frank seulement.
+320. ⏳ C6ai : libellés, description, propriétés et curseur du paquet `phototransistor` en ES/ZH avant publication (EN et FR faits).
+321. ℹ️ Phototransistor : repère R et catégorie Discretes dans Kablix (`kind` `resistor`, aucune entrée dans `refnames.mts`) ; pas de champ `category` dans le paquet.
+322. ℹ️ Phototransistor : volume identique à celui de la LED 5 mm et de la photodiode, cotes dupliquées dans `convert-phototransistor.ts` (aucun code mis en commun).
+323. ℹ️ Phototransistor : ids d'Inkscape gardés (règle de C6ah), aucun référencé.
+324. ✅ Suivant proposé : photorésistance `ldr` — faite en C6aj (v2026.10.0.58), modèle neuf `ldr`.
+325. ⏳ Frank : valider la photorésistance `ldr` (Béta) et ses cotes, choisies sans lui — LDR 5 mm type GL5528, disque Ø 5 × 2, serpentin de CdS (5 barreaux, 4 coudes, 0,3), pattes 0,5 au pas de 3,4 écartées à 1,5 sous le sol jusqu'à ±10,16, 6 mm sous le sol.
+326. ⏳ Frank : photorésistance — NOUVEAU modèle `ldr` plutôt que `photo-device` étendu (Kablix ne contrôle pas le montage d'une LDR : ni `no-resistor` ni `shorted`). À confirmer.
+327. ⏳ Frank : aide de la LDR dans Kablix — curseur annoncé « de l'obscurité au plein soleil » mais borné à 1000 lx ; `lux` rangé au tableau des Propriétés alors que c'est l'état du curseur ; courbe nommée `CourbeLED.svg` (et non LDR), différente en FR et en EN ; 10 kΩ conseillés contre 50 kΩ au banc `rv-pico` ; lien vers `photoresistor.md` mort hors de Kablix ; commentaire de tête de `ldr-element.mts` sur l'ancienne loi « R1lx · E^(-γ) ». Repris tels quels.
+328. ⏳ Photorésistance : formules LaTeX de l'aide (`$$…$$`) laissées telles quelles, rendues seulement si l'hôte lit LaTeX ; courbe R(L) embarquée par langue (`help/CourbeLED-fr.svg`, `help/CourbeLED-en.svg`), liens réécrits.
+329. ⏳ Photorésistance : vue interne de Kablix (`ldr-interne.svg`) non portée par le format v2 ; fichier gardé dans `components/source/ldr/`.
+330. ⏳ Photorésistance : banc `rv-pico` de Kablix à l'ancien format (`r1lx` 50 000, γ 0,7) : lu par le modèle (`legacy`), la migration du catalogue de Kablix n'est pas recréée dans le format. Suffixes SI de `rl0` non portés (comme point 305).
+331. ⏳ Frank : `ldr` choisi comme lot sans lui (point 124).
+332. ✅ Suivant proposé fait : thermistance nue `ntc` (C6ak, v2026.10.0.60), avec un modèle neuf `ntc` (ni `ldr` généralisé, ni `ntc-temp`).
+333. ⏳ C6aj côté Kablix : remplacer `<kablix-ldr>` par `ldr.kompix`, sur demande de Frank seulement.
+334. ⏳ C6aj : libellés, description, propriétés et curseur du paquet `ldr` en ES/ZH avant publication (EN et FR faits).
+335. ℹ️ Photorésistance : repère R et catégorie Discretes dans Kablix (`kind` `resistor`, aucune entrée dans `refnames.mts`) ; pas de champ `category` ni de `pinRoles` dans le paquet.
+336. ℹ️ Photorésistance : 17 `clipPath` du dessin référencés nulle part, gardés (rendu et nombre d'éléments identiques à Kablix) ; ids de Kablix gardés ; 6 `xlink:href` → `href`.
+337. ℹ️ Photorésistance : la consigne annonçait 645,3 Ω pour l'ancien format à 500 lx ; la loi donne 645,195 → 645,2 (test à 645,2).
+338. ⏳ Frank : recette F5 du cube de navigation (v2026.10.0.59, redessiné en v2026.10.0.63) — voir point 373.
+339. ✅ Pas de 90° des flèches courbes confirmé par Frank (04/12/2026) : antihoraire à gauche, horaire à droite (v2026.10.0.63).
+340. ⏳ Frank : comportement après une rotation par flèche courbe — la rotation à la souris tourne autour du nouveau haut de l'écran (pas de saut), jusqu'au prochain clic sur le cube ou à la vue d'ensemble qui remettent Z en haut. Inchangé en v2026.10.0.63. À confirmer.
+341. ⏳ Cube de navigation : textes (faces, infobulles des flèches et du bouton Recadrer) en ES/ZH avant publication (EN et FR faits).
+342. ⏳ Cube de navigation côté Kablix : recopie de `navcube.ts` dans `src/webview/mecanique/navcube.mts`, faite par la session Kablix.
+343. ⏳ Frank : valider la thermistance CTN (`components/ntc.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui (perle Ø 2,5 × 3,5 à 1 mm du sol, pattes 0,4 écartées à 1,5 sous le sol, matière `abs` faute d'époxy dans `MATIERES`).
+344. ⏳ Frank : `ntc` choisi comme lot sans lui (point 124) ; modèle NEUF `ntc` plutôt que `ldr` généralisé (lois et curseurs différents). Mise en commun éventuelle `ldr` / `ntc` / `ptc` en un modèle « résistance variable » : proposée dans `roadmap.md`, non faite.
+345. ⏳ Frank : loi de la CTN reprise telle quelle — aucune borne haute, `Infinity` au zéro absolu (−273,15 °C) et aussi à −273 et −272 °C par débordement de `exp` ; le curseur peut y aller (`tmin` admis jusqu'à −273). À trancher côté Kablix si gênant.
+346. ⏳ Thermistance CTN : aide FR/EN de Kablix reprise telle quelle ; lien vers `ptc.md` mort hors de Kablix tant que la CTP n'a pas de paquet ; l'aide FR dit « Coefficient Beta (K) », `i18n.mts` « Coefficient B (K) » (paquet : celui d'`i18n.mts`).
+347. ⏳ Thermistance CTN : vue interne de Kablix (`ntc-interne.svg`) non portée par le format v2 ; fichier gardé dans `components/source/ntc/`.
+348. ⏳ Thermistance CTN : paquet de 25 055 octets — dessin de 222 ko (413 dégradés hérités, vestige d'un maillage Inkscape) gardé sans allègement ; à alléger dans Kablix si Frank le veut. Suffixes SI de `r25` non portés (comme point 330).
+349. ⏳ `minParam` : nouveau champ de `control` (borne basse tirée d'une propriété, pendant de `maxParam`) ; l'hôte doit l'appliquer et ramener la borne sous la haute (le modèle `ntc` rend déjà `input.min`/`max` assainis). Kablix et l'éditeur ne le lisent pas encore.
+350. ✅ Suivant proposé fait : thermistance CTP `ptc` (C6al, v2026.10.0.61), avec un modèle neuf `ptc` (ni `ntc` généralisé).
+351. ⏳ C6ak côté Kablix : remplacer `<kablix-ntc>` par `ntc.kompix`, sur demande de Frank seulement.
+352. ⏳ C6ak : libellés, description, propriétés et curseur du paquet `ntc` en ES/ZH avant publication (EN et FR faits).
+353. ⏳ Frank : valider la thermistance CTP (`components/ptc.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui : volume de la CTN pièce pour pièce, perle `#b45c32ff` (teinte de `ptc-ntcGradient` à mi-course). Une sonde KTY réelle est plutôt en TO-92 ou SOD-80 : goutte gardée en attendant.
+354. ⏳ Frank : `ptc` choisi comme lot sans lui (point 124) ; modèle NEUF `ptc` plutôt que `ntc` généralisé (loi linéaire contre exponentielle). Mise en commun `ldr` / `ntc` / `ptc` toujours proposée dans `roadmap.md`, non faite.
+355. ⏳ Frank : loi de la CTP reprise telle quelle — 1 Ω sous 25 − 100/tc (−101,58 °C avec les replis ; atteint au curseur si `tmin` < −101), aucune borne haute, `tc` ≤ 0 retombe sur 0,79 (pas de CTP à coefficient négatif). Voulu ? À trancher côté Kablix si gênant.
+356. ⏳ Thermistance CTP : aide FR/EN de Kablix reprise telle quelle, trois écarts notés sans correction — (a) titre « Thermistance PTC » contre le libellé « Thermistance CTP » ; (b) l'aide dit que la lecture AUGMENTE quand la CTP est côté haut du pont, alors qu'elle BAISSE (banc `rv-pico` : 0,5 → 0,41076 de 25 à 80 °C) ; (c) la protection auto-rétablissable (fusible réarmable) est évoquée mais non simulée, ni dans Kablix ni dans le paquet. Lien vers `ntc.md` mort hors de Kablix (pas de lien entre paquets).
+357. ⏳ Thermistance CTP : vue interne de Kablix (`ptc-interne.svg`) non portée par le format v2 ; fichier gardé dans `components/source/ptc/`. Suffixes SI de `r25` non portés.
+358. ⏳ Thermistance CTP : paquet de 25 919 octets — dessin de 222 ko (413 dégradés hérités de `ptc-linearGradient235-1`, vestige Inkscape) gardé sans allègement ; à alléger dans Kablix si Frank le veut.
+359. ✅ Suivant proposé fait : condensateur `condo-np` (C6am, v2026.10.0.62), trois habillages dans un paquet, modèle neuf `capacitor`.
+360. ⏳ C6al côté Kablix : remplacer `<kablix-ptc>` par `ptc.kompix`, sur demande de Frank seulement.
+361. ⏳ C6al : libellés, description, propriétés et curseur du paquet `ptc` en ES/ZH avant publication (EN et FR faits).
+362. ⏳ Frank : valider le condensateur (`components/condo-np.kompix`, Béta tant qu'il ne l'a pas dit) et ses cotes, choisies sans lui : film pavé arrondi 4,3 × 2,5 × 3,9 `#165696`, tantale goutte 5,7 × 3,5 × 8,7 `#ea9821`, chimique Ø 5 × 11 `#0d0033` avec bande `#d2eeff` côté − et couvercle `#b2b2b2`, pattes droites 0,5 jusqu'à 6 sous le sol.
+363. ⏳ Frank : structure choisie sans lui — UN paquet `condo-np` à trois habillages (`ctype`), comme l'élément unique de Kablix ; pas de paquets `condo-p-1` / `condo-p-2` (types cachés `variant: true` de Kablix pour les anciens projets, couverts par `ctype` p / chem). Un hôte qui lit un ancien projet doit traduire `condo-p-1` → `condo-np` + `ctype: 'p'` (10 µF / 16 V), `condo-p-2` → `ctype: 'chem'` (100 µF / 16 V). La nomenclature de Kablix écrit le vrai type d'après `ctype` (`capacitorDefOf`) : non porté.
+364. ⏳ Modèle `capacitor` : briques seulement (τ, pas exact, Thévenin/Millman, armature chaude, hystérésis, claquage). Le calcul du réseau (sources, pull-up 65 kΩ, sortie de microcontrôleur 25 Ω, nœuds) reste à l'hôte ; ni Kablix ni l'éditeur ne lisent encore ce modèle.
+365. ⏳ Inscription : largeur calculée aux chasses d'Arial (police « sans-serif » de Chrome sous Windows) au lieu de la mesure navigateur de Kablix ; 47 captures sur 48 au centième exact, `1.23µ` chimique 5,95 px contre 5,94 (test toléré à 0,011). Une autre police « sans-serif » (Linux, macOS) donnerait d'autres largeurs dans Kablix, pas dans le paquet.
+366. ⏳ Lien `vmax` / `ctype` de l'inspecteur de Kablix (16 V proposé en passant sur un polarisé, 400 V sur le film) non porté : le paquet garde la valeur saisie. Suffixes `m µ n p` à la saisie non portés (le format n'en a pas).
+367. ⏳ Condensateur : aide FR/EN de Kablix (`condo-np.md`) reprise telle quelle avec deux écarts notés sans correction — suffixes de saisie et propriété `angle` cités, absents du paquet ; les fiches `condo-p-1` / `condo-p-2` ne sont pas reprises.
+368. ⏳ Condensateur : vues internes de Kablix (`condo-np-interne.svg`, `condo-p-interne.svg`) non portées par le format v2 ; fichiers gardés dans `components/source/condo-np/`.
+369. ⏳ Frank : `condo-np` choisi comme lot sans lui (point 124), modèle NEUF `capacitor`.
+370. ⏳ Suivant proposé, rien de commencé : prototypes `npn` / `pnp` (tout en propriétés, même module TO-92 et même modèle `bjt`), puis `transistor` avec son sélecteur de références, puis le boîtier TO-220. À confirmer ou réordonner.
+371. ⏳ C6am côté Kablix : remplacer `<kablix-capacitor>` par `condo-np.kompix`, sur demande de Frank seulement.
+372. ⏳ C6am : libellés, choix de `ctype` et propriétés du paquet `condo-np` en ES/ZH avant publication (EN et FR faits).
+373. ⏳ Frank : recette F5 du cube façon FreeCAD (v2026.10.0.63) — dessin, taille, survol bleu, opacité 50 % au repos, flèches courbes, bouton cible, en thème clair et sombre (couleurs fixes de FreeCAD, sans suivre le thème).
+374. ⏳ Frank : écarts restants à FreeCAD, à trancher — pas des flèches 90° (FreeCAD : 45°, réglable) ; pas de rond « retourner de 180° » (DotBackside) ; trièdre avec lettres X/Y/Z et nos couleurs de poignées ; traits de 1 px (FreeCAD 1,1) ; police Arial du navigateur ; bouton cible au lieu du menu ; libellés en majuscules traduits (FreeCAD : TOP/FRONT…).
+375. ⏳ Frank : choix faits sans lui — couleurs fixes de FreeCAD (plus de suivi du thème VS Code) ; bloc de 132 px en haut à droite à 6 px du bord ; `setProjection()` gardé dans l'API sans bouton (plus de bascule orthographique / perspective à la souris).
+376. ⏳ Cube façon FreeCAD : nouvelles chaînes « Rotate counterclockwise » / « Rotate clockwise » en ES/ZH avant publication ; « Orthographic », « Perspective », « View menu » retirées.
+377. ⏳ Cube façon FreeCAD côté Kablix : recopie de `navcube.ts` (voir point 342), par la session Kablix.
+415. ⏳ Frank : validation du transistor `pn2222a` (Béta, v2026.10.0.71) et des cotes du TO-92 choisies sans lui (corps Ø 4,8 × 3,8 de profondeur × 5 de haut, pattes carrées 0,45 au pas de 1,27 écartées jusqu'aux broches à 2,54, longueur 12,7).
+416. ⏳ Frank : C6an ne livre que la référence figée `pn2222a` ; `npn`, `pnp` et `transistor` restent sans paquet. Le boîtier TO-92 est mis en commun dans `packages/kompix-core/scripts/lib/to92.ts` (`to92Drawing`, `packageText`, `to92Volume`, `to92PinGaps`) pour les références suivantes.
+417. ⏳ Frank : nouveau modèle `bjt` (β, Vbe, Vce(sat), base plafonnée à 0,1 A, Ic max = β · Ib) en fonctions pures ; le graphe du circuit (Thévenin, sources) reste à l'hôte, comme pour `capacitor`.
+418. ⏳ Frank : écart Vce(sat) — le paquet prend 0,2 V (valeur de simulation de Kablix), la table des références de Kablix (`transistors.mts` l. 98) dit 0,3 V. À trancher.
+419. ⏳ Frank : rien ne grille (vcemax 40 V, icmax 0,6 A, pmax 0,625 W portés en information seulement, comme dans Kablix) ; règle de roue libre et PWM laissées à l'hôte.
+420. ⏳ Inscription « PN 2222A » absente du volume (seulement sur le dessin 2D) : à décider (gravure, décalque).
+421. ⏳ Aide FR/EN reprise telle quelle avec son image, écarts gardés : rien sur Vce(sat) ni Pmax, `angle` cité alors que le paquet ne l'a pas, « référence figée » alors que le type est `variant` dans Kablix.
+422. ⏳ Vue interne (`npn-generique-interne.svg`) gardée dans les sources, non portée dans le paquet.
+423. ⏳ Frank : choix du `pn2222a` comme vingtième composant nu fait de nuit, sans lui.
+424. ⏳ C6an côté Kablix : remplacer `<kablix-transistor>` (référence `pn2222a`) par `pn2222a.kompix`, sur demande de Frank seulement.
+425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
+
 ## ne pas faire pour l'instant
 
 ---
+
+# v2026.11.5.448 — Todo et recette communs avec Kompix Editor (Frank, 06/12/2026)
+
+1. ✅ **Todo unique** : la liste « à faire » de Kompix Editor devient la partie « Kompix Editor » de ce fichier (numéros de points gardés, renvois « point N du `todo.md` de Kompix Editor » toujours valables) ; son journal (v2026.10.0.2 à .77) suit celui de Kablix, titres marqués `(Kompix Editor)`.
+2. ✅ **Recette unique** : `kompix_editor\Tests.md` devient la partie K de [Recette mécatronique.md](Recette%20mécatronique.md) (sections K0 à K10, renvois « § 3.7 » → « § K3.7 », y compris dans le todo). Les modifications de Frank en cours dans la recette sont gardées et enregistrées avec ce lot.
+3. ✅ **A Examiner** : `Todo temp.md` (en-tête vide) → `A Examiner/Todo temp.md`.
+4. ✅ CLAUDE.md : règle du todo et de la recette communs. Lanceur de nuit : Kompix Editor reçoit `--add-dir` sur ce dossier (`dossiersEnPlus` de `config.json`) pour tenir le todo commun.
+5. ℹ️ Lot sans code : pas de `.vsix`, pas d'entrée au CHANGELOG.
+
+# v2026.10.0.78 (Kompix Editor) — Todo et recette déplacés vers Kablix-mecatronique (Frank, 06/12/2026)
+
+1. ✅ `todo.md` et `Tests.md` → `A Examiner/` ; nouveau `todo.md` de quelques lignes qui renvoie au todo commun.
+2. ✅ README et commentaires (`build-recette.ts`, `recette.test.ts`) : renvois à la partie K de la recette commune.
+3. ℹ️ Commentaires seulement : pas de `.vsix`.
 
 # v2026.11.5.447 — D9an : consigne Kompix Editor (transistor PN2222A)
 
@@ -3716,3 +4159,1226 @@ Constaté dans src/arduino/arduino.ts :
 6. ⏳ Enregistrement des modifications en cours de Frank (README, archives, programmes de test DS18B20, `c_cpp_properties.json`) — reporté au lot suivant, rien n'avait été enregistré.
 
 ---
+
+---
+
+# Journal Kompix Editor avant la fusion (v2026.10.0.77 à v2026.10.0.2)
+
+---
+
+# v2026.10.0.77 (Kompix Editor) — Liaisons : pivot, rotule, linéaire rectiligne, alignement, visibilité (Frank, 06/12/2026)
+
+468. ✅ Format : `Axis.liaison?` (`pivot`, `pivot-glissant`, `helicoidale`, `rotule`, `lineaire-rectiligne`) dans `model3d.ts` ; absent = pivot si `dir`, rotule sinon. `validate.ts` refuse un type inconnu et une liaison à direction sans `dir`. `docs/format-v2.md` complété.
+469. ✅ `assemble.ts` : `liaisonKind`, `liaisonNeedsDir`, `axisLiaison`, `AxisPatch.liaison`, `alignTargets`, `alignAxis` (pivot = même droite, position le long de l'axe gardée ; rotule = même point ; linéaire = même point et direction ; d'un ensemble à l'autre par le premier exemplaire monté). Tests `kompix-core/test/liaisons.test.ts`.
+470. ✅ Vue : pivot et linéaire = petite bille bleue / verte et UN pointillé de sa couleur le long de l'axe ; rotule = sphère rouge et pointillés X/Y/Z. Chaque bille connaît ses pièces porteuses (boîte qui contient la bille).
+471. ✅ Liste : case (montrer / cacher), symbole (rond bleu à point blanc, rond rouge, trait vert épais), bulle du type. Liaison cachée avec ses pièces ; forçage oublié quand une de ses pièces change, ou par « Tout afficher » / « Isoler ». Bille cachée = non cliquable.
+472. ✅ Inspecteur de pastille : liste « Liaison », « Cible » (liaisons de même famille) et bouton « Aligner les axes » / « Superposer » (Ctrl+Z annule). Chaînes EN + FR.
+473. ✅ Banc : § 3 bis revu (1 pointillé par pivot, bleu à l'écran), liaisons cachées avec leur pièce et case cochée à la vraie souris, § 8c bis (symboles, cibles, Aligner, Superposer, type). `axis-lines.test.ts` réécrit. Recette § K4.9 à K4.14.
+474. ⏳ Limite : aligner une pastille d'accroche déplace tout son ensemble avec elle (le montage s'y emboîte).
+475. ⏳ Côté Kablix (lot de recopie, sur demande de Frank) : champ `liaison` de `Axis` et contrôle de `validate.ts`.
+476. ℹ️ `npm test` : toujours le seul échec hors lot de `led-strip.test.ts` (modification locale de Frank).
+
+---
+
+# v2026.10.0.76 (Kompix Editor) — Glisser depuis l'Explorateur de VS Code : remplacé par un clic droit (Frank, 06/12/2026)
+
+462. ✅ Diagnostic dans un VRAI VS Code piloté en CDP (`--extensionDevelopmentPath`, glisser intercepté `Input.setInterceptDrags` puis rejoué) : avec Maj, le plan de travail débloque bien la vue (calque absent, `pointer-events: auto`, `elementFromPoint` = l'iframe), mais aucun événement n'atteint la vue. Chromium ne livre pas un glisser né dans le plan de travail (`vscode-file://`) à la vue (`vscode-webview://`, autre site). Les mêmes données envoyées directement au cadre de la vue → question « Unité du fichier » : le code de la vue n'est pas en cause.
+463. ✅ Sans Maj, la classe du plan de travail (`windowDidDragStart`) bloque la vue à chaque `dragover` hors d'elle, et le message `drag` de l'hôte de la vue la rebloque : un fichier de Windows ne peut pas se lâcher sans Maj. Le constat de la v.75 (« sans Maj ») était faux : son banc `bench.ts` § 10 bis tourne dans Chrome seul, hors VS Code.
+464. ✅ Nouvelle commande `kompixEditor.importIntoEditor` (« Importer dans l'éditeur Kompix ouvert ») : clic droit dans l'Explorateur sur un .stl/.3mf/.step/.stp, quand un éditeur Kompix est actif (`activeCustomEditorId`) ; aussi dans la palette (ouvre le dialogue d'import). Passe par `dropMesh` (URI) — `dropMesh` et `importMesh` rendus publics. Vérifié dans le vrai VS Code : entrée du menu cliquée → « Unit of the file ».
+465. ✅ Info-bulle du bouton « Importer un maillage… », commentaire de `main.ts`, CHANGELOG et recette § K6.1 corrigés (EN + FR).
+466. ℹ️ Scripts de reproduction gardés hors projet (bloc-notes de session) : `drag-vscode.mjs` (glisser par la page, clic droit) et `drag-oopif.mjs` (glisser envoyé au cadre de la vue).
+467. ℹ️ `npm test` : toujours le seul échec hors lot de `led-strip.test.ts` (modification locale de Frank).
+
+---
+
+# v2026.10.0.75 (Kompix Editor) — Retours de recette : glisser-déposer, couleurs, suppression dans le JSON, Entrée (Frank, 06/12/2026)
+
+452. ✅ Recette [Recette mécatronique.md](Recette%20mécatronique.md) (partie K) relue : OK/NOK → ✅/❌, constats et corrections écrits (§ K3.13, 6.1, 6.6, 6.12, 7.11), § K10.4-10.5 « NON » notés (araignée, patte et ruban restent Béta).
+453. ✅ § K6.1 glisser-déposer : `dragenter`/`dragover` annulés au niveau du document (`main.ts`) — le script d'accueil de VS Code les écoute sur `window` et confiait le glisser de fichiers au plan de travail. Banc `bench.ts` § 10 bis (vrai glisser `Input.dispatchDragEvent`), contre-épreuve : échoue sur l'ancien code.
+454. ✅ § K6.1 couleurs : STL binaire coloré (`stlBinary`, en-tête `COLOR=`, attribut RGB555 par face, bit 15 = gris) ; `threeMfTriangles` lit `basematerials`/`colorgroup` (triangle > objet) et les filaments de Bambu (`model_settings.config` + `filament_colour`) ; `occtTriangles` lit `brep_faces` et ramène le linéaire d'OpenCascade en sRGB. Type `MeshRgb` (le nom `Rgb` est pris par `led-chain`). Tests `mesh-convert.test.ts` (3). Script ponctuel `packages/kompix-editor/scripts/_verif-couleurs.ts`.
+455. ✅ § K6.12 : `PoseDocument.orphanSideFiles()` + `removeSide` (extension.ts) — maillage voisin d'un `.model3d.json` d'une pièce supprimée mis à la corbeille à l'enregistrement, dossier vide aussi ; Ctrl+Z puis Ctrl+S le réécrit. Test `document.test.ts`.
+456. ✅ § K7.11 : Entrée dans un champ des propriétés — formulaire à un champ = envoi implicite, la webview naviguait (page blanche). `submit` annulé, Entrée valide le champ (perte/reprise du focus). Banc au vrai clavier (caractère `\r` compris : l'envoi part du `keypress`), contre-épreuve : page navigue sur l'ancien code.
+457. ✅ § K6.6 : `recette/maillage-abime.stl` fourni (STL sans facette), fabriqué par `build-recette.ts`.
+458. ✅ § K3.13 sauvegarde de secours : pas un défaut de l'extension. VS Code n'était pas quitté (processus principal vivant depuis le 4/12, 6 fenêtres), seule la fenêtre `TestKompixEditor` a été fermée ; avec `files.hotExit=onExit`, VS Code jette alors les secours. Procédure de Recette mécatronique.md (partie K) corrigée (Fichier > Quitter, ou `onExitAndWindowClose`) ; essai refait par Frank : OK.
+459. ⏳ `step.ts` (import d'assemblage STEP) : `piece.extra.couleur = hex(color)` prend la couleur linéaire d'OpenCascade (trop sombre) — même conversion sRGB à faire.
+460. ✅ « Retouche des icônes » = remplacer les raccourcis de saisie de Frank dans Recette mécatronique.md (partie K) par les icônes : `OK` → ✅, `NOK` → ❌, `??` → ❓, `NN` → ⬜. Fait (§ K1.7, § K3.13), légende ajoutée en tête de la recette.
+461. ℹ️ `npm test` : toujours l'échec hors lot de `led-strip.test.ts` (`components/led-strip.kompix` enregistré à 12 LED par la recette de Frank, non enregistré dans git).
+
+---
+
+# v2026.10.0.74 (Kompix Editor) — Retours de recette : import STL/3MF/STEP, Maj-glisser, suppression de pièce, Décor (Frank, 06/12/2026)
+
+443. ✅ Recette [Recette mécatronique.md](Recette%20mécatronique.md) (partie K) : « OK/NOK » de Frank remplacés par ✅/❌, réponses écrites (§ K4.8, 6.5), § K6.1/6.3/6.7 réécrites, § K6.11 ajoutée.
+444. ✅ Import de maillages : glb/gltf retirés du sélecteur (la lecture des paquets existants reste) ; STL, 3MF et STEP. Nouveau `packages/kompix-core/src/mesh-convert.ts` (`importFormat`, `threeMfTriangles` — unité, composants `p:path` de Bambu, matrices de `<build>` —, `occtTriangles`, `trianglesStl`) ; 3MF et STEP convertis en STL (mm), STEP par OpenCascade (`getOcct`/`occtMessage` exportés de `step-commands.ts`). Tests `test/mesh-convert.test.ts` (6).
+445. ✅ Maj + glisser un fichier sur la vue : cadre « Lâchez un fichier… », message `dropMesh` (URI de l'Explorateur de VS Code ou octets du système), mêmes questions que le bouton.
+446. ✅ Supprimer une pièce : bouton « Supprimer la pièce » (inspecteur) et touche Suppr ; `removePiece` (kompix-core) et `PoseDocument.removePiece`, Ctrl+Z ; le maillage d'une pièce supprimée quitte le paquet à l'enregistrement (`bytes()`/`markSaved()`). Test dans `document.test.ts`.
+447. ✅ « Habillage » → « Décor (sans collision) », bulle d'explication ; choix « Décor » à l'import.
+448. ✅ Collisions de l'araignée analysées (`packages/kompix-editor/test/_collisions-araignee.ts`, script ponctuel hors suite) : 22 réelles, le calcul tient compte des rotations.
+449. ⏳ Sauvegarde de secours (§ K3.13) toujours KO, cause non trouvée : journal `secours.log` dans le stockage global de l'extension (`%APPDATA%/Code/User/globalStorage/<éditeur>.kompix-editor/`) — activation, ouverture (`backupId`), écriture et effacement du secours. À lire après le prochain essai de Frank.
+450. ⏳ Nouvelles chaînes (Décor, Supprimer la pièce, dépôt, format non pris en charge) en ES/ZH avant publication (FR fait).
+451. ℹ️ `npm test` : un échec hors lot — `led-strip.test.ts` attend 10 LED, `components/led-strip.kompix` modifié non enregistré (12 LED) dans l'arbre de Frank.
+
+---
+
+# v2026.10.0.73 (Kompix Editor) — Numéro de version seul dans l'en-tête (Frank, 06/12/2026)
+
+441. ✅ Plus de mot « build » ni « construction » : l'en-tête affiche le numéro seul, `v2026.10.0.73` (`src/html.ts`) ; chaîne `build` retirée de `UI_STRINGS` et de `l10n/bundle.l10n.fr.json` (le point 440 tombe).
+442. ✅ `test/html.test.ts` (2) mis à jour. Pas de `.vsix` (demande de Frank).
+
+---
+
+# v2026.10.0.72 (Kompix Editor) — En-tête « Kompix Editor » et numéro de version dans le panneau latéral (Frank, 06/12/2026)
+
+436. ✅ En haut du panneau latéral de l'éditeur : « Kompix Editor », puis dessous `v2026.10.0 · construction 72` (`src/html.ts`, `media/viewer.css`).
+437. ✅ Numéros injectés à la construction par esbuild (`build.mjs` lit `version` et le 4e segment de `buildNumber` du `package.json` racine → `__KOMPIX_VERSION__`, `__KOMPIX_BUILD__` dans l'hôte) ; « build » traduit « construction » (`UI_STRINGS`, `l10n/bundle.l10n.fr.json`).
+438. ✅ Test `packages/kompix-editor/test/html.test.ts` (3) ; `npm test` : cœur 325/325, éditeur 306/307 (seul l'échec connu `led-strip.kompix`, point 29) ; typecheck, construction et banc visionneuse verts ; rendu vérifié en Chrome headless.
+439. ℹ️ Affiché dans tous les modes (F5 et `.vsix` installé), comme les deux lignes de Kablix (décision du 19/09/2026).
+440. ✅ ~~« build » en ES/ZH avant publication~~ : sans objet depuis v2026.10.0.73 (mot retiré).
+
+---
+
+# v2026.10.0.71 (Kompix Editor) — C6an : transistor PN2222A en 3D
+
+426. ✅ Paquet `components/pn2222a.kompix` version `2026.12.0`, Béta, `kind` `transistor`, aucune propriété, libellés EN/FR « Transistor PN2222A (NPN) » ; 10 766 octets, 5 fichiers, 3 pattes, 4 pièces, boîte 5,53 × 3,8 × 17,7, aide en+fr. Fabriqué par `packages/kompix-core/scripts/convert-pn2222a.ts <racine Kablix> components` ; deux générations donnent les mêmes octets (md5 ab34ac19…).
+427. ✅ Module partagé `packages/kompix-core/scripts/lib/to92.ts` : dessin TO-92 aux ids préfixés `to92-` (6 références internes réécrites, aucune orpheline), inscription `packageText` au coefficient 0,62 de Kablix (deux lignes, base et taille au centième de la capture), volume aux cotes réelles, contrôle des pattes `to92PinGaps` (E au bord gauche, B au milieu, C au bord droit du bout dessiné, refus au-delà d'1 px).
+428. ✅ Pattes E/B/C à (10/20/30 ; 40), au bout des pattes dessinées : écarts E 0,003/0, B 0,003/0,149, C 0,003/0 px.
+429. ✅ Modèle `bjt` dans `packages/kompix-core/src/sim.ts` : `bjtSim`, `bjtOn`, `bjtBaseAmps`, `bjtMaxCollector`, `bjtDrop`, entrée `bjt` de `SIM_MODELS` (symboles npn, pnp, darlington-npn, darlington-pnp) ; paquet : β 35, Vbe 0,7, Vce(sat) 0,2, vcemax 40, icmax 0,6, pmax 0,625.
+430. ✅ Tests : `packages/kompix-core/test/sim-bjt.test.ts` (7), `packages/kompix-core/test/to92.test.ts` (5), `packages/kompix-editor/test/pn2222a.test.ts` (5).
+431. ✅ Contre-épreuves, toutes rouges puis rétablies (paquet identique au même octet) : (a) plafond 0,1 A retiré, (b) polarité inversée, (c) Vbe 0,6, (d) Vce(sat) 0,3, (e) pattes B, E, C (le convertisseur refuse, le test est rouge), (f) coefficient 0,6, (g) préfixe retiré.
+432. ✅ Documentation : `docs/bibliotheque.md` (ligne du tableau, paragraphe, fabrication), `docs/format-v2.md` (modèle `bjt`, boîtier partagé TO-92), `roadmap.md` (C6an, relevé des types sans paquet, suivant proposé), CHANGELOG (Nouveauté, Composants).
+433. ℹ️ Le relevé de la consigne annonçait 5 références internes dans le dessin ; il y en a 6 (3 `xlink:href` + 3 `url(#…)`).
+434. ℹ️ `packages/kompix-core/test/led-chain.test.ts` : `bjt` ajouté à la liste attendue des modèles de `SIM_MODELS`.
+435. ℹ️ Autres paquets inchangés au même octet. `npm test` : cœur 325/325, éditeur 303/304 (seul l'échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts. Pas de `.vsix` (lot de nuit).
+
+---
+
+# v2026.10.0.70 (Kompix Editor) — Servo aligné sur la feuille Kablix (axe `inverse`, palonnier vers +Y)
+
+409. ✅ Format des axes : champ facultatif `inverse: true` (direction retournée), préféré à `AxisDir` étendu à `'-z'` pour ne casser ni les `switch` ni la liste de l'inspecteur. Pris en compte dans `axisVector`, `coaxial`, `setAxis`, la cinématique (pivot, glissière, roue), la validation, `articulations()`. Absent = comportement inchangé. Documenté dans `docs/format-v2.md` (section « Axe nommé ») et `docs/cinematique.md`.
+410. ✅ Paquet `servo` `2026.12.0` : `horn` inversé (angle croissant = sens horaire vu de dessus : 0° +Y, 90° +X, 180° −Y, comme `rotate(angle)` de la feuille de Kablix) et `palonnier-bras` dessiné vers +Y. Seul `servo.kompix` change parmi les neuf paquets regénérés. `docs/bibliotheque.md` à jour.
+411. ✅ Inspecteur : directions `−x`, `−y`, `−z` dans la liste (écrites `dir` + `inverse`) ; la liste des axes et la cible de contrainte affichent `−z`.
+412. ✅ Tests : pivot sur axe inversé (bout à +X à 90°, −Y à 180° ; sans `inverse`, −X à 90° comme avant), glissière inversée, `setAxis` avec `inverse`, regravure à l'identique d'un modèle avec et sans `inverse` (ordre des clés compris), `inverse` invalide refusé, paquet `servo` (version, axe, étendue du bras, pivot du bout à 0/90/180°).
+413. ℹ️ Régressions relues : aucune valeur attendue à changer — `kinematics.test.ts` et `step.test.ts` fabriquent leurs propres axes / maillages de servo, sans lire `servo.kompix` ; `meca.test.ts` (direction `z` de `horn`) reste vrai ; le banc lit les neuf paquets sans en vérifier le palonnier ; `Recette mécatronique.md` (partie K) ne cite pas le palonnier ; pas de démonstrateur servo dans Kompix Editor.
+414. ℹ️ `npm test` : seul l'échec connu `led-strip.kompix` (point 29) reste rouge. Typecheck, construction et banc de la visionneuse (`npm run bench`) verts. Kablix non touché (recopie listée en tête).
+
+---
+
+# v2026.10.0.69 (Kompix Editor) — Retours de recette (étapes réécrites, association Windows)
+
+402. ✅ `Recette mécatronique.md` (partie K) § K1.3 réécrite (quoi regarder sur `led-strip.kompix` : Propriétés, Dessin, volume) ; § K1.1, 1.2, 1.4 précisées « dans l'explorateur de VS Code » et passées ✅ (constats de Frank) ; § K7.10 réécrite (ouvrir `testkablix/led-strip-pico.projix` dans Kablix, 30 LED WS2812, comparer spirale et pattes GND/5V/DIN ; puis APA102) ; § K9.1 et 9.2 réécrites avec des fichiers fournis.
+403. ✅ Dossier versionné `recette/` : `forme-en-panne.kompix` (ruban de LED + propriété « Panne » : Aucune / Boucle sans fin / Erreur) et `volume-invalide.model3d.json` (JSON valide, `"ep": "trois"`), fabriqués par `node packages/kompix-core/scripts/build-recette.ts` (jamais à la main). § K9.2 : le « Fichier illisible » de Frank venait d'un JSON invalide, message juste pour ce cas — dit dans l'étape.
+404. ✅ Test `test/recette.test.ts` : boucle coupée par le délai, erreur rangée, propriétés encore réglables, retour à « Aucune » ; « Volume 3D invalide » avec le chemin exact. Contre-épreuve : sans les fichiers de `recette/` (ou avec un `ep` numérique), le test est rouge — c'est leur contrat.
+405. ✅ Association `.kompix` dans l'Explorateur Windows (§ K1.1/1.2, point 26) : mécanisme de Kablix repris tel quel (`src/associate.ts`, `outils/associer-kompix-windows.ps1`, icône `media/kompix-editor.ico` copiée de la racine) — HKCU seulement, sans droits administrateur, réversible (`-Remove`), et JAMAIS sans accord : proposition unique à la première activation, ou commande « Kompix: Associer les fichiers .kompix à VS Code ». Rien n'a été écrit dans le registre pendant ce lot (script seulement analysé par PowerShell, 0 erreur). Nouvelle étape `Recette mécatronique.md` (partie K) § K1.8.
+406. ⏳ Association : `.model3d.json` ne peut pas s'associer (Windows ne voit que `.json`) ; pas de rafraîchissement automatique de l'icône copiée (Kablix a `refreshProjixIcon`) — à ajouter si Frank change l'icône.
+407. ⏳ Chaînes de l'association (« Associate .kompix files… », « Not now »…) et propriété « Panne » du paquet de recette en ES/ZH avant publication (base anglaise et FR faites).
+408. ℹ️ `npm test` : seul l'échec connu `led-strip.kompix` (point 29) reste rouge. `npm run typecheck` et `npm run build` verts. Visionneuse non touchée : pas de banc.
+
+---
+
+# v2026.10.0.68 (Kompix Editor) — Retours de recette (billes d'axe)
+
+398. ✅ Billes rouges d'axe (demande de Frank, tête de `todo.md`) : trois pointillés X rouge, Y vert, Z bleu (couleurs du cube de navigation, `AXIS_LINE_COLORS`) passent par le centre de chaque bille ; ils couvrent la pièce dont la boîte contient la bille (à défaut tout l'exemplaire d'ensemble), plus une marge de max(3 mm, 8 %) de chaque côté (`axisSegments` dans `scene.ts`). Pointillés enfants de la bille : ils la suivent quand la poignée la déplace. Bille en `MeshPhongMaterial` (reflet spéculaire blanc, brillance 90, légère émission pour rester lisible à l'ombre), 24 × 18 facettes.
+399. ✅ Défaut trouvé en passant : la bille (`depthTest: false`, passe opaque) était peinte AVANT les pièces translucides, qui la recouvraient. Passée en `transparent: true` (opacité 1) : rangée dans la passe transparente, triée par `renderOrder`, elle reste au premier plan.
+400. ✅ Test `test/axis-lines.test.ts` (segments, repli sur l'ensemble, 3 pointillés par bille de l'araignée) et banc visionneuse (3 pointillés par bille, pixels rouge/vert/bleu, bille visible et reflet mesurés autour du centre projeté ; capture `node_modules/.cache-bench/bille.png`). Contre-épreuve : `git stash` de `scene.ts` → test rouge, banc 4 rouges (0 px de bille : le défaut 399 est confirmé).
+401. ℹ️ `npm test` : seul l'échec connu `led-strip.kompix` (point 29) reste rouge. `npm run bench` vert.
+
+---
+
+# v2026.10.0.67 (Kompix Editor) — Retours de recette (cible de contrainte, sauvegarde de secours, deux onglets)
+
+390. ✅ Cible de contrainte « figée » (Recette mécatronique.md (partie K) § K4.5, § K4.6) : la liste « Cible » n'avait pas d'entrée vide (impossible de revenir à « aucune cible ») et gardait la valeur de la pièce précédente quand on en choisissait une autre. Correction dans `main.ts` (`fillTargets`) : « — » en tête, boutons grisés tant qu'aucune cible ; la cible n'est gardée que pour la même pièce (écho de l'hôte), remise à « — » sinon. La liste elle-même répondait bien à la souris (vérifié au banc).
+391. ✅ Banc visionneuse : cible choisie à la VRAIE souris (`Input.dispatchMouseEvent` sur la liste, puis flèches et Entrée en `Input.dispatchKeyEvent`) — « — » au départ, Plaquer, écho de l'hôte, autre cible, retour à la première, retour à « — », autre pièce = liste rafraîchie. Contre-épreuve : `git stash` du correctif → 4 rouges.
+392. ✅ Sauvegarde de secours (§ K3.13) — cause principale : **VS Code ne garde aucune sauvegarde de secours pour une fenêtre de développement d'extension (F5)** ; `doOpenInBrowserWindow` (mainImpl.js) n'appelle `registerFolderBackup` que sans `extensionDevelopmentPath`. Le test ne peut réussir qu'avec l'extension INSTALLÉE (`.vsix`), étape de Recette mécatronique.md (partie K) précisée. Défaut réel trouvé à côté : un document relu depuis la sauvegarde se croyait non modifié (le surveillant du disque pouvait écraser les modifications retrouvées). Correction : `PoseDocument.markRestored()`, appelé par `openCustomDocument` quand `backupId` est fourni ; enregistrer ou rétablir le remet à zéro.
+393. ✅ Test `document.test.ts` : modification → octets de sauvegarde → réouverture (`.kompix` et `.model3d.json`), modification retrouvée, document modifié, puis enregistré / rétabli = propre. Contre-épreuve : `git stash` → rouge.
+394. ✅ Même fichier dans deux onglets (§ K3.14) : vérifié par script, pas de défaut — l'hôte diffuse le modèle à tous les panneaux (`broadcast`), chacun garde sa pièce choisie, sa cible et ses poignées. Ajout au banc : modèle changé par « l'autre onglet » reçu, sélection gardée, pièce reposée.
+395. ✅ Recette mécatronique.md (partie K) : § K3.13, § K3.14, § K4.5, § K4.6 repassés ⬜ « Corrigé en v2026.10.0.67 — à revérifier » ; § K3.13 précisé (extension installée, pas F5).
+396. ℹ️ `npm test` : seul l'échec connu `led-strip.kompix` (point 29) reste rouge. `npm run bench` vert.
+397. ⏳ Contraintes : la cible reste limitée aux pièces et pastilles du MÊME ensemble (`ConstraintTarget` de kompix-core) ; viser une pièce d'un autre ensemble = à demander par Frank.
+
+---
+
+# v2026.10.0.66 (Kompix Editor) — Retours de recette (propriété conditionnelle, ligne Simulation, note d'éclaté)
+
+384. ✅ « Ordre des couleurs » toujours visible (Recette mécatronique.md (partie K) § K7.1) : `showIf` était bien appliqué (attribut `hidden` posé), mais `.param { display: flex }` l'emportait sur la règle `[hidden]` du navigateur. Correction dans `viewer.css` : `[hidden] { display: none !important; }`, valable pour toute la page. Défaut de l'éditeur, pas du paquet : `led-strip.kompix` non touché.
+385. ✅ Ligne « Simulation » coupée (§ K7.7, § K7.8) : `.inspector__info` passe à la ligne (`white-space: normal`, `overflow-wrap: anywhere`) au lieu de couper en « … » ; texte complet en bulle (`title`) sur la ligne Simulation, la légende du dessin et le rôle de la pièce.
+386. ✅ Note « Poignées cachées en vue éclatée. » invisible (§ K3.8) : la note était placée avant la vue dans la page et passait SOUS le canevas, et ne s'affichait qu'avec une pièce choisie. Correction : `z-index: 2` sur `.hint`, note affichée dès l'éclaté dans un document modifiable.
+387. ✅ Banc visionneuse : lignes de propriétés comptées à l'affichage réel (`getComputedStyle`), « Ordre des couleurs » du VRAI ruban invisible hors WS2801, ligne Simulation entière (`scrollWidth ≤ clientWidth`) avec sa bulle, note d'éclaté au premier plan (`elementFromPoint`). Contre-épreuve : `git stash` du correctif → 4 rouges.
+388. ✅ Recette mécatronique.md (partie K) : § K3.8, § K7.1, § K7.7, § K7.8 repassés ⬜ « Corrigé en v2026.10.0.66 — à revérifier ».
+389. ℹ️ `npm test` : seul l'échec connu `led-strip.kompix` (point 29) reste rouge.
+
+---
+
+# v2026.10.0.65 (Kompix Editor) — Retours de recette (import de maillage)
+
+380. ✅ Import de maillage cassé (Recette mécatronique.md (partie K) § K6.1 et § K5.5, « Cannot read properties of undefined (reading 'slice') ») : `vscode.workspace.fs.readFile` rend un `Buffer` de Node ; VS Code sérialise les messages de webview par `JSON.stringify`, qui appelle `Buffer.prototype.toJSON` avant son remplaçant des tampons, donc la webview recevait `{ type: 'Buffer', data: [...] }` sans `.buffer`. Correction : `postable()` (vue `Uint8Array` simple, sans copie) et `meshFileMessage()` dans `protocol.ts`, appliqués au message `meshFile` et aux maillages du message `load` (fichiers lus à côté d'un `.model3d.json`, pièces ajoutées).
+381. ✅ Test `test/mesh-import-message.test.ts` : transport de VS Code reproduit (sérialisation de `extHostWebview.ts` + désérialisation webview), STL binaire, STL texte et GLB lus en `Buffer` → pièce mesurée ; le défaut d'origine est reproduit (« reading 'slice' »). Contre-épreuves : `meshFileMessage` sans `postable` → 3 rouges ; `git stash` du correctif → rouge.
+382. ✅ Recette mécatronique.md (partie K) : § K5.5 et § K6.1 repassés ⬜ « Corrigé en v2026.10.0.65 — à revérifier » ; le reste de la section 6 redevient testable.
+383. ℹ️ Le chemin réel dans VS Code reste à revérifier à la main par Frank (F5) : le transport est imité, pas exécuté.
+
+---
+
+# v2026.10.0.64 (Kompix Editor) — nom du .vsix avec version et construction
+
+378. ✅ `npm run package` : `packages/kompix-editor/scripts/package.mjs` lit `buildNumber` du package.json racine et dépose `kompix-editor-<version>.<construction>.vsix` (ex. `kompix-editor-2026.10.0.64.vsix`) à la racine de kompix_editor. README mis à jour.
+379. ℹ️ CHANGELOG non touché : rien ne change pour l'utilisateur.
+
+---
+
+# v2026.10.0.63 (Kompix Editor) — cube de navigation façon FreeCAD (retouches de Frank)
+
+1. ✅ Libellés : « Roll … » → `Rotate counterclockwise` / `Rotate clockwise` (`DEFAULT_LABELS`, `main.ts`, `protocol.ts`) ; FR « Tourner dans le sens antihoraire / horaire ».
+2. ✅ Menu du coin supprimé : bouton cible `data-navcube="fit"` (titre `fitAll`, « Recadrer ») au coin bas droit, qui appelle le recadrage de l'hôte. Libellés `menu`, `orthographic`, `perspective` retirés (`NavCubeLabels`, `main.ts`, `protocol.ts`, l10n FR).
+3. ✅ `projection()` / `setProjection()` gardés dans l'API du cube (plus aucun bouton ne les appelle ; le banc s'en sert).
+4. ✅ Géométrie d'après NaviCube.cpp de FreeCAD 1.0, code three réécrit : `cellPolygon` (octogone / bande / hexagone, sommets à 1 − 2c et 1 − 4c, `CHAMFER` 0,12), couleurs à plat `NAVCUBE_COLORS` (E2E8EF à 75 %, survol AAE2FF, noir), opacité 50 % hors survol, caméra `CUBE_CAMERA` (5,1 ; ±2,1 ; angle 2·atan(1,1·tan 22,5°)), libellés Arial à taille rapprochée (plus petite + 30 % de l'écart, × 0,9), trièdre depuis (−1,1 ; −1,1 ; −1,1).
+5. ✅ Flèches et bouton aux tracés de FreeCAD (`buttonShape`, SVG 200 × 200) : flèches courbes en haut, l'antihoraire pointe à gauche, l'horaire à droite ; pas de 90°.
+6. ✅ Cube plus grand : bloc `CUBE_SIZE` = 132 px (`CubeSize` de FreeCAD), cube et boutons dans le même carré (avant : cube de 80 px plus flèches autour).
+7. ✅ API inchangée : 26 zones, `Cell`, `cellPose`, `locate`, survol, `data-navcube` (`cube`, `up`, `down`, `left`, `right`, `rollLeft`, `rollRight`, `fit`) ; `navcube.ts` n'importe que three.
+8. ✅ Tests `navcube.test.ts` : 18 (8 nouveaux — valeurs FreeCAD, polygones plans et directs, surface fermée et Euler, flèches droites et courbes, bouton cible, libellés, pas de 90°).
+9. ✅ Banc à vraie souris (section 17) : bloc 132 px, plus de menu, boutons attendus, opacité, face / arête / coin, quatre flèches droites, deux flèches courbes (sens vérifié), projection par l'API, bouton cible → vue d'ensemble ; tout vert.
+10. ✅ Contre-épreuve (`git stash push -- navcube.ts`) : `navcube.test.ts` échoue à l'import (`CHAMFER` absent) ; le banc échoue (bloc 120 × 124, menu présent, boutons, « Roll », tracés absents).
+11. ✅ Capture `docs/img/navcube-freecad.png` (Chrome headless, coin survolé), citée dans le README du paquet.
+12. ✅ README du paquet (section du cube), CHANGELOG (Modification > Visionneuse 3D), buildNumber 2026.10.0.63.
+13. ℹ️ Copie de travail en CRLF par `core.autocrlf`, dépôt en LF.
+
+---
+
+# v2026.10.0.62 (Kompix Editor) — C6am : condensateur en 3D
+
+1. ✅ Kablix relu (rien modifié) : `capacitor-element.mts` (`SKINS` np / p / chem : cadres 30 × 50 et 30 × 70, `pinInfo` `1`/`2`, `formatFarads`, `fitValue`), `diagram/catalog.mts` l.890-908 (une entrée de palette, `condo-p-1`/`condo-p-2` en `variant: true`) et `capacitorDefOf` l.1910, `diagram/model.mts` (`capacitorNodes`, `capacitorFarads` : RC exact, Thévenin, plancher 1 Ω, MCU 25 Ω, pull 65 kΩ, hystérésis 0,6/0,3, claquage verrouillé), aides FR/EN.
+2. ✅ Sources `components/source/condo-np/` : `condo-np.svg`, `condo-p-1.svg`, `condo-p-2.svg` (dessins de Kablix), `pins.json` (par habillage), `condo-np-interne.svg`, `condo-p-interne.svg` (gardés, non portés), `shape-logic.mjs` → `shape.mjs` généré ; capture `components/source/condo-np-capture.json` (48 cas : trois habillages × valeurs témoins).
+3. ✅ Modèle NEUF `capacitor` dans `packages/kompix-core/src/sim.ts` (`ResolvedCapacitor`, `CAPACITOR_DEFAULTS`, `capacitorSim`, `capacitorTau`, `capacitorStep`, `capacitorHot`, `capacitorLogic`, `capacitorBroken`, `capacitorThevenin`, entrée de `SIM_MODELS` avec `ctype` en choix np / p / chem) ; `capacitor` ajouté à la liste de `led-chain.test.ts`.
+4. ✅ Test `packages/kompix-core/test/sim-capacitor.test.ts` (7) : replis, polarité et noms − / +, τ avec plancher, pas exact, Thévenin, armature / hystérésis / claquage, manifeste.
+5. ✅ `packages/kompix-core/scripts/convert-condo-np.ts` → `components/condo-np.kompix` (23 311 octets, 5 fichiers, version `2026.12.0`, Béta, `kind` `capacitor`, propriétés `ctype` / `value` / `vmax`, `sim` `{ model: 'capacitor', value, vmax, ctype }`, aide FR/EN avec image). Refait deux fois : mêmes octets (md5 `3d6bbffb…`) ; les 22 autres paquets inchangés au même octet.
+6. ✅ Dessins : sept ids communs aux trois dessins (`ntc-linearGradient594-5` et ses arrêts) → chaque dessin préfixé (`condo-np-`, `condo-p-1-`, `condo-p-2-`), références comprises ; `xlink:href` → `href` ; aucun id commun entre dessins, aucune référence orpheline (contrôlé par le script et le test).
+7. ✅ Pattes : `1`/`2` dans les trois habillages, (10 ; 40)/(20 ; 40) en film, (10 ; 60)/(20 ; 60) sinon ; écart au bout des pattes dessinées 0,001 / 0.
+8. ✅ Volumes : film 3 pièces (4,3 × 2,5 × 10,4), tantale 12 pièces (goutte en dix tranches, 5,7 × 3,5 × 15,7), chimique 5 pièces (corps, bande et couvercle en habillage, 5,05 × 5 × 17,6) ; aucune collision.
+9. ✅ Tests `packages/kompix-editor/test/condo-np.test.ts` (6) : pattes = `pinInfo` au bout des pattes dessinées, dessin élément par élément = capture pour les 48 cas, ids préfixés et uniques entre dessins, références résolues, inscription (texte exact, taille à 0,011 près, 47 exactes), volume (corps, pattes sous les pastilles, aucune collision, bande côté −), manifeste v2 / Béta / propriétés / FR / `resolveSim`, `PoseDocument` film → tantale → chimique sans perte de pattes.
+10. ✅ Contre-épreuves, chacune rouge puis rétablie (md5 de `sim.ts`, du script, du paquet et de `shape.mjs` identiques, tests verts après) : (a) plancher 1 Ω → 0 → `sim-capacitor` rouge (τ) ; (b) Euler au lieu de l'exponentielle → rouge (pas exact) ; (c) seuils d'hystérésis inversés, puis égaux → rouge les deux fois ; (d) claquage `>=` → rouge ; (e) `pinY` tantale 40 → le convertisseur refuse (`pins.json p: differs from pinInfo`), et le paquet muté directement → `condo-np.test` rouge (2 tests) ; (f) préfixe d'ids retiré sur le dessin tantale → le convertisseur PASSE (aucun id commun restant) mais `condo-np.test` rouge (ids préfixés).
+11. ✅ Doc : `docs/bibliotheque.md` (ligne du tableau + paragraphe), `docs/format-v2.md` (modèle `capacitor`), `roadmap.md` (C6am, relevé, suivant `pn2222a`), CHANGELOG (thème Composants).
+12. ℹ️ `kind` `capacitor` (repère C dans Kablix) ; pas de champ `category` ni de `pinRoles` dans le paquet.
+13. ✅ `buildNumber` 2026.10.0.62. Pas de `.vsix` (consigne de nuit).
+
+---
+
+# v2026.10.0.61 (Kompix Editor) — C6al : thermistance CTP en 3D
+
+1. ✅ Kablix relu (rien modifié) : `ptc-element.mts` (85 lignes, jumeau de la CTN : cadre 40 × 80, pattes `1` (10 ; 70) et `2` (30 ; 70), curseur assaini −55/125), `diagram/model.mts` (loi = dernière branche de `variableResistorOhms` l.1067-1069, `VARIABLE_RESISTOR_INPUT.ptc` l.1007, hors `PHOTO_DEVICE_TYPES` l.1016), catalogue l.960-969, `i18n.mts` l.546-554, aucune entrée dans `refnames.mts`, `internal-wiring.mts` l.31/320, aides FR/EN, banc `rv-pico`. Aucun code de fusible réarmable ni d'auto-échauffement. `svg retouche/PTC.edit.svg` introuvable.
+2. ✅ Capture `components/source/ptc-capture.json` (`tools/capture-kablix.mjs`, sans rien y ajouter) ; sources `components/source/ptc/` : `ptc.svg` (`<svg>` imbriqué), `pins.json`, `ptc-interne.svg`.
+3. ✅ Modèle NEUF `ptc` dans `packages/kompix-core/src/sim.ts` (`ResolvedPtc` avec `resettableFuse: false`, `PTC_DEFAULTS`, `ptcOhms`, `ptcSliderRange`, `ptcSim`, `ptcDividerLevel`, entrée de `SIM_MODELS` avec `tc` positif) : R = max(1, R25 · (1 + tc/100 · (t − 25))), replis 2000 / 0,79, tc ≤ 0 → repli, 1 Ω sous −101,58 °C, aucune borne haute, curseur de la CTN.
+4. ✅ Test `packages/kompix-core/test/sim-ptc.test.ts` (7) : valeurs de la consigne (2000, 1605, 2395, 2869, 3185, 736, 3580, 17 405, 9,2, 1), zéro de la droite, replis, curseur, pont `rv-pico` (0,5 / 0,41076), manifeste. `ptc` ajouté à la liste des modèles de `led-chain.test.ts`.
+5. ✅ `packages/kompix-core/scripts/convert-ptc.ts` → `components/ptc.kompix` (25 919 octets, version `2026.12.0`, Béta, `kind` `resistor`, quatre propriétés `r25`/`tc`/`tmin`/`tmax`, `control` slider `minParam` `tmin` / `maxParam` `tmax`, `sim` `{ model: 'ptc', r25, tc, tmin, tmax }`, aide FR/EN avec image). Inventaire contrôlé (g 3, path 415, dégradés linéaires 418, radiaux 2, stop 39, 880 ids, 413 `xlink:href`, 415 `url(#`). Refait deux fois : mêmes octets (md5 `35e6883a…`).
+6. ✅ Dessin : `<svg>` imbriqué gardé tel quel, sans allègement ; 413 `xlink:href` → `href` ; ids de Kablix gardés (déjà `ptc-`), dont `ptc-ntcGradient` ; 828 références, aucune orpheline ; texte « PTC » et sa transformation `scale(0.99333156,1.0067132)` gardés.
+7. ✅ Pattes : aucune pastille ; `1` à −0,012 du milieu du bout `ptc-path1447-5`, `2` à +0,002 du milieu de `ptc-path1447`, au bas exact.
+8. ✅ Volume : celui de la CTN pièce pour pièce (9 pièces, boîte 5,48 × 2,5 × 10,5), perle `#b45c32ff`.
+9. ✅ Tests `packages/kompix-editor/test/ptc.test.ts` (5) : pattes, dessin élément par élément (879 = capture), volume identique à la CTN hors teinte, manifeste, `PoseDocument`.
+10. ✅ Contre-épreuves, chacune rouge puis verte (md5 du paquet rétabli) : (a) repli tc 0,5 → `sim-ptc` 2 échecs, `ptc.test` 1 ; (b) borne basse 1 Ω retirée → 1 et 1 ; (c) tc négatif accepté → 1 et 1 ; (d) pattes 1/2 permutées dans le paquet → `ptc.test` 2 ; (e) un dégradé hérité rendu orphelin → 1.
+11. ✅ 21 paquets voisins reconstruits dans le scratchpad : tous identiques au même octet ; fichiers enregistrés inchangés.
+12. ✅ Doc : `docs/bibliotheque.md` (ligne du tableau + paragraphe), `docs/format-v2.md` (modèle `ptc`), `roadmap.md` (C6al, relevé, suivant `condo-np`), CHANGELOG (thème Composants).
+13. ℹ️ Repère R et catégorie Discretes dans Kablix (`kind` `resistor`) ; pas de champ `category` ni de `pinRoles` dans le paquet.
+14. ✅ `buildNumber` 2026.10.0.61. Pas de `.vsix` (consigne de nuit).
+
+---
+
+# v2026.10.0.60 (Kompix Editor) — C6ak : thermistance CTN en 3D
+
+1. ✅ Kablix relu (rien modifié) : `ntc-element.mts` (cadre 40 × 80, pattes `1` (10 ; 70) et `2` (30 ; 70), bornes du curseur assainies, −55/125), `diagram/model.mts` l.1005-1069 (loi `variableResistorOhms`, hors `PHOTO_DEVICE_TYPES`, `resistorPowers` exclut les résistances variables), catalogue l.950-959, `i18n.mts` l.545-553, aucune entrée dans `refnames.mts`, aides FR/EN, banc `rv-pico`.
+2. ✅ Capture `components/source/ntc-capture.json` (`tools/capture-kablix.mjs`, boîtes du bout des pattes, des pattes, de la perle et du texte) ; sources `components/source/ntc/` : `ntc.svg` (`<svg>` imbriqué, 222 188 o), `pins.json`, `ntc-interne.svg`.
+3. ✅ Modèle NEUF `ntc` dans `packages/kompix-core/src/sim.ts` (`ResolvedNtc`, `NTC_DEFAULTS`, `ntcOhms`, `ntcSliderRange`, `ntcSim`, `ntcDividerLevel`, entrée de `SIM_MODELS`) : loi de Kablix telle quelle, replis 10 000 / 3950, température illisible → 25, 1 Ω borne basse, aucune borne haute, curseur min = min(tmin, max − 1). `types.ts` : `minParam?` dans `KompixControl`.
+4. ✅ Test `packages/kompix-core/test/sim-ntc.test.ts` (6) : valeurs de la consigne de 25 à 1000 °C, zéro absolu, replis, bornes du curseur (tmin 50 / tmax 20 → 19-20), pont `rv-pico`, manifeste. `ntc` ajouté à la liste des modèles de `led-chain.test.ts`.
+5. ✅ `packages/kompix-core/scripts/convert-ntc.ts` → `components/ntc.kompix` (25 055 octets, version `2026.12.0`, Béta, `kind` `resistor`, quatre propriétés, `control` slider `minParam` `tmin` / `maxParam` `tmax`, `sim` `{ model: 'ntc', r25, beta, tmin, tmax }`, aide FR/EN avec image). Dessin contrôlé par chaînes exactes et inventaire (882 éléments, 414 `xlink:href`, 416 `url(#`, 883 ids). Refait deux fois : mêmes octets (md5 `e43b235f…`).
+6. ✅ Dessin : `<svg>` imbriqué gardé tel quel, sans allègement ; 414 `xlink:href` → `href`, `xmlns:xlink` retiré avec le `<svg>` imbriqué ; ids de Kablix gardés (déjà `ntc-`) ; 830 références, aucune orpheline ; texte « NTC » gardé (style calculé = attributs, aucun report).
+7. ✅ Pattes : aucune pastille ; `1` à −0,012 du milieu du bout `ntc-path1447-5`, `2` à +0,002 du milieu de `ntc-path1447`, au bas exact (écart vertical 0).
+8. ✅ Volume : `perle-1` à `perle-7` (ovoïde Ø 2,5 × 3,5 de 1 à 4,5, `#3f8f40ff`), `patte-1` / `patte-2` 0,4 de la perle (±0,4) aux broches (±2,54) jusqu'à −6 (`#c4c4c4ff`, alu) ; 9 pièces, boîte 5,48 × 2,5 × 10,5 ; aucune collision, aucun axe.
+9. ✅ Tests `packages/kompix-editor/test/ntc.test.ts` (5) : pattes (pinInfo, bout des pattes), dessin élément par élément (882), volume, manifeste (Béta, propriétés, curseur, aide, FR, simulation), `PoseDocument`.
+10. ✅ Contre-épreuves, chacune rouge puis verte (md5 de `sim.ts` et du paquet rétablis) : (a) repli beta 3380 → `sim-ntc` 1 échec, `ntc.test` 1 ; (b) borne basse 1 Ω retirée → 1 et 1 ; (c) température de repli 20 °C → 2 et 1 ; (d) pattes 1/2 permutées dans le paquet → `ntc.test` 3 échecs ; (e) un dégradé hérité rendu orphelin dans le paquet → 1 échec.
+11. ✅ md5 avant/après identiques pour les 20 paquets voisins (ldr, phototransistor, photodiode, ntc-temp, photoresistor, diode, ventilo, joystick, dip-switch, slide-switch, button, button-6mm, buzzer, rgb-led, led, relais, resistor, pot, slide-pot, pot-rot2).
+12. ✅ Doc : `docs/bibliotheque.md` (ligne du tableau + paragraphe), `docs/format-v2.md` (modèle `ntc`, champ `minParam`), `roadmap.md` (C6ak, relevé, suivant `ptc`, mise en commun en ℹ️), CHANGELOG (thème Composants).
+13. ℹ️ Pont `rv-pico` à 80 °C : la loi donne 0,887294 ; la consigne citait 0,88732 pour Kablix (écart au 5e chiffre) → test à 4 décimales (0,8873).
+14. ℹ️ Repère R et catégorie Discretes dans Kablix (`kind` `resistor`, aucune entrée dans `refnames.mts`) ; pas de champ `category` ni de `pinRoles` dans le paquet.
+15. ℹ️ Volume : la perle en pavé du module `ntc-temp` (C6o) n'est pas réemployée ; perle ovoïde propre.
+16. ✅ `buildNumber` 2026.10.0.60. typecheck et construction verts ; `npm test` : kompix-core 295/295, kompix-editor 267/268 (seul échec : `led-strip.kompix`, connu, point 29). Pas de `.vsix` (consigne de nuit).
+
+---
+
+# v2026.10.0.59 (Kompix Editor) — Cube de navigation de la vue 3D
+
+1. ✅ `packages/kompix-editor/src/webview/navcube.ts` : module autonome (n'importe que three), recopié tel quel par Kablix. Calcul pur (poses des 26 zones, flèches, interpolation sphérique, bascule ortho/perspective, `setOrbitUp`) testable sous Node, puis `createNavCube(options)` pour l'affichage.
+2. ✅ Affichage : canevas WebGL à part, en haut à droite (80 px de cube, flèches et menu autour, 120 px en tout) ; ses événements n'atteignent pas OrbitControls. 26 boîtes (faces, arêtes, coins) éclairées au survol, libellés traduits orientés comme la vue, trièdre X/Y/Z. Couleurs tirées des variables `--vscode-*`, suivies au changement de thème. Styles posés en JS (CSP de la page).
+3. ✅ Pôles : vue HAUT avec AVANT en bas (haut d'écran +Y), BAS avec AVANT en haut. `camera.up` reste Z ; la caméra est décalée de 1e-4 rad vers le haut voulu (OrbitControls borne l'angle polaire à 1e-6) : aucun saut au premier glisser (banc : 6,2° pour un glisser de 10 px, soit la rotation demandée).
+4. ✅ Roulis : `camera.up` devient le haut de l'écran et l'orbite le suit. OrbitControls ne relit PAS `object.up` à chaque `update()` pour l'axe d'orbite : `_quat` n'est calculé qu'au constructeur (three 0.186.1) ; `lookAt` et le panoramique, eux, le relisent. `setOrbitUp` recalcule `_quat`/`_quatInverse` (champs internes : à revoir à chaque montée de three). Clic sur le cube ou vue d'ensemble → Z de nouveau en haut.
+5. ✅ Orthographique : caméra créée par le cube, cadre = taille apparente de la perspective au point visé ; `controls.object`, `gizmo.camera`, lancer de rayon de la sélection et rendu suivent par `onCamera` ; `resize()` règle l'aspect des deux caméras, `fit()` recadre l'orthographique (zoom 1) ; molette = `camera.zoom` (OrbitControls). `drawKablix()` n'utilise pas la caméra. Retour en perspective : distance recalculée, zoom compris.
+6. ✅ `main.ts` : `persp` + caméra active `camera`, cube branché, libellés via `t()` (15 chaînes EN dans `UI_STRINGS`, FR dans `l10n/bundle.l10n.fr.json`), cube caché en vue Kablix, `window.kompixViewer.camera` devenu accesseur, `navcube` exposé.
+7. ✅ Tests Node `test/navcube.test.ts` : 10 tests verts (26 zones et pôles, flèches 90° et ×4, roulis, quaternion, placement, tenue au `update()` d'OrbitControls avec glisser sans saut, interpolation, bascule ortho/perspective).
+8. ✅ Banc point 17 (joué avant le 15) : HAUT → −Z (écart 0,006°, tolérance 0,5°), coin → isométrique, arête → 45°, flèche droite 90°, flèche courbe roulis 90°, pas de saut après vue de dessus et après roulis, menu ortho (poignées, orbite, molette) / perspective (taille conservée) / vue d'ensemble, glisser sur le cube sans effet, clic dans la scène qui sélectionne. Banc : 157 contrôles verts.
+9. ✅ Contre-épreuve : `git stash push -m navcube-contre-epreuve -- main.ts` (branchement retiré, limité à ce fichier pour ne pas emporter les fichiers déjà modifiés) → banc rouge (2 échecs : cube absent, exception qui arrête le point 17) ; `git stash apply <sha>`, entrée supprimée par son nom → banc vert.
+10. ✅ Doc FR : section « Cube de navigation » du README de l'extension, une ligne par geste. `roadmap.md` ne cite pas le sujet : inchangé.
+11. ℹ️ CHANGELOG : entrée mise sous le thème existant **Visionneuse 3D** (la consigne proposait « Vue 3D », absent).
+12. ℹ️ API : `camera` (perspective d'origine) + rappel `onCamera` au lieu d'un `getCamera`, la caméra active étant aussi lisible par `navcube.camera()`.
+13. ℹ️ Tests : kompix-core 289/289, kompix-editor 262/263 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+
+---
+
+# v2026.10.0.58 (Kompix Editor) — C6aj : photorésistance en 3D
+
+1. ✅ Sources : capture de `<kablix-ldr>` dans Kablix-mecatronique → `components/source/ldr-capture.json` (boîtes rendues de `ldr-rect24`, `ldr-path29`, `ldr-path29-1`, `ldr-path4`, `ldr-path4-6`, `ldr-circle40`, `ldr-circle40-2-4`) ; `components/source/ldr/` : `ldr.svg` (`<svg>` imbriqué capturé tel quel), `pins.json` (`pinInfo` : `1` (10 ; 30) puis `2` (90 ; 30)), `ldr-interne.svg` (gardé, non porté). `tools/capture-kablix.mjs` inchangé.
+2. ✅ kompix-core : NOUVEAU modèle `ldr` dans `sim.ts` (`ResolvedLdr`, `ldrSim`, `ldrOhms`, `ldrDividerLevel`, `LDR_DEFAULTS`) — R = clamp(RL0 · (L0/lux)^γ, 1, 1e7), replis 100 000 / 10 / 0,8, ancien format `r1lx` (L0 1 lx, γ 0,7), non polarisé, aucun contrôle de montage ; `sim-ldr.test.ts` (6 tests) ; liste `SIM_MODELS` de `led-chain.test.ts` complétée.
+3. ✅ `packages/kompix-core/scripts/convert-ldr.ts` → `components/ldr.kompix` (14 225 octets, 7 fichiers), Béta juste après le type, version `2026.12.0`, trois propriétés (`l0`, `rl0`, `gamma`, bornes du catalogue de Kablix), `attrs` (`lux` 500 compris), curseur `control` fixe 0-1000 lx, libellés EN/FR, `kind` `resistor`, `sim` `ldr`, aide FR/EN avec image et courbe R(L) de chaque langue. Deux fabrications : mêmes octets (md5 09917677…).
+4. ✅ Dessin : 140 éléments identiques à la capture ; 22 dégradés et 141 ids de Kablix gardés ; 6 `xlink:href` → `href`, `xmlns:xlink` disparu avec le `<svg>` imbriqué ; 15 références, aucune orpheline ; 17 `clipPath` inutilisés gardés ; aucun `#ff0000`, aucun commentaire. Cadre 100 × 60.
+5. ✅ Pattes : aucune pastille ; `1` à +0,542 du bout gauche du fil `ldr-rect24`, `2` à −0,512 de son bout droit, sur l'axe (écart vertical 0).
+6. ✅ Volume : `corps` (disque Ø 5 × 2), `piste-1` à `piste-9` (serpentin de CdS en habillage), `patte-1` et `patte-2` en Z ; 12 pièces, boîte 20,82 × 5 × 8,05 ; aucune collision.
+7. ✅ Tests éditeur `ldr.test.ts` (5) : pattes = `pinInfo` dans l'ordre et au bout du fil ; dessin = capture, aucun xlink ni orphelin ; volume sans collision ; manifeste valide, Béta, bornes, curseur, aide et libellés FR, `ldr` (4 373,4 Ω au repos, replis, plafond et plancher, pont 50 kΩ 92,0 %) ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves, chacune rouge puis verte une fois rétablie : (a) repli γ 0,7 en format courant dans `sim.ts` → rouge « replis 100 000 Ω / 10 lx / 0,8 » ; (b) plafond 1e7 retiré → rouge « quasi-obscurité plafonnée à 10 MΩ » (3,98e10) ; (c) pattes 1 et 2 permutées en position dans le paquet → rouge « 1 » ; (d) id `ldr-lead` renommé (dégradé hérité orphelin) → rouge « aucune référence orpheline ». Rétabli : `sim.ts` intact, paquet identique (md5 09917677…).
+9. ✅ Non-régression : `phototransistor`, `photodiode`, `photoresistor`, `diode`, `ventilo`, `joystick`, `dip-switch`, `slide-switch`, `button`, `button-6mm`, `buzzer`, `rgb-led`, `led`, `relais`, `resistor`, `pot`, `slide-pot`, `pot-rot2` reconstruits depuis Kablix-mecatronique : mêmes octets.
+10. ✅ `docs/bibliotheque.md` (ligne `ldr`, paragraphe, fabrication, titre jusqu'à C6aj), `docs/format-v2.md` (modèle `ldr`), `roadmap.md` (C6aj, relevé mis à jour, suivant : `ntc`), CHANGELOG (Nouveauté / Composants).
+11. ✅ Tests : kompix-core 289/289 ; éditeur 252/253 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+12. ℹ️ Écarts et choix à confirmer : points 325 à 337.
+
+---
+
+# v2026.10.0.57 (Kompix Editor) — C6ai : phototransistor en 3D
+
+1. ✅ Sources : capture de `<kablix-phototransistor>` dans Kablix-mecatronique → `components/source/phototransistor-capture.json` (boîtes rendues de `rect19-9`, `path19-2`, `path20-79`, `path21-5`) ; `components/source/phototransistor/` : `phototransistor.svg` (`<svg>` imbriqué capturé tel quel), `pins.json` (`pinInfo` : `c` (10 ; 40) puis `e` (20 ; 40)), `phototransistor-interne.svg` (gardé, non porté). `tools/capture-kablix.mjs` inchangé.
+2. ✅ `packages/kompix-core/scripts/convert-phototransistor.ts` → `components/phototransistor.kompix` (11 938 octets, 5 fichiers), Béta juste après le type, version `2026.12.0`, trois propriétés (`eemax` 0,01-1000 ; `ron` 1-1e6 ; `rdark` 1000-1e8, bornes du catalogue de Kablix), `attrs` (`ee` 1 compris), `pinRoles` c/e, curseur `control`, libellés EN/FR, `kind` `resistor`, `sim` `photo-device` / `phototransistor`, aide FR/EN de Kablix avec image, pas de licence Wokwi. Deux exécutions : mêmes octets (md5 e865ec2b…).
+3. ✅ Dessin : aucun dégradé, aucune référence, aucun `#ff0000` ; ids d'Inkscape gardés ; `xmlns:xlink` disparu avec le `<svg>` imbriqué ; contrôles par chaînes exactes et comptes (4 g, 9 path, 1 rect, 1 ellipse, 2 polygon) ; 17 éléments identiques à la capture. Cadre 30 × 50.
+4. ✅ Pattes : aucune pastille ; c au bout de la patte droite `rect19-9`, e au bout de la patte coudée `path19-2`, écarts au milieu du bout −0,04 / −0,05 en x et 0,003 en y.
+5. ✅ Volume : cotes de la LED 5 mm dupliquées — `collerette`, `corps`, `corps-dome-1` à `-4`, `patte-c` (25), `patte-e` (27) ; 8 pièces, boîte 5,45 × 5,78 × 35,6 ; aucune collision.
+6. ✅ kompix-core : modèle `photo-device` réemployé sans modification ; `sim-photo-device.test.ts` complété (replis 200 / 1e7 / 5, loi, rôles permutables, pont 1 kΩ) → 9 tests.
+7. ✅ Tests éditeur `phototransistor.test.ts` (5) : pattes = `pinInfo` dans l'ordre et au bout de leur patte ; dessin = capture, aucun xlink ; volume sans collision ; manifeste valide, Béta, bornes, curseur et libellés FR, `photo-device` (1 kΩ au repos, pont 1 kΩ 50 % et 83 %) ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) borne `ron` max 1e8 → rouge `phototransistor` ; (b) repli `ron` du phototransistor 20 000 dans `sim.ts` → rouge `sim-photo-device` (éditeur vert : il lit `kompix-core` construit) ; (c) pattes c/e inversées → rouge `phototransistor`. Rétabli : `sim.ts` intact, paquet identique (md5 e865ec2b…).
+9. ✅ Non-régression : `photodiode`, `diode`, `ventilo`, `joystick`, `dip-switch`, `slide-switch`, `button`, `button-6mm`, `buzzer`, `rgb-led`, `led`, `relais`, `resistor`, `pot`, `slide-pot`, `pot-rot2` reconstruits depuis Kablix-mecatronique : mêmes octets ; md5 de tous les paquets de `components/` inchangés.
+10. ✅ `docs/bibliotheque.md` (ligne `phototransistor`, paragraphe, fabrication, titre jusqu'à C6ai), `docs/format-v2.md` (exemple et pont 1 kΩ), `roadmap.md` (C6ai, relevé mis à jour, suivant : `ldr`), CHANGELOG (Nouveauté / Composants).
+11. ✅ Tests : kompix-core 283/283 ; éditeur 247/248 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+12. ℹ️ Écarts et choix à confirmer : points 312 à 324.
+
+---
+
+# v2026.10.0.56 (Kompix Editor) — C6ah : photodiode en 3D
+
+1. ✅ Sources : capture de `<kablix-photodiode>` dans Kablix-mecatronique → `components/source/photodiode-capture.json` (boîtes rendues de `rect19-9-2`, `path19-2-8`, `path412`, `path21-5-0`) ; `components/source/photodiode/` : `photodiode.svg` (`<svg>` imbriqué capturé tel quel), `pins.json` (`pinInfo` : `K` (10 ; 40) puis `A` (20 ; 40)), `photodiode-interne.svg` (gardé, non porté). `tools/capture-kablix.mjs` inchangé.
+2. ✅ `packages/kompix-core/scripts/convert-photodiode.ts` → `components/photodiode.kompix` (10 399 octets, 5 fichiers), Béta juste après le type, trois propriétés (`eemax`, `ron`, `rdark`), `attrs` (`ee` 1 compris), `pinRoles`, curseur `control`, libellés EN/FR, `kind` `resistor`, `sim` `photo-device`, aide FR/EN de Kablix avec image, pas de licence Wokwi. Deux exécutions : mêmes octets (md5 3e92b7e8…).
+3. ✅ Dessin : aucun dégradé, aucune référence, aucun texte ; ids d'Inkscape gardés (aucun référencé) ; `xmlns:xlink` disparu avec le `<svg>` imbriqué ; contrôles par chaînes exactes et comptes (3 g, 10 path, 1 rect, 1 ellipse, 2 polygon) ; 17 éléments identiques à la capture. Cadre 30 × 50.
+4. ✅ Pattes : aucune pastille ; K au bout de la patte droite `rect19-9-2`, A au bout de la patte coudée `path19-2-8`, écarts au milieu du bout −0,039 / −0,049 en x et 0,003 en y.
+5. ✅ Volume : cotes de la LED 5 mm dupliquées — `collerette`, `corps`, `corps-dome-1` à `-4`, `patte-K` (25), `patte-A` (27) ; 8 pièces, boîte 5,45 × 5,78 × 35,6 ; aucune collision.
+6. ✅ kompix-core : nouveau modèle générique `photo-device` (champ `device` requis, `ee`, `eemax`, `ron`, `rdark` ; loi bornée, replis par type, non polarisé, pont obligatoire), avec `photoDeviceParam`, `photoDeviceOhms`, `photoDeviceSim`, `photoDeviceDividerLevel`, `photoDeviceSeriesOhms`, `photoDeviceFault`, `PHOTO_DEVICE_DEFAULTS`, `PHOTO_DEVICE_TYPES`. `sim-photo-device.test.ts` (8) ; liste des modèles de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `photodiode.test.ts` (5) : pattes = `pinInfo` dans l'ordre et au bout de leur patte ; dessin = capture, aucun xlink ni orphelin ; volume sans collision ; manifeste valide, Béta, propriétés, curseur et libellés FR, `photo-device` (50 % et 83 % du banc de Kablix) ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) borne `ron` retirée de la loi → 1 rouge `sim-photo-device` ; (b) repli `rdark` de la photodiode mis à 1e7 → 1 rouge `sim-photo-device` ; (c) pattes K/A inversées dans le paquet → 3 rouges `photodiode` (le convertisseur refuse un `pins.json` inversé). Rétabli : `sim.ts` identique, paquet identique (md5 3e92b7e8…).
+9. ✅ Non-régression : `diode`, `ventilo`, `joystick`, `dip-switch`, `slide-switch`, `button`, `button-6mm`, `buzzer`, `rgb-led`, `led`, `relais`, `resistor`, `pot`, `slide-pot`, `pot-rot2` reconstruits depuis Kablix-mecatronique : mêmes octets ; md5 de tous les paquets de `components/` inchangés.
+10. ✅ `docs/bibliotheque.md` (ligne `photodiode`, paragraphe, fabrication, titre jusqu'à C6ah), `docs/format-v2.md` (section du modèle `photo-device`), `roadmap.md` (C6ah, relevé mis à jour, suivant : `phototransistor`), CHANGELOG (Nouveauté / Composants).
+11. ✅ Tests : kompix-core 282/282 ; éditeur 242/243 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+12. ℹ️ Version du paquet `2026.12.0` : calver du mois du jour (01/12/2026), comme `diode`.
+13. ℹ️ Écarts et choix à confirmer : points 297 à 310.
+
+---
+
+# v2026.10.0.55 (Kompix Editor) — C6ag : diode en 3D
+
+1. ✅ Sources : capture de `<kablix-diode>` dans Kablix-mecatronique → `components/source/diode-capture.json` (avec les boîtes rendues de `rect7-1`, `rect16`, `Body_1_`) ; `components/source/diode/` : `diode.svg` (`<svg>` imbriqué capturé tel quel), `pins.json` (`pinInfo` : `K` (10 ; 10) puis `A` (50 ; 10)), `diode-interne.svg` (gardé, non porté).
+2. ✅ `packages/kompix-core/scripts/convert-diode.ts` → `components/diode.kompix` (5 599 octets), Béta juste après le type, une propriété `vf` (0…5 pas 0,1 défaut 0,6), attrs, libellés EN/FR, `kind` `diode`, `sim` `{ model: 'diode', vf: '$vf' }`, aide FR/EN de Kablix avec image, pas de licence Wokwi (dessin de Frank). Deux exécutions : mêmes octets (md5 49e0d78f…).
+3. ✅ Dessin : 2 dégradés préfixés `diode-` (`url(#…)` et `href` suivis, aucun orphelin) ; `xlink:href` → `href`, `xmlns:xlink` retiré ; 3 `enable-background="new    "` retirés (sans effet) ; contrôles par chaînes exactes ; comparé élément par élément à la capture. Cadre 60 × 20.
+4. ✅ Pattes : aucune pastille dessinée ; chacune au bout du fil `rect7-1`, sur son axe y = 10, écart ≤ 0,0005 unité au rendu Chrome. Bague `rect16` rendue de x 22,455 à 25,363 : côté K.
+5. ✅ Volume : `corps` noir Ø 2,436 × 6,137 couché (axe à 1,218), `bague` grise Ø 2,536 côté K en habillage, `patte-K` / `patte-A` 0,508 repliées vers le bas à ±5,08 jusqu'à −6 ; 4 pièces, boîte 10,668 × 2,536 × 8,486 ; aucune collision hors contacts voulus.
+6. ✅ kompix-core : nouveau modèle `diode` (champ `vf` ; rôles `A`/`K` ; A → K 0 Ω chute `vf`, K → A bloquée ; repli 0,6 V, 0 accepté ; ni claquage ni grillage), avec `diodeForwardV`, `diodeSim`, `diodeEdges`, `diodeEdgeCrossable`, `voltsAfterDiodes`, `diodeNetLevel`, `diodeFlybackFault`. `sim-diode.test.ts` (8) ; liste des modèles de `led-chain.test.ts` complétée. Modèle `led` non réemployé (couleur, grillage, lumière sans objet). `relais` inchangé : le paquet porte `kind` `diode` et les pattes `A`/`K` attendus par `flybackFault`.
+7. ✅ Tests éditeur `diode.test.ts` (5) : pattes = `pinInfo` dans l'ordre et au bout du fil ; dessin = capture, aucun xlink, `enable-background` ni orphelin ; volume, bague côté K, sans collision ; manifeste valide, Béta, propriété et libellés FR, `diode` ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) sens inversé (arête K → A passante) → 1 rouge `sim-diode` ; (a′) niveaux inversés → 2 rouges `sim-diode` ; (b) repli 0,6 V supprimé → 1 rouge `sim-diode` ; (c) pattes K/A inversées dans le paquet → 3 rouges `diode` (le convertisseur, lui, refuse un `pins.json` inversé). Rétabli : tout vert, paquet identique (md5 49e0d78f…).
+9. ✅ Non-régression : `ventilo`, `joystick`, `dip-switch`, `slide-switch`, `button`, `button-6mm`, `buzzer`, `rgb-led`, `led`, `relais`, `resistor`, `pot` reconstruits depuis Kablix-mecatronique : md5 de tous les paquets de `components/` identiques.
+10. ✅ `tools/capture-kablix.mjs` : clé `@id` qui mesure la boîte rendue d'un élément du dessin (champ `boxes`).
+11. ✅ `docs/bibliotheque.md` (ligne `diode`, paragraphe, fabrication, titre jusqu'à C6ag), `docs/format-v2.md` (section du modèle `diode`), `roadmap.md` (C6ag, relevé mis à jour, suivant : `photodiode`), CHANGELOG (Nouveauté / Composants).
+12. ✅ Tests : kompix-core 274/274 ; éditeur 237/238 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+13. ✅ Points 280 (aide `angle` du ventilateur) et 281 (tests `ventilo-pico`) de C6af corrigés en ℹ️.
+14. ℹ️ Version du paquet `2026.12.0` : calver du mois du jour (01/12/2026), comme `ventilo`.
+15. ℹ️ Écarts et choix à confirmer : points 288 à 296.
+
+---
+
+# v2026.10.0.54 (Kompix Editor) — C6af : ventilateur en 3D
+
+1. ✅ Sources : capture de `<kablix-ventilo>` dans Kablix (racine Kablix-mecatronique, fichiers identiques dans Kablix) → `components/source/ventilo-capture.json` (avec l'axe `.spin` et 7 pales) ; `components/source/ventilo/` : `ventilo.svg` (`<svg>` imbriqué capturé tel quel) et `pins.json` (`pinInfo` : `+` (10 ; 180), `-` (10 ; 190)).
+2. ✅ `packages/kompix-core/scripts/convert-ventilo.ts` → `components/ventilo.kompix` (23 028 octets), Béta juste après le type, deux propriétés (`voltage` 1…24 pas 0,1 défaut 5 ; `current` 0,001…5 défaut 0,85), attrs, libellés EN/FR, `sim` `{ model: 'fan', voltage: '$voltage', current: '$current' }`, aide de Kablix, pas de licence Wokwi (dessin de Frank). Deux exécutions : mêmes octets (md5 7865511d…), idem depuis la racine Kablix.
+3. ✅ Dessin : enveloppe `<g class="spin">` retirée (`ventilo-helices` reste dans `g31`) ; 17 dégradés préfixés `ventilo-` (34 références, toutes résolues, aucun orphelin) ; 8 `xlink:href` → `href`, `xmlns:xlink` retiré ; 36 `gorn` retirés ; `font-size="medium"` gardé ; dégradés morts au rendu (`radialGradient4746`, `4769`, `4560`) gardés ; contrôles par chaînes exactes ; comparé élément par élément à la capture (83 éléments = capture moins l'enveloppe). Cadre 230 × 220.
+4. ✅ Pattes : chacune au bout gauche de son fil dessiné (`+` rouge, `-` noir), écart ≤ 0,075 unité (tolérance 0,1, sinon le convertisseur s'arrête).
+5. ✅ Volume : `cadre` 48,768 × 48,768 × 10 percé (ouverture Ø 46,6, 4 trous Ø 1,65), `socle` Ø 16,874 de 0 à 1,5, `helice` séparée de 1,5 à 9 autour de l'axe Z du moyeu (7 secteurs aux angles des pales dessinées, bout r 22,5), `fil-plus` / `fil-moins` 0,684 ; 5 pièces, boîte 51,652 × 48,768 × 10 ; aucune collision. Axe `.spin` de Kablix à 0,05 mm du centre du moyeu.
+6. ✅ kompix-core : nouveau modèle `fan` (champs `voltage`, `current` ; R = U / I plancher 0,1 Ω ; plafonds alim 1 A / broche 0,04 A / rail 0,5 A → `starved` ; seuil 30 % ; PWM ; 50 tr/s ; pas de diode de roue libre), avec `fanSim`, `fanLoadOhms`, `fanSupply`, `fanCircuit`, `fanSpeed`, `fanDuty`, `fanBoardVolts`, `fanTurnsPerS`. `sim-fan.test.ts` (9) ; liste des modèles de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `ventilo.test.ts` (5) : pattes au bout des fils ; dessin = capture, aucun xlink ni orphelin ; volume sans collision, hélice séparée ; manifeste valide, Béta, propriétés et libellés FR, `fan` ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) seuil `starved` supprimé → 1 rouge `sim-fan` + 1 rouge `ventilo` ; (b) seuil 30 % supprimé → 2 rouges `sim-fan` ; (c) pattes + et - inversées dans le paquet → 2 rouges `ventilo`. Rétabli : tout vert, paquet identique (md5 7865511d…).
+9. ✅ Non-régression : `joystick`, `dip-switch`, `slide-switch`, `button`, `button-6mm`, `buzzer`, `rgb-led`, `led`, `relais`, `flame`, `pot`, `resistor` reconstruits : md5 identiques (`flame` depuis la racine Kablix : sa fiche d'aide diffère dans Kablix-mecatronique).
+10. ✅ `docs/bibliotheque.md` (ligne `ventilo`, paragraphe, fabrication, titre jusqu'à C6af), `docs/format-v2.md` (section du modèle `fan`), `roadmap.md` (C6af, relevé mis à jour, suivant : `diode`), CHANGELOG (Nouveauté / Composants).
+11. ✅ Tests : kompix-core 266/266 ; éditeur 232/233 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+12. ℹ️ Le modèle `moteur-dc` existant ne donne que des rôles : `fan` est un modèle à part.
+13. ℹ️ Écarts voulus : points 279 à 283.
+
+---
+
+# v2026.10.0.53 (Kompix Editor) — C6ae : joystick analogique en 3D
+
+1. ✅ Sources : capture de `<kablix-analog-joystick>` dans Kablix, manette au repos → `components/source/joystick-capture.json` ; `components/source/joystick/` : `joystick.svg` (`<svg>` imbriqué capturé tel quel) et `pins.json` (`pinInfo`, 5 pattes VCC, VERT, HORZ, SEL, GND).
+2. ✅ `packages/kompix-core/scripts/convert-joystick.ts` → `components/joystick.kompix` (15 630 octets), Béta juste après le type, aucune propriété, libellés EN/FR, `sim` `{ model: 'joystick' }`, aide de Kablix. Deux exécutions : mêmes octets (md5 e3df41d7…).
+3. ✅ Dessin : ids référencés préfixés `joystick-` (pattern64, packed-circles, noise, g-knob-base, g-knob, pin, knob), `xlink:href` → `href`, `tabindex` retiré, contrôles par chaînes exactes et compte des éléments ; zones de clic écartées ; comparé élément par élément à la capture (40 éléments). Cadre 120 × 134,5677.
+4. ✅ Pattes : chacune sur sa pastille dessinée (écart ≤ 0,04 unité, tolérance 0,1, sinon le convertisseur s'arrête).
+5. ✅ Volume KY-023 : `carte` 25,5 × 31,7 × 1,6 noire percée de 4 trous, `boitier` 16 × 16 de 1,6 à 12,6 sur la base dessinée, `capuchon` Ø 21,2 de 12,6 à 18,6 sur la manette, 5 `patte-<nom>` 0,64 de −6 à 0 ; 8 pièces, boîte 25,5 × 31,7 × 24,6 ; aucune collision. Débattement plein = 9,843 unités = 2,5 mm.
+6. ✅ kompix-core : nouveau modèle `joystick` (aucun champ ; VERT = (y + 1) / 2, HORZ = (x + 1) / 2 imposés, sans diviseur ; SEL actif bas, appui minimal 150 ms), avec `joystickSim`, `joystickPosition` (cercle unité, pas de 0,01, sans −0), `joystickBinding`, `joystickInputs`, `joystickSelHighAt`. `sim-joystick.test.ts` (10) ; liste des modèles de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `joystick.test.ts` (5) : pattes sur leurs pastilles ; dessin = capture ; volume sans collision ; manifeste valide et Béta ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves sur `sim-joystick` : (a) VERT lu sur `xValue` → 2 rouges ; (b) axe en diviseur (0 sans VCC) → 1 rouge ; (c) SEL actif haut → 4 rouges. Rétabli : tout vert, md5 de `sim.ts` identique (dae3f1ba…).
+9. ✅ Non-régression : `dip-switch`, `slide-switch`, `button`, `button-6mm`, `buzzer`, `rgb-led`, `led`, `slide-pot`, `pot`, `pot-rot2`, `resistor`, `tilt` reconstruits : md5 identiques.
+10. ✅ `docs/bibliotheque.md` (ligne `joystick`, paragraphe, fabrication, titre jusqu'à C6ae), `docs/format-v2.md` (section du modèle `joystick`), `roadmap.md` (C6ae, relevé mis à jour, suivant : `ventilo`), CHANGELOG (Nouveauté / Composants).
+11. ✅ Tests : kompix-core 257/257 ; éditeur 227/228 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+12. ℹ️ Ids `ellipse39` et `circle46` gardés (non référencés) ; `translate(0 0)` gardé tel quel.
+13. ℹ️ Écarts voulus : point 271.
+
+---
+
+# v2026.10.0.52 (Kompix Editor) — C6ad : interrupteurs DIP en 3D
+
+1. ✅ Sources : capture de `<kablix-dip-switch-8>` dans Kablix, huit leviers ouverts (`tools/capture-kablix.mjs` inchangé, il connaissait déjà le cas `dip-switch-8` et retire les commentaires de Lit) → `components/source/dip-switch-capture.json` ; `components/source/dip-switch/` : `dip-switch.svg` (`<svg>` imbriqué capturé tel quel) et `pins.json` (`pinInfo`, 16 pattes). Relevé vérifié conforme (élément 120 lignes, SVG 7 463 octets).
+2. ✅ `packages/kompix-core/scripts/convert-dip-switch.ts` → `components/dip-switch.kompix` (7 727 octets, 6 fichiers dont `LICENSE-wokwi.md`), version `2026.12.0`, Béta juste après le type, `kind` `dip-switch`, aucune propriété, libellés EN/FR (`DIP switch ×8` / « Interrupteur DIP ×8 »), `sim` `{ model: 'dip-switch' }`, aide FR/EN de Kablix avec son image. Deux exécutions : mêmes octets (md5 cb6e41e9…).
+3. ✅ Dessin : contrôles par chaînes exactes (cadre, levier, groupes `g67`/`g38`/`g65`/`g47`/`g66`, `rect67`, textes), huit leviers ouverts, compte des éléments (25 rect, 1 path, 8 use, 2 text, 2 tspan, 5 g, 2 defs), refus de filter/mask/clipPath/image/commentaire ; levier `switch` renommé `dip-switch-switch`, `xlink:href` → `href` (aucun `xlink` restant), ids uniques, huit références résolues ; `g66` vide et textes gardés ; comparé élément par élément à la capture (45 éléments). Cadre 90 × 70.
+4. ✅ Pattes : `1a`…`8a` (y 60) sur `rect23`…`rect30`, `8b`…`1b` (y 10) sur `rect38`…`rect31`, centrées en x et au bout extérieur de leur trait, écart 0, sinon le convertisseur s'arrête.
+5. ✅ Volume DIP 8 positions : `corps` 21,844 × 10,16 × 5 rouge percé de 8 rainures (`holes`), `rainure-1…8` 1,539 × 3,44 fond à 4 à leur place dessinée, `levier-1…8` 1,5 × 1,5 de 4 à 6 au bout `a` (ouverts), 16 `patte-<nom>` en L 0,5 × 0,25 du flanc (z = 1) à 3,5 sous le sol ; boîte 21,844 × 12,949 × 9,5 ; aucune collision, aucun axe.
+6. ✅ kompix-core : nouveau modèle `dip-switch` (aucun champ ; canal `n` fermé → `na`↔`nb`, ouvert → rien, tous ouverts par défaut, aucun rebond), avec `dipSwitchSim`, `dipSwitchPair`, `dipSwitchContacts`, `dipSwitchReadSide` (côté `a` puis `b`, l'autre à la masse), `dipSwitchRead` (fermé → BAS). `sim-dip-switch.test.ts` (6) ; liste des modèles de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `dip-switch.test.ts` (5) : pattes au bout de leurs traits ; dessin = capture, leviers ouverts, id préfixé, aucun xlink ; volume, cotes et collisions ; manifeste (Béta juste après le type, aucune propriété, FR, licence, aide, `sim`) ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) paire `1a`↔`2a` dans `dipSwitchPair` → 2 rouges côté core, 1 côté éditeur ; (b) pattes `b` rangées `1b`…`8b` dans le paquet → 2 rouges côté éditeur ; (c) canal fermé lu HAUT dans `dipSwitchRead` → 1 rouge côté core. Rétabli : tout vert, md5 de `sim.ts` et du paquet identiques.
+9. ✅ Non-régression : `slide-switch`, `button`, `button-6mm`, `buzzer`, `rgb-led`, `led`, `slide-pot`, `pot`, `pot-rot2`, `resistor` reconstruits : md5 identiques.
+10. ✅ `docs/bibliotheque.md` (ligne `dip-switch`, paragraphe, fabrication/tests, titre jusqu'à C6ad), `docs/format-v2.md` (section du modèle `dip-switch`), `roadmap.md` (C6ad, relevé des types sans paquet mis à jour, suivant : `joystick`), CHANGELOG (Nouveauté / Composants).
+11. ✅ Tests : kompix-core 247/247 ; éditeur 222/223 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+12. ℹ️ Pas de vue interne : Kablix n'en a pas pour les interrupteurs DIP.
+13. ℹ️ Écarts de volume voulus : rangées à 12,7 (point 259) ; levier centré sur sa rainure (le levier dessiné en est décalé de 0,1 unité) ; rainures au pas irrégulier du dessin (moins de 0,1 mm du pas de 2,54).
+14. ℹ️ Choix des interrupteurs DIP fait sans Frank : point 262.
+
+---
+
+# v2026.10.0.51 (Kompix Editor) — C6ac : interrupteur à glissière en 3D
+
+1. ✅ Sources : capture de `<kablix-slide-switch>` dans Kablix aux positions 0 et 1 (`tools/capture-kablix.mjs` inchangé) → `components/source/slide-switch-capture.json` (balisage identique aux deux positions) ; `components/source/slide-switch/` : `slide-switch.svg` (`<svg>` capturé tel quel) et `pins.json` (`pinInfo` 1, 2, 3). Relevé du 30/11 vérifié conforme (élément 96 lignes, SVG 2 605 octets).
+2. ✅ `packages/kompix-core/scripts/convert-slide-switch.ts` → `components/slide-switch.kompix` (5 215 octets, 6 fichiers dont `LICENSE-wokwi.md`), version `2026.11.0`, Béta juste après le type, `kind` `slide-switch`, aucune propriété, libellés EN/FR (`Slide switch` / « Interrupteur glissière »), `sim` `{ model: 'slide-switch' }`, aide FR/EN de Kablix avec son image. Deux exécutions : mêmes octets (md5 33c66a1f…).
+3. ✅ Dessin : contrôles par chaînes exactes (cadre, dégradé, groupe `g26`, `rect20`, `#handle`, traits des pattes), refus de filter/mask/clipPath/image/text/xlink, commentaires retirés, dégradé `a` renommé `slide-switch-a`, ids uniques, seule référence résolue ; comparé élément par élément à la capture (17 éléments). Cadre 40 × 45.
+4. ✅ Pattes : 1 (10 ; 40), 2 (20 ; 40), 3 (30 ; 40), chacune sur SON trait dessiné (`rect18`, `rect17`, `rect19`) au pixel près, à 0,9 du bout bas, sinon le convertisseur s'arrête.
+5. ✅ Volume SS12D00 : `semelle-1`/`semelle-3` 1,4 × 3,6 × 0,8, `corps` 8,6 × 3,6 × 2,7 aluminium, `manette` 1,5 × 1,5 × 4 noire au centre du curseur dessiné (x = −0,777), `patte-1/2/3` 0,5 × 0,3 de 4,3 au pas de 2,54 ; boîte 8,6 × 3,6 × 11 ; aucune collision.
+6. ✅ kompix-core : nouveau modèle `slide-switch` (aucun champ ; commun `2`, position 0 → `2`↔`1`, position 1 → `2`↔`3`, jamais `1`↔`3`, aucun rebond), avec `slideSwitchSim`, `slideSwitchContact`, `slideSwitchLevels` (trois sens de câblage de `slideSwitchBindings()`, côté en l'air = inverse du rail d'en face), `slideSwitchRead`. `sim-slide-switch.test.ts` (8) ; liste des modèles de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `slide-switch.test.ts` (5) : pattes sur les traits ; dessin = capture, position 1 identique, curseur non décalé, id préfixé ; volume, cotes et collisions ; manifeste (Béta, aucune propriété, FR, licence, aide, `sim`) ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) positions inversées dans `slideSwitchContact` → 1 rouge côté core, 1 côté éditeur ; (b) pattes 1 et 3 inversées dans le paquet → 2 rouges côté éditeur ; (c) côté en l'air laissé flottant → 1 rouge côté core, 1 côté éditeur. Rétabli : tout vert, md5 du paquet identique.
+9. ✅ Non-régression : `button`, `button-6mm`, `buzzer`, `rgb-led`, `led`, `slide-pot`, `pot`, `pot-rot2`, `resistor` reconstruits : md5 identiques ; `flame` diffère pour la raison connue (point 246), identique avec l'ancien `sim.ts`, non écrit.
+10. ✅ `docs/bibliotheque.md` (ligne `slide-switch`, paragraphe, fabrication/tests, titre jusqu'à C6ac), `docs/format-v2.md` (section du modèle `slide-switch`), `roadmap.md` (C6ac, relevé des types sans paquet, suivant : `dip-switch`), CHANGELOG (Nouveauté / Composants).
+11. ✅ Tests : kompix-core 241/241 ; éditeur 217/218 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+12. ℹ️ Pas de vue interne : Kablix n'en a pas pour l'interrupteur à glissière.
+13. ℹ️ Écarts de volume voulus : manette 3D haute de 4 (2,15 dans le dessin) ; bord intérieur des semelles à ±2,9 (±2,696 dans le dessin) pour ne pas mordre les pattes ; semelle centrale du dessin non modelée (la patte 2 la traverse).
+14. ℹ️ Choix de l'interrupteur à glissière fait sans Frank : point 252.
+
+---
+
+# v2026.10.0.50 (Kompix Editor) — C6ab : LED RVB en 3D
+
+1. ✅ Sources : capture de `<kablix-rgb-led>` dans Kablix (`tools/capture-kablix.mjs` inchangé) → `components/source/rgb-led-capture.json` ; `components/source/rgb-led/` : `rgb-led.svg` (`<svg>` capturé) et `pins.json` (`pinInfo` R, COM, G, B). Seul écart avec le fichier brut de Kablix : `circle38 fill="rgb(0, 0, 0)"` réécrit par `updated()`, retenu.
+2. ✅ `packages/kompix-core/scripts/convert-rgb-led.ts` → `components/rgb-led.kompix` (7 105 octets, 6 fichiers dont `LICENSE-wokwi.md`), version `2026.11.0`, Béta juste après le type, `kind` `rgb-led`, propriété `common` (cathode/anode), libellés EN/FR (`LED RGB`, « Broche commune », « Cathode commune (K) » / « Anode commune (A) »), `sim` `{ model: 'rgb-led', common: '$common' }`, aide FR/EN de Kablix. Deux exécutions : mêmes octets (md5 86fca37d…).
+3. ✅ Dessin : contrôles par chaînes exactes (viewBox, 4 filtres, flous à 0, 5 cercles à opacité 0, 4 traits de pattes), commentaires retirés, ids de filtres préfixés `rgb-led-`, ids uniques, 5 références résolues, aucun `xlink` ; comparé élément par élément à la capture (37 éléments). Cadre 49,873417 × 70 (viewBox à 69,999999 : écart ignoré).
+4. ✅ Pattes : R (10 ; 50), COM (20 ; 60), G (30 ; 50), B (40 ; 50), chacune au bout de SON trait dessiné à 10⁻⁵ près, sinon le convertisseur s'arrête.
+5. ✅ Volume : collerette Ø 5,8 × 1 à méplat, corps Ø 5 jusqu'à 5,8, dôme en 4 tranches jusqu'à 8,6 (`#f4f4f4e6`, pmma), 4 pattes carrées 0,5 sous les pastilles au pas de 2,54 (COM 28, autres 25) ; boîte 8,12 × 5,78 × 36,6 ; aucune collision.
+6. ✅ kompix-core : nouveau modèle `rgb-led` (champ `common`, un canal par couleur aux Vf 1,8 / 2,1 / 3,0 de `ledSim`, cathode/anode, PWM inversé en anode, `COM` mal câblé → éteint, grillage commun et définitif), avec `rgbLedSim`, `rgbLedLit`, `rgbLedChannelRaw`, `rgbLedLevels`, `rgbLedHalo`. Modèle `led` inchangé. `sim-rgb-led.test.ts` (10) ; liste des modèles de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `rgb-led.test.ts` (5) : pattes au bout des traits, COM plus bas ; dessin = capture, halo éteint, aucun `xlink`, références résolues ; volume, boîte et collisions ; manifeste (Béta, propriété, FR, licence, aide, `sim`) ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) `common` ignoré (toujours cathode) → 3 rouges côté core, 1 côté éditeur ; (b) pattes R et G inversées dans le paquet → 2 rouges côté éditeur ; (c) grillage limité au canal fautif → 1 rouge. Rétabli : tout vert, md5 du paquet identique.
+9. ✅ Non-régression : `led`, `buzzer`, `slide-pot`, `pot`, `pot-rot2`, `resistor`, `button`, `button-6mm`, `flame` reconstruits : md5 identiques (hors `flame`, voir 13).
+10. ✅ `docs/bibliotheque.md` (ligne `rgb-led`, paragraphe, fabrication/tests, titre jusqu'à C6ab), `docs/format-v2.md` (section du modèle `rgb-led`), `roadmap.md` (C6ab, relevé des types sans paquet, suivant : `slide-switch`), CHANGELOG (Nouveauté / Composants).
+11. ✅ Tests : kompix-core 233/233 ; éditeur 212/213 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+12. ℹ️ Pas de vue interne : Kablix n'a pas de schéma interne pour la LED RVB.
+13. ℹ️ `flame.kompix` reconstruit a changé, uniquement parce que l'aide FR de Kablix a évolué depuis C6k : non enregistré, remis tel quel (`git checkout`), point 246.
+14. ℹ️ Choix de la LED RVB fait sans Frank : point 242.
+
+---
+
+# v2026.10.0.49 (Kompix Editor) — C6aa : buzzer en 3D
+
+1. ✅ Sources : capture de `<kablix-buzzer>` dans Kablix → `components/source/buzzer-capture.json` ; `components/source/buzzer/` : `buzzer.svg` (`<svg>` du corps tel quel) et `pins.json` (`pinInfo` `1`, `2`). `tools/capture-kablix.mjs` : le `<svg>` du corps est cherché par `svg:not(.music-note)`, la note de musique le précédant dans le shadowRoot (autres captures inchangées).
+2. ✅ `packages/kompix-core/scripts/convert-buzzer.ts` → `components/buzzer.kompix` (6 002 octets, 7 fichiers dont `LICENSE-wokwi.md`), version `2026.11.0`, Béta juste après le type, `kind` `buzzer`, aucune propriété, libellés EN/FR, `sim` `{ model: 'buzzer' }`, aide FR/EN de Kablix avec son image. Deux exécutions : mêmes octets (md5 2aa70105…). `slide-pot`, `pot`, `pot-rot2`, `resistor`, `button`, `button-6mm`, `led`, `tilt` reconstruits : md5 identiques.
+3. ✅ Dessin : commentaires retirés, `xlink:href` converti en `href` (tout `xlink` restant arrête le convertisseur), ids uniques, 2 références de dégradé toutes résolues ; comparé élément par élément à la capture (10 éléments).
+4. ✅ Pattes : `1` (20 ; 50) et `2` (30 ; 50), chacune au bout de SON trait dessiné (`M 20,50 V 29.32`, `M 30,50 V 29.32`), sinon le convertisseur s'arrête.
+5. ✅ Volume aux cotes d'un buzzer 12 mm : `boitier` Ø 12 × 9, `boitier-face` 0,5 percée d'un trou Ø 2 (`holes`), pattes Ø 0,6 de 16 et 13 au pas de 7,6 ; boîte 12 × 12 × 25,5 ; aucune collision, aucun axe.
+6. ✅ kompix-core : nouveau modèle `buzzer` (aucun champ ; pattes `1`/`2`, sans polarité, actif sur bascule ou au-delà de 4 % de PWM, 25 mA, 2 000 Hz par défaut, 20–20 000 Hz bornes exclues), avec `buzzerActive` et `buzzerHz`. `sim-buzzer.test.ts` (5) ; liste des modèles de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `buzzer.test.ts` (5) : pattes au bout des traits ; dessin = capture, aucun `xlink`, aucune note ; volume et collisions ; manifeste (Béta, aide, licence, FR, `sim`) ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) modèle rendu polarisé (seul 1/0 actif) → 2 rouges ; (b) pattes 1 et 2 inversées dans le paquet → 2 rouges ; (c) `xlink:href` laissé dans le dessin → 1 rouge. Rétabli : 10 verts, md5 identique.
+9. ✅ `docs/bibliotheque.md` (ligne `buzzer`, paragraphe du modèle, fabrication/tests, titre jusqu'à C6aa ; le format des modèles est décrit là, pas d'autre fichier), `roadmap.md` (C6aa, suivant : LED RVB), CHANGELOG (Nouveauté / Composants).
+10. ✅ Tests : kompix-core 223/223 ; éditeur 207/208 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+11. ℹ️ C6x avait gardé `xlink:href` ; ici il est converti en `href` SVG2 (contre-épreuve c).
+12. ℹ️ Pas de vue interne : Kablix n'a pas de schéma interne pour le buzzer.
+13. ℹ️ Choix du buzzer fait sans Frank : point 232.
+
+---
+
+# v2026.10.0.48 (Kompix Editor) — C6z : potentiomètre à glissière en 3D
+
+1. ✅ Sources : capture de `<kablix-slide-potentiometer>` dans Kablix aux valeurs témoin 0, 25, 50, 100 → `components/source/slide-pot-capture.json` ; `components/source/slide-pot/` : `slide-pot.svg` (rendu à 50 %), `pins.json` (`pinInfo` VCC, SIG, GND) et `shape-logic.mjs` (`shape.mjs` généré). `tools/capture-kablix.mjs` inchangé.
+2. ✅ `packages/kompix-core/scripts/convert-slide-pot.ts` → `components/slide-pot.kompix` (9 927 octets, 5 fichiers), version `2026.11.0`, Béta juste après le type, libellés EN/FR, `sim` avec `invert: true`, aide FR/EN de Kablix avec son image. Deux exécutions : mêmes octets (md5 f22002fe…). `pot`, `pot-rot2`, `resistor`, `button`, `button-6mm`, `led` reconstruits : md5 identiques.
+3. ✅ Dessin : rendu capturé au caractère près aux 4 valeurs témoin ; curseur `#tip` décalé par `translate(offsetX 0)` (−15 / −7,5 / 0 / +15 unités), arithmétique de `currentCenter()` / `positionTip()` ; cadre `<svg>` repris de `renderSVG()` (le dessin de Kablix n'en a pas) ; ids uniques, dégradés tous résolus.
+4. ✅ Pattes : VCC, SIG, GND de `pinInfo`, chacune contrôlée sur le bord de SA patte dessinée (`rect6`, `rect8`, `rect7`) à 0,5 px près, sinon le convertisseur s'arrête ; bords mesurés 10,0004 et 199,988 px.
+5. ✅ Volume à l'échelle du dessin : boîtier 53,338 × 6,994 × 7, manette 8,233 × 4,371 × 8 décalée avec la position (course 28,8 mm), 3 pattes droites ; boîte 53,338 × 6,994 × 18,5 ; aucune collision, aucun axe cinématique.
+6. ✅ kompix-core : modèle `potentiometer` étendu d'un champ `invert` (`bool`) : fraction = 1 − position / 100 si `true` ou `"true"` ; sans lui, résolution identique, clés comprises. Test ajouté à `sim-potentiometer.test.ts` (valeurs témoin 0 → 1, 25 → 0,75, 50 → 0,5, 100 → 0 ; texte, faux, nombre refusé ; `pot` inchangé ; manifeste valide).
+7. ✅ Tests éditeur `slide-pot.test.ts` (5) : pattes au bord de leur patte dessinée ; dessin = capture aux valeurs témoin, mêmes nombres d'éléments, dégradés résolus ; volume, course 28,8 mm, collisions ; manifeste (Béta, propriétés, FR, `sim` inversé) ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) `invert` ôté du manifeste → test du paquet rouge ; inversion ôtée de `sim.ts` → kompix-core 6/7 et éditeur 4/5 ; (b) `tipOffset(50)` au lieu de la position → 3 rouges ; (c) VCC et GND inversées → 3 rouges. Rétabli : vert, md5 identique.
+9. ✅ `docs/bibliotheque.md` (ligne `slide-pot`, paragraphe avec l'option `invert`, fabrication/tests, titre jusqu'à C6z), `roadmap.md` (C6z, suivants : buzzer, LED RVB), CHANGELOG (Nouveauté / Composants).
+10. ✅ Tests : kompix-core 218/218 ; éditeur 202/203 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+11. ℹ️ Échelle : 1 unité du viewBox = 0,96 mm (10 px = 2,54 mm), d'où une course de 28,8 mm et non 30.
+12. ℹ️ Gardés tels que capturés : symbole `screw` inutilisé, `stop33` à opacité 0, rect `firefox-workaround` ; aucun filtre `#outline` dans cet élément.
+13. ℹ️ Choix de la glissière fait sans Frank : point 222.
+
+---
+
+# v2026.10.0.47 (Kompix Editor) — C6y : potentiomètre ajustable en 3D
+
+1. ✅ Sources : capture de `<kablix-pot-rot2>` dans Kablix sur 9 cas témoin (`ohms` 10 000 à `value` 0, 50, 100 ; `value` 50 à `ohms` 5, 56, 220, 4 700, 100 000, 1 000 000) → `components/source/pot-rot2-capture.json` ; `components/source/pot-rot2/` : `pot-rot2.svg` (rendu à 50 % et 10 kΩ), `pins.json` (`pinInfo` SIG, GND, VCC) et `shape-logic.mjs` (`shape.mjs` généré). `tools/capture-kablix.mjs` inchangé.
+2. ✅ `packages/kompix-core/scripts/convert-pot-rot2.ts` → `components/pot-rot2.kompix` (19 189 octets, 5 fichiers, 9 pièces), version `2026.11.0`, Béta juste après le type, libellés EN/FR, `sim`, aide FR/EN de Kablix avec son image. Deux exécutions : mêmes octets (md5 b6ca5a60…). `pot`, `resistor`, `button`, `button-6mm`, `led` : md5 identiques.
+3. ✅ Dessin : rendu capturé au caractère près aux 9 cas ; vis `#rotating` tournée par `transform="rotate(angle 63.4966 10.4824)"` (−135° / 0° / +135°), écart 0 px contre la rotation CSS de Kablix dans Chrome (`value` 0, 30, 50, 100) ; code EIA calculé par `eiaCode` / `printCode` de Kablix (« 104 » du SVG jamais affiché) ; ids uniques, aucune référence externe.
+4. ✅ Pattes : SIG, GND, VCC de `pinInfo` dans cet ordre (numéros 2, 1, 3), chacune contrôlée sur SON rect gris et la largeur de son connecteur à 0,5 px près, sinon le convertisseur s'arrête.
+5. ✅ Volume aux cotes réelles (Bourns 3362) : boîtier 6,8 × 6,8 × 4,5, vis Ø 3 à fente qui tourne, 3 pattes en L sous les pastilles ; boîte 6,8 × 10,66 × 8,8 ; aucune collision, aucun axe cinématique.
+6. ✅ kompix-core : modèle `potentiometer` réemployé, `SIM_MODELS` inchangé ; test ajouté à `sim-potentiometer.test.ts` (pattes SIG, GND, VCC : même résolution et mêmes rôles que `pot`, manifeste valide).
+7. ✅ Tests éditeur `pot-rot2.test.ts` (5) : pattes sur le dessin, dessin = capture aux 10 cas (défaut compris), angle, code EIA, bornes, `ohms` illisible ; volume, vis, collisions ; manifeste (Béta, propriétés, FR, aide), `resolveSim` ; chargement dans `PoseDocument` (50 → 100 %, 10 kΩ → 4,7 kΩ = « 472 »).
+8. ✅ Contre-épreuves (faute injectée dans le `shape.mjs` du paquet) : (a) code EIA sans le `- 1` de l'exposant → 2 rouges ; (b) `value` ignorée → 3 rouges ; (c) GND et VCC inversées → 3 rouges. Rétabli par le convertisseur : vert, md5 identique.
+9. ✅ `docs/bibliotheque.md` (ligne `pot-rot2`, paragraphe, fabrication/tests, titre jusqu'à C6y), `roadmap.md` (C6y, suivants : `slide-pot`, buzzer, LED RVB), CHANGELOG (Nouveauté / Composants).
+10. ✅ Tests : kompix-core 217/217 ; éditeur 197/198 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+11. ℹ️ Rotation : Kablix tourne la vis par CSS (`transform-origin` en repère local Inkscape), sans effet hors de l'élément ; d'où l'attribut `transform`, même centre.
+12. ℹ️ Choix de l'ajustable fait sans Frank : point 210.
+
+---
+
+# v2026.10.0.46 (Kompix Editor) — C6x : potentiomètre rotatif en 3D
+
+1. ✅ Sources : capture de `<kablix-potentiometer>` dans Kablix aux valeurs témoin 0, 25, 50, 100 (min 0, max 100, ohms 10 000) → `components/source/pot-capture.json` ; `components/source/pot/` : `pot.svg` (rendu à 50 %), `pins.json` (`pinInfo` GND, SIG, VCC) et `shape-logic.mjs` (`shape.mjs` généré). `tools/capture-kablix.mjs` : une clé préfixée d'un point (`.value=25`) pose une PROPRIÉTÉ en nombre. Kablix non modifié.
+2. ✅ `packages/kompix-core/scripts/convert-pot.ts` → `components/pot.kompix` (10 313 octets, 5 fichiers), version `2026.11.0`, Béta juste après le type, libellés EN/FR, `sim`, aide FR/EN de Kablix avec son image. Deux exécutions : mêmes octets. `resistor`, `button`, `button-6mm`, `led` refaits : md5 identiques.
+3. ✅ Dessin : rendu capturé au caractère près aux quatre valeurs témoin, bloc `defs24` du filtre de focus ôté (3 éléments), aiguille `#rotating` tournée par `transform="rotate(angle 48.787586 41.290924)"` (−135° / −67,5° / 0° / +135°), `xmlns:xlink` déclaré pour le dégradé radial ; chaînes contrôlées exactement, ids uniques, références résolues.
+4. ✅ Pattes : GND, SIG, VCC de `pinInfo`, chacune contrôlée sur SON anneau (`path36`, `path36-6`, `path36-2`) et sur le trou du corps, sinon le convertisseur s'arrête.
+5. ✅ Volume aux cotes réelles, origine au centre du corps au sol : corps Ø 16 × 7, canon Ø 7 × 5, axe Ø 6 × 15 à méplat qui suit la position, 3 pattes en L sous les pastilles ; boîte 16 × 18,233 × 30,5 ; aucune collision, aucun axe cinématique.
+6. ✅ kompix-core : modèle nommé `potentiometer` (`potentiometerSim`, `ResolvedPotentiometer` : rôles VCC/SIG/GND, `ohms`, `fraction`, `upperOhms`, `lowerOhms`) dans `SIM_MODELS` ; tests `sim-potentiometer.test.ts` (5), liste de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `pot.test.ts` (5) : pattes = `pinInfo` dans l'ordre et sur leur anneau, dessin = capture (même nombre d'éléments, filtre en moins), angle aux valeurs témoin, bornes, volume, méplat, collisions, paquet (Béta, propriétés, défauts, libellés FR, aide), `resolveSim`, chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) VCC et GND inversés dans le modèle → 1 rouge (`pot.test`) + 2 (`sim-potentiometer`) ; (b) `value` ignorée par `shape.mjs` → 3 rouges ; (c) pattes GND et VCC inversées → 3 rouges. Rétabli : vert, `pot.kompix` identique au md5 près (3f52c248…).
+9. ✅ `docs/bibliotheque.md` (ligne `pot`, paragraphe, fabrication/tests, titre jusqu'à C6x), `roadmap.md` (C6x, suivants proposés : `pot-rot2`, `slide-pot`, buzzer, LED RVB), CHANGELOG (Nouveauté / Composants).
+10. ✅ Tests : kompix-core 216/216 ; éditeur 192/193 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+11. ℹ️ Écarts au relevé de la consigne : `potBindings` est à la ligne 5354 de `model.mts` (pas 5336) ; fiches d'aide FR 1 265 octets, EN 1 171 (tailles inversées dans la consigne).
+12. ℹ️ `sim` écrit `{ model: 'potentiometer', ohms: '$ohms', value: '$value' }` et non `{ model: 'potentiometer' }` : sans ses champs, le modèle ne suivrait pas les propriétés.
+13. ℹ️ Pattes 3D au pas du dessin (2,54 mm) et non au pas de 5 mm d'un vrai 16 mm, pour tomber sous les pastilles (à confirmer : point 196). Choix du potentiomètre fait sans Frank : point 201.
+
+---
+
+# v2026.10.0.45 (Kompix Editor) — C6w : boutons-poussoirs en 3D
+
+1. ✅ Sources : capture de `<kablix-pushbutton>` et `<kablix-pushbutton-6mm>` dans Kablix (six couleurs chacun) → `components/source/button-capture.json` et `components/source/button-6mm-capture.json` ; `components/source/button/` et `components/source/button-6mm/` : dessin au repos à la couleur par défaut du catalogue (vert, rouge), `pins.json` (`pinInfo`) et `shape-logic.mjs` commun (`shape.mjs` généré).
+2. ✅ `packages/kompix-core/scripts/convert-button.ts` (les deux tailles, ou une seule en 3e argument) → `components/button.kompix` (12 523 octets) et `components/button-6mm.kompix` (11 247 octets), 5 fichiers chacun, version `2026.11.0`, Béta juste après `type`, `kind` `pushbutton`, `attrs` du catalogue, propriété `color` (six choix sans libellé), libellés `Pushbutton` / `Bouton` et `Pushbutton (6mm)` / `Bouton poussoir (6 mm)`, `Couleur`, `sim` `{ model: 'pushbutton' }`, aide FR/EN de Kablix avec son image. Refait deux fois : mêmes octets.
+3. ✅ Dessins : rendu capturé au caractère près ; la couleur va sur les stops [1] et [2] des deux dégradés et sur le capuchon plein (chaînes contrôlées exactement par le convertisseur) ; cercle enfoncé gardé, masqué ; dégradés du 6 mm renommés `grad-up-pushbutton6mm0` / `grad-down-pushbutton6mm0` (ids communs aux deux éléments de Kablix). Aucun autre écart sur les 12 captures. `fill="#1b1b1"` invalide gardé (point 190).
+4. ✅ Pattes : `1.l`, `2.l`, `1.r`, `2.r` de `pinInfo`, chacune contrôlée sur une patte dessinée (bras `path31`…`path34` du 12 mm, `rect18*` du 6 mm), sinon le convertisseur s'arrête.
+5. ✅ Volume aux cotes réelles, origine au centre du boîtier au sol : boîtes 18,38 × 12 × 11 (12 mm) et 8,22 × 6 × 8,5 (6 mm) ; capuchon à la couleur ; aucune collision, aucun axe.
+6. ✅ kompix-core : modèle nommé `pushbutton` (`pushbuttonSim`, `ResolvedPushbutton` : paires, contact `1.l`↔`2.l`, liaison GND puis VCC, 150 ms, sans rebond) dans `SIM_MODELS` ; tests `sim-pushbutton.test.ts` (3), liste de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `button.test.ts` (11) : pour chaque taille, pattes = `pinInfo` dans l'ordre et sur le dessin, dessin = capture au caractère près (six couleurs), couleur sur stops et capuchon, cercle enfoncé masqué, volume et cotes, paquet (Béta, propriété, FR, aide, simulation), `PoseDocument` ; aucun id commun entre les deux paquets.
+8. ✅ Contre-épreuves : contact sur `1.l`↔`1.r` → 2 rouges (`button.test`) + 1 (`sim-pushbutton`) ; couleur ignorée par `shape.mjs` → 4 rouges ; pattes `1.l`/`2.l` inversées → 6 rouges. Rétabli : vert, md5 identique (paquets et `sim.ts`). Paquets `led`, `resistor`, `keypad` et tous les autres inchangés (md5).
+9. ✅ `docs/bibliotheque.md` (lignes `button` et `button-6mm`, paragraphe, fabrication/tests, titre de section jusqu'à C6w), `roadmap.md` (C6w, suivant proposé : potentiomètre), CHANGELOG (Nouveauté / Composants).
+10. ✅ Tests : kompix-core 211/211 ; éditeur 187/188 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+11. ℹ️ Écart à la consigne : `MIN_PRESS_MS` est à la ligne 3525 de `sim.mts` de Kablix (employé l. 3550, 3729, 3900), pas dans la plage 3880-3920 annoncée ; valeur 150 vérifiée.
+12. ℹ️ Bouton-poussoir pris de nuit sans Frank (point 193) ; validation Béta et cotes : point 188.
+
+---
+
+# v2026.10.0.44 (Kompix Editor) — C6v : résistance en 3D
+
+1. ✅ Sources : capture de `<kablix-resistor>` dans Kablix (21 cas : 4 dessins, valeurs témoin, puissances) → `components/source/resistor-capture.json` ; `components/source/resistor/` : `resistor.svg` (couchée), `res-vert.svg` (debout), `rp1.svg`, `rp2.svg`, `pins.json` (4 jeux de `pinInfo`, pattes `1`/`2`) et `shape-logic.mjs` (`shape.mjs` généré ; `resistorVariant`, `breakValue`, `bandColorsFor`, `resistorCode`, `powerCode` recopiées de Kablix).
+2. ✅ `packages/kompix-core/scripts/convert-resistor.ts` → `components/resistor.kompix` (19 812 octets, 7 fichiers, version `2026.11.0`, Béta juste après `type`, `kind` `resistor`, propriétés `value`, `rtype`, `power`, `orientation` avec `showIf` `rtype == 'film'`, libellés `Resistor` / `Résistance`, `sim` `{ model: 'resistor', ohms: '$value', power: '$power' }`, aide FR/EN de Kablix avec trois images). Refait deux fois : mêmes octets (md5 `48c885ee…`).
+3. ✅ Dessins : `<svg>` extérieur refait à l'identique (`preserveAspectRatio="none"`, `xmlns:xlink` déclaré car le dessin couché emploie `xlink:href`), `<svg>` imbriqué de Kablix tel quel, `<use>` et ids gardés (uniques, références résolues) ; anneaux `rect19`/`path19`/`path20` (couchée) et `rect19`/`path19-0`/`path20-1` (debout) recolorés selon la valeur ; inscription des boîtiers de puissance dans `text27-6` (`rp1`, R) et `text11` (`rp2`, Ω), texte échappé ; écrasement de la pose debout reproduit (boîte 40 × 35 sur un dessin 40 × 70). Aucun écart au rendu de Kablix sur les 21 captures.
+4. ✅ Pattes : `1` puis `2` pour chaque dessin, contrôlées sur une patte dessinée (`rect18`, bouts de `rect146`, `ellipse16`/`ellipse18`, `rect10-3`), sinon le convertisseur s'arrête.
+5. ✅ Volume aux cotes réelles, origine au centre du corps au sol : boîtes 15,84 × 2,6 × 8,55 (couchée), 6,68 × 2,6 × 13,8 (debout), 51,6 × 16 × 15 (`rp1`), 28,74 × 10 × 15 (`rp2`) ; anneaux du volume à la couleur de la valeur. Aucune collision.
+6. ✅ kompix-core : modèle nommé `resistor` (`resistorSim`, `RESISTOR_HEAT_START` 0,5, bornes `1`/`2`, replis 220 Ω et ¼ W, grillage définitif, puissance moyennée sur le PWM) dans `SIM_MODELS` ; tests `sim-resistor.test.ts` (4), liste de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `resistor.test.ts` (7) : pattes et dessin, dessin = capture au caractère près (21 cas), anneaux des valeurs témoin (995 Ω commenté « Défaut hérité de Kablix »), inscriptions, volume et cotes, paquet (Béta, propriétés, FR, aide, simulation), `PoseDocument`.
+8. ✅ Contre-épreuves : seuil d'échauffement à 1 → `sim-resistor` 1 rouge ; anneaux figés sur 220 Ω → 3 rouges ; pattes 1/2 de la couchée inversées → 2 rouges. Rétabli : vert, md5 identique. Paquets `led`, `relais`, `keypad` inchangés (md5).
+9. ✅ `docs/bibliotheque.md` (ligne `resistor`, paragraphe, fabrication/tests, titre de section jusqu'à C6v), `roadmap.md` (C6v, suivant proposé : bouton-poussoir), CHANGELOG (Nouveauté / Composants).
+10. ✅ Tests : kompix-core 208/208 ; éditeur 176/177 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+11. ℹ️ `resistor` prise de nuit sans Frank (point 184) ; validation Béta et cotes : point 180 ; `rp2` raccourci : point 187.
+
+---
+
+# v2026.10.0.43 (Kompix Editor) — C6u : LED 5 mm en 3D
+
+1. ✅ Sources : capture de `<kablix-led>` dans Kablix (`tools/capture-kablix.mjs`, 15 cas : défaut, 7 couleurs, 7 couleurs retournées) → `components/source/led-capture.json` ; `components/source/led/led.svg` (rendu rouge éteint), `pins.json` (`pinInfo` A x 20, C x 10, y 40) et `shape-logic.mjs` (`shape.mjs` généré). Entre couleurs, seuls changent `#path25` (nom CSS) et `#ellipse28` (couleur de lumière, posée même éteinte).
+2. ✅ `packages/kompix-core/scripts/convert-led.ts` → `components/led.kompix` (11 800 octets, 5 fichiers, version `2026.11.0`, Béta juste après `type`, `kind` `led`, `attrs` `{ color: 'red' }`, propriété `color` enum 7 choix défaut `red`, libellés `LED` EN/FR, choix FR Rouge…Violet, `sim` `{ model: 'led', color: '$color' }`, aide FR/EN de Kablix avec image). Refait deux fois : mêmes octets (md5 `b5025001…`).
+3. ✅ Dessin : rendu de Kablix tel quel (commentaires retirés), ids de Kablix gardés (uniques, filtres `light1`/`light2` résolus), halo `#g30` gardé caché ; la forme pose la couleur sur `#path25` et `#ellipse28`, couleur inconnue → rouge. Aucun écart au rendu de Kablix pour les 7 couleurs.
+4. ✅ Pattes : A puis C, chacune contrôlée au bout bas d'une patte du dessin (`rect19`, `path19`), sinon le convertisseur s'arrête. `flip` : miroir de pose, pas de propriété (point 176).
+5. ✅ Volume : 8 pièces (collerette à méplat, corps, 4 tranches de dôme, `patte-A`, `patte-C` sous les pastilles), boîte 5,45 × 5,78 × 35,6, teinte translucide selon `color`. Aucune collision.
+6. ✅ kompix-core : modèle nommé `led` (`ledSim`, `LED_COLORS`, `LED_FORWARD_V`, `LED_LIGHT_COLORS` : Vf par couleur, 35 mA, 10 mA, 0,2 mA, PWM, grillage définitif, rôles `anode`/`cathode`) dans `SIM_MODELS` ; tests `sim-led.test.ts` (4), liste de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `led.test.ts` (6) : pattes = `pinInfo` et dessin, flip = miroir de la capture, dessin = capture au caractère près pour les 7 couleurs (comptes, références, ids uniques), volume et cotes, paquet (Béta, propriété, FR, aide, simulation), `PoseDocument` (rouge → bleu).
+8. ✅ Contre-épreuves : Vf bleu à 2,0 → `sim-led` 2 rouges et `led` 1 rouge ; `color` ignorée par la forme → convertisseur en erreur, puis (garde-fou levé) 3 tests sur 6 rouges ; A et C inversées dans `pins.json` → convertisseur en erreur, puis (garde-fou levé) 4 tests sur 6 rouges. Rétabli : vert, md5 identique. Paquets `7seg`, `led-bar`, `keypad`, `relais` inchangés (md5).
+9. ✅ `docs/bibliotheque.md` (ligne `led`, paragraphe, fabrication/tests), `roadmap.md` (C6u, suivants proposés), CHANGELOG (Nouveauté / Composants).
+10. ✅ Tests : kompix-core 204/204 ; éditeur 169/170 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+11. ℹ️ `led` prise de nuit sans Frank (point 177) ; validation Béta et cotes : point 174.
+
+---
+
+# v2026.10.0.42 (Kompix Editor) — C6t : clavier matriciel en 3D
+
+1. ✅ Sources : capture de `<kablix-membrane-keypad>` dans Kablix (`tools/capture-kablix.mjs`, qui relève maintenant aussi la graisse des textes) → `components/source/keypad-capture.json`, les 4 dessins (membrane / touches dures × 3 / 4 colonnes) et `pins.json` dans `components/source/keypad/`.
+2. ✅ `packages/kompix-core/scripts/convert-keypad.ts` → `components/keypad.kompix` (37 342 octets, 5 fichiers, version `2026.11.0`, Béta juste après `type`, `kind` `passive`, `attrs` `{ columns: '4', hardkeys: '' }`, propriétés `hardkeys` (bool) puis `columns` (3/4), `sim` `{ model: 'keypad', columns: '$columns' }`, libellés `Membrane keypad` / `Clavier à membrane`, aide FR/EN de Kablix avec image). Forme calculée : `shape-logic.mjs` + `VARIANTS` injectées → `shape.mjs`. Refait deux fois : mêmes octets (md5 `4e9ae861…`).
+3. ✅ Traitement du dessin : attributs d'interaction de `wireKeys` retirés (`tabindex`, classes `key`), style des textes figé en attributs (sans-serif, graisse 300, `pointer-events="none"`), dégradés suivis par `xlink:href`, transformations `translate`/`matrix`/`scale`/`rotate` cumulées.
+4. ✅ Pattes : R1..R4 + C1..C3 (7) en 3 colonnes, + C4 (8) en 4 colonnes, au pas de 2,54 sur y 320, contrôlées chacune sur une pastille du dessin (≤ 0,1 px par axe, sinon le convertisseur s'arrête). En touches dures, pastilles libres relevées : (70, 320) et (150, 320) en 3 col, (99,94, 320,04) et (189,94, 320,04) en 4 col.
+5. ✅ Volume : membrane (support, touches, nappe, connecteur percé au droit des pattes, broches) 22 / 27 pièces ; touches dures (carte, bande, touches `#424242`, broches) 21 / 26 pièces. Touches triées = étiquettes de la simulation. Aucune collision.
+6. ✅ kompix-core : modèle nommé `keypad` (`keypadSim`, lignes R1..R4, colonnes C1..C3/C4, étiquettes, contact idéal à tirage haut, appui minimal 150 ms, `roles`) dans `SIM_MODELS` ; tests `sim-keypad.test.ts`, liste de `led-chain.test.ts` complétée.
+7. ✅ Tests éditeur `keypad.test.ts` (5) : pattes = capture et pastilles, dessin = capture (comptes, attributs retirés, références, ids uniques), volume, paquet, `PoseDocument` (4 → 3 colonnes puis `hardkeys`). Rendu Chrome hors Kablix : boîtes des touches = `VARIANTS` à 0,00 px, style des textes = capture.
+8. ✅ Contre-épreuves : étiquettes indexées `r*n+c` → rouge ; patte décalée dans `pins.json` → convertisseur en erreur et test rouge ; `hardkeys` ignoré → 4 tests sur 5 rouges. Rétabli : vert, md5 identique. Paquets `7seg`, `lcd`, `pca9685` inchangés (md5).
+9. ✅ `docs/bibliotheque.md` (ligne `keypad`, paragraphe, fabrication/tests), `roadmap.md` (C6t), CHANGELOG (Nouveauté / Composants).
+10. ✅ Tests : kompix-core 200/200 ; éditeur 163/164 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+11. ℹ️ `keypad` pris de nuit sans Frank (point 172) ; validation Béta et cotes : point 166.
+
+---
+
+# v2026.10.0.41 (Kompix Editor) — C6s : pilote PWM PCA9685 en 3D
+
+1. ✅ Capture du rendu de Kablix (`tools/capture-kablix.mjs` lancé depuis Kablix-mecatronique, cas `pca9685`) → `components/source/pca9685-capture.json` : 54 pattes de `pca9685Pins()`, cadre 300 × 200. Pas de `pinScale`. Kablix non modifié.
+2. ✅ Sources : `components/source/pca9685/pca9685.svg` (le `<svg>` de l'élément tel quel, 638 036 octets) et `pins.json`.
+3. ✅ Modèle de simulation `pca9685` dans `packages/kompix-core/src/sim.ts` : `ResolvedPca9685`, `pca9685Sim(pads)` → adresse 0x40 | pads, General Call, SWRST 0x06, 16 canaux, registres (base 0x06, pas de 4, bit 0x10), 20 000 µs, 4,5–5,5 V, surtension `burn`, 0,2 A par servo, rails de `PCA9685_STRIPS`, rôles (`pwm` en tableau de 16). Nouveau type de champ `bool` ; `validateSim` aplatit les rôles en tableau. Tests `packages/kompix-core/test/sim-pca9685.test.ts` (4) ; liste des modèles de `led-chain.test.ts` complétée.
+4. ✅ `packages/kompix-core/scripts/convert-pca9685.ts` → `components/pca9685.kompix` (191 239 octets, version `2026.11.0`, Béta, `kind` `i2c-pwm`, propriétés `ad0`…`ad5` bool cochées, `attrs` de Kablix gardés, `sim` `{ model: 'pca9685', ad0: '$ad0'… }`, libellés `16-channel PWM driver (PCA9685)` / `Pilote PWM 16 canaux (PCA9685)`, aide FR/EN de Kablix et ses deux images). Dessin contrôlé par chaînes exactes (`checkDrawing`) ; 54 terminaux Fritzing associés aux pattes à moins de 0,103 px, en bijection (`checkTerminals`). Refait deux fois : mêmes octets (md5 `2c3433e9…`).
+5. ✅ Volume : carte `#044b7f` 68,47 × 48,16 × 1,6 au contour de `path114` (807 points) percée de 5 trous, Grove, bornier et deux vis, puce, 16 embases centrées sur Pn.5V, 54 broches (48 debout, GND/VCC/SDA/SCL couchées jusqu'au Grove, GND.2/V+ couchées du bornier à la pastille). Boîte 71,12 × 48,16 × 12,1. Aucune collision.
+6. ✅ Infobulle de simulation de l'éditeur (`main.ts`) : « pca9685 — I²C 0x7F · 16 PWM ».
+7. ✅ Tests `packages/kompix-editor/test/pca9685.test.ts` (6) : pastilles = `pca9685Pins()` au px près et dans l'ordre ; terminaux Fritzing recalculés indépendamment, un par patte ; dessin = `<svg>` de la capture tel quel, viewBox imbriqué, références résolues, comptes `<use>`/`<text>`/dégradés = capture ; volume (carte et 5 trous, embases, broches au droit des pastilles, aucune collision) ; paquet v2 valide, Béta, six `bool`, libellés FR, aide ; `resolveSim` 0x7F défaut, 0x40 tout décoché, rôles et rails sur des pattes existantes ; chargement `PoseDocument` et réglage d'une propriété.
+8. ✅ Contre-épreuves : (a) bit AD5 pris pour le bit 4 dans `sim.ts` → `sim-pca9685` 3/4 rouge, `pca9685.test` 1/6 rouge ; (b) rangée du bas dans l'ordre du haut (P9 à x = 240) dans `pins.json`, paquet refait → `pca9685.test` 3/6 rouge ; (c) `GND.2` retiré du rail de masse → `sim-pca9685` 1/4 rouge, `pca9685.test` 1/6 rouge ; rétabli → tout vert, `pca9685.kompix` identique octet pour octet (md5 `2c3433e9…`).
+9. ✅ Paquets existants intacts (md5 avant/après : `relais` `e39ac736…`, `tilt` `2ebccf87…`, `flame` `a13759f2…`).
+10. ✅ `npm test` : kompix-core 195/195 ; kompix-editor 158/159 (échec connu `led-strip.kompix`, point 29, non touché). `npm run typecheck` et `npm run build` verts.
+11. ✅ Doc : `docs/bibliotheque.md` (ligne `pca9685` et paragraphe de choix), `roadmap.md` (C6s fait, suivant proposé `keypad`), `CHANGELOG.md`.
+12. ℹ️ Cotes, volume simplifié, désaccord bool/chaîne, pistes internes en `rails`, effet « Boum » non porté : points ⏳ 156 à 165.
+
+---
+
+# v2026.10.0.40 (Kompix Editor) — C6r : relais en 3D
+
+1. ✅ Capture du rendu de Kablix (`tools/capture-kablix.mjs` lancé depuis Kablix-mecatronique, cas `relais` et `relais?voltage=12`) → `components/source/relais-capture.json` : 6 pattes B1 (30 ; 10), NF (10 ; 20), Com.1 (70 ; 20), NO (10 ; 40), Com.2 (70 ; 40), B2 (30 ; 50), cadre non entier 80,0002 × 60,0003. Pas de `pinScale`. Kablix non modifié.
+2. ✅ `tools/capture-kablix.mjs` étendu : relève le style CALCULÉ des `<text>` (police, centrage, couleur, `pointer-events`), car la CSS du shadowRoot ne suit pas le dessin hors de Kablix.
+3. ✅ Sources : `components/source/relais/relais.svg` (le `<svg>` de l'élément à 5 V, tel quel), `pins.json`, `shape-logic.mjs` (logique de la forme calculée ; `shape.mjs` généré par le convertisseur).
+4. ✅ Modèle de simulation `relais` dans `packages/kompix-core/src/sim.ts` : `ResolvedRelais`, `RELAIS_VOLTAGES`, `relaisSim(voltage)` → bobine 0,2 W, `ohms` = U² / 0,2, `pullInRatio` 0,8, `flyback: 'required'`, repli 5 V ; rôles `b1`, `b2`, `com` = `Com.1`, `com2` = `Com.2`, `nf`, `no`. Champ `voltage` obligatoire, pris dans la liste. Tests `packages/kompix-core/test/sim-relais.test.ts` (4) ; liste des modèles de `led-chain.test.ts` complétée.
+5. ✅ `packages/kompix-core/scripts/convert-relais.ts` → `components/relais.kompix` (14 039 octets, version `2026.11.0`, Béta, `kind` `relay`, propriété `voltage` 3/5/6/9/12/24 défaut 5, `sim` `{ model: 'relais', voltage: '$voltage' }`, libellés `Relay OMRON G5V` / `Relais OMRON G5V`, aide FR/EN de Kablix avec image). Dessin contrôlé par chaînes exactes (`checkDrawing`) ; chaque trait de patte vérifié bout à bout (pastille et intérieur du boîtier). Refait deux fois : mêmes octets (md5 `e39ac736…`).
+6. ✅ Forme calculée : seule la ligne « <volts>VDC » suit `voltage` (repli 5 comme `render()`), dessin, pattes et volume fixes ; style des textes reporté en attributs (`Consolas, monospace`, `middle`, `#d6d6d6`, `pointer-events="none"`).
+7. ✅ Volume : boîtier `#252525` 12,056 × 7,282 × 9,6 aux coins arrondis (r 0,254, 4 segments), 6 pattes plates de section 0,508 couchées au sol, de la pastille à la face du boîtier, couleurs des dégradés. Boîte 15,24 × 10,16 × 9,6. Aucune collision.
+8. ✅ Tests `packages/kompix-editor/test/relais.test.ts` (6) : pastilles = `pinInfo` au px près, dessin 5 V et 12 V = rendu de Kablix élément par élément (style ajouté retiré puis contrôlé contre le style calculé), volume identique à 5 et 24 V, pattes au droit des pastilles et sur la face du boîtier, paquet v2 valide et Béta, libellés FR, `resolveSim` → `relais`, chargement et changement de tension dans `PoseDocument`.
+9. ✅ Contre-épreuves : (a) rôle `com2` pointé sur `Com` → `relais.test` 5/6 rouge ; (b) noms NF et NO échangés dans le paquet → 4/6 rouge ; (c) inscription figée à `5VDC` → 4/6 rouge ; rétabli → 6/6 vert, `relais.kompix` identique octet pour octet (md5 `e39ac736…`). Variante (b0), NF et NO permutés dans la table des pattes du convertisseur : refusée par le convertisseur lui-même.
+10. ✅ Paquets existants refaits = mêmes octets (md5 avant/après : `tilt` `2ebccf87…`, `heartbeat` `1d5f4071…`, `led-bar` `189381d8…`).
+11. ✅ `npm test` : kompix-core 191/191 ; kompix-editor 152/153 (échec connu `led-strip.kompix`, point 29, non touché). `npm run typecheck` et `npm run build` verts.
+12. ✅ Doc : `docs/bibliotheque.md` (ligne `relais` et paragraphe de choix), `roadmap.md` (C6r fait, suivant `pca9685` non commencé), `CHANGELOG.md` (Nouveauté, Composants).
+13. ℹ️ Les traits des pattes vont déjà de la pastille jusque DANS le boîtier : aucune prolongation, les barres du volume s'arrêtent sur sa face. Section 0,508 (trait de 2 px exacts) au lieu de 0,51 ; bout des traits à ≈ 0,003 px des pastilles.
+14. ⏳ Validation Béta et cotes : point 146 ; hauteur : point 147 ; pattes couchées : point 148 ; inscription : point 149 ; vue interne : point 150 ; Kablix : point 151 ; idée de la scène 3D : point 152 ; ES/ZH : point 153 ; choix du lot : point 154 ; capture étendue : point 155.
+
+---
+
+# v2026.10.0.39 (Kompix Editor) — C6q : capteur d'inclinaison en 3D
+
+1. ✅ Capture du rendu de Kablix (`tools/capture-kablix.mjs` lancé depuis Kablix-mecatronique, cas `tilt-switch`, `tilted` faux) → `components/source/tilt-capture.json` : 3 pattes GND (100 ; 20), VCC (100 ; 30), OUT (100 ; 40), cadre non entier 105,82864 × 60. Pas de `pinScale`. Kablix non modifié (`git status` vide).
+2. ✅ Sources : `components/source/tilt/tilt.svg` (le `<svg>` imbriqué de la capture, tel quel : les deux commentaires de retouche y sont déjà absents) et `pins.json`.
+3. ✅ Modèle de simulation `tilt` dans `packages/kompix-core/src/sim.ts` : `ResolvedTilt`, `tiltSim()` → `{ model: 'tilt', output: 'digital', activeHigh: true, roles: { gnd: 'GND', vcc: 'VCC', out: 'OUT' } }`, aucun champ (commentaire citant `sim.mts` et `el.tilted`). `pir` non réutilisé (déclenchement et ordre de pattes différents). Tests `packages/kompix-core/test/sim-tilt.test.ts` (rôles, actif haut, `pir` inchangé, champs `sticky`/`state` refusés, patte OUT absente refusée) ; liste des modèles de `led-chain.test.ts` complétée.
+4. ✅ `packages/kompix-core/scripts/convert-tilt.ts` → `components/tilt.kompix` (11 799 octets, version `2026.11.0`, Béta, `kind` `digital-source`, sans propriété ni `attrs`, `sim` `{ model: 'tilt' }`, libellés `Tilt sensor` / `Capteur d'inclinaison`, aide FR/EN de Kablix avec image). Géométrie contrôlée par chaînes exactes du dessin (`checkDrawing`) ; lecteur de tracés étendu au `L` implicite après `M` (pattes `path41`, `path63`). Refait deux fois : mêmes octets (md5 `2ebccf87…`).
+5. ✅ Volume : carte au contour de `path24` (4 trous, tous les sous-tracés lus), 2 résistances CMS (`g45`, `g52`, matrice 1,0322 composée) et leurs bornes en plaques de 0,6, corps `capteur` en prisme diagonal au contour de `path66` (9,39 × 8,92, hauteur 4,56 = petit côté, base à 2,2 sur les CMS), pattes `patte-capteur-1/2` en barres de 0,6 sous le corps, 3 broches coudées (embase 1,72 × 1,72 × 2,5, tige 0,64 × 0,64 de 6,15) dans l'ordre GND, VCC, OUT. Boîte 23,18 × 14,58 × 6,76. Aucune collision.
+6. ✅ SVG retouché : nettoyage minimal (commentaires et lignes vides) ; classes `tilt-shape`, groupes vides `g66`–`g68`, clipPath `d`/`c` dans `g52` et cercles de rayon nul de `g38` gardés (le 2D suit le rendu de Kablix élément par élément). Le dessin de Kablix reste intouché.
+7. ✅ Tests `packages/kompix-editor/test/tilt.test.ts` (5) : pastilles = `pinInfo` au px près, dessin = rendu de Kablix élément par élément (cadre 105,82864 × 60), volume (4 trous, corps sur le contour de `path66`, pattes, résistances, broches à l'est au droit des pastilles, aucune collision), paquet v2 valide et Béta, `resolveSim` → `tilt`, chargement dans `PoseDocument`.
+8. ✅ Contre-épreuves : (a) rôle `out` de `tiltSim` pointé sur `DO` → `sim-tilt` 0/2 et `tilt.test` 4/5, rouges ; (b) broches à l'ouest → `tilt.test` 4/5 rouge ; broches dans l'ordre VCC, GND, OUT → 4/5 rouge ; rétabli → vert, `tilt.kompix` identique octet pour octet (md5 `2ebccf87…`).
+9. ✅ Paquets existants refaits = mêmes octets (md5 avant/après : `heartbeat` `1d5f4071…`, `ntc-temp` `fd552001…`, `pir` `9afc4efa…`).
+10. ✅ `npm test` : kompix-core 187/187 ; kompix-editor 146/147 (échec connu `led-strip.kompix`, point 29, non touché). `npm run typecheck` et `npm run build` verts.
+11. ✅ Doc : `docs/bibliotheque.md` (ligne `tilt` et paragraphe de choix), `roadmap.md` (C6q fait, suivant `relais` non commencé), `CHANGELOG.md` (Nouveauté, Composants).
+12. ℹ️ Écarts sub-pixel des broches (dessin de Frank non touché) : embases GND/VCC/OUT décalées de 0,039 / 0,036 / −0,001 px de leur pastille, tige OUT de 0,068 px, embase GND haute de 6,77 px au lieu de 6,76. Petit côté du corps mesuré 4,56 (entre les grands côtés) et non 4,2 (coin à coin du petit côté droit).
+13. ⏳ Choix de `tilt` comme lot suivant fait sans Frank (point 124) ; validation Béta, cotes, prisme, trous et CMS : points 138 à 141 ; aide EN périmée : point 142 ; Kablix : point 143 ; idée de la scène 3D : point 144 ; ES/ZH : point 145.
+
+---
+# v2026.10.0.38 (Kompix Editor) — C6p : capteur de pouls en 3D
+
+1. ✅ Capture du rendu de Kablix (`tools/capture-kablix.mjs`, cas `heart-beat-sensor`) → `components/source/heartbeat-capture.json` : 3 pattes GND (100 ; 20), VCC (100 ; 30), OUT (100 ; 40), cadre 110 × 85. Pas de `pinScale`.
+2. ✅ Sources : `components/source/heartbeat/heartbeat.svg` (le `<svg>` imbriqué de la capture, tel quel) et `pins.json`.
+3. ✅ Modèle de simulation `heartbeat` dans `packages/kompix-core/src/sim.ts` : `ResolvedHeartbeat`, `heartbeatSim()`, `heartbeatLevel(s, bpm, ms)`, pattes fixes (`gnd` GND, `vcc` VCC, `out` OUT), constantes de `pulseWaveform` de Kablix (0 à 200 bpm, 72 par défaut, base 0,6, amplitude 0,15, pic systolique 0,16/0,1, onde dicrotique 0,42/0,1 × 0,35, ligne plate 0,08, horloge réelle), aucun champ. Liste des modèles mise à jour dans `led-chain.test.ts`.
+4. ✅ `packages/kompix-core/scripts/convert-heartbeat.ts` → `components/heartbeat.kompix` (9 632 octets, version `2026.11.0`, Béta, `kind` `analog-source`, sans propriété, `attrs` `{ bpm: '72' }`, `sim` `{ model: 'heartbeat' }`, libellés `Heart-beat sensor` / `Capteur de pouls`, aide FR/EN de Kablix avec image). Refait deux fois : mêmes octets (md5 `1d5f4071…`).
+5. ✅ Dessin contrôlé par chaînes exactes ; SVG nettoyé a minima, groupe vide `g26` gardé.
+6. ✅ Volume, 20 pièces : carte percée de 2 trous ; LED couchée et collerette ; 2 pattes de LED ; élément sud hors de la carte et ses 2 pattes ; 2 résistances CMS et 4 bornes en plaques de 0,6 ; 3 embases et 3 broches coudées vers l'est au pas de 2,54. Aucune collision.
+7. ✅ Tests : `packages/kompix-core/test/sim-heartbeat.test.ts` (3, dont l'égalité avec `pulseWaveform` recopiée de Kablix) et `packages/kompix-editor/test/heartbeat.test.ts` (5).
+8. ✅ Contre-épreuves : rôle `out` → `AO` (tests de sim rouges, conversion refusée), broches à l'ouest (test du volume rouge), ordre VCC/GND/OUT (rouge). Code rétabli, tout vert, md5 identique.
+9. ✅ `npm test` : kompix-core 185/185, kompix-editor 141/142 (seul échec : `led-strip`, connu, point 29). `npm run typecheck` et `npm run build` verts. `ntc-temp`, `pir` et `photoresistor` refaits : mêmes octets.
+10. ✅ Doc : `docs/bibliotheque.md`, `roadmap.md`, `CHANGELOG.md`.
+11. ⏳ Pose de la LED, nature de l'élément sud, CMS et cotes choisies sans Frank (points 131 à 134).
+12. ℹ️ Aucun écart au rendu de Kablix : pattes et dessin identiques. Rien modifié dans Kablix. Fins de ligne LF. Choix du composant fait de nuit, sans Frank (point 124).
+
+---
+
+# v2026.10.0.37 (Kompix Editor) — C6o : capteur de température NTC en 3D
+
+1. ✅ Capture du rendu de Kablix (`tools/capture-kablix.mjs`, cas `ntc-temperature-sensor`) → `components/source/ntc-temp-capture.json` : 3 pattes, cadre 145,24001 × 77,485306.
+2. ✅ Sources : `components/source/ntc-temp/ntc-temp.svg` (le `<svg>` imbriqué de la capture, tel quel) et `pins.json` (GND 140 ; 30, VCC 140 ; 40, OUT 140 ; 50).
+3. ✅ Modèle de simulation `ntc-temp` dans `packages/kompix-core/src/sim.ts` : `ResolvedNtcTemp`, `ntcTempSim()`, pattes fixes (`gnd` GND, `vcc` VCC, `out` OUT), constantes de `ntc-temperature-sensor-element.mts` (R0 10 kΩ, T0 298,15 K, B 3950 K, Rsérie 10 kΩ, −55 à +125 °C), aucun champ. Liste des modèles mise à jour dans `led-chain.test.ts`.
+4. ✅ `packages/kompix-core/scripts/convert-ntc-temp.ts` → `components/ntc-temp.kompix` (11 540 octets, version `2026.11.0`, Béta, `kind` `analog-source`, sans propriété, `sim` `{ model: 'ntc-temp' }`, libellés `NTC temperature sensor` / `Capteur de température (NTC)`, aide FR/EN de Kablix avec image). Refait plusieurs fois : mêmes octets (md5 `fd552001…`).
+5. ✅ Dessin contrôlé par chaînes exactes (carte, perle, pastilles, résistance, groupes de broches et leurs `translate`) ; SVG nettoyé a minima (commentaires, lignes vides), restes de retouche vides gardés.
+6. ✅ Volume, 13 pièces : carte 23,92 × 18,99 × 1,6 percée de 12 trous ; perle `ntc` hors de la carte côté ouest ; `patte-ntc-1/2` droites ; résistance et 2 bornes en plaques de 0,6 ; 3 embases et 3 broches coudées vers l'est au pas de 2,54. Aucune collision.
+7. ✅ Tests : `packages/kompix-core/test/sim-ntc-temp.test.ts` (3) et `packages/kompix-editor/test/ntc-temp.test.ts` (5).
+8. ✅ Contre-épreuves : rôle `out` → `AO` (tests de sim rouges), broches à l'ouest (test du volume rouge), ordre VCC/GND/OUT (rouge). Code rétabli, tout vert, md5 identique.
+9. ✅ `npm test` : kompix-core 182/182, kompix-editor 136/137 (seul échec : `led-strip`, connu, point 29). `npm run typecheck` et `npm run build` verts. `pir`, `photoresistor` et `sound` refaits : mêmes octets.
+10. ✅ Doc : `docs/bibliotheque.md`, `roadmap.md`, `CHANGELOG.md`.
+11. ℹ️ Rien modifié dans Kablix. Fins de ligne LF. Choix du composant fait de nuit, sans Frank (point 124).
+
+---
+
+# v2026.10.0.36 (Kompix Editor) — C6n : capteur de lumière en 3D
+
+1. ✅ Capture Kablix `components/source/photoresistor-capture.json` (cas `photoresistor-sensor`, balise `kablix-photoresistor-sensor`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+2. ✅ Source `components/source/photoresistor/` : `photoresistor.svg` (le `<svg>` imbriqué de la capture, copié tel quel : dessin retouché `externe/photoresistor.svg` rendu au repos, LED de simulation absentes), `pins.json` (`pinInfo` : VCC (180 ; 20), GND (180 ; 30), DO (180 ; 40), AO (180 ; 50) — pattes à l'EST, noms courts, ordre propre, ni celui de la flamme, ni du gaz, ni du son).
+3. ✅ Pas de `pinScale` (absent de l'entrée `photoresistor` du catalogue) : pattes brutes, cadre non entier 185,38074 × 66,60199.
+4. ✅ SVG retouché nettoyé a minima par le script (le fichier source reste la copie exacte de la capture) : nœuds texte parasites `false` des `<defs>` retirés ; pas de commentaire de retouche dans le rendu capturé ; aucun `xlink:href`, donc pas de `xmlns:xlink`. `ledFilter` (LED de simulation) et `clipPath37` inutilisés gardés dans les `<defs>` : la comparaison élément par élément reste exacte. `opacity:0.85` de chaque élément gardée dans le 2D ; le volume prend les `fill` bruts. Le dessin de Kablix n'est pas touché.
+5. ✅ `packages/kompix-core/scripts/convert-photoresistor.ts` → `components/photoresistor.kompix` (9 959 octets, version `2026.11.0`, Béta, `kind` `ao-do-sensor`, `attrs` `{ sensitivity: "50" }`, `params` `sensitivity` nombre 0–100 pas 1 défaut 50, `Sensitivity (%)` / `Sensibilité (%)`) : `sim` `{ model: 'ao-do-sensor', sensitivity: '$sensitivity', aout: 'AO', dout: 'DO' }`, libellés EN/FR (`Light sensor` / `Capteur de lumière`), aide FR/EN de Kablix avec image. Refait deux fois : mêmes octets (md5 `0fd4c9e5…`).
+6. ✅ Modèle `ao-do-sensor` repris SANS modification ; script autonome, aucune factorisation. `flame.kompix`, `gas-sensor.kompix` et `sound.kompix` inchangés (md5 contrôlés avant/après).
+7. ✅ Volume, à l'échelle du dessin (10 px = 2,54) : `carte` `#1c2546` 35,40 × 16,01 × 1,6 au contour de `path33`, trois trous (ellipses Ø 1,79 en (27,98 ; 9,86) et (27,98 ; 60,29), trou de fixation Ø 3,93 en (128,73 ; 34,06), polygones à 32 côtés) ; `ldr` `#cc4247` hors de la carte côté ouest (voir point 119) ; `patte-ldr-1/2` `#a8b6ba` ; `potentiometre` `#466fb5` 8,36 × 8,36 × 5 (`rect62`) et sa `vis` `#bcc2d5` Ø 3,42 × 0,3 (`circle62`) ; `comparateur` `#29261c` 4,19 × 6,07 × 1,5 (`rect61`) ; `cms-1…6` (`rect48`, `rect49`, `rect44`, `rect50`, `path45`, `path47`) et `led-alim`, `led-do` (`rect52`, `rect54`, `#fffefe`) en plaques de 0,6 ; 4 broches coudées dans l'ordre de `pinInfo` : `embase-<nom>` `#433b38` 1,71 × 1,71 × 2,5 (`path69` des groupes `g1`, `g1-9`, `g1-2`, `g1-7`, translate(0, 10 i) appliqué), `broche-<nom>` `#9f9f9f` 0,64 × 0,64 couchée à mi-hauteur de l'embase, de sa face EST jusqu'au droit de la pastille (5,67 de long), au pas de 2,54. 23 pièces, aucune collision. Géométrie contrôlée par le script (chaînes exactes du dessin).
+8. ℹ️ Trou de fixation : suit `path33` (centre 128,72664) ; l'anneau `path64` qui l'entoure est centré en 129,44407, décalé de 0,72 px à l'est. Anneau plat, non repris (le test vérifie que le trou n'est pas au centre de l'anneau). Les anneaux `ellipse37`/`ellipse38` (x 28,49) sont eux aussi décalés d'environ 0,5 px des petits trous (x 27,98). Groupes `g74`…`g77` vides : ignorés.
+9. ✅ Tests `packages/kompix-editor/test/photoresistor.test.ts` (5) : pastilles = `pinInfo` au px près, ordre VCC, GND, DO, AO, à l'est, sans mise à l'échelle ; dessin = rendu de Kablix élément par élément (au moins 60 éléments), cadre 185,38074 × 66,60199, aucun `scale(`, opacité gardée ; volume (carte, trois trous aux centres de `path33`, photorésistance entièrement à l'ouest du bord de la carte, pattes de sa face est au centre des pastilles, potentiomètre et vis, comparateur, CMS, LED, embases et tiges côté est au droit des pastilles, au pas de 2,54, aucune collision) ; v2 valide, Béta, propriété, libellé FR, `resolveSim` (sensibilité 50 puis 20, rôles `aout` = `AO`, `dout` = `DO`, tous sur des pattes existantes) ; chargement dans `PoseDocument`.
+10. ✅ Contre-épreuve (a) : `aout`/`dout` retirés du `sim` → la validation du script refuse déjà le paquet (« needs a pin named AOUT/DOUT ») ; paquet falsifié directement (sim sans `aout`/`dout`) → test de simulation rouge. Rétabli.
+11. ✅ Contre-épreuve (b) : pattes dans l'ordre du son (AO, GND, VCC, DO aux mêmes positions) → tests des pastilles et de l'éditeur rouges. Rétabli → 5/5 vert, paquet identique octet pour octet (md5 `0fd4c9e5…`).
+12. ✅ `npm test` : kompix-core 179/179 ; kompix-editor 131/132 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+13. ✅ Doc : `docs/bibliotheque.md` (ligne `photoresistor`, paragraphe de choix, titre de section C6n) ; `roadmap.md` (C6n fait, famille `ao-do-sensor` complète, suivants proposés) ; CHANGELOG (Nouveauté, Composants).
+14. ⏳ Décisions prises sans Frank, à confirmer : cotes (point 118) ; pose de la photorésistance (point 119) ; hauteurs (point 120) ; CMS (point 121) ; remplacement côté Kablix (point 122) ; ES/ZH (point 123) ; lot suivant (point 124).
+15. ℹ️ Aucun écart au rendu Kablix au repos : les deux LED (alimentation verte, DO rouge) et leur halo `ledFilter` n'apparaissent qu'en simulation ou en détection ; le curseur `Lumière` est hors du `svg` de l'élément. Ne pas confondre avec `ldr` (photorésistance nue, hors lot).
+16. ✅ Fins de ligne : script et test ramènent `\r\n` à LF (source SVG et fiches d'aide) ; fichiers du lot écrits en LF.
+17. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.35 (Kompix Editor) — C6m : capteur de son en 3D
+
+1. ✅ Capture Kablix `components/source/sound-capture.json` (cas `small-sound-sensor`, balise `kablix-small-sound-sensor`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+2. ✅ Source `components/source/sound/` : `sound.svg` (le `<svg>` imbriqué de la capture, copié tel quel : dessin retouché `externe/sound.svg` rendu au repos, LED de simulation absentes), `pins.json` (`pinInfo` : AOUT (10 ; 20), GND (10 ; 30), VCC (10 ; 40), DOUT (10 ; 50) — pattes à l'ouest, ordre propre, ni celui de la flamme ni celui du gaz).
+3. ✅ Pas de `pinScale` (absent de l'entrée `sound` du catalogue) : pattes brutes, cadre 150 × 70.
+4. ✅ SVG retouché nettoyé a minima par le script (le fichier source reste la copie exacte de la capture) : `xmlns:xlink` déclaré (motifs `pattern77`/`pattern78` vers `pin-pattern`, broches `<use xlink:href="#header-pin">`), nœuds texte parasites `false` retirés ; pas de commentaire de retouche dans le rendu capturé. `<defs>` imbriqués gardés tels quels. Le filtre `ledFilter`, rangé dans les `<defs>` du dessin, est gardé (inutilisé au repos) : la comparaison élément par élément reste exacte. Le dessin de Kablix n'est pas touché.
+5. ✅ Décalage du groupe `g78` (`translate(-10,-10)`) : lu et contrôlé dans le dessin, appliqué par `gx`/`gy` à toutes les cotes relevées dans les tracés avant le calcul du volume. Broches : transformations des `<use>` composées (`x`/`y` du `<use>`, puis `matrix(1.0006,…)`, puis −10) ; la dernière (DOUT) est décalée de 0,035 px au sud dans le dessin, embase reprise à sa place exacte, tige alignée sur la pastille. Groupes `g74`…`g77` (petits `translate` verticaux) vides dans le rendu : sans effet.
+6. ✅ `packages/kompix-core/scripts/convert-sound.ts` → `components/sound.kompix` (10 838 octets, version `2026.11.0`, Béta, `kind` `ao-do-sensor`, `attrs` `{ sensitivity: "50" }`, `params` `sensitivity` nombre 0–100 pas 1 défaut 50, `Sensitivity (%)` / `Sensibilité (%)`) : `sim` `{ model: 'ao-do-sensor', sensitivity: '$sensitivity' }`, libellés EN/FR (`Sound sensor` / `Capteur de son`), aide FR/EN de Kablix avec image. Refait deux fois : mêmes octets (md5 `cb9367f7…`).
+7. ✅ Modèle `ao-do-sensor` repris SANS modification ; script autonome, aucune factorisation. `flame.kompix` et `gas-sensor.kompix` refaits : identiques octet pour octet (md5 `a13759f2…`, `45b1d3b5…`).
+8. ✅ Volume, à l'échelle du dessin (10 px = 2,54) : `carte` `#931917` 28,72 × 12,81 × 1,6 au contour de `path32` (encoche est aux coins arrondis échantillonnés, trou de fixation Ø 4,28 en polygone à 32 côtés) ; `micro` `#d6d6d2` cylindre Ø 5,74 × 5 au cercle `circle73`, posé sur la carte au-dessus de l'encoche (voir point 113) ; `puce` `#3b3838` 3,53 × 3,96 × 1,5 (`rect34`) ; `potentiometre` `#4875ce` 7,17 × 3,61 × 5 (`rect39`) et sa `vis` `#f1d99f` Ø 1,17 × 0,3 dessus (`circle40`) ; `led-alim`, `led-dout` (`rect41`, `rect44`) et `resistance-1…6` (`rect47`…`rect62`) en plaques 2,9 × 1,2 × 0,6 ; 4 broches coudées dans l'ordre de `pinInfo` : `embase-<nom>` `#433b38` 1,66 × 1,66 × 2,5 (`path30` à sa place composée), `broche-<nom>` `#9f9f9f` 0,64 × 0,64 couchée à mi-hauteur de l'embase, de sa face OUEST jusqu'au droit de la pastille (5,94 de long), au pas de 2,54. 21 pièces, aucune collision. Géométrie contrôlée par le script (chaînes exactes du dessin).
+9. ✅ Tests `packages/kompix-editor/test/sound.test.ts` (5) : pastilles = `pinInfo` au px près, ordre AOUT, GND, VCC, DOUT, à l'ouest, sans mise à l'échelle ; dessin = rendu de Kablix élément par élément, cadre 150 × 70, seul `scale(-1)` celui du dessin (`rect33`) ; volume (carte avec encoche vide et trou au centre dessiné, micro au centre DESSINÉ, puce, potentiomètre et vis, CMS, embases et tiges côté ouest au droit des pastilles, au pas de 2,54, aucune collision) ; v2 valide, Béta, propriété, libellé FR, `resolveSim` (sensibilité 50 puis 20, rôles sur des pattes existantes) ; chargement dans `PoseDocument`.
+10. ✅ Contre-épreuve (a) : décalage du groupe oublié (`G` = 0) → test du volume rouge ; rétabli → vert, md5 identique.
+11. ✅ Contre-épreuve (b) : pattes dans l'ordre du gaz (AOUT, DOUT, GND, VCC) → tests des pastilles, du volume et de l'éditeur rouges ; rétabli → 5/5 vert, paquet identique octet pour octet (md5 `cb9367f7…`).
+12. ✅ `npm test` : kompix-core 179/179 ; kompix-editor 126/127 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+13. ✅ Doc : `docs/bibliotheque.md` (ligne `sound`, paragraphe de choix, titre de section C6m) ; `roadmap.md` (C6m fait ; lumière `photoresistor` suivant naturel) ; CHANGELOG (Nouveauté, Composants).
+14. ⏳ Décisions prises sans Frank, à confirmer : cotes (point 112) ; place du micro (point 113) ; hauteurs (point 114) ; CMS (point 115) ; remplacement côté Kablix (point 116) ; ES/ZH (point 117).
+15. ℹ️ Aucun écart au rendu Kablix au repos : les deux LED (alimentation, D0) et leur halo `ledFilter` n'apparaissent qu'en simulation ou en détection ; le curseur `Son` est hors du `svg` de l'élément. Fiche d'aide FR de Kablix : sa table des propriétés cite encore `state` (Wokwi) et non `sensitivity` — copiée telle quelle, à corriger dans Kablix si Frank le veut.
+16. ✅ Fins de ligne : script et test ramènent `\r\n` à LF (source SVG et fiches d'aide).
+17. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.34 (Kompix Editor) — C6l : capteur de gaz en 3D
+
+1. ✅ Capture Kablix `components/source/gas-sensor-capture.json` (cas `gas-sensor`, balise `kablix-gas-sensor`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+2. ✅ Source `components/source/gas-sensor/` : `gas-sensor.svg` (le `<svg>` imbriqué de la capture, copié tel quel : dessin retouché `externe/gas-sensor.svg` tel que rendu au repos, LED de simulation absentes), `pins.json` (`pinInfo` : AOUT (140 ; 20), DOUT (140 ; 30), GND (140 ; 40), VCC (140 ; 50) — ordre inverse du capteur de flamme).
+3. ✅ Pas de `pinScale` : l'entrée `gas-sensor` du catalogue de Kablix n'en a pas. Pattes brutes, cadre 150 × 70, aucune mise à l'échelle (le traitement de C6k ne s'applique pas).
+4. ✅ SVG retouché nettoyé a minima par le script (le fichier source reste la copie exacte de la capture) : `xmlns:xlink` déclaré à la racine (le motif `pattern1` renvoie à `#a` par `xlink:href`), nœuds texte parasites `false` retirés de `<defs>`, commentaire de retouche retiré, `<svg>` imbriqué (même viewBox) aplati dans `<g id="gas-sensor">`. Le filtre `gasLedGlow` (LED de simulation seulement) n'est pas repris. Le dessin de Kablix n'est pas touché.
+5. ✅ `packages/kompix-core/scripts/convert-gas-sensor.ts` → `components/gas-sensor.kompix` (8 840 octets, version `2026.11.0`, Béta, `kind` `ao-do-sensor`, `attrs` `{ sensitivity: "50" }`, `params` `sensitivity` nombre 0–100 pas 1 défaut 50, `Sensitivity (%)` / `Sensibilité (%)`) : `sim` `{ model: 'ao-do-sensor', sensitivity: '$sensitivity' }`, libellés EN/FR (`Gas sensor (MQ)` / `Capteur de gaz (MQ)`), aide FR/EN de Kablix avec image. Refait deux fois : mêmes octets (md5 `45b1d3b5…`).
+6. ✅ Modèle `ao-do-sensor` du lot C6k repris SANS modification ; aucune factorisation avec `convert-flame.ts` (script autonome). `flame.kompix` refait : identique octet pour octet (md5 `a13759f2…`).
+7. ✅ Volume, à l'échelle du dessin (10 px = 2,54) : `carte` `#0664af` 28,74 × 15,53 × 1,6 au contour de `path31`, percée de ses 4 trous elliptiques ; `capteur` `#dedede` cylindre (polygone à 32 côtés) Ø 16,29 (`circle34`) × 10, centre dessiné (47,78 ; 35,35), posé sur la carte (il déborde la carte de 0,37 au nord et au sud, comme sur le dessin) ; `led-alim` et `led-dout` `#999999` 2,23 × 1 × 0,8 (`rect17`, `rect17-9`) ; 4 broches coudées dans l'ordre de `pinInfo` : `embase-<nom>` noire 1,8 × 1,8 × 2,5 (`rect1`) sur la carte, `broche-<nom>` `#c5c095` 0,64 × 0,64 couchée à mi-hauteur de l'embase (Z 2,85), de sa face est jusqu'au droit de la pastille (6,15 de long), au pas de 2,54. La tige part de la face de l'embase (et non du début de `rect2`, caché sous l'embase) pour éviter une collision. Géométrie contrôlée par le script (chaînes exactes du dessin). Aucune collision. Couleur du capteur : boîtier métallique `circle35` plutôt que la grille `#bab3ad`, qui n'occupe que le centre.
+8. ✅ Tests `packages/kompix-editor/test/gas-sensor.test.ts` (5) : pastilles = `pinInfo` au px près, ordre AOUT, DOUT, GND, VCC, sans mise à l'échelle ; dessin = rendu de Kablix élément par élément, cadre 150 × 70, `xmlns:xlink`, sans `false` ni LED de simulation ; volume (carte, capteur au centre dessiné, LED, embases et tiges dans l'ordre de `pinInfo`, au droit des pastilles, au pas de 2,54, aucune collision) ; v2 valide, Béta, propriété, libellé FR, `resolveSim` (sensibilité 50 puis 20 de la propriété, rôles sur des pattes existantes) ; chargement dans `PoseDocument`.
+9. ✅ Contre-épreuve (a) : échelle 10/9,6 du capteur de flamme appliquée aux pattes, paquet refait → test des pastilles rouge (et volume, broches décalées) ; rétabli → vert.
+10. ✅ Contre-épreuve (b) : ordre des broches du volume inversé (ordre de `flame`) → test du volume rouge ; rétabli → 5/5 vert, paquet identique octet pour octet (md5 `45b1d3b5…`).
+11. ✅ `npm test` : kompix-core 179/179 ; kompix-editor 121/122 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+12. ✅ Doc : `docs/bibliotheque.md` (ligne `gas-sensor`, paragraphe de choix, titre de section C6l) ; `roadmap.md` (C6l fait ; son et lumière suivants naturels) ; CHANGELOG (Nouveauté, Composants).
+13. ⏳ Décisions prises sans Frank, à confirmer : cotes (point 106) ; hauteur du MQ (point 107) ; potentiomètre absent (point 108) ; LED CMS (point 109) ; remplacement côté Kablix (point 110) ; ES/ZH (point 111).
+14. ℹ️ Aucun écart au rendu Kablix au repos : les halos verts des deux LED n'apparaissent qu'en simulation (alimentation) ou en détection (D0) ; le curseur `Gaz` est hors du `svg` de l'élément.
+15. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+16. ✅ Fins de ligne : git (`core.autocrlf`) rend `gas-sensor.svg` en CRLF sur une copie fraîche ; script et test ramènent `\r\n` à LF. Essai : source en CRLF → paquet identique (md5 `45b1d3b5…`), 5/5 vert.
+
+---
+
+# v2026.10.0.33 (Kompix Editor) — C6k : capteur de flamme en 3D
+
+1. ✅ Capture Kablix `components/source/flame-capture.json` (cas `flame-sensor`, balise `kablix-flame-sensor`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+2. ✅ Source `components/source/flame/` : `flame.svg` (rendu de `renderBody()` au repos, copié de la capture : LED de simulation absentes, filtre `ledFilter` présent comme dans le rendu), `pins.json` (`pinInfo` BRUT : VCC (199 ; 14,6), GND (199 ; 24,3), DOUT (199 ; 34), AOUT (199 ; 43,7)).
+3. ✅ Choix `pinScale` : la capture et `pins.json` gardent les positions BRUTES (ce que publie l'élément ; le `pinScale` est une donnée du catalogue, pas de l'élément), et `tools/capture-kablix.mjs` reste inchangé (captures existantes intactes). Le script applique `WOKWI_PIN_SCALE` puis le calage de `pinPos`/`snapPinTo` ; le test recalcule la même formule ET contrôle les repères relevés dans Kablix (x 207,2917 ; y 15,2083 / 25,2083 / 35,2083 / 45,2083). Le format v2 ne porte aucun facteur d'échelle de pattes : le paquet reçoit les positions effectives.
+4. ✅ Choix du dessin : groupe `<g transform="scale(10/9,6)">` sous `<g id="flame">`, cadre et viewBox 208,3333 × 64,0625. La viewBox (et non un `width`) donne la taille du composant dans Kablix (`kompixLibrary.ts`) : agrandir la viewBox seule aurait laissé le dessin à 200 × 61,5.
+5. ✅ Choix : **volume fixe avec une propriété** (`sensitivity` ne change pas la forme), sur le motif du PIR (C6j) ; pas de `shape.mjs`.
+6. ✅ `packages/kompix-core/scripts/convert-flame.ts` → `components/flame.kompix` (8 202 octets, version `2026.11.0`, Béta, `kind` `ao-do-sensor`, `attrs` `{ sensitivity: "50" }`, `params` `sensitivity` nombre 0–100 pas 1 défaut 50, `Sensitivity (%)` / `Sensibilité (%)`) : `sim` `{ model: 'ao-do-sensor', sensitivity: '$sensitivity' }`, libellés EN/FR (`Flame sensor` / `Capteur de flamme`), aide FR/EN de Kablix avec image. Refait deux fois : mêmes octets (md5 `a13759f2…`).
+7. ✅ Volume, à l'échelle du dessin effectif (10 px = 2,54) : `carte` `#1c2546` 35,98 × 16,27 × 1,6 (x 44 → 180 bruts), percée de ses 3 trous (2 ellipses 3,44 × 3,34, cercle r 7,55) ; `capteur` `#29261c` (photodiode : demi-disque r 9,94 + corps + collerette), couchée hors de la carte à l'ouest comme sur le dessin, 9,95 de long, épaisseur 5,26 (diamètre dessiné), base au niveau du dessus de la carte ; `potentiometre` `#466fb5` 8,49 × 8,49 × 5 ; `comparateur` `#29261c` 4,26 × 6,16 × 1,5 ; 4 `broche-<nom>` (vcc, gnd, dout, aout) 0,64 × 0,64 couchées sur la carte, du début des barres grises (x 171,558 bruts) jusqu'au droit de leur pastille, 7,26 de long, au pas de 2,54. Géométrie relevée dans les tracés et contrôlée par le script (chaînes exactes du dessin). Aucune collision.
+8. ✅ Modèle nommé générique `ao-do-sensor` dans `packages/kompix-core/src/sim.ts` (`ResolvedAoDoSensor`, `aoDoSensorSim`, exportés) : champs `sensitivity` (nombre ou `"$sensitivity"`), `aout` et `dout` (noms des pattes, `AOUT`/`DOUT` par défaut — le capteur de lumière de Kablix a `AO`/`DO`) ; rend `{ model, sensitivity, analog: { falling: true }, digital: { activeHigh: false }, roles: { aout, dout, vcc: 'VCC', gnd: 'GND' } }`, replis de Kablix (sensibilité illisible → 50). Nouveau type de champ `number` dans le contrôle du bloc `sim` (nombre fini, zéro admis ; `int` exige ≥ 1). Liste des modèles de `led-chain.test.ts` mise à jour.
+9. ✅ Test `packages/kompix-core/test/sim-ao-do-sensor.test.ts` (3) : forme exacte et pattes AO/DO ; `$sensitivity` résolue (défaut, 0, 73) ; sim validé (champ inconnu, texte, propriété inconnue, patte DOUT absente, patte AO absente refusés).
+10. ✅ Tests `packages/kompix-editor/test/flame.test.ts` (5) : pastilles = positions effectives de Kablix au px près ; dessin = rendu de Kablix élément par élément sous le groupe `scale`, cadre effectif, sans LED de simulation ; volume (carte, capteur, potentiomètre, comparateur aux places du dessin, posés au niveau du dessus de la carte ; 4 broches dans l'ordre de `pinInfo`, bout au droit de leur pastille, au pas de 2,54 ; aucune collision) ; v2 valide, Béta, propriété, libellé FR, `resolveSim` (sensibilité 50 puis 80 de la propriété, rôles sur des pattes existantes) ; chargement dans `PoseDocument`.
+11. ✅ Contre-épreuve (a) : `pinScale` retiré (échelle 1, positions brutes), paquet refait → test des pastilles rouge ; rétabli → 5/5 vert, paquet identique (md5).
+12. ✅ Contre-épreuve (b) : `activeHigh` du DOUT passé à `true` dans `aoDoSensorSim()` → `sim-ao-do-sensor.test.ts` rouge ; rétabli → 3/3 vert, paquet refait identique octet pour octet (md5 `a13759f2…`).
+13. ✅ Paquets existants refaits dans le scratchpad (`pir`, `dht22`, `dht11`, `ili9341`, `led-bar`, `7seg`) : identiques octet pour octet. `led-strip` non touché.
+14. ✅ `npm test` : kompix-core 179/179 ; kompix-editor 116/117 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+15. ✅ Doc : `docs/bibliotheque.md` (ligne `flame`, paragraphes de choix, du `pinScale` et du modèle `ao-do-sensor`, titre de section C6k) ; `roadmap.md` (C6k fait ; gaz, son, lumière suivants naturels) ; CHANGELOG (Nouveauté, Composants).
+16. ⏳ Décisions prises sans Frank, à confirmer : cotes (point 100) ; CMS (point 101) ; traitement du `pinScale` (point 102) ; remplacement côté Kablix (point 103) ; ES/ZH (point 104) ; spécification de Kablix (point 105).
+17. ℹ️ Aucun écart au rendu Kablix au repos : les halos verts des deux LED n'apparaissent qu'en simulation (alimentation) ou en détection, hors capture ; le curseur d'intensité est hors du `svg` de l'élément.
+18. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.32 (Kompix Editor) — C6j : détecteur de mouvement PIR en 3D
+
+1. ✅ Source `components/source/pir/` : `pir.svg` (dessin retouché de Kablix `externe/pir.svg`, copié tel quel, commentaire de retouche retiré par le script), `pins.json` (`pinInfo` de `pir-motion-sensor-element.mts` : VCC (40, 100), OUT (50, 100), GND (60, 100)).
+2. ✅ Capture Kablix `components/source/pir-capture.json` (cas `pir-motion-sensor` : fichier `pir-motion-sensor-element.mts`, balise `kablix-pir-motion-sensor`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+3. ✅ Choix : **volume fixe**, sur le motif du TFT (C6g) et des DHT (C6i). Dessin et pattes fixes, ni `attrs` ni `props` au catalogue : pas de forme calculée.
+4. ✅ `packages/kompix-core/scripts/convert-pir.ts` → `components/pir.kompix` (8 462 octets, version `2026.11.0`, Béta, `kind` `digital-source`, ni `attrs` ni `params`) : `sim` `{ model: 'pir' }`, libellés EN/FR (`PIR motion sensor` / `Détecteur de mouvement (PIR)`), aide FR/EN de Kablix avec image. Refait deux fois : mêmes octets (md5 `9afc4efa…`).
+5. ✅ Volume, à l'échelle du dessin (10 px = 2,54) : `carte` `#253674` 24 × 19,66 × 1,6 au contour de `path31` (le circuit bleu dessiné ; `rect31` est le socle de la lentille), percée de ses 2 trous Ø 2 ; `socle` `#dde5e3` 17,33 × 17,33 × 1 = `rect31`, posé sur la carte ; dôme de Fresnel en demi-sphère du rayon de `circle32` (8,2), couleur de `circle33` `#d9e1e1`, en 6 disques empilés `dome-1`…`dome-6` (rayon de la sphère à la base de chaque disque) ; 3 `broche-<nom>` (vcc, out, gnd) 0,64 × 0,64 couchées sous la carte (Z −0,64 à 0), du haut des broches dessinées (y 70,87) jusqu'au droit de la pastille, au pas de 2,54, couleur du dessin `#c6bf95`. Aucun axe, aucun rôle mécanique.
+6. ✅ Modèle nommé `pir` dans `packages/kompix-core/src/sim.ts` (`ResolvedPir`, `pirSim`, exportés) : aucun champ, rend `{ model: 'pir', output: 'digital', activeHigh: true, roles: { out: 'OUT', vcc: 'VCC', gnd: 'GND' } }`. `hall` écarté : drain ouvert, actif bas. Test `packages/kompix-core/test/sim-pir.test.ts` (2 : forme exacte ; champ inconnu refusé, patte OUT absente refusée) ; liste des modèles de `led-chain.test.ts` mise à jour.
+7. ✅ Tests `packages/kompix-editor/test/pir.test.ts` (5) : pastilles de la source et du paquet = capture au px près ; dessin = rendu de Kablix élément par élément ; volume (carte au contour de `path31` avec 2 trous, socle `rect31` posé dessus, 6 disques centrés sur `circle32`, décroissants, empilés, hauteur = rayon, dans le socle ; 3 broches dans l'ordre de `pinInfo`, au pas de 2,54, bout sud au droit de leur pastille ; aucune collision) ; paquet v2 valide, Béta, sans propriété ni forme, libellé FR, aide, `resolveSim` → `pir`, rôles sur des pattes existantes ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuve (a) : patte OUT décalée de 10 px (x 50 → 60) dans `pins.json`, paquet refait → tests des pastilles, du volume et de l'éditeur rouges (2/5) ; rétabli → 5/5 vert.
+9. ✅ Contre-épreuve (b) : `activeHigh` passé à `false` dans `pirSim()` → `sim-pir.test.ts` rouge (1/2) ; rétabli → 2/2 vert, paquet refait identique octet pour octet (md5 `9afc4efa…`).
+10. ✅ Paquets existants refaits dans le scratchpad (`7seg`, `dht22`, `dht11`, `ili9341`, `lcd`, `led-bar`, `led-ring`, `neopixel-matrix`, `neopixel`, `oled-ssd1306`) : identiques octet pour octet. `led-strip` non touché.
+11. ✅ `npm test` : kompix-core 176/176 ; kompix-editor 111/112 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+12. ✅ Doc : `docs/bibliotheque.md` (ligne `pir`, paragraphe de choix, titre de section C6j) ; `roadmap.md` (C6j fait, reste le reste des composants) ; CHANGELOG (Nouveauté, Composants).
+13. ⏳ Décisions prises sans Frank, à confirmer : cotes, carte au contour de `path31`, dôme en disques (point 96) ; potentiomètres et cavalier absents (point 97) ; remplacement côté Kablix (point 98) ; ES/ZH (point 99).
+14. ℹ️ Aucun écart au rendu Kablix au repos : le disque rouge de détection (`motion`) et les bulles d'aide n'apparaissent qu'en simulation, hors capture.
+15. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.31 (Kompix Editor) — C6i : capteurs DHT22 et DHT11 en 3D
+
+1. ✅ Sources `components/source/dht22/` et `components/source/dht11/` : `dht22.svg` et `dht11.svg` (dessins retouchés de Kablix `externe/dht22.svg` et `externe/DHT11.svg`, copiés tels quels, commentaires retirés par le script), `pins.json` (`pinInfo` de `dht22-element.mts` : VCC, DATA, NC, GND en x = 20 à 50, y = 120 pour le DHT22, 90 pour le DHT11).
+2. ✅ Captures Kablix `components/source/dht22-capture.json` (cas `dht22`) et `dht11-capture.json` (cas `dht22?model=dht11` : il n'existe pas de `dht11-element.mts`, la balise `kablix-dht22` réglée en DHT11 donne le même rendu que `kablix-dht11`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+3. ✅ Choix : **deux paquets à volume fixe**, un seul script. Kablix a deux types de catalogue distincts (`dht22`, `dht11`) et aucune propriété (`props: []`) : un paquet par type, comme au catalogue ; pas de forme calculée.
+4. ✅ `packages/kompix-core/scripts/convert-dht.ts` → `components/dht22.kompix` (7 071 octets) et `components/dht11.kompix` (13 252 octets), version `2026.11.0`, Béta, `kind` `passive`, `attrs` du catalogue (`model`, `temperature: "22"`, `humidity: "50"`), sans `params` : `sim` `{ model: 'dht', variant }`, libellés EN/FR (`Temp/humidity sensor (DHTxx)` / `Capteur temp/humidité (DHTxx)`), aide FR/EN de Kablix avec image. Refait deux fois : mêmes octets (md5 `5c102a7c…` et `a8afe25a…`).
+5. ✅ Volume, à l'échelle du dessin (10 px = 2,54), couché face avant vers le haut : `boitier` au contour du corps (`path31` du DHT22, `#f2f2f2`, 15 × 24,1 × 7,7 ; `rect5185` du DHT11, `#48a1d1`, 12,1 × 14,7 × 5,5) ; `grille` 0,1 posée dessus (`rect35` `#c0c0c0` ; cases de `rect4672` `#343434`) ; 4 `broche-<nom>` 0,5 × 0,25, au ras du dessous, du bas du boîtier jusqu'au droit de la pastille, au pas de 2,54. Aucun axe, aucun rôle mécanique.
+6. ✅ Modèle nommé `dht` dans `packages/kompix-core/src/sim.ts` (`ResolvedDht`, `DHT_VARIANTS`, `dhtSim`, exportés) : champ `variant` obligatoire, `dht11` ou `dht22` ; rend `{ model, variant, wire: 'one-wire', roles: { data: 'DATA', vcc: 'VCC', gnd: 'GND' }, ranges: { humidity, temperature, step } }`, plages de `MODELS` de Kablix (DHT22 0–100 %HR, −40–80 °C, pas 0,1 ; DHT11 20–90 %HR, 0–50 °C, pas 1). Les champs de modèle admettent désormais une liste `choices` : une valeur écrite en clair hors liste est refusée par `validateSim`. Test `packages/kompix-core/test/sim-dht.test.ts` (2) ; liste des modèles de `led-chain.test.ts` mise à jour.
+7. ✅ Tests `packages/kompix-editor/test/dht.test.ts` (10, 5 par paquet) : pastilles de la source et du paquet = capture au px près ; dessin = rendu de Kablix élément par élément, `xmlns:xlink` déclaré ; volume (boîtier au contour du corps, grille posée dessus et dedans, 4 broches dans l'ordre de `pinInfo`, bout sud au droit de leur pastille et sortant du bas du boîtier, aucune collision) ; paquet v2 valide, Béta, sans propriété ni forme, `attrs`, libellés FR, aide, `resolveSim` → `dht`, bonne variante et plages, rôles sur des pattes existantes ; chargement dans `PoseDocument`.
+8. ✅ Contre-épreuve (a) : patte DATA du DHT22 décalée de 10 px (x 30 → 40) dans `pins.json`, paquets refaits → tests des pastilles, du volume et de l'éditeur du DHT22 rouges (7/10) ; rétabli → 10/10 vert.
+9. ✅ Contre-épreuve (b) : plages des deux variantes échangées dans `DHT_VARIANTS` → `sim-dht.test.ts` rouge (1/2) ; rétabli, paquets refaits → 2/2 et 10/10 verts, paquets identiques octet pour octet (md5 `5c102a7c…`, `a8afe25a…`).
+10. ✅ Paquets existants refaits dans le scratchpad (`7seg`, `ili9341`, `lcd`, `led-bar`, `led-ring`, `neopixel-matrix`, `neopixel`, `oled-ssd1306`) : identiques octet pour octet. `led-strip` non touché.
+11. ✅ `npm test` : kompix-core 174/174 ; kompix-editor 106/107 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+12. ✅ Doc : `docs/bibliotheque.md` (lignes `dht22` et `dht11`, paragraphe de choix, titre de section mis à jour C6h–C6i) ; `roadmap.md` (C6i fait, reste le reste des composants) ; CHANGELOG (Nouveauté, Composants).
+13. ⏳ Décisions prises sans Frank, à confirmer : cotes et choix des deux paquets (point 92) ; face ajourée (point 93) ; remplacement côté Kablix (point 94) ; ES/ZH et fiche EN `SDA` (point 95).
+14. ℹ️ À l'exécution, `dhtSim` retombe sur le DHT22 pour une variante inconnue, comme Kablix (`MODELS[model] ?? MODELS.dht22`) ; seule la validation du paquet la refuse. `NC` sans rôle.
+15. ℹ️ Aucun écart au rendu Kablix : les curseurs de simulation sont hors du `svg` de l'élément, la capture ne les contient pas. Le DHT11 se capture par `dht22?model=dht11` (même élément).
+16. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.30 (Kompix Editor) — C6h : LED NeoPixel seule en 3D
+
+1. ✅ Source `components/source/neopixel/` : `neopixel.svg` (dessin retouché de Kablix, copié tel quel depuis `src/webview/composants/externe/`, commentaires retirés par le script), `pins.json` (`pinInfo` de `neopixel-element.mts` : VDD (10, 10), DOUT (10, 20), VSS (30, 20), DIN (30, 10), dans cet ordre).
+2. ✅ Capture Kablix `components/source/neopixel-capture.json` (cas `neopixel`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+3. ✅ Choix : **volume fixe**, sur le motif de l'anneau (C6a) et de la matrice (C6b). Dessin et pattes fixes, aucune propriété au catalogue (ni `attrs` ni `props`) : rien n'impose une forme calculée.
+4. ✅ `packages/kompix-core/scripts/convert-neopixel.ts` → `components/neopixel.kompix` (4 998 octets, version `2026.11.0`, Béta, `kind` `neopixel`, ni `attrs` ni `params`) : `sim` `{ model: 'led-chain', count: 1, protocol: 'ws2812' }`, libellés EN/FR (`NeoPixel` / `NeoPixel`), aide FR/EN de Kablix avec image. Refait deux fois : mêmes octets (md5 `88f50948…`).
+5. ✅ Dessin : celui de Kablix au repos (fond `rect14` `rgb(242, 242, 242)` et halo `ellipse26` `rgb(255, 255, 255)`, couleurs posées par `updated()`), plus une annotation : `ellipse23` à `ellipse26` (spots R, V, B, halo) regroupés dans un `<g class="pixel">` (LED 0), allumé par l'essai des LED comme la matrice (`groupPixelStyle` = formules de `updated()`).
+6. ✅ Volume, à l'échelle propre du dessin (3,7795 px/mm, lue dans le `matrix` du groupe `board`) : `pixel-0` boîtier 5050 blanc `pmma` 5 × 5 × 1,6 sous `rect14` (comme les LED de l'anneau) ; 4 `patte-<nom>` (`alu`, `#c3c2c3`) dans l'ordre de `pinInfo`, chacune au rectangle `rect15`…`rect18` le plus proche de sa pastille, 0,9 de long, 0,3 d'épaisseur, au ras du dessous, réduite à sa partie hors du boîtier. Pas de carte, aucun axe, aucun rôle mécanique.
+7. ✅ Tests `packages/kompix-editor/test/neopixel.test.ts` (7) : pastilles de la source et du paquet = capture au px près ; dessin = rendu de Kablix élément par élément (hors `g.pixel` ajouté), un seul `g.pixel` aux 4 cercles dans l'ordre R, V, B, halo ; paquet v2 valide, Béta, sans propriété ni forme, libellés FR, aide ; volume (`pixel-0` sous `rect14` de la capture, 4 pattes dans l'ordre sous leur pastille à 0,05 mm près et du bon côté, une patte par `rect15`…`rect18`, aucune collision) ; `resolveSim` → `led-chain` un fil GRB 1 LED, rôle `data` sur `DIN` existante, trame d'une LED verte ; essai des LED (rouge → spot R et halo `rgb(255, 0, 0)`, éteinte → styles vidés) ; chargement dans `PoseDocument` (volume fixe).
+8. ✅ Contre-épreuve (a) : patte DIN décalée de 10 px (x 30 → 40) dans `pins.json`, paquet refait → test des pastilles rouge (6/7) ; rétabli → 7/7 vert.
+9. ✅ Contre-épreuve (b) : noms DIN/DOUT inversés dans `pins.json`, paquet refait → tests des pastilles et du volume rouges (5/7) ; rétabli, paquet refait → 7/7 vert, paquet identique octet pour octet (md5 `88f50948…`).
+10. ✅ Paquets existants non touchés (ni `src/` ni leurs scripts modifiés). `led-strip` non touché.
+11. ✅ `npm test` : kompix-core 172/172 ; kompix-editor 96/97 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+12. ✅ Doc : `docs/bibliotheque.md` (ligne `neopixel`, paragraphe de choix) ; `roadmap.md` (C6h fait, reste le reste des composants) ; CHANGELOG (Nouveauté, Composants).
+13. ⏳ Décisions prises sans Frank, à confirmer : cotes (point 87) ; forme marquée `pixel` (point 88) ; module ou LED 5 mm non faits (point 89) ; remplacement côté Kablix (point 90) ; ES/ZH (point 91).
+14. ℹ️ Rôles `led-chain` : `resolveSim` rend `{ data: 'DIN' }` (fil unique), patte existante ; `DOUT`, `VDD`, `VSS` sans rôle, comme l'anneau et la matrice. Aucun modèle nommé nouveau, `sim.ts` non touché.
+15. ℹ️ Écarts au rendu Kablix : aucun au repos. Allumée, l'essai des LED ne rejoue ni l'assombrissement du fond `rect14` ni le flou `feGaussianBlur13` réglé sur l'intensité (peinture de l'hôte). Le dessin fait chevaucher pattes et boîtier (0,017 à l'ouest, 0,033 à l'est) : seules les pattes 3D sont réduites, le dessin 2D reste celui de Kablix.
+16. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.29 (Kompix Editor) — C6g : écran TFT ILI9341 en 3D
+
+1. ✅ Source `components/source/ili9341/` : `ili9341.svg` (dessin retouché de Kablix, copié tel quel depuis `src/webview/composants/externe/`, commentaires retirés par le script), `pins.json` (`pinInfo` de `ili9341-element.mts` : VCC, GND, CS, RST, D/C, MOSI, SCK, LED, MISO, y = 300, x = 60 à 140 au pas de 10).
+2. ✅ Capture Kablix `components/source/ili9341-capture.json` (cas `ili9341`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+3. ✅ Choix : **volume fixe**, sur le motif de l'anneau (C6a). Dessin et pattes fixes, aucune propriété au catalogue (`flipHorizontal`/`flipVertical` non exposés, non repris) : rien n'impose une forme calculée.
+4. ✅ `packages/kompix-core/scripts/convert-ili9341.ts` → `components/ili9341.kompix` (9 974 octets, version `2026.11.0`, Béta, `kind` `spi-tft`, ni `attrs` ni `params`) : `sim` `{ model: 'ili9341' }`, libellés EN/FR (`TFT display (ILI9341, SPI)` / `Écran TFT (ILI9341, SPI)`), aide FR/EN de Kablix avec image. Refait deux fois : mêmes octets (md5 `eee19c1c…`).
+5. ✅ Volume, à l'échelle du dessin (10 px = 2,54) : carte `#a82a29` 49,4 × 77,6 × 1,6 au contour extérieur de `path9` (lu dans le dessin), percée de ses 4 trous de fixation (Ø 3,58) ; dalle noire `ecran` = `rect60` lu dans le dessin et mis à l'échelle (43,3 × 61,9), épaisseur 2, posée sur la carte ; 9 `broche-<nom>` 0,64 × 0,64 × 6 sous la carte au droit des pastilles (pas de 2,54), `D/C` → `broche-dc`. Coins droits : le contour dessiné est un rectangle. Aucun axe, aucun rôle mécanique.
+6. ✅ Modèle nommé `ili9341` dans `packages/kompix-core/src/sim.ts` (`ResolvedIli9341`, `ili9341Sim`, exportés) : `{ model, bus: 'spi', width: 240, height: 320, roles }`, rôles `vcc`, `gnd`, `cs`, `rst`, `dc`, `mosi`, `sck`, `led`, `miso` ; aucun champ, tout champ fourni refusé. Test `packages/kompix-core/test/sim-ili9341.test.ts` (2) ; liste des modèles de `led-chain.test.ts` mise à jour.
+7. ✅ Tests `packages/kompix-editor/test/ili9341.test.ts` (5) : pastilles de la source et du paquet = capture au px près ; dessin = rendu de Kablix élément par élément (18 éléments), `rect60` gardé, sans image ni note ; volume (carte au contour de `path9`, 4 trous, `ecran` à la place de `rect60` mis à l'échelle, 9 broches dans l'ordre au pas de 2,54 sous chaque pastille, aucune collision) ; paquet v2 valide, Béta, sans propriété, libellés FR, `resolveSim` sur des pattes existantes ; chargement dans `PoseDocument` (volume fixe).
+8. ✅ Contre-épreuve (a) : patte MOSI décalée de 10 px (x 110 → 120) dans `pins.json`, paquet refait → tests des pastilles, du volume et de l'éditeur rouges (3/5) ; rétabli → 5/5 vert.
+9. ✅ Contre-épreuve (b) : noms MOSI/MISO inversés dans `pins.json`, paquet refait → 4 tests sur 5 rouges (pastilles, volume, `resolveSim`, éditeur) ; rétabli, paquet refait → 5/5 vert, paquet identique octet pour octet (md5 `eee19c1c…`).
+10. ✅ Paquets existants non touchés. `led-strip` non touché.
+11. ✅ `npm test` : kompix-core 172/172 ; kompix-editor 89/90 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+12. ✅ Doc : `docs/bibliotheque.md` (ligne `ili9341`, paragraphe de choix) ; `roadmap.md` (C6g fait, reste le reste des composants) ; CHANGELOG (Nouveauté, Composants).
+13. ⏳ Décisions prises sans Frank, à confirmer : cotes (point 83) ; image dans le volume (point 84) ; remplacement côté Kablix (point 85) ; ES/ZH (point 86).
+14. ℹ️ Aucun écart au rendu Kablix : le canvas de l'image est posé hors du `svg` de l'élément, la capture ne le contient pas. Nom de patte `D/C` gardé tel quel ; `dc` pour la pièce 3D et la clé de rôle.
+15. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.28 (Kompix Editor) — C6f : écran OLED SSD1306 en 3D
+
+1. ✅ Source `components/source/oled-ssd1306/` : `oled-ssd1306.svg` (dessin retouché de Kablix, copié tel quel depuis `src/webview/composants/externe/`), `pins.json` (les deux listes de `pinInfo` de `ssd1306-element.mts` : `i2c` SDA/SCL/SA0/RST/CS/VDD/VIN/GND, `spi` DATA/CLK/DC/RST/CS/3V3/VIN/GND, y = 20, x = 59 à 129), `shape-logic.mjs` (logique de forme et volume).
+2. ✅ Capture Kablix `components/source/oled-ssd1306-capture.json` (cas `ssd1306?pins=i2c` et `ssd1306?pins=spi`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique avec le type `ssd1306`, sans modifier l'outil.
+3. ✅ Choix : **forme calculée**, sur le motif du LCD. Dessin et position des pattes sont fixes, mais `pins` change leurs noms et le format n'a pas de pattes dérivées d'une propriété sans script ; aucune voie plus simple (un paquet par variante doublerait le type).
+4. ✅ `packages/kompix-core/scripts/convert-oled-ssd1306.ts` → `components/source/oled-ssd1306/shape.mjs` puis `components/oled-ssd1306.kompix` (11 903 octets, version `2026.11.0`, Béta, `kind` `i2c-oled`) : propriété `pins` du catalogue (`i2c`, `spi`, libellés FR « I²C (SDA/SCL) » / « SPI (4 fils) »), `attrs` `{ pins: 'i2c' }`, `sim` `{ model: 'ssd1306', pins: '$pins' }`, aide FR/EN de Kablix avec image. Pattes hors grille de 10 px : avertissement de validation attendu, filtré de l'affichage du script.
+5. ✅ Volume : carte bleue `#006989` 48,26 × 35,56 × 1,6 aux coins arrondis de 3,81 ; dalle noire `ecran` = rectangle `screenRectOf` du dessin (x 33,87, y 35,63, 122,84 × 68,74 px) mis à l'échelle, 1,5 d'épaisseur, posée sur la carte ; 8 `broche-<nom>` 0,64 × 0,64 × 6 sous la carte au droit des pastilles (pas de 2,54), noms de la variante. Aucun axe, aucun rôle mécanique.
+6. ✅ Modèle nommé `ssd1306` dans `packages/kompix-core/src/sim.ts` (`ResolvedSsd1306`, `ssd1306Roles`) : `{ model, bus: 'i2c' | 'spi', width: 128, height: 64, address?, roles }` ; adresse `0x3c` en I²C seulement (champ `address` facultatif) ; toute valeur autre que `spi` → I²C. Test `packages/kompix-core/test/sim-ssd1306.test.ts` (3) ; liste des modèles de `led-chain.test.ts` mise à jour.
+7. ✅ Tests `packages/kompix-editor/test/oled-ssd1306.test.ts` (5) : pastilles de la source et du paquet = capture au px près dans les deux variantes, mêmes positions ; dessin = rendu de Kablix élément par élément, rectangle de l'écran gardé ; volume (carte, `ecran` au `foreignObject` de la capture mis à l'échelle, 8 broches dans l'ordre au pas de 2,54 sous chaque pastille, aucune collision) ; paquet v2 valide, Béta, libellés FR, `resolveSim` sur des pattes existantes ; `PoseDocument` et bascule `i2c` → `spi`.
+8. ✅ Contre-épreuve (a) : patte RST (I²C) décalée de 10 px (x 89 → 99) dans `pins.json`, paquet refait → tests des pastilles, du volume et de l'éditeur rouges ; source rétablie.
+9. ✅ Contre-épreuve (b) : noms DATA/CLK inversés dans la variante SPI de `pins.json`, paquet refait → 4 tests sur 5 rouges (pastilles, volume, `resolveSim`, éditeur) ; rétabli, paquet refait → 5/5 vert, paquet et `shape.mjs` identiques octet pour octet (md5).
+10. ✅ Paquets existants non touchés (md5 inchangés). `led-strip` non touché.
+11. ✅ `npm test` : kompix-core 170/170 ; kompix-editor 84/85 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+12. ✅ Doc : `docs/bibliotheque.md` (ligne `oled-ssd1306`, paragraphe de choix) ; `roadmap.md` (C6f fait, reste le reste des composants) ; CHANGELOG (Nouveauté, Composants).
+13. ⏳ Décisions prises sans Frank, à confirmer : cotes (point 79) ; image dans le volume (point 80) ; remplacement côté Kablix (point 81) ; ES/ZH (point 82).
+14. ℹ️ Écart au rendu Kablix, d'exécution seulement : le `foreignObject` + `canvas` que Kablix ajoute pour l'image est ignoré par la comparaison et absent du paquet. Kablix pose ce `foreignObject` aux coordonnées du rectangle sans la translation (−0,905 ; −0,082) de son groupe : le paquet suit Kablix (écart < 1 px).
+15. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.27 (Kompix Editor) — C6e : barre de 10 LED en 3D
+
+1. ✅ Source `components/source/led-bar/` : `led-bar.svg` (dessin retouché de Kablix, copié tel quel depuis `src/webview/composants/externe/`), `pins.json` (20 pattes de `pinInfo` de `led-bar-graph-element.mts` avec leurs numéros de broche : A1…A10 = 1…10, C1…C10 = 20…11 ; le script n'en garde que nom et position, le format `KompixPin` n'a pas de numéro), `shape-logic.mjs` (logique de forme et volume).
+2. ✅ Capture Kablix `components/source/led-bar-capture.json` (cas `led-bar-graph?color=GYR`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique avec le type `led-bar-graph`, sans modifier l'outil.
+3. ✅ Choix : **forme calculée**, alors que dessin et pattes sont fixes. Le format ne sait pas colorer une pièce du volume d'après une propriété sans script (`$prop` n'existe que dans `sim`) ; un volume fixe aurait figé les segments dans une seule couleur. Le script ne fait que peindre les segments du dessin en éteint et colorer les 10 segments du volume.
+4. ✅ `packages/kompix-core/scripts/convert-led-bar.ts` → `components/source/led-bar/shape.mjs` puis `components/led-bar.kompix` (6 902 octets, version `2026.11.0`, Béta, `kind` `led-bar`) : propriété `color` du catalogue (`GYR`, `red`, `green`, `blue`, `yellow`, défaut `GYR`, libellés FR de `i18n.mts` de Kablix), `attrs` `{ color: 'GYR' }`, `sim` `{ model: 'led-bar', color: '$color' }`, aide FR/EN de Kablix avec image. 31 pièces : boîtier, 10 `segment-*`, 20 `broche-*`.
+5. ✅ Modèle nommé `led-bar` dans `packages/kompix-core/src/sim.ts` (`ResolvedLedBar`, `ledBarSim`, `ledBarColors`, `LED_BAR_PALETTES`) : `{ model: 'led-bar', count: 10, colors, segments: [{ anode, cathode }…], roles }` ; palettes `GYR` et `BCYR` de Kablix, couleur unie du catalogue ou `#rrggbb`, toute autre valeur → `GYR`. Test `packages/kompix-core/test/sim-led-bar.test.ts` (4) ; liste des modèles de `led-chain.test.ts` mise à jour.
+6. ✅ Tests `packages/kompix-editor/test/led-bar.test.ts` (5) : pastilles de la source et du paquet = capture au px près (numéros de broche contrôlés) ; dessin = rendu de Kablix élément par élément, 10 segments éteints ; volume `GYR` et `blue` (couleurs des 10 `segment-*` = palette et = `resolveSim`, pas de 2,54, segment 0 au nord, 20 `broche-*` dans l'ordre des pattes, anodes à l'ouest, aucune collision) ; paquet v2 valide, Béta, choix du catalogue, libellés FR, aide, `resolveSim` (10 couples anode/cathode sur des pattes existantes) ; `PoseDocument` : chargement, `GYR` → `yellow`, pattes inchangées.
+7. ✅ Contre-épreuve (a) : patte C7 décalée de 10 px (y 70 → 80) dans `pins.json`, paquet refait → test des pastilles et test de l'éditeur rouges ; source rétablie.
+8. ✅ Contre-épreuve (b) : palette `GYR` inversée dans `shape-logic.mjs`, paquet refait → test du volume et test de l'éditeur rouges ; rétablie, paquet refait → 5/5 vert, paquet identique octet pour octet (sha1 `4fe98bb8…`).
+9. ✅ Paquets `7seg`, `lcd`, `led-ring`, `neopixel-matrix` refaits : mêmes octets. `led-strip` non touché.
+10. ✅ `npm test` : kompix-core 167/167 ; kompix-editor 79/80 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+11. ✅ Doc : `docs/bibliotheque.md` (ligne `led-bar`, paragraphe de choix) ; `roadmap.md` (C6e fait, reste le reste des composants) ; CHANGELOG (Nouveauté, Composants).
+12. ⏳ Décisions prises sans Frank, à confirmer : cotes et repli de couleur (point 75) ; palette `BCYR` (point 76) ; remplacement côté Kablix (point 77) ; ES/ZH (point 78).
+13. ℹ️ Aucun écart au rendu Kablix au repos (segments `#444` posés par `updated()` repris dans le dessin du paquet). Le niveau fractionnaire (`color-mix`) et l'explosion d'une barre grillée restent de l'hôte.
+14. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.26 (Kompix Editor) — C6d : afficheur LCD texte en 3D
+
+1. ✅ Source `components/source/lcd/` : `lcd-i2c.svg`, `lcd-i2c-20x4.svg`, `lcd.svg`, `lcd-parallel-20x4.svg` (dessins retouchés de Kablix, copiés tels quels depuis `src/webview/composants/externe/`), `pins.json` (pattes de `VARIANTS` de `lcd1602-element.mts`, 4 variantes, dans l'ordre des numéros de `pinInfo` : le format `KompixPin` n'a pas de numéro), `shape-logic.mjs` (logique de forme et volume).
+2. ✅ Capture Kablix `components/source/lcd-capture.json` (4 cas : `lcd1602?pins=i2c`, `…&lcdSize=20x4`, `lcd1602?pins=full`, `…&lcdSize=20x4`) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+3. ✅ `packages/kompix-core/scripts/convert-lcd.ts` → `components/source/lcd/shape.mjs` puis `components/lcd.kompix` (11 165 octets, version `2026.11.0`, Béta, `kind` `i2c-lcd`) : propriétés `pins` et `lcdSize` du catalogue (libellés FR de `i18n.mts` de Kablix), `attrs` du catalogue, `sim` `{ model: 'lcd', pins: '$pins', lcdSize: '$lcdSize' }`, aide FR/EN de Kablix avec image. Pièces : I²C 10, parallèle 19.
+4. ✅ Modèle nommé `lcd` dans `packages/kompix-core/src/sim.ts` (`ResolvedLcd`, `lcdRoles`) : `{ model, bus: 'i2c' | 'parallele', cols, rows, address?, roles }` ; I²C → `gnd/vcc/sda/scl`, adresse `0x27` (champ `address` facultatif) ; parallèle → `vss, vdd, v0, rs, rw, e, d0…d7, a, k`, sans adresse ; replis de `variantKey`. Test `packages/kompix-core/test/sim-lcd.test.ts` (2) ; liste des modèles de `led-chain.test.ts` mise à jour.
+5. ✅ Tests `packages/kompix-editor/test/lcd.test.ts` (5) : pastilles de la source et du paquet = capture au px près pour les 4 variantes ; dessin = rendu de Kablix élément par élément, zone de caractères comprise ; volume (16 `broche-*` en parallèle dans l'ordre, 4 en I²C, module PCF8574 seulement en I²C, 4 trous, carte plus grande en 20 × 4, aucune collision) ; paquet v2 valide, Béta, libellés FR, `resolveSim` (une patte existante par rôle, adresse en I²C seulement) ; `PoseDocument` I²C → parallèle → 20 × 4.
+6. ✅ Contre-épreuve (a) : patte E de la variante parallèle 20 × 4 décalée de 10 px dans `pins.json`, paquet refait → test des pastilles et test de l'éditeur rouges ; source rétablie.
+7. ✅ Contre-épreuve (b) : `shape()` forcé à toujours rendre `lcd-i2c`, paquet refait → les 5 tests rouges (I²C 20 × 4 par la taille du dessin, parallèle par les pattes et les broches) ; rétabli, paquet refait → 5/5 vert, paquet identique octet pour octet.
+8. ✅ Paquets `7seg`, `led-ring`, `neopixel-matrix` refaits : mêmes octets (git inchangé). `led-strip` non touché.
+9. ✅ `npm test` : kompix-core 163/163 ; kompix-editor 74/75 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+10. ✅ Doc : `docs/bibliotheque.md` (ligne `lcd`, paragraphe de choix) ; `roadmap.md` (C6d fait, reste le reste des composants) ; CHANGELOG (Nouveauté, Composants).
+11. ⏳ Décisions prises sans Frank, à confirmer : cotes et bord des broches parallèles (point 71) ; texte dans le volume (point 72) ; remplacement côté Kablix (point 73) ; ES/ZH (point 74).
+12. ℹ️ Écarts au rendu Kablix, tous d'exécution : l'opacité 0 posée par Kablix sur la zone de caractères et son groupe vide `lcd-overlay` sont ignorés par la comparaison et absents du paquet ; guillemets de `url("…")` ajoutés par Chrome ignorés.
+13. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.25 (Kompix Editor) — C6c : afficheur 7 segments en 3D
+
+1. ✅ Source `components/source/7seg/` : `7seg.svg`, `7seg-2dig.svg`, `7seg-4dig.svg` (dessins retouchés de Kablix, copiés tels quels depuis `src/webview/composants/externe/`), `pins.json` (pattes de `VARIANTS` de `7segment-element.mts` pour 1, 2 et 4 chiffres) et `shape-logic.mjs` (logique de forme et volume, repère `// @variants`).
+2. ✅ Capture Kablix `components/source/7seg-capture.json` (4 cas : 1, 2, 4 chiffres, 4 chiffres avec deux-points) par `tools/capture-kablix.mjs`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+3. ✅ `packages/kompix-core/scripts/convert-7seg.ts` → `components/source/7seg/shape.mjs` (logique + table VARIANTS, dessins sans commentaires) puis `components/7seg.kompix` (10 576 octets, version `2026.11.0`, Béta, `kind` `7segment`) : propriétés `color`, `common`, `digits`, `colon` (`showIf` 4 chiffres) avec `attrs` du catalogue de Kablix, libellés FR, `sim` `7segment`, aide FR et EN de Kablix (avec son image), `schema.svg` = dessin 1 chiffre dans `<g id="7seg">`. Pièces 20 / 28 / 46 pour 1 / 2 / 4 chiffres (boîtier, face avant, 8 segments par chiffre, broches ; + 2 deux-points).
+4. ✅ Modèle nommé `7segment` dans `packages/kompix-core/src/sim.ts` (`ResolvedSevenSegment`, `sevenSegmentRoles`) : segments `a`…`g`, `dp` → A…DP ; 1 chiffre → `com1`/`com2` (COM.1/COM.2) ; 2 et 4 → `dig1`…`digN` ; autre valeur → 1 chiffre comme Kablix. Test `packages/kompix-core/test/sim-7segment.test.ts` (2) ; liste des modèles mise à jour dans `led-chain.test.ts`.
+5. ✅ Tests `packages/kompix-editor/test/7seg.test.ts` (5) : pastilles de la source et du paquet = capture au px près pour chaque nombre de chiffres ; dessin = rendu de Kablix élément par élément (4 cas, taille comprise), 7 × chiffres polygones ; volume : 8 × chiffres pièces `segment-*` dans l'ordre, couleur choisie, deux-points seulement en 4 chiffres avec `colon`, broches au pas de 2,54, aucune collision (6 combinaisons) ; paquet v2 valide, Béta, libellés FR, `resolveSim` → `7segment` avec une patte existante par rôle ; chargement dans `PoseDocument` et passage 1 → 4 chiffres.
+6. ✅ Contre-épreuve (a) : première patte de la variante 4 chiffres décalée de 10 px dans `pins.json`, paquet refait → test des pastilles et test de l'éditeur rouges ; source rétablie, paquet refait → 5/5 vert.
+7. ✅ Contre-épreuve (b) : `shape()` forcé à toujours rendre 1 chiffre, paquet refait → les 5 tests rouges (2 et 4 chiffres en défaut) ; rétabli, paquet refait → 5/5 vert, paquet identique (10 576 octets).
+8. ✅ `npm test` : kompix-core 161/161 ; kompix-editor 69/70 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+9. ✅ Doc : `docs/bibliotheque.md` (ligne `7seg`, paragraphe de choix) ; `roadmap.md` (C6c fait, reste LCD) ; CHANGELOG (Nouveauté, Composants).
+10. ⏳ Décisions prises sans Frank, à confirmer : cotes du volume (point 66) ; N chiffres (point 67) ; essai des segments (point 68) ; remplacement côté Kablix (point 69) ; ES/ZH (point 70).
+11. ℹ️ Écarts au rendu Kablix : le liseré `stroke` de 0,05 que `setSeg` pose sur un segment éteint (peinture de l'hôte) est ignoré par la comparaison et absent du paquet ; les `data-*` d'exécution de Kablix aussi. Le dessin garde le `<svg>` imbriqué de l'élément, avec `xmlns:xlink` en plus (exigé par la lecture XML de l'éditeur). Noms de couleurs traduits en FR (Kablix ne les traduit pas).
+12. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix. Ruban, anneau et matrice non touchés.
+
+---
+
+# v2026.10.0.24 (Kompix Editor) — C6b : matrice NeoPixel en 3D
+
+1. ✅ Source `components/source/neopixel-matrix/` : `neopixel-matrix.svg` (dessin retouché de Kablix, copié tel quel depuis `src/webview/composants/externe/neopixel-matrix.svg`, 64 `g.pixel` de 4 cercles R, V, B, halo) et `pins.json` (pattes de `pinInfo` : GND, VCC, DIN, DOUT en y = 190, x = 90 à 120).
+2. ✅ Capture Kablix `components/source/neopixel-matrix-capture.json` par `tools/capture-kablix.mjs neopixel-matrix`, lancé depuis Kablix-mecatronique, sans modifier l'outil.
+3. ✅ `packages/kompix-core/scripts/convert-neopixel-matrix.ts` → `components/neopixel-matrix.kompix` (16 418 octets, version `2026.11.0`, Béta) : dessin dans le cadre 205,82635 × 193,45 de l'élément (commentaires de retouche retirés), pattes, `attrs` = `{ rows: "8", cols: "8" }` (catalogue de Kablix, aucune propriété exposée), `kind` `neopixel`, `sim` `led-chain` WS2812 64 LED, aide FR et EN de Kablix (avec son image), volume : carte 65 × 65 × 1,6, 64 LED 5050 `pixel` au pas de 8 (LED 0 au nord-ouest, ligne par ligne vers l'est, lignes vers le sud = ordre du dessin et de `sim.mts`), quatre pastilles au dos à 2,5 du bord sud (GND, VCC, DIN, DOUT), aucun axe. Script autonome (pas d'aide commune) : `led-ring.kompix` refait par son script reste identique à l'octet près.
+4. ✅ Essai des LED pour les LED dessinées en groupes : `groupPixelStyle` (copie de `setPixel` de `neopixel-matrix-element.mts` : opacités des points R/V/B, opacité et couleur du halo) et `paintPixel` (LED simple → `pixelStyle` inchangé ; groupe → ses 4 cercles ; éteinte → styles vidés, retour au dessin d'origine) dans `packages/kompix-core/src/led-chain.ts` ; `updateLeds` de `main.ts` passe par `paintPixel`.
+5. ✅ Tests `packages/kompix-editor/test/neopixel-matrix.test.ts` (7) : pastilles de la source et du paquet = capture au px près ; dessin = rendu de Kablix élément par élément (plus de 320 éléments comparés), 64 `g.pixel` de 4 cercles ; paquet v2 valide, Béta, 64 pièces `pixel` au pas de 8 mm, LED 0 au nord-ouest (-28, 28), LED 7 au nord-est, LED 56 au sud-ouest, aucune collision ; `resolveSim` → `led-chain` un fil GRB 64 LED sur DIN, trame `driveLedChain` : LED 0 rouge, LED 63 bleue, les autres éteintes ; essai des LED en groupe (rouge, blanc à mi-intensité, éteinte) et LED simple ; chargement dans `PoseDocument`.
+6. ✅ Contre-épreuve pastilles : DIN décalée de 10 px dans `pins.json` (x 110 → 120) → test des pastilles rouge ; rétablie → vert.
+7. ✅ Contre-épreuve essai des LED : ancien rendu rétabli (fill/filter posés sur le groupe, cercles ignorés) → test du groupe rouge ; code nouveau → vert.
+8. ✅ `npm test` : kompix-core 159/159 ; kompix-editor 64/65 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+9. ✅ Doc : `docs/bibliotheque.md` (ligne `neopixel-matrix`, paragraphe de choix) ; `roadmap.md` (C6b fait) ; CHANGELOG (Nouveauté, Composants).
+10. ⏳ Décisions prises sans Frank, à confirmer : 8 × 8 fixes ligne par ligne, cotes du volume (points 62 et 63) ; remplacement côté Kablix (point 64) ; ES/ZH (point 65).
+11. ℹ️ Écarts au rendu Kablix : aucun sur le dessin (mêmes éléments, mêmes attributs) ; le SVG imbriqué de l'élément est mis à plat, rendu identique. Essai des LED : même calcul que `setPixel` ; seule différence, une LED éteinte vide les styles (le dessin reprend ses `opacity="0"`) au lieu d'écrire `opacity: 0`, rendu identique.
+12. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.23 (Kompix Editor) — C6a : anneau de LED en 3D
+
+1. ✅ Source `components/source/led-ring/` : `led-ring.svg` (dessin retouché de Kablix, copié tel quel depuis `src/webview/composants/externe/led-ring.svg`) et `pins.json` (pattes de `pinInfo` : GND, VCC, DIN, DOUT en y = 160, x = 60 à 90). Volume statique, calculé par le script de conversion (pas de `shape.mjs` : 16 LED fixes).
+2. ✅ Capture Kablix `components/source/led-ring-capture.json` par `tools/capture-kablix.mjs led-ring`, lancé depuis Kablix-mecatronique, sans modifier l'outil (il charge déjà `<type>-element.mts`).
+3. ✅ `packages/kompix-core/scripts/convert-led-ring.ts` → `components/led-ring.kompix` (11 249 octets, version `2026.11.0`, Béta) : dessin dans le cadre 150 × 165 de l'élément (commentaires de retouche retirés), pattes, `attrs.pixels = "16"` (catalogue de Kablix, aucune propriété exposée), `kind` `neopixel`, `sim` `led-chain` WS2812 16 LED, aide FR et EN de Kablix (avec son image), volume : couronne Ø 68 / Ø 52 × 1,6, 16 LED 5050 `pixel` sur Ø 60 (LED 0 au nord, sens horaire vu de dessus = ordre du dessin), quatre pastilles au dos (GND, VCC, DIN, DOUT), aucun axe.
+4. ✅ Tests `packages/kompix-editor/test/led-ring.test.ts` (5) : pastilles de la source et du paquet = capture au px près ; dessin = rendu de Kablix élément par élément, 16 `rect.pixel` à 22,5·k degrés ; paquet v2 valide, Béta, 16 pièces `pixel` sur le cercle médian, aucune collision ; `resolveSim` → `led-chain` un fil GRB 16 LED sur DIN, trame `driveLedChain` décodée : LED 0 rouge, LED 15 bleue, les autres éteintes ; chargement dans `PoseDocument`.
+5. ✅ Contre-épreuve : GND décalée de 10 px dans `pins.json` (x 60 → 50) puis paquet refait → test des pastilles rouge ; rétablie → vert.
+6. ✅ `npm test` : kompix-core 159/159 ; kompix-editor 57/58 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+7. ✅ Doc : `docs/bibliotheque.md` (section « Composants électroniques en 3D ») ; `roadmap.md` (C6a fait) ; CHANGELOG (Nouveauté, Composants).
+8. ⏳ Décisions prises sans Frank, à confirmer : 16 LED fixes, cotes du volume (points 58 et 59) ; remplacement côté Kablix (point 60) ; ES/ZH (point 61).
+9. ℹ️ Écarts au rendu Kablix : aucun sur le dessin (mêmes éléments, mêmes attributs) ; le SVG imbriqué de l'élément (`<svg>` du dessin dans le `<svg>` 150 × 165, même `viewBox`) est mis à plat, rendu identique. Le halo et le blanc d'une LED éteinte restent l'affaire de l'hôte (`pixelStyle`, lot C4).
+10. ℹ️ Aucune dépendance npm nouvelle. Pas de `.vsix` (mode nuit). Rien modifié dans Kablix.
+
+---
+
+# v2026.10.0.22 (Kompix Editor) — D8b : WASM OpenCascade à la demande, commande d'import STEP
+
+1. ✅ `packages/kompix-editor/src/occt.ts` (code Node de l'éditeur) : `OCCT_VERSION` 0.0.23, `OCCT_URLS` (jsDelivr puis unpkg), `OCCT_FILES` (taille + SHA-256 en dur), `occtCacheDir(globalStorage)` ; `ensureOcct(cacheDir, { confirm, fetch?, progress?, signal? }) → Promise<{ glue, wasm }>` ; `loadOcct(paths) → Promise<OcctInstance>` ; `OcctError` (`refused`, `network`, `hash`, `load`) sur le modèle de `ScadError`. Tout est téléchargé et vérifié en mémoire avant écriture (`.part` puis renommage) ; cache revérifié avant chaque chargement ; fichier faux du cache effacé puis retéléchargé ; repli sur unpkg sur erreur réseau ou HTTP seulement ; aucune boucle de nouvel essai.
+2. ✅ `src/step-import.ts` : `existingSystem(projix) → nombre de pièces | undefined` ; `importStepIntoProjix(stepBytes, projixBytes, occt) → { bytes?, doc, problems, replaced }` (millimètres, sans `recentrer`, `writeProjixSystem`) ; `step-echec` (lecture OCCT qui lève comprise) et `step-vide` → pas de `bytes`.
+3. ✅ `src/step-commands.ts` + `extension.ts` : commande `kompixEditor.importStep` (palette sans condition, clic droit de l'explorateur sur `resourceExtname =~ /^.(step|stp)$/i`). Déroulé : STEP (sauf clic droit) → `.projix` existant → modale « Remplacer » si montage → OpenCascade (accord modal, progression annulable) → conversion → écriture par `vscode.workspace.fs` → message ; problèmes dans le canal de sortie « Kompix » (code + texte traduit). Instance gardée pour la session. Pas d'`activationEvents` : VS Code ≥ 1.74 les déduit des commandes contribuées.
+4. ✅ Textes : base EN (`vscode.l10n.t`, `package.nls.json`) ; FR dans `l10n/bundle.l10n.fr.json` (26 chaînes) et `package.nls.fr.json`.
+5. ✅ Tests : `test/occt.test.ts` (10, faux `fetch` servant les vrais fichiers npm : empreintes, cache vide + accord, refus, octets faux, cache présent sans réseau, cache corrompu, repli unpkg, réseau en erreur, annulation, `loadOcct`) et `test/step-import.test.ts` (5, vrai `occt-import-js` et `robot-mini.step` sur un `.projix` JSZip : `system.json` + 5 STL, autres entrées identiques à l'octet, montage remplacé, `step-echec`, `step-vide`, `system.json` illisible). Types minimaux d'`occt-import-js` dans `test/occt-import-js.d.ts`.
+6. ✅ Contre-épreuve : vérification d'empreinte au téléchargement faussée (toujours vraie) → « octets faux → hash, rien d'écrit » rouge (9/10) ; rétablie → 10/10, `occt.ts` rendu intact.
+7. ℹ️ Empreintes : relevées sur `node_modules/occt-import-js/dist/` (D8a) puis vérifiées par un vrai téléchargement le 24/11/2026 — identiques à l'octet sur jsDelivr ET unpkg (colle 96 871 octets `3fb44ce1…3379`, WASM 7 604 031 octets `33391fc9…1952`).
+8. ℹ️ Vérification réelle (`packages/kompix-editor/scripts/verif-occt.ts`, hors `npm test`, exclu du `.vsix`) : téléchargement depuis jsDelivr dans un cache temporaire, empreintes conformes, instance chargée, `robot-mini.step` → 5 pièces, 0 problème, `.projix` rendu.
+9. ✅ `npm test` : kompix-core 159/159 ; kompix-editor 52/53 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+10. ℹ️ `dist/extension.cjs` : 171 426 → 186 478 octets (+15 Ko : `step-commands`, `occt`, `step.ts`, `system.ts` et `roles.ts` de kompix-core) ; aucun octet d'`occt-import-js` (relevé esbuild). `webview.js` inchangé.
+11. ✅ Doc : `docs/step.md` (section « Téléchargement et commande ») ; README de l'extension (commande, téléchargement à la demande, licence LGPL-2.1) ; CHANGELOG (Nouveauté, Projets Kablix).
+12. ⏳ Choix pris sans Frank (point 54) ; essai F5 (point 55) ; ES/ZH (point 56) ; D8c côté Kablix (point 57).
+13. ℹ️ Aucune dépendance npm nouvelle (`fetch` de Node) ; `package-lock.json` non touché. Pas de `.vsix` (mode nuit).
+
+---
+
+# v2026.10.0.21 (Kompix Editor) — D8a : conversion d'un assemblage STEP en document système
+
+1. ✅ `packages/kompix-core/src/step.ts` (module pur, exporté par `index.ts`) : types `OcctResult`/`OcctNode`/`OcctMesh` ; `stepToSystem(result, { recentrer? }) → { doc, files, problems }` ; `stepPieceId(nom)`. STL écrits par `stlBinary` (D4). Problèmes `step-echec`, `step-vide`, `maillage-invalide` (pièce écartée) et ceux de `checkRoles` relayés.
+2. ✅ Fixture réelle `test/fixtures/robot-mini.step` (AP214, 887 entités) produite par `scripts/fixture-step.py` sous `freecadcmd` : `chassis`, `servo:S1` (Part déplacée de (10, 20, 3) contenant corps + palonnier), `aimant:A1`, `hall:U3`, `entretoise`. Noms gardés dans les `PRODUCT` du STEP.
+3. ℹ️ Constaté sur le fichier réel : millimètres ; sommets en coordonnées GLOBALES (translation de la Part appliquée) ; OCCT aplatit le sous-assemblage `servo:S1` en un seul nœud portant les maillages `corps` et `palonnier`. D'où la règle ajoutée : un maillage à rôle dans un nœud sans rôle fait sa propre pièce (sinon un `servo:S2` dans un sous-assemblage `bras` serait perdu).
+4. ✅ `occt-import-js` `0.0.23` en `devDependencies` de kompix-core (version exacte), jamais en `dependencies` : hors paquet et hors `.vsix`.
+5. ✅ `test/step.test.ts` : 14 tests — 10 sur sorties écrites à la main (feuilles, nœud intermédiaire porteur, rôle sur sous-assemblage fusionné, maillage à rôle séparé, noms en double → `-2`, nom absent, `recentrer`, `success` faux, arbre vide, index hors bornes et positions non multiples de 3, `role-inconnu`/`role-doublon` relayés), 3 sur `robot-mini.step` lu par `occt-import-js` (pièces, rôles, repères ; boîtes en mm avec translation retrouvée ; triangles des STL = index / 3), 1 de relecture (`readSystem` → `writeSystem` identique, `checkRoles` muet).
+6. ✅ Contre-épreuve : fusion du sous-assemblage faussée (une pièce par maillage) → 7 tests sur 14 rouges (dont les 3 du fichier réel) ; rétablie → 14 verts, `step.ts` identique à la sauvegarde.
+7. ✅ `npm test` : kompix-core 159/159 ; kompix-editor 37/38 (échec connu `led-strip.kompix`, point 29). `npm run typecheck` et `npm run build` verts.
+8. ✅ Doc : `docs/step.md` (entrée, constats, règles, problèmes, manques) ; section « Noms venus d'un STEP » dans `docs/nommage.md` ; point 6 (B6) renvoyé à D8a/D8b.
+9. ⏳ Règles de conversion prises sans Frank, à confirmer (point 50).
+10. ℹ️ Aucune liaison déduite (le STEP n'en porte pas) : `liaisons: []`.
+11. ℹ️ `package-lock.json` non enregistré (modifié par Frank avant le lot) : point 52. `npm install` normal, lock touché de +10 lignes seulement.
+12. ℹ️ CHANGELOG : rien, aucune fonction visible (la commande d'import viendra avec D8b). Pas de `.vsix`.
+13. ℹ️ `packages/kompix-core/scripts/__pycache__/` créé par le passage de `freecadcmd` : laissé non suivi, non enregistré.
+
+---
+
+# v2026.10.0.20 (Kompix Editor) — D7b : rôle ultrason, paquets hcsr04 et hall
+
+1. ✅ `roles.ts` : rôle `ultrason` (sorte `propre`, type accepté `hcsr04`) ajouté à `RoleName` et à `ROLES`, entre `hall` et `roue` ; commentaire de tête mis à jour. `parseRole` et `checkRoles` inchangés (pilotés par la table).
+2. ✅ `roles.test.ts` : table du contrat ; `ultrason:U1` et `Ultrason:U1` reconnus (propre, repère `U1`) ; doublon → `role-doublon` ; source `servo` → `role-type` ; schéma `U1 → hcsr04` sans problème, `U1 → hall` → `role-type`.
+3. ✅ Contre-épreuve : `ultrason` retiré provisoirement de `ROLES` → 5 tests de `roles.test.ts` rougissent (18/23) ; rétabli → 23/23.
+4. ✅ Paquet `hcsr04` (Béta, `2026.11.0`, fabriqué par `build-meca.ts`) : carte 45 × 20 × 1,6 (dessous à Z = 0), transducteurs Ø 16 × 12 en x = ±13 ; axe `faisceau` (0, 0, 13,6) `dir: 'z'`, sommet du volume : le rayon part vers +Z. Dessin 2D et pattes VCC, TRIG, ECHO, GND capturés dans Kablix (`tools/capture-kablix.mjs hc-sr04 hall`, ajoutés à `kablix-capture.json`, captures existantes intactes).
+5. ✅ Paquet `hall` (Béta, `2026.11.0`) : boîtier TO-92 aplati 4,5 (X) × 1,6 (Y) × 3,5 (Z), sans axe nommé ; pattes V+, GND, S capturées dans Kablix (élément `kablix-hall`, boîtier TO92S nu, pas un module). Attributs par défaut repris du catalogue de Kablix pour les deux paquets.
+6. ℹ️ Pattes du Hall non modélisées en volume : elles agrandiraient la boîte englobante par laquelle Kablix lit le capteur (D7a).
+7. ✅ `sim.ts` : modèles `hcsr04` (vcc/trig/echo/gnd) et `hall` (vcc/gnd/out = V+/GND/S), comme servo/moteur/aimant ; `led-chain.test.ts` (liste des modèles) suit.
+8. ✅ `meca.test.ts` : les neuf paquets s'ouvrent, valides, Béta ; `hcsr04` : version, pattes, boîte 45 × 20 × 13,6, axe `faisceau` au sommet, transducteurs Ø 16 × 12 à entraxe 26 ; `hall` : version, pattes, boîte, aucun axe. Banc `npm run bench` section 16 : neuf paquets, lignes de simulation — vert.
+9. ✅ Docs : `bibliotheque.md` (neuf paquets, deux lignes, écart « faisceau »), `nommage.md` (rôle `ultrason`), `format-v2.md` (modèles `hcsr04`, `hall`). CHANGELOG : Projets Kablix et Bibliothèque mécanique.
+10. ✅ `npm test` : kompix-core 145/145 ; kompix-editor 37/38 (échec connu `led-strip.kompix`, point 29). Typecheck et construction verts.
+
+---
+
+# v2026.10.0.19 (Kompix Editor) — D6b′ : voie de la conduite différentielle
+
+1. ✅ `KinWheel` gagne `piece` (pièce roue = `l.a.piece` du couplage `roue-sol`), renseigné par `buildKinematics`.
+2. ✅ `rollStep` : point de contact de chaque roue = origine de la pièce roue projetée sur l'axe de son pivot (`wheelContact`, repère du châssis), au lieu de `j.point`. Voie = écart de ces deux points. Défaut relevé par `verify:volumes` de Kablix (v2026.11.5.344) : pivots du robot deux roues à 90 mm, roues à 147 mm, virage 1,6 fois trop rapide.
+3. ℹ️ `rel` d'un nœud = `inv(parent.doc)·doc` : pose de la pièce dans le repère de la pièce PARENTE de la liaison (le châssis pour une roue), pas relative au pivot, prise à la pose du document (= valeur `zero`, où `jointMat` vaut l'identité). L'origine de la roue dans le repère du châssis est donc `rel.t` ; sa rotation propre autour de l'axe ne change pas la projection.
+4. ✅ `checkWheels` : contrôle de coaxialité inchangé (sur la droite des axes) ; en plus, deux roues au même point de contact (voie nulle, division par zéro) sont refusées `roues-incompatibles`.
+5. ✅ Tests : `carDoc` pose les roues le long de l'axe (troisième terme) ; nouveau cas pivots à ±45 / roues à ±73,5 (ligne droite r·θ, rotation sur place lacet = 2rθ/147 milieu fixe, châssis décalé de l'essieu) ; refus voie nulle ; robot deux roues de `meca.test.ts` : lacet exact 2·32,5·90/147.
+6. ✅ Contre-épreuve : retour provisoire à `j.point` → le nouveau test et le test `meca` du robot deux roues rougissent (135/137) ; rétabli → 137/137.
+7. ✅ `docs/cinematique.md` : phrase de la voie précisée. CHANGELOG : correction côté utilisateur (Projets Kablix).
+8. ✅ `npm test` : kompix-core 137/137, kompix-editor 37/38 (échec connu `led-strip.kompix`, point 29) ; typecheck et construction verts.
+
+---
+
+# v2026.10.0.18 (Kompix Editor) — D4 : fabrication
+
+1. ✅ `packages/kompix-core/src/fabrication.ts` (exporté par `index.ts`, sans three.js ni Node) : `pieceSvg` (mm, `width="…mm"`, trait `#ff0000` de 0,1 mm, sans remplissage, y vers le bas = dessin de la planche, pas de miroir), `pieceDxf` (ASCII R12, `$INSUNITS = 4`, une `POLYLINE` fermée par contour, y retourné pour la même image), `piecesSheet` (pièces de même épaisseur en rangées, marge et écart 2 mm, `maxWidth` facultatif, épaisseurs mêlées refusées), `pieceTriangles` / `pieceStl` (STL binaire, pièce à plat de z = 0 à ep), `modelStl(model, assembly?)` (ensemble monté par `placements`/`placePoint` : `rot`, `pos`, `miroir`, sous-ensembles), `stlBinary`, `pieceArea`, `pieceRings`, `triangulateRings`. Pièce maillée : `FabricationError` (`not-extruded`).
+2. ✅ Trianguleur propre (découpe d'oreilles, trous reliés par ponts d'Eberly, contours nettoyés des doublons et points alignés) : `collision.ts` passait par `THREE.ShapeUtils`, interdit dans kompix-core.
+3. ✅ `packages/kompix-editor/src/scad.ts` : `findOpenscad(env, opts?)` (`KOMPIX_OPENSCAD`, puis `PATH`/`Path`, puis les deux dossiers Program Files sous Windows) et `scadToStl(scad, out, { openscad?, timeout = 120 s })`, erreur nommée `ScadError` (`not-found`/`timeout`/`failed`) avec la sortie d'OpenSCAD. Placé dans l'éditeur : kompix-core n'a ni types ni modules Node (il est aussi embarqué dans la webview).
+4. ✅ Commandes `kompixEditor.exportLaser`, `kompixEditor.exportStl`, `kompixEditor.importScad` (catégorie « Kompix », visibles quand la visionneuse est active ; `src/fabrication-commands.ts`) sur le dernier panneau actif ; l'import `.scad` réutilise la fin de l'import de maillage (`sendMesh`, découpé d'`importMesh`) en STL, mm, Z en haut, nom = nom du `.scad`. Titres EN dans `package.nls.json`, FR dans `package.nls.fr.json` ; messages EN dans le code, FR dans `l10n/bundle.l10n.fr.json`.
+5. ✅ Tests `packages/kompix-core/test/fabrication.test.ts` (10) : SVG 40 × 20 (coins, trou, trait, marge), sens non retourné, refus des pièces maillées (SVG/DXF/STL), `chassis-2-roues` (taille = boîte 120 × 160, 7 trous), planche (positions, 2ᵉ rangée, épaisseurs mêlées), DXF (R12, `$INSUNITS`, polylignes fermées, y retourné, `EOF`), triangulation (aire, triangles directs), STL pièce (taille 84 + 50 n, fermé, orienté, volume = aire × ep pour rectangle, plaque trouée, châssis ; normales écrites ; posée sur z = 0), STL ensemble `rot` + `miroir` (boîte attendue, pièce maillée laissée de côté), araignée entière (volume = Σ aire × ep).
+6. ✅ Tests `packages/kompix-editor/test/scad.test.ts` (4) : `findOpenscad` sur faux environnements, échec nommé, conversion réelle `cube([10,20,3]);` → STL relu par three.js 10 × 20 × 3 et script faux → message d'OpenSCAD remonté (OpenSCAD Nightly trouvé dans Program Files : test non sauté), STL de kompix-core relu par le chargeur STL de three.js.
+7. ✅ Contre-épreuves : parois en sens inverse → 3 tests STL rouges ; trous oubliés dans la triangulation → 3 rouges ; variable `KOMPIX_OPENSCAD` ignorée → 1 rouge ; rétabli → vert.
+8. ✅ Doc [docs/fabrication.md](../Kablix/kompix_editor/docs/fabrication.md) : formats, unités, sens, convention de trait, ouverture dans Bambu Studio / LightBurn / Inkscape / LibreCAD, import `.scad`, limites.
+9. ✅ Typecheck et construction verts ; `kompix-core` 136/136, `kompix-editor` 37/38.
+10. ℹ️ Échec connu `led-strip.kompix` (point 29), non touché. Pas de `.vsix` (mode nuit).
+11. ⏳ Convention de trait, recette F5, limites, autres langues : points 40 à 43.
+
+---
+
+# v2026.10.0.17 (Kompix Editor) — D3 : bibliothèque mécanique de départ
+
+1. ✅ Sept paquets `.kompix` v2 dans `components/meca/`, tous `"experimental": true` dès la création, version `2026.11.0` : `servo` (axes `horn`, `fixation-1`, `fixation-2`), `moteur-dc` TT (`arbre`, `fixation-1`, `fixation-2`), `roue` Ø 65 (`moyeu`, propriété `diametre`, forme calculée), `engrenage` module 1 (`moyeu`, propriétés `dents`/`epaisseur`/`alesage`, forme calculée en développante), `aimant` Ø 10 × 3 (`pose`, pôles par la couleur), `palier` 608 (`alesage`), `chassis-2-roues` (plaque extrudée unique de 3 mm, axes `moteur-gauche`/`moteur-droit` alignés, `roue-folle`).
+2. ✅ Fabrication reproductible : `node packages/kompix-core/scripts/build-meca.ts` (sources dans `components/source/meca/`, dont `kablix-capture.json` : dessins 2D et pattes du servo, du moteur et de l'aimant capturés dans Kablix). Le script valide, relit et refuse un paquet sans drapeau Béta.
+3. ✅ kompix-core : modèles de simulation `servo`, `moteur-dc`, `aimant` ajoutés à `SIM_MODELS` (sans champ, pattes de rôle de Kablix contrôlées) ; type `ResolvedKablixModel` ; `modelAxes(model3d)` (axes nommés de tous les ensembles, pour `buildKinematics`).
+4. ✅ Visionneuse : ligne « Simulation : servo — GND + V+ + PWM » pour les modèles Kablix ; l'essai des LED ne se branche que sur `led-chain`.
+5. ✅ Tests `packages/kompix-core/test/meca.test.ts` : chaque paquet s'ouvre, valide en v2, porte `experimental`, expose ses axes et sa simulation ; propriétés qui changent le volume ; engrenages 20/40 → rapport −½ ; châssis + 2 moteurs (encastrement) + 2 roues (pivot + `roue-sol`) sans problème, ligne droite de π·D par tour, rotation sur place autour du milieu de l'essieu. kompix-core 126/126.
+6. ✅ Contre-épreuve : drapeau Béta retiré → 7 tests rouges ; axe `horn` retiré → 1 rouge ; rétabli et refabriqué → vert.
+7. ✅ Banc de la visionneuse, section 16 : les sept paquets affichés en volume (6, 4, 3, 1, 2, 3, 1 pièces) avec leur ligne de simulation ; tout vert.
+8. ✅ Doc : [docs/bibliotheque.md](../Kablix/kompix_editor/docs/bibliotheque.md) (pièces, dimensions, axes, propriétés, type Kablix, exemple de `system.json`, écarts) ; modèles Kablix dans [docs/format-v2.md](../Kablix/kompix_editor/docs/format-v2.md) ; `modelAxes` dans [docs/cinematique.md](../Kablix/kompix_editor/docs/cinematique.md).
+9. ℹ️ Les roues pivotent sur le châssis (`buildKinematics` exige un même parent de pivot pour les deux roues d'un `roue-sol`) ; les moteurs y sont encastrés.
+10. ℹ️ `kompix-editor` 33/34 : échec connu `led-strip.kompix` (point 29), non touché. Typecheck et construction verts.
+
+---
+
+# v2026.10.0.16 (Kompix Editor) — D5 : convention de nommage rôle:repère
+
+1. ✅ `packages/kompix-core/src/roles.ts` (exporté par `index.ts`, sans dépendance) : table figée `ROLES` (rôle → `kind` propre/entraîné/sol, types acceptés), conforme au contrat de `docs/systeme_specification.md` de Kablix.
+2. ✅ `parseRole(nom)` : coupure au premier `:`, espaces de bord retirés, rôle insensible à la casse, `sol` seul ; `role-inconnu`, `role-sans-repere` (`servo:`, `sol:x`). `effectiveRef(piece)` : `ref`, sinon repère d'un rôle propre.
+3. ✅ `checkRoles(doc, schema?)` → `{ roles, problems }` : `role-inconnu`, `role-sans-repere`, `role-ref-different`, `role-doublon` (repère effectif), `role-type` (par `source`, et par schéma s'il est fourni), `role-repere-absent` (rôle entraîné, avec schéma). Pièce en défaut absente de `roles` (inerte), sauf `role-ref-different` (`ref` l'emporte).
+4. ✅ `test/roles.test.ts` : 19 tests (table, chaque rôle, casse, espaces, premier `:`, sans `:`, `sol`, `sol:x`, `servo:`, inconnu, `ref` différent, doublon, deux roues sur un moteur, type par source puis par schéma, repère entraîné absent, pièce `fichier` sans type).
+5. ✅ Contre-épreuve : coupure au DERNIER `:` → 1 test rouge ; contrôle de doublon neutralisé → 1 test rouge ; rétabli, 19/19.
+6. ✅ Inspecteur de l'éditeur 3D : sous le nom de la pièce d'assemblage, le rôle reconnu (« Rôle : servo de Act1 ») ou la faute (« Rôle inconnu : srevo »), caché sans rôle ; 4 chaînes de base anglaises dans `UI_STRINGS`, FR dans `l10n/bundle.l10n.fr.json`.
+7. ✅ Banc de la visionneuse (`npm run bench`) : 3 contrôles (nom libre, `Servo:Act1`, `srevo:Act1`), tout vert ; contre-épreuve sur l'ancien `main.ts` → 2 rouges.
+8. ✅ `docs/nommage.md` : API, contrôles, choix là où le contrat laisse de la marge.
+9. ✅ Typecheck et construction verts ; `kompix-core` 116/116.
+10. ℹ️ `kompix-editor` 33/34 : échec connu `led-strip.kompix` (point 29), non touché. Kablix non modifié ; `kinematics.ts` non modifié.
+11. ⏳ `checkRoles` affiché, écarts à reporter, autres langues : points 32 à 34.
+
+---
+
+# v2026.10.0.15 (Kompix Editor) — D2 : solveur cinématique en arbre
+
+1. ✅ `packages/kompix-core/src/kinematics.ts` (exporté par `index.ts`, sans dépendance) : matrices 3×4 (`Mat`, `poseToMat`, `matToPose`, `matMul`, `matInv`, `matAxisRot`…) à la convention du format (`rotXYZ` réutilisé).
+2. ✅ `buildKinematics(doc, axesOf)` → `{ tree, problems }` : arbre `encastrement`/`pivot`/`glissiere` (`a` enfant, `b` parent), poses relatives figées depuis le document ; engrenages et roues à part.
+3. ✅ `solve(tree, q, base?)` : poses monde, bornes `min`/`max` (saturation dans `saturated`), `zero`, engrenages propagés meneur d'abord (valeur fournie pour un pivot mené ignorée, `variable-menee`), `base` pour imposer la pose d'une pièce.
+4. ✅ `rollStep(state, tree, deltas)` pur : une roue (`rayon × Δθ`) ou conduite différentielle (voie tirée des poses, arc intégré exactement) ; `rollStart`, `rollBase`, `rollChassis`.
+5. ✅ Refus : `boucle-fermee`, `axe-absent`, `engrenage-sans-pivot`, `couplage-cycle`, `roue-sans-rayon`, `roues-incompatibles`, `type-inconnu`, plus `parametre-invalide` et `roue-sans-pivot` ; pièces concernées laissées à leur pose du document, reste résolu.
+6. ✅ `test/kinematics.test.ts` : 16 tests (matrice = `rotXYZ`, servo + palonnier à 0/90/180°, pièce tournée, chaîne de deux pivots, bornes, `zero`, glissière, engrenages externe/interne/rapport/chaîne, roue seule 2πr, conduite différentielle, chaque refus).
+7. ✅ Contre-épreuve : rotation du pivot neutralisée → 6 tests rouges ; ordre des produits de matrices inversé → 9 tests rouges ; rétabli, 16/16.
+8. ✅ `docs/cinematique.md` : API, conventions, cas refusés, écarts à la spécification de Kablix.
+9. ✅ Typecheck et construction verts ; `kompix-core` 97/97.
+10. ℹ️ `kompix-editor` 33/34 : échec connu `led-strip.kompix` (point 29), non touché. Kablix non modifié. Rien dans l'interface.
+11. ⏳ Animation dans la visionneuse et report des écarts dans la spécification de Kablix : points 30 et 31.
+
+---
+
+# v2026.10.0.14 (Kompix Editor) — D1 : document système du .projix
+
+1. ✅ `packages/kompix-core/src/system.ts` (exporté par `index.ts`) : types `SystemDoc`, `SystemPiece`, `SystemLink`, `SystemPose`, `SystemSource`, `SystemEnd`, conformes à `docs/systeme_specification.md` de Kablix (format `kablix-system` v1).
+2. ✅ `readSystem(raw)` tolérant → `{ doc, problems }` ; codes repris de Kablix (`format`, `version-future`, `piece-invalide`, `piece-doublon`, `liaison-invalide`, `liaison-doublon`, `liaison-piece-absente`) plus `chemin-refuse` (`..`, absolu, lettre de lecteur). Pièce ou liaison écartée = gardée brute dans `doc.rejected`.
+3. ✅ `writeSystem(doc)` : champs inconnus de chaque objet (racine, pièce, source, pose, liaison, bout) rangés dans `extra` à la lecture et regravés ; entrées écartées regravées en fin de liste.
+4. ✅ `readProjixSystem(zipBytes)` / `writeProjixSystem(zipBytes, doc, files)` (jszip) : seuls `system.json` et `system/…` changent, les autres entrées ressortent au même contenu octet pour octet ; `doc` absent = montage retiré ; chemin de fichier refusé = erreur.
+5. ✅ `test/system.test.ts` : 10 tests (aller-retour, inconnus, chaque écart, version future, chemins, `.projix` fabriqué avec jszip, entrées étrangères comparées octet pour octet, ajout puis retrait). Contre-épreuve faite : archive neuve au lieu de l'archive lue → 2 tests rouges, puis rétabli.
+6. ✅ Typecheck et construction verts ; `kompix-core` 81/81.
+7. ℹ️ `kompix-editor` 33/34 : l'échec (`led-strip.kompix`) vient de `components/led-strip.kompix` modifié avant le lot (valeur 10 → 12), non touché ; voir point 29.
+8. ⏳ Commande d'export dans l'éditeur et `systemFromAssembly` : points 27 et 28. Kablix non modifié.
+
+---
+
+# v2026.10.0.13 (Kompix Editor)
+
+1. ✅ Icône de l'extension : `kompix-editor.png` (1254 px, dessin de Frank) réduit en 256 px (Lanczos, transparence gardée) → `packages/kompix-editor/media/icon.png`, champ `icon` du manifeste.
+2. ✅ `kompix-editor.png` et `kompix-editor.ico` enregistrés à la racine tels que livrés (sources, hors paquet).
+3. ℹ️ `.ico` sans usage pour l'instant : VS Code n'en lit pas ; il servira à une association Windows des fichiers `.kompix` si Frank la demande. Kablix non modifié.
+
+---
+
+# v2026.10.0.12 (Kompix Editor)
+
+1. ✅ `npm run package` à la racine : construction puis `vsce package --no-dependencies` (esbuild met three, lit et kompix-core dans `dist/`) → `kompix-editor.vsix` à la racine du dépôt (ignoré par git).
+2. ✅ `@vscode/vsce` 4.0.0 en dépendance de développement de l'extension (même version que Kablix).
+3. ✅ `packages/kompix-editor/.vscodeignore` : ni `src/`, ni `test/`, ni `.map`, ni outils de construction dans le paquet ; `LICENSE` (copie de la racine) et `README.md` d'extension en français.
+4. ℹ️ `.vsix` non construit (sur demande de Frank seulement) ; contenu contrôlé par `vsce ls`. Kablix non modifié.
+
+---
+
+# v2026.10.0.11 (Kompix Editor)
+
+1. ✅ `Recette mécatronique.md` (partie K) : recette à la main de toute l'extension, 11 parties (préparation et tests automatiques, ouverture, visionneuse, poses, assemblage, vue Kablix, maillages, propriétés et dessin calculé, essai des LED, robustesse, validations réservées à Frank), une ligne par geste et son résultat attendu, libellés de l'interface en français.
+2. ✅ README : renvoi vers `Recette mécatronique.md` (partie K).
+3. ℹ️ Documentation seule : code inchangé. Kablix non modifié.
+
+---
+
+# v2026.10.0.10 (Kompix Editor)
+
+1. ✅ C5 — `components/source/led-strip/shape.mjs` : script de forme du ruban, copie de `stripGeometry` (spirale d'Archimède, LED 0 à l'extérieur, connectique centrée sur la grille) et du rendu de `<kablix-led-strip>`, élément par élément ; LED marquées `class="pixel"` dans l'ordre de la chaîne ; mêmes replis que Kablix (nombre illisible → 10, protocole inconnu → WS2812).
+2. ✅ Volume calculé (1 px = 1 mm) : par LED une bande de ruban 12 × 12 tournée dans le sens du ruban (`habillage` : les bandes se chevauchent dans les tours) et une LED 8 × 8 marquée `pixel` ; connectique pleine. Aucune collision (1, 10, 60 LED).
+3. ✅ `packages/kompix-core/scripts/convert-led-strip.ts` → `components/led-strip.kompix` : v2, Béta, propriétés du catalogue de Kablix (nombre de LED, protocole, ordre des couleurs sous `showIf`), `sim` `led-chain` relié aux propriétés, ancre GND, `schema.svg` par défaut, aide FR/EN et image de Kablix, l10n FR (libellés, RVB/BRV/VRB).
+4. ✅ `tools/capture-kablix.mjs` : un cas peut régler des attributs (`"led-strip?leds=60&protocol=apa102"`). Capture `components/source/led-strip-capture.json` : 12 réglages (1, 2, 10, 60, 300 LED ; WS2811, WS2812, APA102, WS2801 ; `leds=0`, `leds=7.9`, protocole inconnu). Kablix non modifié.
+5. ✅ Tests (`kompix-editor/test/led-strip.test.ts`) : chaque cas rendu au px près dans le bac à sable (`runShape`) — taille, pattes, dessin (suite d'éléments, attributs triés) ; `anchorShift` = `stripShift` de Kablix, mêmes pastilles pour 1 et 300 LED recalées sur GND ; volume ; paquet (valide, Béta, script = source, FR, `resolveSim`, trame décodée) ; document de l'éditeur à 60 LED APA102. Banc section 15 : le vrai paquet à 60 LED, essai des LED allumé dans le dessin et le volume (+4 contrôles).
+6. ✅ Contre-épreuves (11) : centre arrondi, entrée à l'est, connectique SPI décalée, LED 0 au centre, angle à deux décimales, nombre arrondi, ruban plein, LED non marquées, paquet sans Béta, choix non traduit, ordre des couleurs non relié → tests rouges. Code rétabli, paquet régénéré.
+7. ⏳ Côté Kablix (copie dans `kablix_components/`, `testkablix` avant/après, retrait de l'élément intégré) : sur demande de Frank.
+8. ℹ️ Tests : 71 (kompix-core) + 34 (éditeur) verts ; banc 112 ; typecheck vert. Kablix non modifié.
+
+---
+
+# v2026.10.0.9 (Kompix Editor)
+
+1. ✅ C4 — `kompix-core/led-chain.ts` : `pixelStyle(rgb)` = rendu `setPixel` de Kablix (intensité = plus forte composante, éteinte sous `PIXEL_LIT` 0,004, boîtier `255 + (c − 255)·√intensité`, deux `drop-shadow`), plus la teinte pure et l'intensité pour le volume ; `rainbowFrame(n, niveau)` (LED 0 rouge).
+2. ✅ Volume : champ de pièce `pixel` (rang dans la chaîne, entier ≥ 0, contrôlé). `scene.ts` : `paintPixels(couleurs)` met à la pièce un matériau propre (boîtier teinté, émission de la couleur pure × intensité), rappelé après chaque teinte (choix, collision).
+3. ✅ Éditeur : bouton « Essai des LED » (panneau Propriétés, visible si le modèle `led-chain` se résout) — trame arc-en-ciel passée par `driveLedChain` (donc par le décodeur du protocole choisi), LED du dessin (`.pixel`, dans l'ordre) et pièces `pixel` allumées ; suit protocole et nombre ; relâché, tout s'éteint.
+4. ✅ Pas de `render()` dans le script de forme : l'hôte peint, le paquet ne fait que marquer ses LED (choix « plus simple » de la feuille de route).
+5. ✅ Tests : empreinte du rendu de Kablix (corps de `setPixel` LU dans `led-strip-element.mts` et exécuté sur 48 couleurs : noir, seuil, primaires, tirées au sort) dans `test/fixtures/pixel-style-kablix.json` ; arc-en-ciel ; contrôle de `pixel`. Banc : +7 contrôles.
+6. ✅ Contre-épreuves (7) : teinte sans racine, seuil décalé, arc-en-ciel inversé, `pixel` non contrôlé → test kompix-core rouge ; volume jamais allumé, essai figé au changement de propriété, LED jamais éteintes → banc rouge. Code rétabli.
+7. ⏳ Kablix peint ses LED lui-même : à brancher côté Kablix, sur demande de Frank.
+8. ℹ️ Tests : 71 (kompix-core) + 29 (éditeur) verts ; banc 108 ; typecheck vert. Kablix non modifié.
+
+---
+
+# v2026.10.0.8 (Kompix Editor)
+
+1. ✅ C3 — `kompix-core/led-chain.ts` : `Ws2812Decoder` et `SpiLedStripDevice` copiés à l'identique de Kablix (seul changement : `count` en champ explicite, le mode « types effacés » de Node refuse les propriétés de paramètre), `ledChainDecoder`, `driveLedChain` (couleurs → fronts T0H/T1H ou octets APA102/WS2801 → décodeur → couleurs lues).
+2. ✅ `kompix-core/sim.ts` : `SIM_MODELS` (registre ; `led-chain` = `count` obligatoire, `protocol`, `order`), `resolveSim(manifeste, props)` = table de Kablix (`neopixelBindings`, `spiStripBindings`, `neopixelCount`) : protocole inconnu → WS2812, nombre illisible → 10, WS2811 en RGB, WS2812 en GRB, SPI en RGB sauf WS2801 qui suit son réglage ; pattes de rôle DIN ou DI + CI ; reset 300 µs.
+3. ✅ Validation du bloc `sim` : v2 obligatoire, modèle et champs connus, `$propriété` existante, littéraux contrôlés, champs obligatoires, pattes de rôle présentes (sauf forme calculée : contrôle à l'exécution).
+4. ✅ Éditeur : ligne « Simulation : led-chain — WS2812 · 10 LED · GRB · DIN » dans le panneau Propriétés, recalculée à chaque propriété ; modèle inconnu signalé (« servo ? ») ; panneau visible avec une simulation seule.
+5. ✅ Tests : empreinte des décodeurs ORIGINAUX de Kablix (42 cas tirés au sort : 16 et 125 cycles/µs, 3 ordres, 1 à 60 LED, bruit de ±20 %, pauses courtes ou longues, débuts noirs, trames trop longues ; APA102 et WS2801) rangée dans `test/fixtures/led-chain-kablix.json`, rejouée sur la copie ; table de `resolveSim` ; aller-retour `driveLedChain` sur tous les protocoles et ordres ; validation. Banc : +6 contrôles.
+6. ✅ Contre-épreuves (8) : plancher de flush retiré, verrou WS2801 doublé, luminosité APA102 ignorée, WS2811 en GRB, `$propriété` non substituée, `$propriété` inconnue acceptée, essai WS2801 sans l'ordre → test kompix-core rouge ; ligne Simulation figée → banc rouge. Code rétabli.
+7. ⏳ Kablix garde ses décodeurs : à remplacer côté Kablix, sur demande de Frank.
+8. ℹ️ Tests : 68 (kompix-core) + 29 (éditeur) verts ; banc 101 ; typecheck vert. Kablix non modifié.
+
+---
+
+# v2026.10.0.7 (Kompix Editor)
+
+1. ✅ C2 — Forme procédurale : `kompix-core/shape.ts`. `ShapeResult` = ce que rend `shape(props)` : `width`, `height`, `svg` (contenu, repère `0 0 w h`), `pins`, `pixels` (LED, pour C4), `model3d` facultatif. `validateShapeResult` (dimensions, pattes, doublons, ancre présente, LED, volume ; patte hors grille de 10 px = avertissement), `anchorShift` (décalage qui garde l'ancre en place = `stripShift` de Kablix), `shapeSvg`.
+2. ✅ Manifeste v2 : `shape` (script de l'archive) et `anchor` (patte qui ne bouge pas), validés ; script absent du paquet = erreur.
+3. ✅ Éditeur : `src/shape-runner.ts` — module ES ramené à un script (`export` retiré, `import` refusé), `node:vm` à contexte vide, génération de code par chaîne interdite, délai de 1 s au chargement comme à l'appel ; propriétés entrantes et résultat sortant en JSON.
+4. ✅ `PoseDocument` procédural : forme calculée au chargement et à chaque propriété (annuler compris) ; volume calculé en lecture seule, jamais écrit (seul le manifeste change) ; erreur du script rangée (`shape`), propriétés toujours réglables.
+5. ✅ Webview : panneau « Dessin » — SVG du script nettoyé (`script`, `foreignObject`, `on…`, liens externes retirés), pattes en pastilles nommées, ancre en bleu, légende (taille, nombre de pattes, ancre).
+6. ✅ Tests : +5 kompix-core (résultat correct et fautif, hors grille, ancre, manifeste), +5 éditeur (exports, refus, bac à sable, document recalculé et ancre fixe, script fautif). Banc : +7 contrôles, dont `<script>` et `onclick` du dessin jamais exécutés.
+7. ✅ Contre-épreuves (12) : `onclick` gardé, ancre non marquée → banc rouge ; `eval` permis, délai retiré à l'appel ou au chargement, forme non recalculée, volume calculé écrit, procédural éditable → test éditeur rouge ; ancre absente acceptée, script manquant accepté → test kompix-core rouge. Code rétabli.
+8. ⏳ Chargeur de Kablix : à faire côté Kablix, sur demande de Frank.
+9. ℹ️ Tests : 64 (kompix-core) + 29 (éditeur) verts ; banc 95 ; typecheck vert. Kablix non modifié.
+
+---
+
+# v2026.10.0.6 (Kompix Editor)
+
+1. ✅ C1 — Propriétés typées : `kompix-core/params.ts`. `KompixParam` garde la forme v1 (`{ name, label, value: number }`) et gagne en v2 `type` (`int`, `number`, `enum`, `string`, `bool`), `min`, `max`, `step`, `unit`, `choices` (valeurs ou `{ value, label }`), `showIf`. Outils : `paramType`, `choiceList`, `coerceParam` (arrondi, bornes, choix inconnu → défaut), `paramProps`, `visibleParams`.
+2. ✅ `showIf` : petit analyseur (`parseCondition`/`evalCondition`) — `==`, `!=`, `in [...]`, `!`, `&&` (plus fort que `||`), parenthèses, nom seul = case cochée. Jamais d'`eval` : un paquet est une donnée étrangère.
+3. ✅ Validation : champ typé en v1 = erreur ; type inconnu, entier non entier, valeur hors bornes, `min > max`, liste sans choix ou valeur absente des choix, `choices` hors liste, condition illisible ou vers une propriété inconnue, nom en double.
+4. ✅ `l10n` : bloc `choices` (libellé de chaque choix, par propriété puis par valeur).
+5. ✅ Éditeur : panneau « Propriétés » en tête de la barre latérale (nombre, liste, case, texte ; unité), libellés et choix traduits par l'hôte (langue de VS Code), `showIf` appliqué tout de suite ; la valeur part à l'hôte (`setParam`) → `PoseDocument.setParam` change la valeur par défaut du manifeste, annulable, « modifié » suit aussi le manifeste. Réglable même sur un paquet sans volume.
+6. ✅ Tests : +5 kompix-core (conversion, showIf du ruban, grammaire et refus, validation, traduction des choix), +3 éditeur (annuler/rétablir/enregistrer, paquet sans volume, `.model3d.json` sans propriété). Banc : +10 contrôles (88 verts), case cochée à la vraie souris.
+7. ✅ Contre-épreuves : showIf non rafraîchi, valeur brute envoyée, lecture seule non grisée → banc rouge ; « modifié » sans le manifeste, manifeste non écrit → test éditeur rouge ; v1 typée acceptée, priorité `&&`/`||` perdue, choix non traduits → test kompix-core rouge. Code rétabli.
+8. ⏳ Inspecteur et créateur de Kablix : à faire côté Kablix, sur demande de Frank.
+9. ℹ️ Tests : 59 (kompix-core) + 24 (éditeur) verts ; typecheck vert. Kablix non modifié.
+
+---
+
+# v2026.10.0.5 (Kompix Editor)
+
+1. ✅ B4 — Import de maillages : `kompix-core/mesh.ts` (`meshFormat`, `MESH_UNITS`, `meshDefaults` : STL = mm et Z en haut, glTF = m et Y en haut ; `uniqueMeshPath` dans `meshes/` ; `addPiece` ; `pieceOutline` = rectangle w × h d'une pièce maillée, pris par `modelBounds`, les contraintes et les collisions). Champs v2 `meshScale` (mm par unité), `meshUp` (`y`/`z`), `habillage`, validés ; `setPose` les règle (échelle → w/h/ep à l'échelle, axe vertical → h et ep échangés, épaisseur refusée).
+2. ✅ Lecture (`src/mesh-geometry.ts`) : chargeurs de three.js (STL binaire et texte, .glb, .gltf à données intégrées), tous les maillages fusionnés dans leur pose, couleur de base de chaque matériau en couleur de sommet, mise en mm, Y → Z, centre de la boîte à l'origine. Tourne sous Node (tests) comme dans la webview.
+3. ✅ Hôte : bouton « Importer un maillage… » → dialogue de fichier, unité, axe vertical, pleine/habillage, ensemble (QuickPick) ; la webview lit et mesure, renvoie la pièce (`addMesh`) ou l'échec (`meshError`) ; `PoseDocument.addMesh` l'ajoute avec ses octets, annulable. Enregistrement : fichier dans le paquet (`.kompix`) ou à côté du JSON (`.model3d.json`, dossier `meshes/`), seulement s'il est encore référencé. Chaque panneau ne reçoit un maillage qu'une fois. CSP : `connect-src blob: data:` (images des glb).
+4. ✅ Webview : géométries lues une fois (clé fichier + échelle + axe), boîte grise d'attente, scène reconstruite à la fin de la lecture ; pièce importée choisie ; inspecteur « Maillage » (fichier, triangles, échelle, axe vertical, case Habillage ; épaisseur grisée).
+5. ✅ Vue Kablix : pièces maillées retirées et signalées (« N pièce(s) maillée(s) : absente(s) dans Kablix. »).
+6. ✅ Tests : +5 kompix-core (formats, chemins, ajout et boîte, pose, validation), +4 lecture (STL binaire/texte en pouces, glb deux nœuds m → mm et Y → Z avec couleur, gltf intégré, fichiers illisibles), +2 document (`.kompix` : écrit dans le paquet, pas s'il est annulé, relu ; `.model3d.json` : à côté, absent = erreur).
+7. ✅ Banc : +15 contrôles (STL et glb mesurés, échec renvoyé, pièce choisie, maillage lu à sa pose, inspecteur et échelle, collision pleine/habillage, couleurs, vue Kablix). 78 verts.
+8. ✅ Contre-épreuves : rotation Y → Z retirée → banc rouge ; échelle retirée → banc rouge ; habillage non sauté → banc rouge ; avertissement retiré → banc rouge ; géométrie partagée prise pour une boîte → banc rouge ; tous les importés écrits même annulés → test rouge ; maillages non relus → 2 tests rouges. Code rétabli.
+9. ℹ️ Le filtre des pièces maillées dans la vue Kablix est un garde-fou : iso3d ne trace déjà rien d'un contour vide (sa contre-épreuve reste verte).
+10. ℹ️ Tests : 54 (kompix-core) + 21 (éditeur) verts ; typecheck vert. Kablix non modifié.
+
+---
+
+# v2026.10.0.4 (Kompix Editor)
+
+1. ✅ B3 — Pastilles d'articulation : listées sous leur ensemble, choisies d'un clic (bille ou liste), déplacées par poignée (translation seule, aimantée), inspecteur (nom, position, direction). Message `axisEdit` → `PoseDocument.editAxis` → `setAxis` : annulable comme une pose.
+2. ✅ « Emboîter sur » : renomme la pastille dans la famille d'un autre ensemble (`fitName`) ; le montage d'iso3d pose alors un exemplaire par pastille de la famille. Nom invalide ou déjà pris refusé dans la webview.
+3. ✅ Contraintes : `kompix-core/assemble.ts` (`coaxial`, `flush`, `axisVector`, `pieceNormal`) ; boutons Coaxial et Plaquer avec écart (= distance) vers une pièce ou une pastille. Gestes ponctuels, pas de solveur.
+4. ✅ Collisions (`src/collision.ts`) : pièces triangulées en prismes convexes, test SAT, phase large par boîtes, tolérance 0,02 mm (plaqué ≠ collision). Case « Collisions », compte, pièces en rouge.
+5. ✅ B5 — Vue Kablix : `src/vendor/iso3d.mts` = copie exacte du moteur de Kablix (test d'égalité quand Kablix est présent, `tools/sync-iso3d.mjs`), `src/kablix-view.ts` = cadrage de `montre.mjs`, SVG rendu par lit. Lacet réglable, éclaté et pièces cachées suivis, pièces tournées signalées.
+6. ✅ Défaut trouvé par le banc : three.js écrit `display:block` en ligne sur son canevas, la vue Kablix restait dessous. `canvas[hidden]` en `!important` ; le banc lit le style calculé.
+7. ✅ Banc : +26 contrôles à la vraie souris (bille cliquée, flèche de pastille glissée, emboîtement, Plaquer/écart/Coaxial = kompix-core, collisions et teinte, vue Kablix = iso3d en faces et pastilles, pièce cachée, lacet). 64 verts.
+8. ✅ Contre-épreuves : tolérance de collision à 1 mm → banc rouge ; copie d'iso3d altérée → test rouge ; écart de Plaquer ignoré → banc rouge ; canevas non caché → banc rouge. Code rétabli.
+9. ℹ️ L'araignée montée compte 22 collisions (0,6 à 3 mm : fémur/tibia, pattes voisines) — à voir par Frank.
+10. ℹ️ Tests : 49 (kompix-core) + 15 (éditeur) verts ; typecheck vert. Kablix non modifié.
+
+---
+
+# v2026.10.0.3 (Kompix Editor)
+
+1. ✅ B2 — Éditeur de poses : poignées three.js (TransformControls) déplacer/tourner sur la pièce choisie, aimantation à la grille (pas réglable) et aux zéros des axes d'articulation (2 mm), pas d'angle réglable ; seuls les axes tirés s'aimantent. Poignées cachées à l'éclaté, avec une note.
+2. ✅ Inspecteur : position, rotation, épaisseur, miroir (aucun/x/y/z) de la pièce choisie, saisis au clavier ; champs grisés en lecture seule.
+3. ✅ Hôte : `CustomEditorProvider` — la webview prévisualise, l'hôte inscrit chaque pose dans l'historique (annuler/rétablir, « modifié », enregistrer, enregistrer sous, rétablir, sauvegarde de secours). `PoseDocument` sans VS Code : le `.kompix` réécrit garde ses autres fichiers intacts, le `.model3d.json` reste du JSON indenté. Relecture sur disque ignorée si modifié ou si écho de notre écriture. Rechargement : sélection et point de vue gardés.
+4. ✅ `kompix-core/pose.ts` : `setPose` (nouveau modèle, arrondi au µm, rotation ramenée dans ]-180, 180], refus d'épaisseur nulle), `snapPos`, `axisZeros`, `unmirror`.
+5. ✅ Miroir : la copie d'une pièce tournée est son reflet (`mirrorRot`, `Placement.rot`) ; sans effet sur les données iso3d. [docs/format-v2.md](../Kablix/kompix_editor/docs/format-v2.md) à jour.
+6. ✅ Araignée et patte converties : `tools/capture-kablix.mjs` capture le dessin et les pattes du rendu Kablix (Chrome headless, Kablix lu, pas modifié) → `components/source/kablix-capture.json` ; `convert-araignee.ts` → `components/araignee.kompix`, `components/patte.kompix` (v2, `experimental: true`, aide FR/EN et image reprises de Kablix).
+7. ✅ Archive : plus d'entrée de dossier datée du jour (`createFolders: false`) — même paquet, mêmes octets. Test + contre-épreuve.
+8. ✅ Banc : +21 contrôles à la vraie souris (inspecteur, alignement des poignées sur une pièce tournée sur 3 axes, glisser de la flèche X, anneau Z au pas de 15°, épaisseur tapée, écho de l'hôte, éclaté, lecture seule). 38 verts.
+9. ✅ Contre-épreuves : aimantation coupée → banc rouge ; ordre d'Euler XYZ → banc rouge ; `mirrorRot` retiré → test rouge. Code rétabli.
+10. ✅ F5 ouvre `components/`.
+11. ℹ️ Tests : 43 (kompix-core) + 6 (éditeur) verts ; typecheck vert. Kablix non modifié (`git status` propre).
+
+---
+
+# v2026.10.0.2 (Kompix Editor)
+
+1. ✅ B1 — `packages/kompix-editor` : extension VS Code, visionneuse 3D en lecture seule (`CustomReadonlyEditorProvider`) ouverte par défaut sur `*.kompix` et `*.model3d.json`. three.js 0.186.1 (MIT), construction esbuild (hôte CommonJS + webview), kompix-core pris dans ses sources (condition `source`).
+2. ✅ Orbite libre (OrbitControls, Z en haut), recadrage, grille, billes rouges aux zéros des axes, liste des pièces par ensemble : case cacher/afficher, « Isoler » (re-cliqué = retour), « Tout afficher », curseur d'éclaté 0–60 mm, clic dans la vue = sélection de la pièce. Rendu à la demande, couleurs du thème VS Code.
+3. ✅ Relecture automatique du fichier à chaque enregistrement (boucle « redessiner → recharger » de `montre.mjs`), point de vue gardé.
+4. ✅ `kompix-core/montage.ts` : port fidèle du montage d'iso3d (PLANES, MATIERES, miroir, familles d'axes, `montage`) + rotation v2 (`rotXYZ`), `placements`, `placePoint`, `modelBounds`, `pieceColor`. Fixture `montage.ref.json` calculée par le vrai `iso3d.mts` de Kablix (lu, pas modifié) : montage et bornes identiques à 1e-9 mm.
+5. ✅ Banc `npm run bench` : la vraie page dans Chrome headless (WebGL SwiftShader), souris réelle en CDP — boîte three.js = kompix-core = iso3d (araignée, patte, éclaté, pièce tournée sur 3 axes), image non vide, isoler/case/tout afficher/glisser/clic de sélection. 17 contrôles verts.
+6. ✅ Contre-épreuves : ordre de rotation inversé → banc rouge ; « Isoler » cassé → banc et test rouges ; signe du lacet du montage inversé → banc et 2 tests rouges. Code rétabli ensuite.
+7. ✅ Lancement F5 (`.vscode/launch.json`) : ouvre le dossier des fixtures, `araignee.model3d.json` s'affiche dans la visionneuse.
+8. ℹ️ Tests : 34 (kompix-core) + 1 (état de la visionneuse) verts ; typecheck des deux paquets vert.
+
+---
+
+# v2026.10.0.1 (Kompix Editor)
+
+1. ✅ Dépôt à espaces de travail npm (`packages/*`), TypeScript 6.0.3, tests `node --test` exécutés sur les sources `.ts` sans compilation.
+2. ✅ `packages/kompix-core` : types du format (v1 recopiée fidèlement de Kablix + v2), lecture/écriture de l'archive (ordre et date fixes : mêmes octets à chaque écriture), dessins externe/interne, l10n sans VS Code, calver (`isCalver`, `bumpCalver`, `compareVersions`), validation (`validateManifest`, `validateModel3d`, `validatePackage`), SHA-256 par WebCrypto. Ni VS Code ni DOM.
+3. ✅ Étape 0.1 : inventaire des imports ([docs/inventaire-imports.md](../Kablix/kompix_editor/docs/inventaire-imports.md)).
+4. ✅ Étape 0.2 : format v1 figé — les 15 paquets publiés de `kablix_components` copiés en `test/golden`, instantané `golden.json` (manifeste, empreinte de chaque fichier, empreinte des dessins extraits). Contre-épreuve faite : `groupContent` cassé → le test d'or échoue.
+5. ✅ Étape 0.4 : format v2 du volume ([docs/format-v2.md](../Kablix/kompix_editor/docs/format-v2.md)) — `model3d.json` = assemblages d'iso3d + `rot`, `mesh`, `width`. Import réel de l'araignée et de la patte depuis `assemblages.mts` (`scripts/import-assemblages.ts`), validés et relus à l'identique.
+6. ✅ Étape 1.1 : `kompix-core` extrait. 25 tests verts.
+7. ℹ️ Le validateur a trouvé un défaut dans deux paquets publiés (`ds18b20`, `ds18b20-etanche`) : attendu explicitement par le test d'or, Kablix non corrigé.
+8.

@@ -2,6 +2,10 @@
 
 Éditeur de câblage (webview Lit) + simulation AVR (avr8js : uno/mega) et MicroPython (RP2040). TypeScript strict, modules `.mts`, esbuild.
 
+## Piste mécatronique : todo et recette COMMUNS avec Kompix Editor (Frank, 06/12/2026)
+- Branche `mecatronique` : `todo.md` et `Recette mécatronique.md` couvrent Kablix ET Kompix Editor (`C:\- VS Code\Extensions\Kablix\kompix_editor`, dépôt à part). Plus de `todo.md` ni de `Tests.md` côté Kompix Editor (anciens dans son `A Examiner/`).
+- todo : parties « Kablix » et « Kompix Editor » dans « À faire » ; journal unique, lots Kompix Editor titrés `# v2026.10.0.N (Kompix Editor) — …`. Recette : partie K = ancienne `Tests.md` (étapes « K3.13 »).
+
 ## Commandes
 - Build : `npm run build` · typecheck : `npm run typecheck`
 - Tests : `npm run verify:all` (ciblés : `verify:diagram`, `verify:components`, `verify:micropython`…)
