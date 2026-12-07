@@ -135,8 +135,8 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 
 Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette mécatronique. L'urgence, c'est de pouvoir assembler des éléments prédessinés : une bibliothèque de composants assemblables avec des contraintes sur les liaisons ou sur les arêtes. » Plan commun : `C:/Users/Frank/.claude/nuit/plan-assemblage.md`. Consignes : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.10.md` à `.14.md`, puis la série `.50` (composants importés) reprend.
 
-1. ⬜ Recette B1.6 : paquet `palier` renommé `roulement` (alias de lecture si l'ancien type sert) — consigne `.10`.
-2. ⬜ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, points d'ancrage sur ses vrais trous et ses arêtes utiles, moteur et roue qui s'y posent au mm — consigne `.10`.
+1. ✅ Recette B1.6 : paquet `palier` renommé `roulement` (alias de lecture `palier` → `roulement`) — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
+2. ✅ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, 18 axes sur ses vrais trous et ses arêtes, moteur et roue posés à 0,05 mm près — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
 3. ⬜ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — consigne `.11`.
 4. ⬜ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — consigne `.12`.
 5. ⬜ Cartes Arduino Uno, Mega et Pico en 3D : modèle libre importé, sinon carte sommaire à retoucher par Frank ; axes de fixation, insérables depuis la bibliothèque — consigne `.13`.
@@ -168,7 +168,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
 5. ⬜ Composants du dossier `imports/` (hors `0-Réserve`), un par lot, volume réel importé à la place du volume dessiné :
    1. ⬜ `roue`
    2. ⬜ `engrenage` (BOSL2)
-   3. ⬜ `roulement` (paquet `palier` renommé, recette B1.6)
+   3. ⬜ `roulement` (paquet `palier` renommé en v2026.10.0.84 ; reste le volume réel importé)
    4. ⬜ `hcsr04`
    5. ⬜ `hall` (recette B1.9)
    6. ⬜ `led-ring`
@@ -585,6 +585,25 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.84 (Kompix Editor) — Recette B1.6 et B1.7 : roulement, repères du châssis (Frank, 07/12/2026)
+
+1. ✅ **B1.6 — Roulement** : `components/meca/palier.kompix` devient `components/meca/roulement.kompix` (type `roulement`, version 2026.12.0, Béta, « Ball bearing » / « Roulement »). L'ancien fichier est déplacé dans `A Examiner/components/meca/palier.kompix`. `build-meca.ts`, `meca.test.ts`, banc (section 16) et `docs/bibliotheque.md` à jour.
+2. ℹ️ **Alias de lecture** `palier` → `roulement` : `TYPE_ALIASES` et `canonicalType()` dans `packages/kompix-core/src/system.ts` ; `readSource` et le contrôle des rôles (`roles.ts`) passent par lui. Un montage qui nomme encore `palier` s'ouvre et s'enregistre sous `roulement`. Frank : garder l'alias ou le retirer plus tard ?
+3. ✅ **B1.7 — Châssis 2 roues** (version 2026.12.0, Béta) : les trous de vis du moteur TT sont parallèles à l'arbre, donc **ajout de quatre équerres de 3 mm** (`equerre-gauche-int/ext`, `equerre-droite-int/ext`), à découper avec la plaque, chacune avec 2 trous Ø 3 (8 trous en tout). Écart à la consigne : la « pièce qui porte le trou » des fixations moteur est l'équerre intérieure, pas la plaque.
+4. ✅ **Trous ajoutés sur la plaque** : découpe de servo SG90 (23,2 × 12,6) et ses 2 trous Ø 2,2 ; lumières des équerres raccourcies à 13,2 mm. Passage de fils Ø 12 et trous de roue folle gardés. HC-SR04 sans trous (il se monte sur le palonnier du servo).
+5. ✅ **18 axes**, tous au centre du trou et portés par leur pièce (`piece`) : `moteur-gauche`, `moteur-droit`, `roue-folle` (noms et places inchangés), `moteur-{gauche,droit}-fixation-{1,2}`, `roue-gauche`, `roue-droite`, `roue-folle-1/2`, `servo`, `servo-fixation-1/2`, `bord-avant`, `bord-arriere`, `bord-gauche`, `bord-droit`. Tableau complet dans `docs/bibliotheque.md` (section « Châssis 2 roues : pièces et axes »).
+6. ✅ **Tests** (`meca.test.ts`) : chaque axe de trou à ≤ 0,05 mm du cercle trouvé par `anchor.ts` sur le maillage réel, les 4 bords trouvés en arête ; assemblage des deux côtés : moteur en Coaxial `fixation-1` puis `fixation-2` (concordance ≤ 0,05 mm), roue en Coaxial sur l'arbre, face intérieure de la roue hors du châssis et des équerres.
+7. ✅ **Défaut corrigé — triangulation** (`fabrication.ts`, `bridge()`) : un pont se raccordait à la mauvaise copie d'un sommet doublé (découpe servo + trou servo), la plaque perdait 3213 mm² à l'export STL/SVG. Test de non-régression dans `fabrication.test.ts`, contre-épreuve faite (échoue sans la correction).
+8. ✅ **Défaut corrigé — ancrage** (`anchor.ts`, `pickAnchor`) : sur une plaque à coins arrondis, un clic sur un côté droit donnait un faux cercle R 96 passant par les quatre coins. Garde-fou : chaque corde ≤ 60° du cercle ajusté. Test dans `anchor.test.ts`, contre-épreuve faite.
+9. ℹ️ Limite : un clic sur un coin arrondi donne une arête (le coin fait partie de la même chaîne que les côtés, raccord tangent), pas le cercle R 8.
+10. ✅ Captures avant/après : `V:\Temp\claude\2b8d244f2998f3d0\dd511bd5-5ff2-453e-b9a7-e0f87eb32e2b\scratchpad\chassis-avant.png`, `V:\Temp\claude\2b8d244f2998f3d0\dd511bd5-5ff2-453e-b9a7-e0f87eb32e2b\scratchpad\chassis-apres.png` (scratchpad : peuvent disparaître au redémarrage).
+11. ✅ Typecheck, `npm test` (704/705, seul échec connu `led-strip.test.ts`), construction, banc vert, CHANGELOG (Modification : Bibliothèque mécanique ; Correction : Fabrication, Création d'axes), enregistrement et envoi sur `main` (1145ccc). Pas de `.vsix` installé.
+12. ⏳ **Lot de recopie Kablix** (Kablix lu seulement, rien modifié) : `scripts/verify-vue3d.mjs` ligne 307 lit le type `palier` → passer à `roulement` ; recopier `components/meca/roulement.kompix` et `components/meca/chassis-2-roues.kompix` (2026.12.0) ; alias `palier` → `roulement` à la lecture si Kablix lit des montages anciens ; corrections de `fabrication.ts` (`bridge`) et `anchor.ts` (garde-fou des cordes) si Kablix en a une copie. Le démonstrateur `robot-deux-roues` lit `moteur-gauche`, `moteur-droit`, `roue-folle` : noms et places inchangés, il reste compatible (à revérifier visuellement avec les équerres).
+13. ⏳ **À reporter dans la recette** (B1.6) : ouvrir la bibliothèque mécanique → « Roulement » (« Ball bearing » en anglais), plus de « Palier » ; ouvrir un montage qui nomme encore `palier` → aucune erreur, enregistrer → le fichier dit `roulement`.
+14. ⏳ **À reporter dans la recette** (B1.7) : ouvrir `chassis-2-roues` → plaque, quatre équerres, découpe servo visibles ; liste des axes : 18 axes, chacun « Porté par » sa pièce ; survoler un trou de fixation moteur avec « Ajouter un axe » → cercle Ø 3 au même endroit que l'axe existant ; poser un moteur TT en Coaxial `moteur-gauche-fixation-1` puis `-fixation-2` → trous concordants ; roue en Coaxial sur l'arbre → la roue tourne hors du châssis ; clic sur un côté de la plaque → « milieu d'arête » au milieu du côté ; export STL/SVG de la plaque → aucune matière manquante autour de la découpe servo.
 
 ---
 
