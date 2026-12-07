@@ -131,6 +131,19 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 3. ✅ Pointillés d'une liaison linéaire rectiligne, « Superposer » ; trait vert épais dans la liste (v2026.10.0.77).
 4. ✅ Liaisons cachées avec leurs pièces, case dans la liste pour les montrer ou les cacher ; visibles par défaut avec une pièce visible (v2026.10.0.77). Recette § K4.9 à K4.14 à faire par Frank.
 
+### Priorité de nuit (Frank, 07/12/2026) — recette puis assemblage, AVANT les composants importés
+
+Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette mécatronique. L'urgence, c'est de pouvoir assembler des éléments prédessinés : une bibliothèque de composants assemblables avec des contraintes sur les liaisons ou sur les arêtes. » Plan commun : `C:/Users/Frank/.claude/nuit/plan-assemblage.md`. Consignes : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.10.md` à `.14.md`, puis la série `.50` (composants importés) reprend.
+
+1. ⬜ Recette B1.6 : paquet `palier` renommé `roulement` (alias de lecture si l'ancien type sert) — consigne `.10`.
+2. ⬜ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, points d'ancrage sur ses vrais trous et ses arêtes utiles, moteur et roue qui s'y posent au mm — consigne `.10`.
+3. ⬜ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — consigne `.11`.
+4. ⬜ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — consigne `.12`.
+5. ⬜ Cartes Arduino Uno, Mega et Pico en 3D : modèle libre importé, sinon carte sommaire à retoucher par Frank ; axes de fixation, insérables depuis la bibliothèque — consigne `.13`.
+6. ⬜ Contraintes gardées dans l'ensemble (solveur simple en arbre) et démonstrateur robot type araignée monté uniquement depuis la bibliothèque (servos, carte, plaque de corps, segments de patte paramétriques), 0 collision visée — consigne `.14`. Frank : « valider une construction de robot du type de l'araignée, en partant des éléments assemblés ».
+7. ⏳ Recette B1.9 (hall à refaire) : « on verra plus tard pour les allures » (Frank).
+8. ℹ️ Recette A5.3, A7.2, A7.3, A8.1 (Kablix) : déjà traités (v2026.11.5.440 et .445), attendent Frank — régénérer `bras-servo-aimant` et `robot-step` après abandon de ses copies, puis revérifier.
+
 ### Servo aligné sur la feuille Kablix — livré en v2026.10.0.70 (recette mécatronique A5.1, Frank 04/12/2026) : à recopier dans Kablix
 
 À recopier À L'IDENTIQUE par la session Kablix (branche `mecatronique`, lot suivant ; le banc de dérive compare `cinematique.mts` à `kinematics.ts`) :
@@ -144,7 +157,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 7. ✅ Éditeur (Kablix n'a pas d'équivalent) : `packages/kompix-editor/src/html.ts` (options `−x`, `−y`, `−z` de la liste « Direction ») et `src/webview/main.ts` (lecture/écriture de `inverse`, affichage `−z` dans la liste des axes et la cible de contrainte).
 8. ⏳ Côté Kablix (lot de recopie, pas fait ici) : `src/webview/mecanique/cinematique.mts`, `socle.mts`, `modele3d.mts`, palonnier de `vue3d.mts`, démonstrateurs `bras-servo-aimant` et `radar-ultrason` (pose des pièces fixées au bout du palonnier, désormais vers +Y au repos), bancs ; plus la pièce `hall:` absente du montage d'exemple.
 
-### Priorité de nuit (Frank, 06/12/2026) — modèles importés, avant tout le reste
+### Priorité de nuit (Frank, 06/12/2026) — modèles importés, APRÈS la priorité du 07/12 ci-dessus
 
 Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposées dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.1.md` à `.4.md`, puis `.50.md` répétable). Règle de Frank : « on ne fait que les composants du dossier import à l'exclusion de ceux qui sont dans le dossier 0-Réserve » — suite C6 (`npn`/`pnp`) suspendue. Frank va ajouter dans `components/imports/` des composants dessinés par lui : chaque lot composant relit le dossier.
 
@@ -625,6 +638,14 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 13. ⏳ Bundle de la webview : l'encodeur meshopt y entre aussi (import de kompix-core), environ 24 Ko inutiles ; à séparer si la taille gêne.
 14. ⏳ À reporter dans la recette, partie K : « Importer… » `608zz_ball_bearing.stl` → pièce `.glb` sous `meshes/`, alésage lisse ; « Importer… » un `.glb` multi-pièces → une pièce par nœud, noms et couleurs gardés, Ctrl+Z retire tout ; commande « Convertir les maillages en GLB » sur un composant à STL → message de tailles, Ctrl+Z rend les STL, enregistrer puis rouvrir ; « Exporter en STL » de l'ensemble avec une pièce importée → la pièce est dans le STL, à sa place.
 15. ✅ CHANGELOG (Fabrication, Import de pièces), buildNumber 2026.10.0.81, `.vsix` construit (pas installé, nuit).
+
+# v2026.11.5.450 — Priorité de nuit changée : recette puis assemblage (Frank, 07/12/2026)
+
+1. ✅ **Plan commun** `C:/Users/Frank/.claude/nuit/plan-assemblage.md` : décisions de Frank du 07/12, existant (gestes de contrainte, liaisons, axes v.83), règles.
+2. ✅ **Cinq consignes** dans `C:/Users/Frank/.claude/nuit/a-lancer/`, passées devant `.50` : `kompix_editor.10.md` (recette B1.6 roulement, B1.7 repères du châssis), `.11.md` (bibliothèque de composants assemblables), `.12.md` (contraintes sur les arêtes et par liaison), `.13.md` (cartes Uno, Mega, Pico en 3D), `.14.md` (contraintes gardées, robot type araignée assemblé depuis la bibliothèque). `.12` et `.14` reprennent le lot manquant s'il n'est pas fait.
+3. ✅ Todo : section « Priorité de nuit (Frank, 07/12/2026) » en tête de la partie Kompix Editor ; celle du 06/12 passe après.
+4. ✅ Recette relue : seules B1.6, B1.7 (Kompix Editor) sont à corriger ; B1.9 attend Frank ; A5.3, A7.2, A7.3, A8.1 déjà traités côté Kablix (v440, v445).
+5. ℹ️ Lot sans code : pas de `.vsix`, pas d'entrée au CHANGELOG. `Recette mécatronique.md` non enregistré (modifié par Frank).
 
 # v2026.11.5.449 — Plan de nuit retouché : modèles importés (Frank, 06/12/2026)
 
