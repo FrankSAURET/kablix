@@ -139,7 +139,7 @@ Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette m�
 2. ✅ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, 18 axes sur ses vrais trous et ses arêtes, moteur et roue posés à 0,05 mm près — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
 3. ✅ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — fait en v2026.10.0.85 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix du champ `kompix`, ⏳ export STL des composants.
 4. ✅ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — fait en v2026.10.0.86 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix.
-5. ⬜ Cartes Arduino Uno, Mega et Pico en 3D : modèle libre importé, sinon carte sommaire à retoucher par Frank ; axes de fixation, insérables depuis la bibliothèque — consigne `.13`.
+5. ✅ Cartes Arduino Uno, Mega et Pico en 3D : cartes sommaires, à retoucher par Frank (aucun modèle de licence libre utilisable) ; axes `fixation-N`, `usb` et `dessous`, insérables depuis le groupe « Cartes » de la bibliothèque — fait en v2026.10.0.87 (Kompix Editor) ; ⏳ recette B à reporter, ⏳ recopie Kablix.
 6. ⬜ Contraintes gardées dans l'ensemble (solveur simple en arbre) et démonstrateur robot type araignée monté uniquement depuis la bibliothèque (servos, carte, plaque de corps, segments de patte paramétriques), 0 collision visée — consigne `.14`. Frank : « valider une construction de robot du type de l'araignée, en partant des éléments assemblés ».
 7. ⏳ Recette B1.9 (hall à refaire) : « on verra plus tard pour les allures » (Frank).
 8. ℹ️ Recette A5.3, A7.2, A7.3, A8.1 (Kablix) : déjà traités (v2026.11.5.440 et .445), attendent Frank — régénérer `bras-servo-aimant` et `robot-step` après abandon de ses copies, puis revérifier.
@@ -587,6 +587,35 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 ## ne pas faire pour l'instant
 
 ---
+
+# v2026.10.0.87 (Kompix Editor) — Cartes Arduino Uno, Mega et Pico en 3D (Frank, 07/12/2026)
+
+1. ℹ️ **Licences** : le STEP officiel du Pico ne porte aucune licence ; d'après la page de licences de Raspberry Pi, il est « pour information » (ni redistribution ni adaptation). Licence du STEP officiel Arduino invérifiable. Modèles tiers : NC ou licence floue. Modèle KiCad du Pico en CC-BY-SA 4.0, écarté : sa licence s'imposerait au paquet. Rien n'est importé.
+2. ✅ **Cartes sommaires, à retoucher par Frank** : `packages/kompix-core/scripts/build-cartes.ts` fabrique `components/arduino-uno.kompix` (3 781 o, 11 pièces), `components/arduino-mega.kompix` (4 598 o, 15 pièces) et `components/pico.kompix` (3 925 o, 45 pièces). Elles sont en version `2026.12.0`, Béta, `kind: 'board'`, sans pattes ni simulation, avec libellés EN + FR. Circuit et trous sont aux cotes officielles : Uno 68,58 × 53,34 au contour réel, Mega 101,6 × 53,34 en rectangle simplifié, Pico 51 × 21 × 1 mm. Blocs extrudés : USB, jack, reset, puces, connecteurs, 40 pastilles sur le Pico.
+3. ✅ **Axes** : `fixation-N` au centre de chaque trou, sous la carte, direction Z, portés par `carte` ; `usb` à la sortie de la prise, −X ; `dessous` au centre du dessous.
+4. ✅ **Groupe « Cartes »** de la bibliothèque (`library.ts`, `library-panel.ts`, chaîne `Boards` → FR « Cartes »), placé entre Mécanique et Électronique et tiré de `kind: 'board'`. Une carte rangée dans un dossier utilisateur reste dans « Ma bibliothèque ».
+5. ✅ **Tests** :
+   - `packages/kompix-core/test/cartes.test.ts`, 15 tests : cotes et trous au 1/10 mm, axes, trous retrouvés par `anchor.ts` à ≤ 0,05 mm, aucun bloc sur un trou ;
+   - `library.test.ts` : groupe, libellés FR, Béta, ordre des groupes ;
+   - banc section 19 bis : les trois cartes sont insérées au double-clic à vraie souris et leurs axes sont repris sur la pièce insérée.
+6. ✅ **Contre-épreuve du banc** : classement en cartes neutralisé → 2 échecs (groupes, « Boards » vide), puis restauré → tout vert.
+7. ✅ **Captures**, dans `C:\- VS Code\Extensions\Kablix\kompix_editor\packages\kompix-editor\node_modules\.cache-bench\` : `cartes-inserees.png`, `carte-arduino-uno.png`, `carte-arduino-mega.png`, `carte-pico.png`.
+8. ✅ **Livraison** :
+   - typecheck OK ;
+   - kompix-core 428/428 ; éditeur 324/325 (seul échec : `led-strip.kompix`, déjà connu, hors lot) ; banc tout vert ;
+   - `kompix-editor-2026.10.0.87.vsix` construit, NON installé ;
+   - `docs/bibliotheque.md` (section Cartes) et CHANGELOG à jour ;
+   - enregistrement `80d2a31` sur `main`.
+9. ⏳ **Recopie Kablix** : `src/systemeVolumes.ts` (`volumeDePaquet`) lit déjà les pièces extrudées, donc ces paquets comme volumes. Reste à relier les BoardIds `uno`/`mega`/`pico` aux types de paquet `arduino-uno`/`arduino-mega`/`pico`.
+10. ⏳ Pico W, Pico 2 et Pico 2 W : même empreinte, le paquet `pico` sert pour l'instant. Paquets séparés à décider.
+11. ⏳ Fiche `docs/en/` et autres langues : attendent la publication.
+12. ⏳ **À reporter dans la recette, partie B** :
+   - ouvrir un `.model3d.json` → groupe « Cartes » entre Mécanique et Électronique, trois cartes avec vignette et pastille Béta ;
+   - double-clic sur Uno, Mega, Pico → cartes insérées, circuit et trous visibles ;
+   - liste des axes : `fixation-1…`, `usb` (−x), `dessous`, portés par la carte ;
+   - Coaxial `fixation-1` sur un trou de la plaque du châssis, puis `fixation-2` → trous concordants ;
+   - Plan sur plan `dessous` sur le dessus de la plaque → carte à plat ;
+   - Frank juge l'allure (carte sommaire à retoucher).
 
 # v2026.10.0.86 (Kompix Editor) — Contraintes sur les arêtes et sur les liaisons (Frank, 07/12/2026)
 
