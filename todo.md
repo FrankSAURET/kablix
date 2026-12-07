@@ -137,7 +137,7 @@ Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette m�
 
 1. ✅ Recette B1.6 : paquet `palier` renommé `roulement` (alias de lecture `palier` → `roulement`) — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
 2. ✅ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, 18 axes sur ses vrais trous et ses arêtes, moteur et roue posés à 0,05 mm près — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
-3. ⬜ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — consigne `.11`.
+3. ✅ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — fait en v2026.10.0.85 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix du champ `kompix`, ⏳ export STL des composants.
 4. ⬜ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — consigne `.12`.
 5. ⬜ Cartes Arduino Uno, Mega et Pico en 3D : modèle libre importé, sinon carte sommaire à retoucher par Frank ; axes de fixation, insérables depuis la bibliothèque — consigne `.13`.
 6. ⬜ Contraintes gardées dans l'ensemble (solveur simple en arbre) et démonstrateur robot type araignée monté uniquement depuis la bibliothèque (servos, carte, plaque de corps, segments de patte paramétriques), 0 collision visée — consigne `.14`. Frank : « valider une construction de robot du type de l'araignée, en partant des éléments assemblés ».
@@ -585,6 +585,23 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.85 (Kompix Editor) — Bibliothèque de composants assemblables (Frank, 07/12/2026)
+
+1. ✅ **Panneau « Bibliothèque »** dans l'éditeur d'ensemble (`.model3d.json` et `.kompix` à ensemble) : groupes Ma bibliothèque / Mécanique (`components/meca/`) / Électronique (`components/*.kompix`), vignette (`schema.svg`, ≤ 48 Ko, sinon icône), nom traduit, pastille Béta, recherche sans accents. Seuls les composants qui ont un volume sont proposés. Paquets embarqués dans le `.vsix` (`dist/library/`), réglage `kompixEditor.libraryFolders` (EN + FR), dossiers utilisateur lus en premier. Code : `packages/kompix-editor/src/library.ts`, `src/webview/library-panel.ts`.
+2. ✅ **Insertion** : glisser du panneau dans la vue (point de chute = face visée ou sol, dessous de la boîte posé là, arrondi au mm ; lâché hors de la vue ou Échap = rien) ou double-clic (origine, décalé en X tant qu'il chevauche). Nom unique (`roue`, `roue-2`), axes nommés portés (`piece`), un pas d'annulation via `PoseDocument`. Cœur : `packages/kompix-core/src/insert.ts` (`insertComponent`, `kompixKey`).
+3. ✅ **Format** : champ facultatif `kompix` d'une pièce (`type`, `version`, `props`, `center`, `axes`), pas de recopie du volume, documenté dans `docs/format-v2.md` (section « Composant de bibliothèque »), contrôlé par `validateModel3d`. Paquet introuvable → boîte grise de la taille enregistrée + avertissement qui nomme les types, rien de perdu.
+4. ✅ **Inspecteur** d'une pièce insérée : type, version, propriétés du paquet modifiables (volume et axes suivent, seules les valeurs ≠ défaut écrites), épaisseur grisée, bouton « Ouvrir le paquet ».
+5. ✅ **Défaut corrigé au passage** : vignettes SVG qui emploient `xlink:` sans le déclarer (HC-SR04) → image cassée ; la déclaration est ajoutée (`iconUri`, test dans `library.test.ts`).
+6. ✅ **Tests** : `insert.test.ts` (kompix-core), `library.test.ts`, `document.test.ts` (insertion, annulation, rétablir, enregistrement, relecture, propriétés, paquet absent) ; banc à vraie souris section 19 (glisser vue de dessus, lâcher hors vue, double-clics, noms uniques, décalage, inspecteur, annulation, relecture, paquet introuvable) : « tout est vert ». **Contre-épreuve** : `main.ts` mis de côté → banc en échec (« panneau affiché » + exception), restauré → vert.
+7. ✅ **Essai réel** (banc, vrais `Library` + `PoseDocument`) : ensemble vide → châssis 2 roues, deux moteurs TT, deux roues, servo, HC-SR04. Capture : `V:\Temp\claude\2b8d244f2998f3d0\adcc3b9e-6e56-462a-9d0b-ab144031937d\scratchpad\bibliotheque-robot.png` (scratchpad : peut disparaître au redémarrage ; copie régénérée par `npm run bench` dans `packages/kompix-editor/node_modules/.cache-bench/bibliotheque-robot.png`).
+8. ✅ Typecheck, `npm test` (720/721, seul échec connu `led-strip.test.ts`), construction, `.vsix` `kompix-editor-2026.10.0.85.vsix` construit (pas installé), CHANGELOG (Nouveauté : Bibliothèque de composants), enregistrement et envoi sur `main` (84448e4).
+9. ℹ️ **Rapprochement Kablix** : la forme du champ est celle d'une pièce `kompix` d'un document système de Kablix (`systemFromAssembly`, point 28 ; `buildKinematics` attend ses axes nommés, fournis par `modelAxes`).
+10. ⏳ **Lot de recopie Kablix** (Kablix lu seulement, rien modifié) : lire le champ `kompix` d'une pièce de `model3d.json` (volume recalculé depuis le paquet, boîte grise si absent), le faire passer à `systemFromAssembly` / `buildKinematics`.
+11. ⏳ **Export STL des composants** : `modelStl` saute les pièces `kompix` (à calculer depuis le paquet, lot suivant).
+12. ⏳ **À reporter dans la recette, partie K** : ouvrir un `.model3d.json` → panneau Bibliothèque (Mécanique, Électronique), vignettes, Béta ; taper « hcsr » → HC-SR04 seul ; glisser le châssis dans la vue → posé au sol sous la souris ; double-clic deux fois sur le moteur TT → `moteur-dc` à l'origine puis `moteur-dc-2` décalé ; choisir une roue → partie Composant (type, version), changer le diamètre → la roue grandit, Ctrl+Z la remet ; « Ouvrir le paquet » ouvre `roue.kompix` ; Ctrl+Z après une insertion → la pièce disparaît en un pas ; enregistrer, fermer, rouvrir → identique ; renommer le type dans le fichier → boîte grise + avertissement, rien de perdu ; ajouter un dossier dans `kompixEditor.libraryFolders` → groupe « Ma bibliothèque » en tête.
 
 ---
 
