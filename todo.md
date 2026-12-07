@@ -151,7 +151,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
 1. ✅ STEP découpé par solide, couleurs gardées (« oui on garde les couleurs », point 8 du lot v2026.10.0.79) : fait en v2026.10.0.80, découpe par couleur (variante choisie, ⏳ à confirmer par Frank).
 2. ✅ GLB compressé (meshopt) pour stocker les maillages : couleurs, noms, normales lissées ; GLB rendu au sélecteur d'import. Fait en v2026.10.0.81 (⏳ lecture GLB côté Kablix : lot de recopie).
 3. ✅ STEP d'origine archivé compressé (`.stpZ`) dans le paquet, lien pièce → source, retessellation si possible : fait en v2026.10.0.82 (×5,9 sur 19 STEP, FreeCAD le lit, commande « Refaire le maillage depuis le STEP… »).
-4. ⬜ Création d'axes / points d'ancrage (face, trou, arête ; recette B1.7).
+4. ✅ Création d'axes / points d'ancrage (face, trou, arête) : fait en v2026.10.0.83 (axe porté par sa pièce, champ `piece`). Recette B1.7 : le châssis est absent de `imports/`, donc aucun composant châssis cette nuit.
 5. ⬜ Composants du dossier `imports/` (hors `0-Réserve`), un par lot, volume réel importé à la place du volume dessiné :
    1. ⬜ `roue`
    2. ⬜ `engrenage` (BOSL2)
@@ -572,6 +572,23 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.83 (Kompix Editor) — création d'axes et points d'ancrage (Frank, 06/12/2026)
+
+1. ✅ **Création à la souris** : bouton « Ajouter un axe » dans l'inspecteur (pièce choisie), puis clic dans la vue. Au survol, un repère jaune (point, direction, cercle ou segment) et une bulle (« face », « cercle Ø 8 mm », « milieu d'arête »). Clic sur une face → axe normal au centre de la zone ; près d'un bord de trou ou d'un cercle → axe au centre du cercle ; près d'une arête droite → axe au milieu de l'arête, **Maj** → au bout le plus proche. Échap quitte le mode sans rien créer.
+2. ✅ **Méthode de détection** (`packages/kompix-core/src/anchor.ts`, nouveau) : sommets soudés à 1e-4 mm ; arête vive = bord libre ou angle entre faces > 30° ; tolérance de clic = 6 px convertis en mm. Arête vive cliquée → la chaîne est suivie (virages < 45°). **Cercle** si ≥ 5 points et arc ≥ 60° : plan par analyse en composantes principales, puis ajustement de Kåsa (moindres carrés algébriques) ; accepté si l'écart quadratique moyen et l'écart au plan valent au plus max(0,02 mm ; 1 % du rayon). Sinon **arête droite** (alignement à 2° près). **Face** : zone lisse ; plane si normales à 2° près ; **cylindre** si normales ⟂ à l'axe à 5° près (plus petit vecteur propre, méthode de Jacobi) et Kåsa ≤ max(0,02 ; 2 % du rayon), centre posé à mi-longueur.
+3. ✅ **Nom, direction, coordonnées** : nom par défaut `axe1`, `axe2`… avec suggestions usuelles (`pose`, `arbre`, `alesage`…) dans la liste du champ ; direction ramenée à x/y/z/−x/−y/−z la plus proche (note si l'écart dépasse 1°) ; coordonnées arrondies au 1/100 mm. Suppression par « Supprimer l'axe ». Tout passe par l'hôte (`axisOp` → `PoseDocument`) : annulable, enregistré, relu, validé.
+4. ✅ **Stockage choisi : champ facultatif `piece` de l'axe** (`assemblies.<e>.axes.<nom>.piece`), coordonnées toujours dans le repère de l'assemblage. L'axe suit sa pièce quand elle bouge ou tourne (`setPose` → `carryAxes`) ; pièce supprimée → l'axe reste, liaisons orphelines retirées. Seule la première pièce d'un nom donné porte des axes. `validate.ts` contrôle que `piece` nomme une pièce de l'assemblage. Kablix ignore le champ (format v2 inchangé pour lui) ; documenté dans `docs/format-v2.md`.
+5. ✅ **Axes créés utilisables partout** : Plaquer, Coaxial, Aligner, Superposer et liaisons les voient comme les autres. Aligner/Superposer passent désormais par l'hôte (`alignAxisModel`) : la pièce porteuse glisse avec son axe, un seul pas d'annulation.
+6. ✅ **Tests** : `anchor.test.ts` 10/10 (face, arête, bout, bord du trou du 608ZZ : centre à 0,05 mm près, Ø 8 et Ø 22 ; paroi de l'alésage en cylindre ; axe porté qui suit ; Coaxial entre deux axes créés) ; `document.test.ts` (+2) ; `npm test` vert sauf `led-strip.test.ts` (connu). Banc à vraie souris (section 18) : survol « circle Ø 8 mm », trou → (20 ; 0 ; 7) porté par la pièce, face, arête, Maj = bout, Échap, suppression — tout vert.
+7. ✅ **Contre-épreuve** : `main.ts`/`html.ts`/`protocol.ts` mis de côté (stash étiqueté, appliqué par SHA puis retiré) → 3 échecs du banc (Aligner, Superposer, `#add-axis` absent). Code rétabli.
+8. ✅ **Essai réel** sur une copie de `components/imports/essai.model3d.json` (`C:/tmp/kompix-nuit4/essai/essai-axes.model3d.json`, réduite au HC-SR04 et au 608ZZ), script `C:/tmp/kompix-nuit4/essai-reel.ts`, page réelle de l'extension, clics CDP : `pose` sous le HC-SR04 → {x 55,21 ; y −31,86 ; z 3,5 ; dir z inverse ; porté par HC-SR04} (dessous du circuit, les broches descendent à 0) ; `alesage` coaxial au trou du 608ZZ → rayon 3,99999998 (**Ø 8**), écart 5e-8, {x −79 ; y 0 ; z 7 ; dir z}. Relu, `validateModel3d` : 0 erreur. Capture : `C:/tmp/kompix-nuit4/essai-axes.png`. `components/imports/` non touché.
+9. ✅ Construction, typecheck, banc, `.vsix` construit (`kompix-editor-2026.10.0.83.vsix`, non installé), CHANGELOG (« Création d'axes »), enregistrement et envoi sur `main`.
+10. ⏳ Limites : pas de direction libre (le format n'a que x/y/z ±) ; un axe aligné dans une autre direction est refusé (« tourner la pièce d'abord ») ; changer l'échelle ou l'axe vertical d'un maillage ne déplace pas ses axes ; copies miroir et pièces de même nom (hors la première) sans lien `piece`.
+11. ⏳ À reporter dans la recette, partie K : choisir une pièce, « Ajouter un axe », survoler → repère jaune et bulle ; créer un axe par une face, par le bord d'un trou (Ø affiché juste), par une arête (milieu, puis Maj = bout) ; renommer (`pose`, suggestions) ; supprimer ; Ctrl+Z / Ctrl+Y de chaque geste ; enregistrer, rouvrir → axes présents, « Porté par … » affiché ; déplacer la pièce → l'axe suit ; Coaxial entre deux axes créés sur deux pièces → la pièce se place, un seul Ctrl+Z.
+12. ℹ️ Recette B1.7 : châssis absent de `components/imports/`, aucun composant châssis cette nuit.
 
 ---
 
