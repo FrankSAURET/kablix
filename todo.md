@@ -588,6 +588,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.11.5.451 — Recette mécatronique mise à jour : reports en attente depuis le 04/12 (Frank, 09/12/2026)
+
+1. ✅ **Constat de Frank** : « la recette ne semble pas avoir été modifiée, les ok nok sont restés ». Cause : les lots v439 à v445 et Kompix Editor v2026.10.0.79 à .87 avaient écarté la recette, que Frank avait modifiée sans l'enregistrer. Ils notaient chacun « à reporter dans la recette », mais rien n'était reporté.
+2. ✅ Saisies de Frank gardées mot pour mot (après « Ton constat »). Raccourcis `ok`/`nok`/`??`/`NN` remplacés par ✅/❌/❓/⬜. Encadré « Mise à jour du 09/12/2026 » en tête de la recette.
+3. ✅ Cases remises à ⬜ « corrigé vN, à revérifier » : A5.1 (v439, v444 ; Attendu et A5.2 réécrits pour le Hall 3D), A5.3 et A7.2 (v440), A7.1 et A8.1 (v445, Attendu des couleurs réécrit), B1.6 et B1.7 (v2026.10.0.84). Réponses écrites : A4.5 (v441), A7.3 (v445). A8.2 réécrite (démonstrateur radar, v442). B1.9 ⏳, B1.10 ℹ️ (réponse de Frank : cotes en mm).
+4. ✅ Étapes neuves : K6.18 à K6.20 (v2026.10.0.80 à .82), K11 axes et points d'ancrage (.83), K12 bibliothèque assemblable (.85), K13 contraintes et liaisons (.86), B7 cartes Uno/Mega/Pico (.87). Étape 0.3 : `roulement` (ex-palier).
+5. ℹ️ Lot sans code : ni CHANGELOG ni `.vsix`. Seuls la recette, `todo.md` et `package.json` sont enregistrés ; les autres fichiers modifiés chez Frank (exemples, testkablix) restent tels quels.
+6. ⏳ Frank : abandonner ses copies de `bras-servo-aimant.projix` et `robot-step.projix`, régénérer (`node scripts/_exemples-meca.mjs bras-servo-aimant`, `node scripts/_exemple-step.mjs`), puis dérouler les ⬜.
+
+---
+
 # v2026.10.0.87 (Kompix Editor) — Cartes Arduino Uno, Mega et Pico en 3D (Frank, 07/12/2026)
 
 1. ℹ️ **Licences** : le STEP officiel du Pico ne porte aucune licence ; d'après la page de licences de Raspberry Pi, il est « pour information » (ni redistribution ni adaptation). Licence du STEP officiel Arduino invérifiable. Modèles tiers : NC ou licence floue. Modèle KiCad du Pico en CC-BY-SA 4.0, écarté : sa licence s'imposerait au paquet. Rien n'est importé.

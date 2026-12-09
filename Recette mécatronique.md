@@ -6,6 +6,8 @@ Mode d'emploi : chaque ligne a une case **Résultat** à remplir (✅ conforme, 
 
 Saisie : taper `ok` (✅), `nok` (❌), `??` (❓) ou `NN` (⬜) ; Claude les remplace par les symboles à la lecture.
 
+**Mise à jour du 09/12/2026** (tes saisies du 04/12 et du 06/12 sont gardées mot pour mot, après « Ton constat ») : raccourcis remplacés par les icônes ; cases corrigées depuis remises à ⬜ « corrigé vN, à revérifier » (A5.1, A5.3, A7.1, A7.2, A8.1, B1.6, B1.7) ; réponses écrites dans A4.5 et A7.3 ; A8.2 réécrite (démonstrateur radar) ; étapes neuves : K6.18 à K6.20 (import STEP par couleur, GLB, STEP archivé), K11 (axes et points d'ancrage), K12 (bibliothèque de composants assemblables), K13 (contraintes sur les arêtes et liaisons), B7 (cartes Uno, Mega, Pico). Les lots du 04 au 07/12 n'avaient pas touché la recette, que tu avais modifiée sans l'enregistrer.
+
 ---
 
 # 0. Préparation
@@ -14,7 +16,7 @@ Saisie : taper `ok` (✅), `nok` (❌), `??` (❓) ou `NN` (⬜) ; Claude les re
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | 0.1 | Kablix : dans `C:\- VS Code\Extensions\Kablix-mecatronique`, `npm run package`, puis `code --install-extension kablix-2026.11.5.<dernier>.vsix --force`, recharger la fenêtre.                                     | Kablix s'ouvre ; le numéro à 4 segments est visible (hors production).                                                             | ✅        |
 | 0.2 | Kompix Editor : dans `C:\- VS Code\Extensions\Kablix\kompix_editor`, F5 « Kompix Editor » (ouvre `components/`).                                                                                                   | Une fenêtre de développement s'ouvre sur `components/`.                                                                            | ✅        |
-| 0.3 | Palette « Kablix : Ouvrir la bibliothèque de composants » ; copier dedans les neuf paquets de `kompix_editor\components\meca\` (servo, moteur-dc, roue, engrenage, aimant, palier, chassis-2-roues, hall, hcsr04). | Les fichiers `.kompix` sont dans le dossier de la bibliothèque. Sans eux, la vue 3D de Kablix montre des boîtes rouges (partie A). | ✅        |
+| 0.3 | Palette « Kablix : Ouvrir la bibliothèque de composants » ; copier dedans les neuf paquets de `kompix_editor\components\meca\` (servo, moteur-dc, roue, engrenage, aimant, roulement — ex-palier —, chassis-2-roues, hall, hcsr04). | Les fichiers `.kompix` sont dans le dossier de la bibliothèque. Sans eux, la vue 3D de Kablix montre des boîtes rouges (partie A). | ✅        |
 | 0.4 | (Facultatif) Tests automatiques Kompix Editor : `npm test` dans `kompix_editor`.                                                                                                                                   | kompix-core 195/195 ; kompix-editor 158/159, le seul échec étant `led-strip.kompix` (défaut connu, point 29 de son `todo.md`).     | ⬜        |
 | 0.5 | (Facultatif) Tests automatiques Kablix : `npm run verify:vue3d`, `npm run verify:exemples-meca`, `npm run verify:volumes`, `npm run verify:cinematique`.                                                           | 85/85, 34/34, tous verts.                                                                                                          | ⬜        |
 
@@ -41,9 +43,9 @@ Fichier d'essai : un projet neuf (Uno), ou `testkablix\Arduino\aimant-uno` / `te
 | A1.9  | Supprimer le servo (Suppr), puis un seul Ctrl+Z.                                                                                                                                                                                                                                                                      | Suppr : ses aimants se détachent, ceux des autres servos ne bougent pas. Ctrl+Z : servo revenu, aimants refixés.                                                                                                                                                                                                                                               | ✅                                                                                                                                                            |
 | A1.10 | « Fixé sur » = `Act9` (inexistant), lancer la simulation.                                                                                                                                                                                                                                                             | Message « Aimant A1 : aucun composant « Act9 » sur lequel le fixer. », cadre rouge, aimant immobile.                                                                                                                                                                                                                                                           | ✅                                                                                                                                                            |
 | A1.11 | « Fixé sur » = repère d'une LED, lancer la simulation.                                                                                                                                                                                                                                                                | Message « Aimant A1 : « D1 » ne peut pas le porter — seul un servo le peut, pour l'instant. »                                                                                                                                                                                                                                                                  | ✅                                                                                                                                                            |
-| A1.12 | Aimant fixé sur `Act1`. Sélectionner le servo, champ **Repère** (sous le titre de l'inspecteur) : taper `Bras`, Entrée. Puis essayer `A1` (déjà pris) et `1x` (mal formé). Puis Ctrl+Z. | `Bras` accepté : en-tête du servo et « Fixé sur » de l'aimant deviennent `Bras`, les fils restent branchés, l'aimant suit toujours le palonnier en simulation. `A1` et `1x` refusés : le champ revient à `Bras` et clignote en rouge (raison au survol). Ctrl+Z : retour à `Act1`, aimant compris. Champ grisé pendant la simulation. | OK |
-| A1.13 | Hors simulation, aimant fixé sur `Act1` un peu à côté du centre du palonnier : glisser le servo, le tourner (+ / −, boutons ↺ ↻ de l'inspecteur), le retourner (⇆, ⇅), puis le tourner encore une fois retourné. | À chaque geste, l'aimant suit le servo : il garde sa place et son angle sur le palonnier, et se retourne avec lui. « Fixé sur » reste `Act1`. Un aimant LIBRE (non fixé), lui, ne bouge pas avec le servo. | OK |
-| A1.14 | Ouvrir la bibliothèque, vue par catégorie. | Une catégorie **Mécanique** (entre Systèmes et Piles / Batteries) contient l'aimant ; il n'est plus dans Divers. | OK |
+| A1.12 | Aimant fixé sur `Act1`. Sélectionner le servo, champ **Repère** (sous le titre de l'inspecteur) : taper `Bras`, Entrée. Puis essayer `A1` (déjà pris) et `1x` (mal formé). Puis Ctrl+Z. | `Bras` accepté : en-tête du servo et « Fixé sur » de l'aimant deviennent `Bras`, les fils restent branchés, l'aimant suit toujours le palonnier en simulation. `A1` et `1x` refusés : le champ revient à `Bras` et clignote en rouge (raison au survol). Ctrl+Z : retour à `Act1`, aimant compris. Champ grisé pendant la simulation. | ✅ |
+| A1.13 | Hors simulation, aimant fixé sur `Act1` un peu à côté du centre du palonnier : glisser le servo, le tourner (+ / −, boutons ↺ ↻ de l'inspecteur), le retourner (⇆, ⇅), puis le tourner encore une fois retourné. | À chaque geste, l'aimant suit le servo : il garde sa place et son angle sur le palonnier, et se retourne avec lui. « Fixé sur » reste `Act1`. Un aimant LIBRE (non fixé), lui, ne bouge pas avec le servo. | ✅ |
+| A1.14 | Ouvrir la bibliothèque, vue par catégorie. | Une catégorie **Mécanique** (entre Systèmes et Piles / Batteries) contient l'aimant ; il n'est plus dans Divers. | ✅ |
 
 ## A2. Capteur à effet Hall avec un aimant
 
@@ -62,19 +64,19 @@ Fichiers : `testkablix\hall-pico.projix`, `testkablix\Arduino\hall-uno`, puis `t
 | ---- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | A3.1 | Ouvrir `docs\exemples\mecanique\robot-deux-roues\robot-deux-roues.projix`.                          | Aucun avertissement ; le bouton « 3D » apparaît dans la barre (infobulle « Vue 3D du montage »).                                   | ✅                                                                                                                              |
 | A3.2 | Ouvrir un projet sans `system.json` (n'importe quel test de `testkablix`).                          | Pas de bouton « 3D ».                                                                                                              | ✅                                                                                                                              |
-| A3.3 | Dans une COPIE du robot, supprimer le moteur `Act2` du schéma, enregistrer, rouvrir.                | Avertissement d'une ligne « Kablix : montage 3D du projet — composants absents du schéma : Act2 … ». Le projet s'ouvre quand même. | OK |
-| A3.4 | Dans la copie, enregistrer après une modification du schéma, puis ouvrir le `.projix` comme un zip. | `system.json` et `system/` sont toujours là, identiques (rien perdu, champs inconnus gardés).                                      | ⬜  On verra plus tard |
+| A3.3 | Dans une COPIE du robot, supprimer le moteur `Act2` du schéma, enregistrer, rouvrir.                | Avertissement d'une ligne « Kablix : montage 3D du projet — composants absents du schéma : Act2 … ». Le projet s'ouvre quand même. | ✅ |
+| A3.4 | Dans la copie, enregistrer après une modification du schéma, puis ouvrir le `.projix` comme un zip. | `system.json` et `system/` sont toujours là, identiques (rien perdu, champs inconnus gardés).                                      | ⏳ On verra plus tard |
 
 ## A4. Vue 3D (Béta)
 
 | #    | Faire                                                                            | Attendu                                                                                                                         | Résultat                                                     |
 | ---- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| A4.1 | Robot deux roues ouvert, clic sur « 3D »                                         | Premier clic : petit temps de chargement, puis panneau flottant avec la scène (sol 2 × 2 m, châssis, deux moteurs, deux roues). Image : [A4.1.webp](docs/img/recette/A4.1.webp) (le robot est petit au milieu du sol : zoomer à la molette). | OK |
+| A4.1 | Robot deux roues ouvert, clic sur « 3D »                                         | Premier clic : petit temps de chargement, puis panneau flottant avec la scène (sol 2 × 2 m, châssis, deux moteurs, deux roues). Image : [A4.1.webp](docs/img/recette/A4.1.webp) (le robot est petit au milieu du sol : zoomer à la molette). | ✅ |
 | A4.2 | Glisser gauche / glisser droit / molette.                                        | Orbite / déplacement / zoom.                                                                                                    | ✅                                                            |
 | A4.3 | Déplacer et redimensionner le panneau, puis ✕.                                   | Le panneau suit ; ✕ (« Fermer ») le ferme.                                                                                      | ✅                                                            |
 | A4.4 | Survoler une roue.                                                               | Bulle : rôle `roue`, repère `Act1`, pièce mécanique.                                                                            | ✅                                                            |
-| A4.5 | Fermer la vue. Palette « Kablix : Ouvrir la bibliothèque de composants » : le dossier qui s'ouvre est `%APPDATA%\Code\User\globalStorage\electropol-fr.kablix\kablix_components` (et NON `kompix_editor\components\meca\`, d'où les paquets ont été copiés à l'étape 0.3). Déplacer `roue.kompix` de CE dossier sur le bureau, puis rouvrir la vue. | Les deux roues deviennent des boîtes rouges de 20 mm, bulle « Paquet du composant absent ». Remettre `roue.kompix` dans le dossier après. | OK. Bizarrement un renomage ne fonctionne pas. |
-| A4.6 | Vue du robot deux roues ouverte, ouvrir `bras-servo-aimant.projix` (palette « Kablix : Ouvrir un projet » ou double-clic dans l'explorateur). | Le bras s'ouvre dans un NOUVEL onglet, vue 3D fermée (le bouton « 3D » est là, le panneau non). Revenir à l'onglet du robot : sa vue est restée ouverte, c'est voulu (un onglet = un projet et sa vue ; la vue d'un onglet caché ne calcule rien). Le défaut serait un panneau 3D déjà ouvert dans l'onglet du bras sans avoir cliqué « 3D ». | OK |
+| A4.5 | Fermer la vue. Palette « Kablix : Ouvrir la bibliothèque de composants » : le dossier qui s'ouvre est `%APPDATA%\Code\User\globalStorage\electropol-fr.kablix\kablix_components` (et NON `kompix_editor\components\meca\`, d'où les paquets ont été copiés à l'étape 0.3). Déplacer `roue.kompix` de CE dossier sur le bureau, puis rouvrir la vue. | Les deux roues deviennent des boîtes rouges de 20 mm, bulle « Paquet du composant absent ». Remettre `roue.kompix` dans le dossier après. | ✅ Réponse (v441) : renommer ne retire pas le paquet, c'est voulu. Kablix reconnaît un paquet au `type` écrit dans son manifeste, pas au nom du fichier : `autre.kompix` reste la roue, comme dans la palette. Seuls un changement d'extension ou une sortie du dossier le retirent. Ton constat : OK. Bizarrement un renomage ne fonctionne pas. |
+| A4.6 | Vue du robot deux roues ouverte, ouvrir `bras-servo-aimant.projix` (palette « Kablix : Ouvrir un projet » ou double-clic dans l'explorateur). | Le bras s'ouvre dans un NOUVEL onglet, vue 3D fermée (le bouton « 3D » est là, le panneau non). Revenir à l'onglet du robot : sa vue est restée ouverte, c'est voulu (un onglet = un projet et sa vue ; la vue d'un onglet caché ne calcule rien). Le défaut serait un panneau 3D déjà ouvert dans l'onglet du bras sans avoir cliqué « 3D ». | ✅ |
 | A4.7 | Dans la copie de A3.3 (moteur absent), ouvrir la vue.                            | La pièce du moteur absent est rouge, avec un cadre rouge et la bulle « Repère absent du schéma ».                               | ✅                                                            |
 
 ## A5. Démonstrateur « bras servo + aimant »
@@ -83,10 +85,10 @@ Fichiers : `docs\exemples\mecanique\bras-servo-aimant\bras-servo-aimant.projix` 
 
 | #    | Faire                                                                   | Attendu                                                                                                                                                                       | Résultat                                                       |
 | ---- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| A5.1 | Ouvrir le projet, coller le `.ino` si besoin, ouvrir la vue 3D, lancer. | L'aimant tourne avec le palonnier en 3D (0/90/180° chaque seconde). Image à 90° : [A5.1.webp](docs/img/recette/A5.1.webp) (aimant rouge et bleu posé au bout du bras blanc). | OK. Mais la rotation est trop instantanée. Respecter la durée de la vue habituelle. De plus la position  du servo n'est pas la même quei la vue 2D et le capteur à effet hall est absent |
-| A5.2 | Regarder la série (115200).                                             | « 0 degres : rien », « 90 degres : AIMANT », « 180 degres : rien » ; LED intégrée allumée à 90°. Ici le Hall est lu par la feuille 2D (pas de pièce `hall:` dans le montage). | ✅                                                              |
+| A5.1 | **Avant** : abandonner ta copie modifiée de `bras-servo-aimant.projix`, puis `node scripts/_exemples-meca.mjs bras-servo-aimant`. Ouvrir le projet, coller le `.ino` si besoin, ouvrir la vue 3D, lancer. | L'aimant tourne avec le palonnier en 3D (0/90/180° chaque seconde), à la même vitesse et dans le même sens que sur la feuille (0° vers le haut, 90° vers la droite). Le capteur à effet Hall `Capt1` est en 3D, en face de la position 90°. Image à 90° : [A5.1.webp](docs/img/recette/A5.1.webp) (aimant rouge et bleu au bout du bras blanc, face au capteur). | ⬜ Corrigé v439 (vitesse) et v444 (sens, Hall en 3D), à revérifier. Ton constat : OK. Mais la rotation est trop instantanée. Respecter la durée de la vue habituelle. De plus la position  du servo n'est pas la même quei la vue 2D et le capteur à effet hall est absent |
+| A5.2 | Regarder la série (115200).                                             | « 0 degres : rien », « 90 degres : AIMANT », « 180 degres : rien » ; LED intégrée allumée à 90°. Vue 3D ouverte, le Hall est lu dans la scène (pièce `hall:Capt1`, depuis v444) ; vue fermée, par la feuille 2D. | ✅                                                              |
 | A5.4 | Le programme compile-t-il ?                                             | Les `.ino` des exemples n'ont jamais été compilés (arduino-cli absent à l'époque).                                                                                            | ✅                                                              |
-| A5.3 | Arrêter la simulation.                                                  | La scène revient à la pose de départ ; l'encart du bas disparaît.                                                                                                             | ?? Pas d'encart du tout |
+| A5.3 | Arrêter la simulation.                                                  | Pendant la simulation, l'encart du bas est affiché (« Simulation en cours : aucun défaut », cadre vert, si tout va bien). À l'arrêt, la scène revient à la pose de départ et l'encart disparaît. | ⬜ Corrigé v440 (l'encart n'apparaissait que s'il y avait un défaut), à revérifier. Ton constat : ❓ Pas d'encart du tout |
 
 ## A6. Démonstrateur « robot deux roues »
 
@@ -105,16 +107,16 @@ Fichiers : `docs\exemples\mecanique\robot-step\robot-step.projix` + `.ino` (sour
 
 | #    | Faire                                | Attendu                                                                                                                                                           | Résultat                                                                                                                                                                        |
 | ---- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A7.1 | Ouvrir, vue 3D.                      | Montage fixe, en couleurs d'origine, pièces à leur place (châssis, servo S1, aimant A1, Hall U3, entretoise), aucun paquet nécessaire. Image : [A7.1.webp](docs/img/recette/A7.1.webp). | ok |
-| A7.2 | Lancer, puis régler la « Distance de déclenchement » de U3 à 20 mm (inspecteur), puis la remettre à 10. | Sur la feuille, le servo balaie sans fin de 0 à 180° et retour. En 3D, rien ne tourne : c'est voulu, un STEP ne porte aucune liaison, le montage reste fixe. Le Hall 3D lit l'écart aimant/capteur dans la scène, 17 mm : moniteur série « 0 deg : rien », « 10 deg : rien »… à 10 mm ; « … : AIMANT » et LED 13 allumée à 20 mm. | nok pas d'encart mais bonne détectioon à 20 et pas à10 (normal) |
-| A7.3 | Fermer la vue pendant la simulation. | Le Hall repasse sur la feuille 2D.                                                                                                                                | ?? et nok    En 2d que la vue 3d soit ouverte ou non le bras du servo tourne par contre la détection ne marche quu si la 3d est fermée ou plutot l'aimant et tjs détecté si 3d ouverte.                                                                                                                                                                               |
+| A7.1 | **Avant** : abandonner ta copie modifiée de `robot-step.projix`, puis `node scripts/_exemple-step.mjs`. Ouvrir, vue 3D. | Montage fixe, pièces à leur place, aucun paquet nécessaire. Couleurs posées par le générateur (le STEP n'en porte aucune) : châssis orange, servo S1 bleu, aimant A1 rouge, Hall U3 noir, entretoise jaune. Image : [A7.1.webp](docs/img/recette/A7.1.webp). | ⬜ Attendu réécrit en v445 (« couleurs d'origine » était faux : tout sortait gris), à revoir. Ton constat : ✅ |
+| A7.2 | Lancer, puis régler la « Distance de déclenchement » de U3 à 20 mm (inspecteur), puis la remettre à 10. | Sur la feuille, le servo balaie sans fin de 0 à 180° et retour. En 3D, rien ne tourne : c'est voulu, un STEP ne porte aucune liaison, le montage reste fixe. Le Hall 3D lit l'écart aimant/capteur dans la scène, 17 mm : moniteur série « 0 deg : rien », « 10 deg : rien »… à 10 mm ; « … : AIMANT » et LED 13 allumée à 20 mm. | ⬜ Encart corrigé v440 (voir A5.3), à revérifier. Ton constat : ❌ pas d'encart mais bonne détectioon à 20 et pas à10 (normal) |
+| A7.3 | Fermer la vue pendant la simulation. | Le Hall repasse sur la feuille 2D.                                                                                                                                | ⬜ Réponse (v445) : pas un défaut. Vue ouverte, le Hall est lu dans la scène 3D ; or, dans ce STEP, l'aimant est posé sur le châssis, pas sur le palonnier : il reste à 17 mm du capteur quel que soit l'angle du servo. Seuil à 10 mm : jamais détecté ; à 20 mm : toujours. Vue fermée, la feuille reprend la main (aimant porté par le palonnier). Faire bouger l'aimant en 3D demanderait une liaison ajoutée au démonstrateur : sur ta demande. À revoir. Ton constat : ❓ et ❌    En 2d que la vue 3d soit ouverte ou non le bras du servo tourne par contre la détection ne marche quu si la 3d est fermée ou plutot l'aimant et tjs détecté si 3d ouverte.                                                                                                                                                                               |
 
 ## A8. Capteurs dans la scène 3D
 
 | # | Faire | Attendu | Résultat |
 |---|---|---|---|
-| A8.1 | Hall 3D (robot STEP) : survoler le Hall et l'aimant. | Commutation quand l'écart des boîtes (alignées sur les axes du monde) est ≤ au seuil du capteur (10 mm par défaut). Une pièce tournée grossit sa boîte : règle à confirmer. | nok dans robo step j'ai tjs un truc gris et rien qui bouge |
-| A8.2 | HC-SR04 3D. | ⏳ Aucun démonstrateur : il faut une pièce `ultrason:<repère>` dans un montage. Le curseur « distance » du composant doit bouger seul (rayon unique depuis les transducteurs, 2-400 cm, 400 sans obstacle). À faire avec un projet préparé au lot suivant si besoin. | ⬜ A faire donc |
+| A8.1 | Hall 3D (robot STEP) : survoler le Hall et l'aimant. | Commutation quand l'écart des boîtes (alignées sur les axes du monde) est ≤ au seuil du capteur (10 mm par défaut). Une pièce tournée grossit sa boîte : règle à confirmer. | ⬜ Corrigé v445 : pièces colorées (le « truc gris » venait du STEP sans couleur) ; « rien qui bouge » est voulu (voir A7.3). À revoir après régénération (voir A7.1). Ton constat : ❌ dans robo step j'ai tjs un truc gris et rien qui bouge |
+| A8.2 | HC-SR04 3D : paquet `hcsr04` dans la bibliothèque (étape 0.3), ouvrir `docs\exemples\mecanique\radar-ultrason\radar-ultrason.projix` + `.ino` (démonstrateur fait en v442), vue 3D, lancer. | Le servo `Act1` balaie 0-180° par pas de 15°, le HC-SR04 `Capt1` debout sur le palonnier. Le curseur « distance » de `Capt1` bouge seul. Série : environ 10,6 cm à 0° (boîte), 23,6 cm à 90° (mur), 400 cm (rien) à 180°. | ⬜ Étape réécrite (démonstrateur v442). Ton constat : A faire donc |
 | A8.3 | Fin de course 3D. | ⏳ N'existe pas (D7c attend Frank). | — |
 
 ---
@@ -127,18 +129,18 @@ La recette détaillée de la visionneuse et de l'éditeur est la partie [K](#k-k
 
 Ouvrir chaque paquet (clic dans l'explorateur), tourner, cocher Axes.
 
-| # | Paquet | Attendu | Résultat |
-|---|---|---|---|
-| B1.1 | `servo` | Axes `horn`, `fixation-1`, `fixation-2`. | ⬜ |
-| B1.2 | `moteur-dc` | Axes `arbre`, `fixation-1`, `fixation-2`. | ⬜ |
-| B1.3 | `roue` | Propriété `diametre` (30-200, défaut 65), le volume suit ; axe `moyeu`. | ⬜ |
-| B1.4 | `engrenage` | Propriétés `dents` (8-200), `epaisseur`, `alesage`, le volume suit ; axe `moyeu`. | ⬜ |
-| B1.5 | `aimant` | Sud bleu en bas, nord rouge en haut ; axe `pose`. | ⬜ |
-| B1.6 | `palier` | Axe `alesage`. | ⬜ |
-| B1.7 | `chassis-2-roues` | Plaque 120 × 160 × 3, coins R 8, 4 lumières, 2 trous ; axes `moteur-gauche`, `moteur-droit`, `roue-folle`. | ⬜ |
-| B1.8 | `hcsr04` | Axe `faisceau`. | ⬜ |
-| B1.9 | `hall` | TO-92 aplati. | ⬜ |
-| B1.10 | Toutes | Dimensions choisies sans Frank : à valider (points 35 et 45 du `todo.md` de Kompix Editor). | ⬜ |
+| #     | Paquet            | Attendu                                                                                                    | Résultat                                                                                                                                         |
+| ----- | ----------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| B1.1  | `servo`           | Axes `horn`, `fixation-1`, `fixation-2`.                                                                   | ✅ |
+| B1.2  | `moteur-dc`       | Axes `arbre`, `fixation-1`, `fixation-2`.                                                                  | ✅ |
+| B1.3  | `roue`            | Propriété `diametre` (30-200, défaut 65), le volume suit ; axe `moyeu`.                                    | ✅ |
+| B1.4  | `engrenage`       | Propriétés `dents` (8-200), `epaisseur`, `alesage`, le volume suit ; axe `moyeu`.                          | ✅ |
+| B1.5  | `aimant`          | Sud bleu en bas, nord rouge en haut ; axe `pose`.                                                          | ✅ |
+| B1.6  | `roulement` (ex-`palier`) | Axe `alesage`. Bibliothèque mécanique : « Roulement » (« Ball bearing » en anglais), plus de « Palier ». Un montage qui nomme encore `palier` s'ouvre sans erreur ; enregistré, le fichier dit `roulement`. | ⬜ Renommé en v2026.10.0.84 (Kompix Editor), à revérifier. Ton constat : ✅ mais à renommer roulement |
+| B1.7  | `chassis-2-roues` | Plaque, quatre équerres de 3 mm (fixation du moteur TT, dont les trous sont parallèles à l'arbre) et découpe servo visibles. Liste des axes : 18 axes, chacun « Porté par » sa pièce. « Ajouter un axe » (K11) en survolant un trou de fixation moteur → cercle Ø 3 au même endroit que l'axe existant. Moteur TT en Coaxial sur `moteur-gauche-fixation-1` puis `-fixation-2` → trous concordants. Roue en Coaxial sur l'arbre → la roue tourne hors du châssis. Clic sur un côté de la plaque → « milieu d'arête » au milieu du côté. Export STL/SVG de la plaque → aucune matière manquante autour de la découpe servo. | ⬜ Refait en v2026.10.0.84 (repères sur les vrais trous) ; points d'ancrage en v.83 (K11), contraintes sur les arêtes en v.86 (K13). À revérifier. Ton constat : ❌ le chassis n'a pas les bons reperes. Il faut des point d'ancrage pour assemble les pieces ensembles. Rajoute des contrainte sur les arrêtes |
+| B1.8  | `hcsr04`          | Axe `faisceau`.                                                                                            | ✅ |
+| B1.9  | `hall`            | TO-92 aplati.                                                                                              | ❌ ⏳ A refaire. On verra plus tard pour les allures des éléements 3 D |
+| B1.10 | Toutes            | Dimensions choisies sans Frank : à valider (points 35 et 45 du `todo.md` de Kompix Editor).                | ℹ️ Ta réponse : pour les dimensions on partira en mm pour les pièces les unes par rapport aux autres |
 
 ## B2. Composants électroniques en 3D (`components\`, tous Béta)
 
@@ -163,7 +165,7 @@ Pour chacun : ouvrir, tourner, comparer le dessin 2D et les pattes à Kablix (ca
 | B2.15 | `pca9685` | Cases `ad0`…`ad5` (cochées par défaut = 0x7F), 54 pattes ; volume simplifié. | ⬜ |
 | B2.16 | Tous | Cotes et simplifications à valider : points 58-163 du `todo.md` de Kompix Editor. | ⬜ |
 
-## B3. Fabrication
+## B3. Fabrication (On passe ça en dernier)
 
 Les trois commandes agissent sur le dernier fichier ouvert dans la visionneuse (sinon : « Open a .kompix or .model3d.json file in the Kompix viewer first. »).
 
@@ -201,6 +203,19 @@ Fichier d'essai : `kompix_editor\packages\kompix-core\test\fixtures\robot-mini.s
 ## B6. Ce qui n'a pas d'interface (tests automatiques seulement)
 
 Solveur cinématique dans Kompix Editor (pas d'animation dans la visionneuse : point 30, sur demande), contrôle des rôles (seule trace : « Rôle : servo de Act1 » sous le nom d'une pièce d'ensemble dans l'inspecteur), lecture et écriture de `system.json` hors import STEP. Rien à dérouler à la main.
+
+## B7. Cartes Arduino Uno, Mega et Pico en 3D (v2026.10.0.87, Béta)
+
+Cartes sommaires, à retoucher par toi : aucun modèle 3D de licence libre utilisable (STEP officiels sans licence de redistribution). Circuit et trous aux cotes officielles.
+
+| # | Faire | Attendu | Résultat |
+|---|---|---|---|
+| B7.1 | Ouvrir un `.model3d.json`, panneau Bibliothèque. | Groupe « Cartes » entre Mécanique et Électronique : trois cartes avec vignette et pastille Béta. | ⬜ |
+| B7.2 | Double-clic sur Uno, Mega, Pico. | Cartes insérées, circuit et trous visibles. | ⬜ |
+| B7.3 | Liste des axes d'une carte. | `fixation-1…`, `usb` (vers −X), `dessous`, portés par la carte. | ⬜ |
+| B7.4 | Coaxial `fixation-1` sur un trou de la plaque du châssis, puis `fixation-2`. | Trous concordants. | ⬜ |
+| B7.5 | Plan sur plan : `dessous` sur le dessus de la plaque. | Carte posée à plat. | ⬜ |
+| B7.6 | Juger l'allure des trois cartes. | À retoucher par toi (blocs USB, jack, puces, connecteurs). | ⬜ |
 
 ---
 
@@ -299,6 +314,14 @@ Recette à la main de toute l'extension, à dérouler avant de déclarer Kompix 
 10. ✅ Annuler l'import (Ctrl+Z) avant d'enregistrer → la pièce et son fichier disparaissent.
 11. ✅ Supprimer une pièce (maillée ou non) : la choisir, bouton « Supprimer la pièce » en bas de l'inspecteur, ou touche Suppr dans la vue → elle disparaît, l'onglet est marqué modifié ; Ctrl+Z la rend. Pièce maillée supprimée puis Ctrl+S → son fichier quitte le paquet.
 12. ✅ Même suppression dans le `.model3d.json` jetable, puis Ctrl+S → le fichier du maillage voisin part à la corbeille, et le dossier `meshes/` aussi s'il est vide. Ctrl+Z puis Ctrl+S → le fichier est réécrit.
+13. ⬜ **v2026.10.0.79 — un seul bouton « Importer… »** (remplace « Importer un maillage… ») : le sélecteur propose **stl / 3mf / step / stp / scad** (filtre « Fichiers 3D »). Info-bulle : sans question, mm, Z en haut, pièce pleine. **Aucune question** à l'import, ni par le bouton, ni par Maj-glisser, ni par le clic droit « Importer dans l'éditeur Kompix ouvert » (qui apparaît aussi sur un `.scad`) : la pièce arrive en mm, Z en haut, « Pleine », dans l'ensemble affiché. Les questions des points 2, 3 et 7 n'existent plus.
+14. ⬜ `components/imports/engrenage/engrenage.scad` par « Importer… » : OpenSCAD le rend (« OpenSCAD : rendu de … ») → pièce d'environ 22 × 22 × 5 mm. OpenSCAD absent : message avec le bouton « Télécharger OpenSCAD », rien d'ajouté. Même résultat en lâchant le `.scad` avec Maj depuis l'Explorateur de Windows.
+15. ⬜ Assemblage STEP de plusieurs pièces (ex. `test/fixtures/robot-mini.step` du dépôt kompix-core) : **une pièce par pièce du STEP**, chacune avec son nom, sa couleur et sa place ; un seul Ctrl+Z retire tout l'import. `Servo-sg90.step` et `WC1602A.step` (un seul solide chacun) → une pièce chacun. Avertissement si des formes du fichier sont écartées (« … pièce(s) importée(s) de … »).
+16. ⬜ Propriétés d'une pièce importée : nouvelle liste **Unité** (mm, cm, m, in, autre) liée à l'**Échelle** (cm → échelle 10, la pièce grandit ; échelle tapée à la main hors liste → « autre »), **Axe vertical**, case **Décor (sans collision)** ; chaque changement s'annule par Ctrl+Z.
+17. ⬜ Changer unité, axe et Décor, Ctrl+S, fermer puis rouvrir (`.kompix` et `.model3d.json` jetable) → les trois réglages sont retrouvés.
+18. ⬜ **v2026.10.0.80 — STEP découpé par couleur**, fichiers de `components/imports/` : « Importer… » `led-ring/1463 16x NeoPixel Ring.step` → 1 pièce gris clair ; `hcsr04/HC-SR04_couleurs.step` → 13 pièces, carte bleue, transducteurs gris clair ; `0-Réserve/moteur-dc/3777 TT Motor.step` → 5 pièces, carter jaune vif. Ctrl+Z retire tout l'import d'un coup.
+19. ⬜ **v2026.10.0.81 — maillages en GLB compressé** : « Importer… » `meshes/608zz_ball_bearing.stl` → pièce `.glb` sous `meshes/`, alésage lisse. « Importer… » un `.glb` de plusieurs pièces → une pièce par nœud, noms et couleurs gardés ; Ctrl+Z retire tout. Commande « Convertir les maillages en GLB » sur un composant à STL → message des tailles ; Ctrl+Z rend les STL ; enregistrer puis rouvrir. « Exporter en STL » de l'ensemble avec une pièce importée → la pièce est dans le STL, à sa place.
+20. ⬜ **v2026.10.0.82 — STEP d'origine gardé dans le paquet** : « Importer… » `roulement/608ZZ_Ball_Bearing.step` puis enregistrer → le `.kompix` (ouvert comme un zip) contient `sources/608zz-ball-bearing.stpZ`, qui s'ouvre dans FreeCAD. Ctrl+Z de l'import avant enregistrement → la source part avec les pièces. Commande « Refaire le maillage depuis le STEP… », finesse « Très fin » → message des tailles, alésage plus lisse ; Ctrl+Z rend l'ancien maillage. « Importer… » un `.scad` → `sources/<nom>.scad` dans le paquet. Ouvrir le composant dans Kablix → aucun changement.
 
 ## K7. Propriétés et dessin calculé (`led-strip.kompix`)
 
@@ -336,6 +359,41 @@ Recette à la main de toute l'extension, à dérouler avant de déclarer Kompix 
 4. ✅ Araignée et patte converties : sortie de Béta ? **NON** — restent Béta.
 5. ✅ Ruban de LED converti : sortie de Béta ? **NON** — reste Béta.
 6. ⬜ Kompix Editor entièrement validé → feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [todo.md](todo.md) (partie Kompix Editor)).
+
+## K11. Axes et points d'ancrage (v2026.10.0.83)
+
+Sur une pièce extrudée (ex. `meca/chassis-2-roues.kompix`), puis sur deux pièces d'un `.model3d.json` jetable.
+
+1. ⬜ Choisir une pièce, bouton « Ajouter un axe » de l'inspecteur, survoler la pièce → repère jaune (point, direction, cercle ou segment) et bulle (« face », « cercle Ø 8 mm », « milieu d'arête »).
+2. ⬜ Créer un axe par un clic sur une face (axe normal au centre de la zone), par le bord d'un trou (axe au centre, Ø affiché juste), par une arête (milieu ; avec Maj, au bout le plus proche). Échap quitte le mode sans rien créer.
+3. ⬜ Renommer un axe (`pose`, suggestions proposées) ; le supprimer. Ctrl+Z / Ctrl+Y défont et refont chaque geste.
+4. ⬜ Enregistrer, rouvrir → axes présents, « Porté par … » affiché. Déplacer la pièce → l'axe suit.
+5. ⬜ Coaxial entre deux axes créés sur deux pièces → la pièce se place ; un seul Ctrl+Z annule.
+
+## K12. Bibliothèque de composants assemblables (v2026.10.0.85)
+
+1. ⬜ Ouvrir un `.model3d.json` → panneau Bibliothèque (Mécanique, Cartes, Électronique), vignettes, pastille Béta.
+2. ⬜ Taper « hcsr » dans la recherche → HC-SR04 seul.
+3. ⬜ Glisser le châssis dans la vue → posé au sol sous la souris (au mm). Lâché hors de la vue ou Échap → rien.
+4. ⬜ Double-clic deux fois sur le moteur TT → `moteur-dc` à l'origine, puis `moteur-dc-2` décalé.
+5. ⬜ Choisir une roue → partie Composant de l'inspecteur (type, version) ; changer le diamètre → la roue grandit, Ctrl+Z la remet. « Ouvrir le paquet » ouvre `roue.kompix`.
+6. ⬜ Ctrl+Z après une insertion → la pièce disparaît en un pas.
+7. ⬜ Enregistrer, fermer, rouvrir → identique.
+8. ⬜ Renommer le type du composant dans le fichier → boîte grise et avertissement, rien de perdu.
+9. ⬜ Ajouter un dossier dans le réglage `kompixEditor.libraryFolders` → groupe « Ma bibliothèque » en tête du panneau.
+
+## K13. Contraintes sur les arêtes et liaisons (v2026.10.0.86)
+
+Insérer châssis, moteur TT et roue (K12). Mode « Contraindre » : premier clic = élément de la pièce qui bouge, second = élément de la pièce fixe ; panneau d'étapes en bas de la vue.
+
+1. ⬜ « Contraindre », survoler un trou du moteur → repère jaune et bulle ; clic, puis clic sur un trou de l'équerre → moteur plaqué, trous confondus. Même chose sur le second trou → rien ne bouge (déjà en place).
+2. ⬜ Face sur face avec un décalage de 2 → écart de 2 mm.
+3. ⬜ Arête sur arête : milieux confondus ; avec Maj → bouts confondus. Arête parallèle avec décalage, arête sur face : à essayer aussi.
+4. ⬜ Deux éléments de la même pièce → refusé. Pièce tournée d'un angle qui n'est pas un quart de tour → « Tourner la pièce d'abord ».
+5. ⬜ Échap au milieu → rien ne change. Ctrl+Z → tout revient.
+6. ⬜ Mode « Liaison » : axe `moyeu` de la roue, puis axe `arbre` du moteur, type Pivot → roue posée sur l'arbre, ⛓ dans la liste. Types aussi proposés : glissière, pivot glissant, rotule, encastrement. Connu : la roue arrive au centre du moteur, à faire glisser le long de l'axe pour sortir du châssis.
+7. ⬜ Déplacer le moteur → la roue suit (le porteur entraîne ses pièces).
+8. ⬜ Enregistrer, rouvrir → contraintes et liaison gardées.
 
 ---
 
