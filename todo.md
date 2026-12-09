@@ -599,6 +599,30 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.10.0.88 (Kompix Editor) — Contraintes gardées, robot araignée assemblé depuis la bibliothèque (Frank, 07/12/2026)
+
+1. ℹ️ **Priorité assemblage terminée, la série des composants importés reprend (`.50`).**
+2. ✅ **Contraintes gardées** : le champ `contraintes` existant d'un ensemble est relu et rejoué ; nouveaux champs facultatifs `fixe` (pièce), `repere` et `angle` (liaison), contrôlés par `validateModel3d`, documentés dans `docs/format-v2.md`.
+3. ✅ **Solveur simple** `packages/kompix-core/src/solver.ts` : arbre depuis la pièce fixe (sinon la première), pièces dépendantes qui suivent leur porteur, angle d'un pivot qui entraîne l'aval. Boucle ou contrainte impossible → état ⚠ et ligne en rouge. Fonctions `solveAssembly`, `pieceLocked`, `movePiece`, `removeConstraint`, `setConstraintOffset`, `setLinkAngle`, `setPieceFixed`. Ce n'est PAS un solveur général : pas de fermeture de boucle, quarts de tour seuls (dit dans la doc et dans la bulle de l'interface).
+4. ✅ **Interface** : section « Contraintes » sous chaque ensemble de la liste (nom, type, ✓/⚠, champ décalage ou angle, ✕), chaque geste annulable par Ctrl+Z (message `constraintOp`). Pièce entièrement tenue : pas de poignées, message « Cette pièce est tenue par ses contraintes… ».
+5. ✅ **Pièces paramétriques** Béta `2026.12.0` : `components/meca/plaque-corps.kompix`, `femur.kompix`, `tibia.kompix` (sources `components/source/meca/<nom>/shape.mjs`), fabriquées par `build-meca.ts`, décrites dans `docs/bibliotheque.md`.
+6. ✅ **Démonstrateur** `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\exemples\araignee-assemblee.model3d.json` (18 pièces, 26 contraintes et liaisons), fabriqué par `packages/kompix-core/scripts/build-araignee-assemblee.ts`, rejoué au 1/100 mm à 0° et à 45° par `araignee-assemblee.test.ts`. Collisions : 0 (`packages/kompix-editor/test/araignee-collisions.test.ts`, pièces `kompix` comptées par leurs vraies pièces).
+7. ✅ **Tests** : `solver.test.ts` ; banc section 21 à vraie souris (26 lignes ✓, pièce tenue, corps glissé avec le tibia qui suit, angle 45°, ✕ puis annulation). Contre-épreuve : interface retirée → 5 échecs, restaurée → section 21 verte.
+8. ✅ **Captures** : `C:\- VS Code\Extensions\Kablix\kompix_editor\packages\kompix-editor\node_modules\.cache-bench\araignee-assemblee.png` (ensemble) et `C:\- VS Code\Extensions\Kablix\kompix_editor\packages\kompix-editor\node_modules\.cache-bench\araignee-assemblee-patte.png` (patte).
+9. ✅ **Livraison** : typecheck OK ; kompix-core 443/446, éditeur 326/327 ; `kompix-editor-2026.10.0.88.vsix` construit, NON installé ; CHANGELOG à jour ; enregistrement `8eda82d` sur `main`.
+10. ℹ️ **Échecs connus, hors lot** : `led-strip.kompix` (connu) ; `araignee.kompix`, montage et bornes araignee, plus « boîte three.js = iso3d » au banc → fixture `packages/kompix-core/test/fixtures/araignee.model3d.json` modifiée par Frank le 07/12 à 19:21 (pièce « engrenage »), non enregistrée, non touchée ; « face HAUT » du cube au banc, présent avant le lot.
+11. ⏳ **Lot de recopie Kablix** : champs `fixe`/`repere`/`angle`, solveur simple, contraintes rejouées à l'ouverture, paquets plaque-corps/femur/tibia, collisions comptées par composant.
+12. ⏳ **À confirmer par Frank** : réutilisation du champ `contraintes` (pas de nouveau format) ; cotes des trois pièces araignée ; pièce fixe = première pièce par défaut ; pas d'interface pour choisir la pièce fixe (champ `fixe` dans le fichier seulement) ; tolérance de rejeu 0,01 mm.
+13. ⏳ **À reporter dans la recette, partie K** :
+   - ouvrir `docs/exemples/araignee-assemblee.model3d.json` (depuis `C:\- VS Code\Extensions\Kablix\kompix_editor\`) → section « Contraintes », 26 lignes ✓ ;
+   - glisser la plaque de corps → les pattes suivent ;
+   - sélectionner un tibia → pas de poignées, message « pièce tenue » ;
+   - angle 45 sur une liaison pivot → la patte tourne en aval ; Ctrl+Z → retour ;
+   - ✕ sur une contrainte → ligne retirée ; Ctrl+Z → revenue ;
+   - collisions : 0.
+
+---
+
 # v2026.10.0.87 (Kompix Editor) — Cartes Arduino Uno, Mega et Pico en 3D (Frank, 07/12/2026)
 
 1. ℹ️ **Licences** : le STEP officiel du Pico ne porte aucune licence ; d'après la page de licences de Raspberry Pi, il est « pour information » (ni redistribution ni adaptation). Licence du STEP officiel Arduino invérifiable. Modèles tiers : NC ou licence floue. Modèle KiCad du Pico en CC-BY-SA 4.0, écarté : sa licence s'imposerait au paquet. Rien n'est importé.
