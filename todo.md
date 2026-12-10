@@ -4,7 +4,7 @@
 2. Il faut revoir l'ergonomie de Kompix Editor. Lancement par la barre dactivité. Pourquoi led strip ne s'ouvre pas comme roue ou moteur ? Nouveau sur un fichier vierge
 3. ✅ On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage — **Kompix Editor** : fait en v2026.10.0.105 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.105). Point 5 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.66.md` déposée.
 4. ✅ Quand je supprime une piece, les liaisons restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), même lot que le point 1, ⏳ à vérifier par Frank.
-5. La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison
+5. ✅ La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison — **Kompix Editor** : fait en v2026.10.0.106 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.106). Point 6 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.67.md` déposée.
 6. Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions.
 7. Evaluer le cout en temps de simu si on ajoute des halos aux LEDS
 8. Tu dois être  plus précis dans les chemins des exemples en partant soit de kompix-editor soit de kablix-mecatronique
@@ -594,6 +594,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.106 (Kompix Editor) — Arbre : cases de pièce et de liaison en couleurs distinctes (Frank, 10/12/2026)
+
+1. ✅ **Vue** (`packages/kompix-editor/src/webview/main.ts`, `buildList`) : classe `piece__box` sur la case d'une pièce, `axis-row__box` sur celle d'une liaison. Les autres cases (barre d'outils, inspecteur) sont inchangées.
+2. ✅ **Styles** (`packages/kompix-editor/media/viewer.css`) : `accent-color` par deux variables, `--kx-box-piece: #1976d2` (bleu) et `--kx-box-liaison: #ef6c00` (orange). Teintes fixes, moyennes, lisibles sur fond clair et sombre ; l'orange ne se confond ni avec les icônes de liaison (bleu pivot, rouge rotule, vert linéaire) ni avec l'accent bleu du thème.
+3. ⏳ **Choix fait sans Frank** : bleu pour les pièces, orange pour les liaisons. Autres teintes voulues (par exemple la couleur du genre de liaison sur chaque case) → les deux variables en tête de bloc suffisent.
+4. ✅ **Banc** (`npm run bench`, étape « 4 bis ») : `getComputedStyle(...).accentColor` différent pour les deux cases, puis pixels réels d'une capture de chaque case cochée (bleu / orange), en thème sombre et en thème clair simulé ; captures `node_modules/.cache-bench/cases-sombre.png` et `cases-clair.png` relues. Contre-épreuve faite : sans les changements de `main.ts` et `viewer.css`, le banc échoue.
+5. ✅ **Tests** : `npm test` et banc verts hors échecs connus (led-strip, trois araignée, « boîte three.js = iso3d », « face HAUT »). `.vsix` `kompix-editor-2026.10.0.106.vsix` construit, non installé (nuit). CHANGELOG : Modification, thème « Arbre des pièces ».
+6. ⏳ **À recopier dans la recette** (partie K, `Recette mécatronique.md` modifiée chez Frank, non touchée) : « Ouvrir un modèle avec liaisons (araignée) : dans l'arbre, les cases des pièces sont bleues, celles des liaisons orange, en thème clair comme en thème sombre. »
 
 ---
 
