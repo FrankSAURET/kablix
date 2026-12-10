@@ -187,7 +187,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    10. ✅ `7seg` — paquet `2026.12.0`, lot v2026.10.0.97 (Kompix Editor) : 1 chiffre réel « Display 7 segmentos » (FreeCAD-library, altenife, CC-BY 3.0), broches recalées au pas de 2,54. ⏳ 2 et 4 chiffres : volume calculé gardé (le fichier Adafruit 1,2″ du dossier ne correspond pas).
    11. ✅ `lcd` — paquet `2026.12.0`, lot v2026.10.0.98 (Kompix Editor) : 16 × 2 réel « WC1602A » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), 20 × 4 réel « lcd-4x20-backlight » (FreeCAD-library, Juan González-Gómez, CC-BY 3.0), retournés nord-sud ; broches et module PCF8574 calculés. ⏳ Orientation (miroir) à confirmer par Frank.
    12. ✅ `led-bar` — paquet `2026.12.0`, lot v2026.10.0.99 (Kompix Editor) : barre réelle « bargraph » (FreeCAD-library, DiegoLale / Lalebots, CC-BY 3.0), quart de tour, broches et segments à 0,00 mm. ⏳ Couleurs du fichier (côtés blancs) à confirmer par Frank.
-   13. ⬜ `oled-ssd1306`
+   13. ✅ `oled-ssd1306` — paquet `2026.12.0`, lot v2026.10.0.100 (Kompix Editor) : module réel « Adafruit_SSD1306 » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), déplacé pour que ses 8 trous tombent sur les pastilles (0,00 mm), broches calculées. ⏳ Carte de 35,05 mm de large au lieu de 48,26 (cadre du dessin) : à confirmer par Frank.
    14. ⬜ `ili9341`
    15. ⬜ `dht11`
    16. ⬜ `photoresistor` (LDR nue → `ldr.kompix`)
@@ -594,6 +594,32 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.100 (Kompix Editor) — oled-ssd1306 : volume réel importé (KiCad « Adafruit_SSD1306 », CC-BY-SA 4.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ = `oled-ssd1306`. Dossier `imports/oled-ssd1306/` : `Adafruit_SSD1306.step` (KiCad) et `938 Mono 128x64 OLED Stemma.step` (Adafruit, MIT). Retenu : KiCad — carte bleue comme le dessin, 35,56 de haut comme le paquet, écran côté broches, couleurs rendues par occt-import-js, rangée de 8 trous. Non retenu : Adafruit 938 (carte foncée 35,56 × 33,02, écran sur la face inférieure, maillages d'écran sans couleur, 28 composants montés en surface), laissé dans `imports/`.
+2. ✅ **Source** : `components/source/oled-ssd1306/Adafruit_SSD1306.step` (155 871 o), copie octet pour octet, + `SOURCE.md` : bibliothèque 3D de KiCad (kicad-packages3D, `Display.3dshapes/Adafruit_SSD1306.step`, exporté par KiCad StepUp le 10/11/2018), **CC-BY-SA 4.0, maillage dérivé sous CC-BY-SA 4.0** ; modifié (déplacé, découpé, converti en GLB).
+3. ✅ **Paquet** `components/oled-ssd1306.kompix` version `2026.12.0`, Béta. Un seul solide de 98 faces colorées, découpé par couleur et par hauteur : `carte` (45 faces, bleue `#006989`, `carte`), `ecran` (37 faces non métalliques au-dessus de la carte, module noir + nappe, `pmma`), `fixations` (16 faces métalliques, anneaux des trous de fixation, `alu`, décor : ils chevauchent la boîte de l'écran). Carte et écran comptent dans les collisions. STEP archivé `sources/Adafruit_SSD1306.stpZ`. Forme calculée gardée : le script injecte les pièces dans `shape.mjs` (constante `MAILLAGE`, nouvelle dans `shape-logic.mjs`) ; les deux variantes (`i2c`, `spi`) partagent le maillage. Conversion dans `packages/kompix-core/scripts/convert-oled-ssd1306.ts` (contrôle du nombre de faces, de la boîte et des 8 trous, sinon arrêt) ; deux fabrications → paquets identiques octet pour octet (sha1 `d580fe1d…`). Dessin 2D, pattes, `sim`, fiches d'aide, `schema.svg` : inchangés ; description EN/FR complétée de la licence.
+4. ✅ **Pose** : ni rotation, ni miroir, ni changement d'échelle ; déplacé de (−9,144 ; +12,7) mm pour que le premier trou du modèle tombe sur la pastille SDA. **Écarts** : 8 trous (parois noires de 1 × 1, Z 0 → 1,6, relevées dans le maillage, pas de 2,54) à **0,00 mm** en X et en Y de leurs pastilles. La carte n'est donc pas centrée sur le cadre du dessin : centre à (−0,254 ; −2,03), rangée de trous à 3,05 du bord nord (5,08 au dessin). Broches absentes du modèle : 8 broches calculées (0,64 × 0,64 × 6), inchangées. Cotes réelles : carte 35,052 × 35,556 × 1,6 (avant 48,26 × 35,56 × 1,6), écran 28,18 × 17,3 × 1,4 (avant 31,2 × 17,46 × 1,5), boîte 35,052 × 35,556 × 9 (avant 48,26 × 35,56 × 9,1).
+5. ✅ **Pas d'axe** (`axes: {}`, comme avant).
+6. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `oled-ssd1306.kompix` | 11 903 o | 59 953 o |
+| dont maillages GLB (3) | — | 30 756 o (carte 16 488, écran 7 600, fixations 6 668) |
+| dont STEP archivé | — | 29 343 o (brut 155 871) |
+| `shape.mjs` | 14 445 o | 16 120 o |
+
+7. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit-oled/capture-oled-ssd1306.ts`) : avant `C:\tmp\kompix-nuit-oled\oled-ssd1306-avant.png` (plaque bleue arrondie, dalle noire), après `C:\tmp\kompix-nuit-oled\oled-ssd1306-apres.png` (vraie carte bleue découpée, 4 trous de fixation cerclés de métal, écran à bord gris et nappe, rangée de 8 trous).
+8. ✅ **Tests** : typecheck OK ; `oled-ssd1306.test.ts` : version 2026.12.0, carte 35,052 × 35,556 × 1,6, écran posé sur la carte, nouveau test du volume réel (licences EN/FR, STEP archivé, `validateModel3d`, 3 pièces maillées avec `meshSource`, fixations en décor, boîte, bord nord à 15,748) : 6/6. kompix-core 446/449, éditeur 331/332 ; échecs = ceux connus (araignée : fixture modifiée par Frank ; `led-strip` : paquet modifié par Frank).
+9. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau, paragraphe « Écran OLED SSD1306, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+10. ✅ **Livraison** : `buildNumber` 2026.10.0.100, `kompix-editor-2026.10.0.100.vsix` construit, NON installé (nuit) ; enregistrement `053dff9` envoyé sur `main`. Scripts d'inspection temporaires (`_inspect-faces.tmp.mjs`, `_inspect-step.tmp.mjs`, 1,2 et 1,4 ko) déplacés dans `A Examiner/packages/kompix-core/scripts/` : à trancher par Frank. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.62.md`.
+11. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` reconnaît le GLB (`formatMaillage`) ; toujours pas de décodeur meshopt côté Kablix : ne pas recopier ce paquet avant le lot de recopie.
+12. ⏳ **À confirmer par Frank** : carte de 35,05 de large (vrai module) au lieu de 48,26 (cadre du dessin) — le volume ne remplit plus le cadre du dessin à l'est et à l'ouest ; rangée de trous à 3,05 du bord nord au lieu de 5,08 ; « Refaire le maillage depuis le STEP » ne retrouve pas les pièces (découpe faite par le script).
+13. ⏳ **À reporter dans la recette, partie K** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\oled-ssd1306.kompix` → carte bleue découpée avec 4 trous de fixation cerclés de métal, écran noir à bord gris et sa nappe, rangée de 8 trous au nord ; `pins` = SPI : mêmes volumes, broches renommées ; case « Collisions » : rien en rouge.
 
 ---
 
