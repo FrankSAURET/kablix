@@ -167,7 +167,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
 4. ✅ Création d'axes / points d'ancrage (face, trou, arête) : fait en v2026.10.0.83 (axe porté par sa pièce, champ `piece`). Recette B1.7 : le châssis est absent de `imports/`, donc aucun composant châssis cette nuit.
 5. ⏳ Composants du dossier `imports/` (hors `0-Réserve`), en cours, un par lot, volume réel importé à la place du volume dessiné :
    1. ✅ `roue` — paquet `2026.12.0`, lot v2026.10.0.89 (Kompix Editor) : Ø 65 = roue réelle FreeCAD-library (Charles Fox, CC-BY 3.0), autres Ø calculés.
-   2. ⬜ `engrenage` (BOSL2)
+   2. ✅ `engrenage` — paquet `2026.12.0`, lot v2026.10.0.90 (Kompix Editor) : denture BOSL2 (OpenSCAD, BSD-2) pour 8 à 200 dents.
    3. ⬜ `roulement` (paquet `palier` renommé en v2026.10.0.84 ; reste le volume réel importé)
    4. ⬜ `hcsr04`
    5. ⬜ `hall` (recette B1.9)
@@ -607,6 +607,24 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 4. ✅ **Pose** : axe du fichier (Y) tourné sur X (Rz +90°), bossage du moyeu vers −X (côté moteur), boîte globale recentrée. Axe `moyeu` (0, 0, 0) X gardé : centre de l'alésage double méplat (5,3 × 3,5, profond de 17) à **0,0002 mm** de l'axe. Boîte 29,115 × 65 × 65 (au lieu de 26). Montage type du châssis : face du bossage à 58,94 du centre (60,5 avant), arbre engagé de 4,46 mm (2,9 avant), aucune touche plaque/équerres (test `meca.test.ts`). Pas de pattes (pièce mécanique).
 5. ✅ **Plomberie** : un composant inséré depuis la bibliothèque montre ses maillages de paquet — `componentMeshKey` (kompix-core `insert.ts`), `Library.componentMeshes`, envoi par l'hôte (`extension.ts`), lecture par la webview (`main.ts`, `componentGeometry` de `scene.ts`), `PoseDocument` qui charge les maillages d'une forme calculée (`document.ts`).
 6. ✅ **Taille du paquet** :
+
+# v2026.10.0.90 (Kompix Editor) — engrenage : volume réel importé (BOSL2, BSD-2) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** (la consigne laissait juger : denture BOSL2 à la fabrication, ou forme calculée gardée) : denture BOSL2 retenue, sans GLB ni OpenSCAD à l'exécution. Un GLB par nombre de dents et par épaisseur serait énorme ; à la place, le profil d'UNE dent de `spur_gear2d(mod=1, teeth=n)` est sorti par OpenSCAD pour n = 8 à 200, puis injecté dans `shape.mjs` à la fabrication. Un engrenage droit BOSL2 étant l'extrusion de ce contour, le volume est celui de BOSL2 ; épaisseur et alésage restent réglables.
+2. ✅ **Source** : `components/source/meca/engrenage/` — `BOSL2/` (57 fichiers `.scad` + `LICENSE`, BOSL2 2.0.791, copie de `imports/engrenage/BOSL2/` sans exemples, images, tests ni `.md`), `engrenage.scad` (essai de Frank), générateur `bosl2-dents.scad`, résultat versionné `bosl2-dents.json` (≈ 105 Ko, empreinte du générateur et de BOSL2), `SOURCE.md` : Revar Desmera et contributeurs, BSD-2-Clause, modifié (profil 2D seul, dent répétée, roue tournée de −90°).
+3. ✅ **Paquet** `components/meca/engrenage.kompix` version `2026.12.0`, Béta : `sources/engrenage.scad` et `sources/BOSL2-LICENSE.txt` dans le paquet. `packages/kompix-core/scripts/build-meca.ts` (`engrenageBosl2`) relance OpenSCAD (≈ 50 s) seulement si l'empreinte change, si le JSON manque ou sur `--openscad` ; sinon il relit le JSON. Empreinte calculée sur des fins de ligne normalisées (LF) : deux fabrications → paquets identiques octet pour octet. Autres paquets inchangés octet pour octet.
+4. ✅ **Pose et cotes** : axe `moyeu` (0, 0, 0) selon Z gardé, dent 0 sur +X, propriétés `dents`/`epaisseur`/`alesage` gardées, dessin 2D = même contour. Écart avec l'ancienne denture calculée : 20 dents 0,25 mm au plus (0,016 en moyenne), 40 dents 0,17, 100 dents 0,08 ; 8 et 12 dents : 1,5 et 1,3 mm, dus au déport de profil automatique de BOSL2 sous ~17 dents (tête 10,9 et 14,6 au lieu de 10 et 14). Rapport de liaison inchangé (nombre de dents).
+5. ✅ **Taille du paquet** : `engrenage.kompix` 5 014 o (2026.11.0) → 32 923 o (2026.12.0), profils des 193 nombres de dents compris.
+6. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit51/capture-engrenage.ts`) : avant `C:\tmp\kompix-nuit51\engrenage-avant.png`, après `C:\tmp\kompix-nuit51\engrenage-apres.png` (roue 20 dents, bille `moyeu` au centre).
+7. ✅ **Tests** : typecheck OK ; nouveau test `meca.test.ts` (version, Béta, sources et licence, 20/40/200 dents → 560/1 120/5 600 points, rayons de tête et de pied, aire positive, dent sur +X, axe ; 8 dents boîte 10,9) ; kompix-core 445/448, éditeur 327/328, banc 322 ✓ / 2 ÉCHEC. Échecs = ceux connus (`led-strip`, trois tests araignee dus à la fixture modifiée par Frank, « boîte three.js = iso3d », « face HAUT ») ; « méca engrenage : 1 pièce affichée » ✓.
+8. ✅ **Doc** : `docs/bibliotheque.md` (version, ligne du tableau, section « Engrenage : denture BOSL2 ») ; CHANGELOG (Modification, Bibliothèque mécanique).
+9. ✅ **Livraison** : `buildNumber` 2026.10.0.90, enregistrement `f4b1f6b` envoyé sur `main`, `kompix-editor-2026.10.0.90.vsix` construit, NON installé (nuit).
+10. ℹ️ **Kablix (lecture seule)** : `src/systemeVolumes.ts` lance `shape.mjs` sans `import` ni maillage : la denture BOSL2 y arrive telle quelle, rien à recopier.
+11. ⏳ **À confirmer par Frank** : profil injecté plutôt que GLB ; déport de profil BOSL2 gardé pour les petits pignons (cotes de tête changées sous 17 dents) ; dessin 2D qui suit la denture BOSL2.
+12. ⏳ **À reporter dans la recette, partie B** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\engrenage.kompix` → roue 20 dents, bille `moyeu` au centre ; propriété dents 8 puis 200 → denture régulière, pas de trou ni de dent tordue ; alésage 0 → roue pleine.
+13. ⏳ Doc EN (`docs/bibliotheque.md` partie EN si elle existe, description EN du paquet déjà écrite) : avant publication.
+
+---
 
 | | avant (2026.11.0) | après (2026.12.0) |
 |---|---|---|
