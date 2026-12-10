@@ -181,7 +181,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    4. ✅ `hcsr04` — paquet `2026.12.0`, lot v2026.10.0.92 (Kompix Editor) : HC-SR04 réel FreeCAD-library (Charles Fox, CC-BY 3.0), colorié par Frank, broches recalées au pas de 2,54.
    5. ✅ `hall` — paquet `2026.12.0`, lot v2026.10.0.93 (Kompix Editor) : TO-92 réel FreeCAD-library (Juan González-Gómez « Obijuan », CC-BY 3.0), pattes en décor sur les pastilles.
    6. ✅ `led-ring` — paquet `2026.12.0`, lot v2026.10.0.94 (Kompix Editor) : anneau 16 LED réel Adafruit 1463 (Noe Ruiz, MIT), LED en pièces `pixel` maillées, pastilles du dos calculées.
-   7. ⬜ `neopixel-matrix`
+   7. ✅ `neopixel-matrix` — paquet `2026.12.0`, lot v2026.10.0.95 (Kompix Editor) : matrice 8 × 8 réelle Adafruit 1487 (MIT), couleurs du fichier, condensateurs en décor.
    8. ⬜ `neopixel`
    9. ⬜ `led-strip` (paquet modifié chez Frank : ⏳ probable)
    10. ⬜ `7seg`
@@ -594,6 +594,32 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.95 (Kompix Editor) — neopixel-matrix : volume réel importé (Adafruit_CAD_Parts, MIT) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ de la liste = `neopixel-matrix`. Aucun dossier nouveau dans `imports/` (17 composants, `0-Réserve` exclu). Dossier `imports/neopixel-matrix/` : un seul fichier `1487 NeoMatrix 8x8.step`.
+2. ✅ **Source** : `components/source/neopixel-matrix/1487 NeoMatrix 8x8.step` (copie octet pour octet, 378 899 o, empreinte git `da14028`) + `SOURCE.md` : Adafruit_CAD_Parts, auteur Adafruit Industries (en-tête sans nom, export Fusion 360 du 10/08/2020), MIT, modifié (découpé par solide, condensateurs réunis, converti en GLB).
+3. ✅ **Paquet** `components/neopixel-matrix.kompix` version `2026.12.0`, Béta : 66 pièces GLB — `circuit` (matière `carte`), `pixel-0` à `pixel-63` (champ `pixel` = rang dans la chaîne) et `composants` (57 condensateurs 0805 réunis, `habillage` : décor hors collisions) ; 4 pastilles du dos calculées ; STEP archivé `sources/1487-neomatrix-8x8.stpZ` (cité par `meshSource`). Conversion dans `packages/kompix-core/scripts/convert-neopixel-matrix.ts` (arbre des solides refait, découpe `noeud`) ; deux fabrications → paquets identiques octet pour octet. Dessin 2D, pattes, `attrs`, `sim`, fiches d'aide et image : identiques à l'octet (comparés) ; description EN/FR complétée de la licence et des nouvelles cotes.
+4. ✅ **Modèle** : 122 solides nommés et colorés (`Board`, 64 `WS2812B`, 57 `0805-NO`). **Couleurs du fichier gardées** (carte kaki, LED gris clair, condensateurs gris) : pas de recoloration, contrairement à l'anneau (tout gris). LED numérotées par leur place sur la grille de pas 8,89 (LED 0 au nord-ouest, ligne par ligne vers l'est, lignes vers le sud = ordre du dessin et de `sim.mts`) ; le script s'arrête si une LED quitte la grille ou n'est plus 5 × 5.
+5. ✅ **Pose** : fichier déjà centré, dessous de la carte à Z = 0 : ni déplacement ni échelle. LED droites (aucune `rot`). Pastilles du dos posées sous les pattes du dessin (x = −3,28, −0,74, 1,80, 4,34 ; 10 px = 2,54 mm ; avant : pas de 3 mm centré), à 2,5 du bord sud (y = −33,06). Écart pastilles ↔ pattes : **0,00 mm** (test). Cotes réelles : carte 71,12 × 71,12 × 1,57 (avant 65 × 65 × 1,6 inventés), LED 5 × 5 × 1,4 au pas de 8,89 (avant 5 × 5 × 1,6 au pas de 8), boîte 71,12 × 71,12 × 3,07 (avant 65 × 65 × 3,3).
+6. ✅ **Pas d'axe** (composant électronique, comme avant).
+7. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `neopixel-matrix.kompix` | 16 418 o | 199 220 o |
+| dont maillages GLB (66, compressés dans l'archive) | — | ~127 000 o (carte 28 033, 64 LED × ~1 510, condensateurs 2 398) |
+| dont STEP archivé | — | 45 384 o (STEP brut 378 899) |
+
+8. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit56/capture-neopixel-matrix.ts`) : avant `C:\tmp\kompix-nuit56\neopixel-matrix-avant.png` (carte verte 65, pavés blancs), après `C:\tmp\kompix-nuit56\neopixel-matrix-apres.png` (carte kaki 71, LED WS2812B à lentille ronde, condensateurs entre les LED, trous de fixation).
+9. ✅ **Tests** : typecheck OK ; `neopixel-matrix.test.ts` : test du volume réécrit (version, licence, boîte, carte centrée, 64 pièces `pixel-k` maillées dans le paquet, `meshSource`, 5 × 5 × 1,4 posées sur la carte, LED 0 / 7 / 56 aux coins, pas 8,89, décor `habillage`, STEP archivé, pastilles sous les pattes à 0,01 mm, `validateModel3d`, aucune collision) ; simulation inchangée : 7/7. kompix-core 446/449, éditeur 327/328 ; banc 322 ok / 2 ÉCHEC. Échecs = ceux connus des lots .88-.94 (`led-strip`, araignée : fixture modifiée par Frank, « boîte three.js = iso3d », « face HAUT »).
+10. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau des composants électroniques, paragraphe « Matrice NeoPixel, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+11. ✅ **Livraison** : `buildNumber` 2026.10.0.95, `kompix-editor-2026.10.0.95.vsix` construit, NON installé (nuit) ; enregistrement `1db1dea` envoyé sur `main`. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.57.md`.
+12. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` emporte les maillages (GLB reconnu par `formatMaillage`) ; toujours pas de décodeur meshopt côté Kablix : ne pas recopier ce paquet avant le lot de recopie (noté aux lots .81, .92, .94).
+13. ⏳ **À confirmer par Frank** : couleurs du fichier gardées (carte kaki ; la vraie 1487 est noire : recolorer comme l'anneau ?) ; pastilles du dos calculées au pas de 2,54 (la vraie matrice a ses pastilles d'entrée et de sortie sur deux bords opposés) ; 64 GLB de LED presque identiques (~96 ko) : un maillage partagé par les 64 pièces allégerait le paquet de moitié, si le format l'accepte ; « Refaire le maillage depuis le STEP » ne retrouve pas les pièces (arbre refait par le script, comme l'anneau).
+14. ⏳ **À reporter dans la recette, partie B** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\neopixel-matrix.kompix` → carte 71 × 71, 64 LED à lentille ronde, petits condensateurs entre elles ; essai LED : LED 0 en haut à gauche, puis ligne par ligne ; case « Collisions » : rien en rouge (condensateurs en décor) ; vue de dessous : 4 pastilles dorées près du bord sud.
 
 ---
 
