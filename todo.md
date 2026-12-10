@@ -180,7 +180,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    3. ✅ `roulement` — paquet `2026.12.1`, lot v2026.10.0.91 (Kompix Editor) : 608ZZ réel FreeCAD-library (Normand C, CC-BY 3.0), couleurs par face.
    4. ✅ `hcsr04` — paquet `2026.12.0`, lot v2026.10.0.92 (Kompix Editor) : HC-SR04 réel FreeCAD-library (Charles Fox, CC-BY 3.0), colorié par Frank, broches recalées au pas de 2,54.
    5. ✅ `hall` — paquet `2026.12.0`, lot v2026.10.0.93 (Kompix Editor) : TO-92 réel FreeCAD-library (Juan González-Gómez « Obijuan », CC-BY 3.0), pattes en décor sur les pastilles.
-   6. ⬜ `led-ring`
+   6. ✅ `led-ring` — paquet `2026.12.0`, lot v2026.10.0.94 (Kompix Editor) : anneau 16 LED réel Adafruit 1463 (Noe Ruiz, MIT), LED en pièces `pixel` maillées, pastilles du dos calculées.
    7. ⬜ `neopixel-matrix`
    8. ⬜ `neopixel`
    9. ⬜ `led-strip` (paquet modifié chez Frank : ⏳ probable)
@@ -594,6 +594,32 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.94 (Kompix Editor) — led-ring : volume réel importé (Adafruit_CAD_Parts, MIT) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ de la liste = `led-ring`. Aucun dossier nouveau dans `imports/` (17 composants, `0-Réserve` exclu). Dossier `imports/led-ring/` : un seul fichier `1463 16x NeoPixel Ring.step`.
+2. ✅ **Source** : `components/source/led-ring/1463 16x NeoPixel Ring.step` (copie octet pour octet, 114 270 o, même empreinte git `7cfa8cc` que le fichier en ligne) + `SOURCE.md` : Adafruit_CAD_Parts, auteur **Noe Ruiz** (« videopixil », en-tête du 07/07/2018, enregistrement `a13f145`), MIT, modifié (découpé par solide, recoloré, LED remises droites, converti en GLB).
+3. ✅ **Paquet** `components/led-ring.kompix` version `2026.12.0`, Béta : 17 pièces GLB — `circuit` (`meshes/led-ring-circuit.glb`, matière `carte`) et `pixel-0` à `pixel-15` (`meshes/led-ring-pixel-<k>.glb`, champ `pixel` = rang dans la chaîne : elles s'allument toujours en simulation) ; 4 pastilles du dos calculées (absentes du modèle) ; STEP archivé `sources/1463-16x-neopixel-ring.stpZ` (cité par `meshSource`). Conversion dans `packages/kompix-core/scripts/convert-led-ring.ts` ; deux fabrications → paquets identiques octet pour octet. Dessin 2D, pattes GND/VCC/DIN/DOUT, `attrs`, `sim`, fiches d'aide : identiques à l'octet (comparés) ; description EN/FR complétée de la licence et des nouvelles cotes.
+4. ✅ **Modèle** : 17 solides gris sans nom (couronne + 16 pavés 5 × 5 × 1,7 déjà tournés sur un cercle de rayon 19). Découpe par **solide** (la découpe par couleur aurait tout fusionné : une seule couleur). **Recoloré** (couronne noire #1a1a1a comme le circuit Adafruit, LED blanches #f2f2f2) : gris partout sinon. Chaque LED est remise droite autour de son centre et sa rotation passe dans la pièce (`rot` z = −22,5·k, comme l'ancien volume) : sans ça, les boîtes de collision droites de deux LED voisines se chevauchaient (0,64 mm). Rang k = angle du centre (LED 0 au nord, sens horaire vu de dessus = ordre des `rect.pixel` du dessin) ; le script s'arrête si une LED quitte le cercle de rayon 19 ou n'est plus 5 × 5 une fois droite.
+5. ✅ **Pose** : fichier déjà centré (couronne à x = −0,008), dessous à Z = 0 : ni déplacement ni échelle. Le modèle n'a ni pattes ni pastilles : les 4 pastilles du dos sont posées sous les pattes du dessin (x = −3,81, −1,27, 1,27, 3,81 ; 10 px = 2,54 mm ; avant : pas de 3 mm, donc 0,8 mm à côté des pattes extrêmes), au milieu de la couronne côté sud (y = −19,05). Écart pastilles ↔ pattes : **0,00 mm** (test). Cotes réelles : couronne Ø 44,44 / Ø 31,75 × 1,6 (avant Ø 68 / Ø 52 inventés), LED 5 × 5 × 1,7 sur le cercle Ø 38 (avant Ø 60), boîte 44,435 × 44,442 × 3,4 (avant 68 × 68 × 3,3).
+6. ✅ **Pas d'axe** (composant électronique, comme avant).
+7. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `led-ring.kompix` | 11 249 o | 48 316 o |
+| dont maillages GLB (17) | — | 38 612 o |
+| dont STEP archivé | — | 19 800 o (STEP brut 114 270) |
+
+8. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit55/capture-led-ring.ts`) : avant `C:\tmp\kompix-nuit55\led-ring-avant.png` (couronne verte Ø 68, petites LED), après `C:\tmp\kompix-nuit55\led-ring-apres.png` (couronne noire Ø 44, 16 LED blanches tournées qui couvrent la couronne).
+9. ✅ **Tests** : typecheck OK ; `led-ring.test.ts` : test du volume réécrit (version, licence, boîte, couronne, 16 pièces `pixel-k` maillées dans le paquet, `meshSource`, rayon 19, 5 × 5 × 1,7, rotation −22,5·k, posées sur la couronne, LED 0 au nord et LED 4 à l'est, STEP archivé, pastilles au dos sous les pattes à 0,01 mm, `validateModel3d`, aucune collision) ; simulation inchangée : 5/5. kompix-core 446/449, éditeur 327/328 ; banc 322 ok / 2 ÉCHEC. Échecs = ceux connus des lots .88-.93 (`led-strip`, araignee : fixture modifiée par Frank, « boîte three.js = iso3d », « face HAUT »).
+10. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau des composants électroniques, paragraphe « Anneau de LED, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+11. ✅ **Livraison** : `buildNumber` 2026.10.0.94, `kompix-editor-2026.10.0.94.vsix` construit, NON installé (nuit) ; enregistrement `0b95f58` envoyé sur `main`. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.56.md`.
+12. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` emporte les maillages du paquet (GLB reconnu par `formatMaillage`), mais `scene3d.mts` les lit par `GLTFLoader` sans décodeur meshopt : ne pas recopier ce paquet dans Kablix avant le lot de recopie (déjà noté aux lots .81 et .92). Les LED y sont des pièces maillées tournées (`rot`) portant `pixel` : à contrôler à ce lot.
+13. ⏳ **À confirmer par Frank** : recoloration (le fichier est tout gris) ; pastilles du dos calculées au pas de 2,54 (l'anneau réel a ses pastilles PWR/GND/DIN/DOUT réparties autrement) ; « Refaire le maillage depuis le STEP » rendrait des LED non remises droites (STEP d'origine), comme les broches du HC-SR04.
+14. ⏳ **À reporter dans la recette, partie B** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\led-ring.kompix` → couronne noire Ø 44, 16 LED blanches ; essai LED : chaque LED s'allume de sa couleur, LED 0 en haut puis sens horaire ; vue de dessous : 4 pastilles dorées au sud.
 
 ---
 
