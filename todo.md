@@ -1,9 +1,9 @@
 # À faire — piste mécatronique (Kablix + Kompix Editor)
 
-1. Si je pose le moteur et que je le supprime, ces spheres et trait d'axe restent
+1. ⏳ Si je pose le moteur et que je le supprime, ces spheres et trait d'axe restent — **Kompix Editor** (billes et pointillés : `packages/kompix-editor/src/webview/scene.ts`) : consigne de nuit déposée le 10/12 avec le point 4, `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` (elle déposera ensuite `kompix_editor.65.md` pour le point 3).
 2. Il faut revoir l'ergonomie de Kompix Editor. Lancement par la barre dactivité. Pourquoi led strip ne s'ouvre pas comme roue ou moteur ? Nouveau sur un fichier vierge
 3. On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage.
-4. Quand je supprime une piece, les liaisons restent
+4. ⏳ Quand je supprime une piece, les liaisons restent — **Kompix Editor**, même lot que le point 1 (consigne `kompix_editor.md`).
 5. La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison
 6. Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions.
 7. Evaluer le cout en temps de simu si on ajoute des halos aux LEDS
