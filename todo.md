@@ -190,7 +190,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    13. ✅ `oled-ssd1306` — paquet `2026.12.0`, lot v2026.10.0.100 (Kompix Editor) : module réel « Adafruit_SSD1306 » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), déplacé pour que ses 8 trous tombent sur les pastilles (0,00 mm), broches calculées. ⏳ Carte de 35,05 mm de large au lieu de 48,26 (cadre du dessin) : à confirmer par Frank.
    14. ✅ `ili9341` — paquet `2026.12.0`, lot v2026.10.0.101 (Kompix Editor) : module rouge 2,4″ réel « 2-4_tft_spi_240x320 » (FreeCAD-library, CC-BY 3.0), retourné et colorié par le script, 9 broches du modèle à 0,00 mm, tactile et entretoises en connecteur décor. ⏳ Carte 43 de large décalée de 6,36 vers l'est (dépasse le cadre du dessin) : à confirmer par Frank.
    15. ✅ `dht11` — paquet `2026.12.0`, lot v2026.10.0.102 (Kompix Editor) : capteur réel « Aosong_DHT11_5.5x12.0_P2.54mm » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), couché face ajourée vers le haut, 4 broches à 0,00 mm des pastilles en X. ⏳ Boîtier 15,5 de long au lieu de 14,7 dessiné (dépasse de 0,8 au nord) : à confirmer par Frank.
-   16. ⬜ `photoresistor` (LDR nue → `ldr.kompix`)
+   16. ✅ `photoresistor` → `ldr` — paquet `2026.12.1`, lot v2026.10.0.103 (Kompix Editor) : LDR réelle « Photoresistor » (FreeCAD-library, joseluis / Printbot, CC-BY 3.0), soulevée de 5 mm sur ses pattes réelles (décor), rallonges calculées jusqu'aux broches (jonction 0,00 mm). ⏳ Corps soulevé au lieu de posé au sol, rallonges calculées : à confirmer par Frank.
    17. ⬜ `relais` (SANYOU SRD ≠ OMRON G5V du paquet : ⏳ probable)
 
 ### Priorité de nuit (Frank, 04/12/2026) — terminée
@@ -594,6 +594,32 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.103 (Kompix Editor) — ldr : volume réel importé (FreeCAD-library « Photoresistor », CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ = `photoresistor` (aucun nouveau dossier dans `imports/`). Dossier `imports/photoresistor/` : un seul modèle, `Photoresistor.step` (un solide de 52 faces, couleurs par face). C'est une LDR NUE : elle va dans `ldr.kompix` (photorésistance nue, lot C6aj), pas dans `photoresistor.kompix` (module capteur de lumière, inchangé). Rien d'écarté.
+2. ✅ **Source** : `components/source/ldr/Photoresistor.step` (218 928 o), copie octet pour octet, + `SOURCE.md` : FreeCAD-library, auteur joseluis (bibliothèque de pièces Printbot, en-tête du 28/09/2014), déplacé par l'enregistrement `a001c4d` (hasecilu, 08/11/2022), **CC-BY 3.0** ; modifié (soulevé de 5 mm, découpé, converti en GLB, rallonges calculées ajoutées).
+3. ✅ **Paquet** `components/ldr.kompix` version `2026.12.1` (avant `2026.12.0`), Béta. Solide découpé par couleur de face : `corps` (5,1 × 4,3 × 1,9, serpentin dans le maillage, `abs`, couleurs du fichier) et 2 pattes réelles `patte-<broche>` (`alu`, décor, couleur métal repérée par les faces sous Z = 0, 4 faces chacune) ; + `rallonge-1` et `rallonge-2` calculées (plan `face`, section 0,6, `alu`). STEP archivé `sources/photoresistor.stpZ`. Conversion dans `packages/kompix-core/scripts/convert-ldr.ts` (`ldrModel` : contrôle du nombre de faces, de la boîte du solide, du corps 5,1 × 4,3 et de la jonction, sinon arrêt) ; deux fabrications → paquets identiques octet pour octet. Dessin 2D, pattes, propriétés, `sim`, fiches d'aide et courbes, `schema.svg` : identiques octet pour octet ; manifeste identique hors description et version ; description EN/FR complétée de la licence. Les anciennes pièces dessinées (disque Ø 5 × 2, 9 pièces `piste-*`, pattes en Z) disparaissent.
+4. ✅ **Pose** : ni rotation ni échelle ; soulevé de 5 mm (bout des pattes réelles à Z = 0). Les pattes réelles sont au pas de 3,8, les broches du dessin à ±10,16 : chaque rallonge part sous le bout de sa patte, file au ras du sol jusqu'au droit de la broche puis descend à 6 sous le sol (comme les anciennes pattes). **Écarts** : patte réelle / rallonge 0,00 mm en X et en Z ; bout de rallonge centré sous sa broche ; broches du dessin au bout du fil : 0,542 et 0,512 (inchangé). Boîte 20,92 × 4,3 × 13 (avant 20,82 × 5 × 8,05), aucune collision.
+5. ✅ **Pas d'axe** (`axes: {}`, comme avant).
+6. ✅ **Taille du paquet** :
+
+| | avant (2026.12.0) | après (2026.12.1) |
+|---|---|---|
+| `ldr.kompix` | 14 225 o | 59 773 o (+ 4 fichiers) |
+| dont maillages GLB (3, compressés) | — | 17 656 o (corps 11 808, pattes 2 932 et 2 916) |
+| dont STEP archivé | — | 37 028 o (`.stpZ`, brut 218 928) |
+
+7. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit-ldr/capture-ldr.ts`) : avant `C:\tmp\kompix-nuit-ldr\ldr-avant.png` (disque beige au sol, serpentin en pièces, pattes en Z), après `C:\tmp\kompix-nuit-ldr\ldr-apres.png` (vraie LDR orange, serpentin sur la face, portée par ses deux pattes, rallonges jusqu'aux broches).
+8. ✅ **Tests** : typecheck OK ; `ldr.test.ts` : test du volume remplacé par celui du volume réel (licences EN/FR, STEP archivé, `validateModel3d`, 5 pièces, corps 5,1 × 4,3 soulevé de 5 et centré, pattes en décor au pas de 3,8 bout au sol, rallonges sous la patte et sous la broche, de 0 à −6, boîte, aucune collision), version `2026.12.1` : 5/5 ; tests de simulation intacts. kompix-core 446/449, éditeur 331/332 ; échecs = ceux connus (araignée : fixture modifiée par Frank ; `led-strip` : paquet modifié par Frank).
+9. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau, paragraphe « Photorésistance, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+10. ✅ **Livraison** : `buildNumber` 2026.10.0.103, `kompix-editor-2026.10.0.103.vsix` construit, NON installé (nuit) ; enregistrement `3944a01` envoyé sur `main`. Outil de capture dans `C:/tmp/kompix-nuit-ldr/` (hors projet) : rien à ranger.
+11. ℹ️ **Consigne suivante** : PAS de nouveau dépôt. `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.64.md` (déposée par le lot .102, identique à la consigne de ce lot) attend déjà pour le dernier ⬜ (`relais`) ; une `.65` ferait double emploi.
+12. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` reconnaît le GLB (`formatMaillage`) ; toujours pas de décodeur meshopt côté Kablix : ne pas recopier ce paquet avant le lot de recopie.
+13. ⏳ **À confirmer par Frank** : corps soulevé de 5 mm sur ses pattes au lieu de posé au sol ; rallonges calculées (pattes réelles au pas de 3,8 contre ±10,16 dessiné) ; corps réel 5,1 × 4,3 au lieu du disque Ø 5 ; couleurs du fichier ; « Refaire le maillage depuis le STEP » ne retrouve pas les pièces (découpe faite par le script).
+14. ⏳ **À reporter dans la recette, partie K** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\ldr.kompix` → LDR orange, serpentin sur la face, portée par deux pattes, rallonges jusqu'aux broches 1 et 2 ; case « Collisions » : rien en rouge.
 
 ---
 
