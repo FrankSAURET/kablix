@@ -1,5 +1,14 @@
 # À faire — piste mécatronique (Kablix + Kompix Editor)
 
+1. Si je pose le moteur et que je le supprime, ces spheres et trait d'axe restent
+2. Il faut revoir l'ergonomie de Kompix Editor. Lancement par la barre dactivité. Pourquoi led strip ne s'ouvre pas comme roue ou moteur ? Nouveau sur un fichier vierge
+3. On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage.
+4. Quand je supprime une piece, les liaisons restent
+5. La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison
+6. Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions.
+7. Evaluer le cout en temps de simu si on ajoute des halos aux LEDS
+8. Tu dois être  plus précis dans les chemins des exemples en partant soit de kompix-editor soit de kablix-mecatronique
+
 Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). Recette commune : [Recette mécatronique.md](Recette%20mécatronique.md) (parties A et B pour la piste, partie K pour l'éditeur Kompix Editor).
 
 - **Kablix** : branche `mecatronique`, dossier `C:\- VS Code\Extensions\Kablix-mecatronique`, numéros `2026.11.5.N`.
@@ -168,7 +177,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
 5. ⏳ Composants du dossier `imports/` (hors `0-Réserve`), en cours, un par lot, volume réel importé à la place du volume dessiné :
    1. ✅ `roue` — paquet `2026.12.0`, lot v2026.10.0.89 (Kompix Editor) : Ø 65 = roue réelle FreeCAD-library (Charles Fox, CC-BY 3.0), autres Ø calculés.
    2. ✅ `engrenage` — paquet `2026.12.0`, lot v2026.10.0.90 (Kompix Editor) : denture BOSL2 (OpenSCAD, BSD-2) pour 8 à 200 dents.
-   3. ⬜ `roulement` (paquet `palier` renommé en v2026.10.0.84 ; reste le volume réel importé)
+   3. ✅ `roulement` — paquet `2026.12.1`, lot v2026.10.0.91 (Kompix Editor) : 608ZZ réel FreeCAD-library (Normand C, CC-BY 3.0), couleurs par face.
    4. ⬜ `hcsr04`
    5. ⬜ `hall` (recette B1.9)
    6. ⬜ `led-ring`
@@ -585,6 +594,30 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.91 (Kompix Editor) — roulement : volume réel importé (FreeCAD-library, CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ de la liste = `roulement` (dossier `imports/roulement/`, un seul fichier `608ZZ_Ball_Bearing.step`). Aucun dossier nouveau dans `imports/` (17 composants, `0-Réserve` exclu). Le renommage `palier` → `roulement` (B1.6) était déjà fait en v2026.10.0.84 : l'alias de lecture `palier` reste (`TYPE_ALIASES`) ; Kablix-mecatronique ne nomme pas le type `palier` dans `src/` (lecture seule, les occurrences du mot y sont d'un autre sens).
+2. ✅ **Source** : `components/source/meca/roulement/608ZZ_Ball_Bearing.step` (copie octet pour octet, même empreinte git que le fichier en ligne) + `SOURCE.md` : FreeCAD-library, auteur **Normand C** (enregistrement `a79401b` du 05/08/2013), CC-BY 3.0, modifié (converti en GLB).
+3. ✅ **Paquet** `components/meca/roulement.kompix` version `2026.12.1`, Béta : pièce unique `roulement-608zz` en GLB (`meshes/roulement-608zz.glb`) — le STEP n'a qu'UN solide, mais ses couleurs PAR FACE sont gardées (deux primitives : bagues gris acier, flasques ZZ noirs) ; STEP archivé `sources/608zz-ball-bearing.stpZ` (cité par `meshSource`). Conversion dans `packages/kompix-core/scripts/build-meca.ts` (`roulementImporte` ; `fixe` accepte désormais des maillages et les contrôle par `validateModel3d`) ; deux fabrications → paquets identiques octet pour octet ; les 11 autres paquets méca inchangés à l'octet. Dessin 2D, axe, libellés : inchangés (description EN/FR complétée de la licence).
+4. ✅ **Pose** : le fichier est déjà dans le repère du paquet (axe de l'alésage selon Z, centré) : aucune rotation, aucun déplacement ; la fabrication s'arrête si la boîte n'est plus 22 × 22 × 7 centrée à 0,001 mm. Cotes mesurées sur les sommets du GLB : alésage rayon 3,9998, extérieur 11,0001, faces ±3,5000. Axe `alesage` (0, 0, 0) Z gardé : centre de l'alésage à **0,004 mm** (facettage du cercle). Pas de pattes (pièce mécanique).
+5. ✅ **Taille du paquet** :
+
+| | avant (2026.12.0) | après (2026.12.1) |
+|---|---|---|
+| `roulement.kompix` | 3 319 o | 20 133 o |
+| dont maillage GLB | — | 16 592 o |
+| dont STEP archivé | — | 8 133 o (STEP brut 39 363) |
+
+6. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit52/capture-roulement.ts`) : avant `C:\tmp\kompix-nuit52\roulement-avant-ref.png` (trois anneaux dessinés), après `C:\tmp\kompix-nuit52\roulement-apres.png` (bagues chanfreinées, flasques noirs, bille `alesage` au centre).
+7. ✅ **Tests** : typecheck OK ; `meca.test.ts` : version 2026.12.1 et nouveau test de volume (STEP archivé, boîte, axe, deux couleurs, alésage Ø 8 et extérieur Ø 22 centrés à 0,01 mm) ; kompix-core 446/449, éditeur 327/328 ; banc 322 ok / 2 ÉCHEC. Échecs = ceux connus des lots .88-.90 (`led-strip`, araignee : fixture modifiée par Frank, « boîte three.js = iso3d », « face HAUT »). Banc section 16 : « méca roulement : 1 pièce(s) affichée(s) ».
+8. ✅ **Doc** : `docs/bibliotheque.md` (version, ligne du tableau, section « Roulement 608ZZ : volume réel importé ») ; CHANGELOG (Modification, Bibliothèque mécanique).
+9. ✅ **Livraison** : `buildNumber` 2026.10.0.91, `kompix-editor-2026.10.0.91.vsix` construit, NON installé (nuit) ; enregistrement `3993635` sur `main`. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.53.md`.
+10. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` emporte les maillages d'un `model3d.json` (`p.mesh`) : le GLB y arrive, le `.stpZ` est ignoré sans gêne. Reste la lecture des GLB compressés (meshopt) : lot de recopie Kablix (déjà noté au lot .81).
+11. ⏳ **À confirmer par Frank** : pièce unique (un seul solide dans le STEP, couleurs par face) au lieu de trois pièces bague/joint/bague ; matière `alu` gardée.
+12. ⏳ **À reporter dans la recette, partie B** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\roulement.kompix` → roulement chanfreiné gris, flasques noirs, bille `alesage` au centre de l'alésage ; l'insérer dans un ensemble depuis la bibliothèque → même volume (pas une boîte grise).
 
 ---
 
