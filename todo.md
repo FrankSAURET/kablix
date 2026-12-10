@@ -185,7 +185,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    8. ✅ `neopixel` — paquet `2026.12.0`, lot v2026.10.0.96 (Kompix Editor) : LED WS2812B PLCC4 réelle de la bibliothèque 3D KiCad (CC-BY-SA 4.0, maillage dérivé sous la même licence), pattes en J en décor sous les pastilles.
    9. ⏳ `led-strip` — sauté au lot v2026.10.0.97 : `components/led-strip.kompix` modifié chez Frank hors lot (10 → 12 LED, point 29), non enregistré ; on n'y touche pas tant qu'il n'a pas tranché.
    10. ✅ `7seg` — paquet `2026.12.0`, lot v2026.10.0.97 (Kompix Editor) : 1 chiffre réel « Display 7 segmentos » (FreeCAD-library, altenife, CC-BY 3.0), broches recalées au pas de 2,54. ⏳ 2 et 4 chiffres : volume calculé gardé (le fichier Adafruit 1,2″ du dossier ne correspond pas).
-   11. ⬜ `lcd`
+   11. ✅ `lcd` — paquet `2026.12.0`, lot v2026.10.0.98 (Kompix Editor) : 16 × 2 réel « WC1602A » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), 20 × 4 réel « lcd-4x20-backlight » (FreeCAD-library, Juan González-Gómez, CC-BY 3.0), retournés nord-sud ; broches et module PCF8574 calculés. ⏳ Orientation (miroir) à confirmer par Frank.
    12. ⬜ `led-bar`
    13. ⬜ `oled-ssd1306`
    14. ⬜ `ili9341`
@@ -594,6 +594,33 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.98 (Kompix Editor) — lcd : volume réel importé (KiCad WC1602A CC-BY-SA 4.0 ; FreeCAD-library lcd-4x20-backlight, Juan González-Gómez, CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ = `lcd`. Dossier `imports/lcd/` : `WC1602A.step` (16 × 2) et `lcd-4x20-backlight.step` (20 × 4) ; `292 LCD Backpack I2C SPI.step` est dans `0-Réserve/` : ignoré.
+2. ✅ **Source** : `components/source/lcd/WC1602A.step` (324 316 o) et `lcd-4x20-backlight.step` (630 665 o), copies octet pour octet, + `SOURCE.md` : WC1602A = bibliothèque 3D de KiCad (kicad-packages3D, en-tête « stefan », KiCad StepUp, 02/07/2017), **CC-BY-SA 4.0, maillage dérivé sous CC-BY-SA 4.0** ; lcd-4x20-backlight = FreeCAD-library, Juan González-Gómez « Obijuan » (en-tête du 02/01/2015, déplacé par `5d11051` le 03/04/2020), **CC-BY 3.0** ; tous deux modifiés (recentrés, retournés nord-sud, découpés, convertis en GLB).
+3. ✅ **Paquet** `components/lcd.kompix` version `2026.12.0`, Béta. 16 × 2 : un seul solide de 210 faces découpé par couleur de face → `carte` (verte, 26 faces, `carte`), `cadre` (noir, 29, `abs`), `ecran` (vitre beige, 1, `pmma`, décor), `supports` (2 barrettes sous la carte, 10, décor), `pastilles` (dorées, 144, décor). 20 × 4 : 14 solides → `carte` (11), `cadre` (13), `ecran` (12, vitre bleue, décor), `retroeclairage` (0, décor), `cadre-metal` (1 + 2, décor), `pattes-cadre` (3 à 10, décor). Seuls `carte` et `cadre` comptent dans les collisions. Couleurs du fichier gardées. STEP archivés `sources/wc1602a.stpZ` et `sources/lcd-4x20-backlight.stpZ` (cités par `meshSource`). Forme calculée gardée : le script injecte les pièces dans `shape.mjs` (constante `MAILLAGES`, nouvelle dans `shape-logic.mjs`, une entrée par taille : `pcb`, `pin1`, `pieces`). Les 4 variantes ont leur maillage (16 × 2 et 20 × 4, I²C et parallèle) : aucune variante calculée restante. Conversion dans `packages/kompix-core/scripts/convert-lcd.ts` (contrôle du nombre de solides, des faces par couleur, des cotes de carte et des 16 trous, sinon arrêt) ; deux fabrications → paquets identiques octet pour octet. Dessins 2D, pattes, `sim`, fiches d'aide, `schema.svg` : identiques à l'octet à l'ancien paquet ; description EN/FR complétée des licences.
+4. ✅ **Pose** : chaque modèle centré sur sa carte, dessous de la carte à Z = 0, puis **miroir nord-sud** (y → −y, ordre des sommets et normales retournés) : les deux vrais modules portent la rangée de 16 trous au nord, le dessin de Kablix la met au sud avec VSS à l'ouest ; un demi-tour aurait mis VSS à l'est. Les modèles n'ont pas de broches : les 16 broches parallèles restent calculées, posées sur les trous relevés dans le maillage. **Écarts** : 16 × 2, trous au pas de 2,54 à **0,00 mm**, trou 1 à (−32, −15,5) = place calculée d'avant (dx 0,00, dy 0,00) ; 20 × 4, trous au pas de 2,54 à **0,00 mm**, trou 1 à (−38,9, −27,35), soit dx +2,10 / dy +0,15 mm par rapport au volume calculé d'avant. Module PCF8574 (I²C) calculé, posé contre la vraie carte. Cotes réelles : 16 × 2 carte 80 × 36 × 1,6 (inchangée), cadre 72 × 25,13 × 9 (avant 71 × 24 × 7), vitre 66 × 16, boîte 80 × 36 × 16,6 (parallèle) / 86 × 36 × 17,35 (I²C) ; 20 × 4 carte 98,2 × 60,1 × 1,6 (avant 98 × 60), cadre 97 × 39,7 × 9,2 (avant 97 × 40 × 9,5), vitre 78 × 28, boîte 98,2 × 60,1 × 16,8 / 104,2 × 60,1 × 17,55.
+5. ✅ **Pas d'axe** (`axes: {}`, comme avant).
+6. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `lcd.kompix` | 11 165 o | 198 252 o |
+| dont maillages GLB 16 × 2 (5) | — | 37 036 o (carte 13 104, pastilles 15 320, cadre 4 488, supports 2 124, vitre 2 000) |
+| dont maillages GLB 20 × 4 (6) | — | 29 168 o (carte 13 776, cadre 5 764, pattes 3 440, cadre métal 2 160, rétroéclairage 2 040, vitre 1 988) |
+| dont STEP archivés | — | 163 526 o (wc1602a 58 722, lcd-4x20-backlight 104 804 ; bruts 324 316 + 630 665) |
+| `shape.mjs` | 49 075 o | 53 193 o |
+
+7. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit-lcd/capture-lcd.ts`, variante par défaut I²C 16 × 2) : avant `C:\tmp\kompix-nuit-lcd\lcd-avant.png` (pavés carte, cadre, vitre), après `C:\tmp\kompix-nuit-lcd\lcd-apres.png` (carte verte à trous de fixation, cadre noir, vitre, rangée de pastilles dorées au sud).
+8. ✅ **Tests** : typecheck OK ; `lcd.test.ts` : version 2026.12.0, carte = maillage `meshes/lcd-<taille>-carte.glb` (au lieu de 4 trous calculés), nouveau test du volume réel (licences EN/FR, STEP archivés, `validateModel3d`, pièces maillées dans le paquet avec `meshSource`, décor hors carte/cadre, carte centrée dessous à Z = 0, VSS sur le trou 1 à 0,01 près) : 6/6 ; attentes de simulation inchangées. kompix-core 446/449, éditeur 329/330 ; échecs = ceux connus (araignée : fixture modifiée par Frank ; `led-strip` : paquet modifié par Frank).
+9. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau, paragraphe « Afficheur LCD texte, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+10. ✅ **Livraison** : `buildNumber` 2026.10.0.98, `kompix-editor-2026.10.0.98.vsix` construit, NON installé (nuit) ; enregistrement `c5147e8` envoyé sur `main`. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.60.md`.
+11. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` reconnaît le GLB (`formatMaillage`) ; toujours pas de décodeur meshopt côté Kablix : ne pas recopier ce paquet avant le lot de recopie (noté aux lots .81, .92, .94-.97).
+12. ⏳ **À confirmer par Frank** : modules **retournés nord-sud** (image miroir du vrai module, presque symétrique) pour garder les broches au sud comme le dessin — préférer le vrai sens, broches au nord (dessin à changer) ? ; vitre du 16 × 2 = une seule face, sans épaisseur ; pastilles, supports, rétroéclairage, cadre métallique et pattes en décor (hors collisions) ; broches et module PCF8574 toujours calculés (aucun modèle n'a de broches ; le module Adafruit de `0-Réserve` n'est pas un PCF8574) ; « Refaire le maillage depuis le STEP » ne retrouve pas les pièces (découpe et miroir faits par le script).
+13. ⏳ **À reporter dans la recette, partie K** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\lcd.kompix` → I²C 16 × 2 : carte verte, cadre noir, vitre, pastilles dorées au sud, module PCF8574 au dos ; `pins` = parallèle : 16 broches sous les pastilles ; `lcdSize` = 20 × 4 : grande carte, vitre bleue, rétroéclairage, cadre métallique ; case « Collisions » : rien en rouge.
 
 ---
 
