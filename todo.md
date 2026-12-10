@@ -182,7 +182,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    5. ✅ `hall` — paquet `2026.12.0`, lot v2026.10.0.93 (Kompix Editor) : TO-92 réel FreeCAD-library (Juan González-Gómez « Obijuan », CC-BY 3.0), pattes en décor sur les pastilles.
    6. ✅ `led-ring` — paquet `2026.12.0`, lot v2026.10.0.94 (Kompix Editor) : anneau 16 LED réel Adafruit 1463 (Noe Ruiz, MIT), LED en pièces `pixel` maillées, pastilles du dos calculées.
    7. ✅ `neopixel-matrix` — paquet `2026.12.0`, lot v2026.10.0.95 (Kompix Editor) : matrice 8 × 8 réelle Adafruit 1487 (MIT), couleurs du fichier, condensateurs en décor.
-   8. ⬜ `neopixel`
+   8. ✅ `neopixel` — paquet `2026.12.0`, lot v2026.10.0.96 (Kompix Editor) : LED WS2812B PLCC4 réelle de la bibliothèque 3D KiCad (CC-BY-SA 4.0, maillage dérivé sous la même licence), pattes en J en décor sous les pastilles.
    9. ⬜ `led-strip` (paquet modifié chez Frank : ⏳ probable)
    10. ⬜ `7seg`
    11. ⬜ `lcd`
@@ -594,6 +594,32 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.96 (Kompix Editor) — neopixel : volume réel importé (KiCad kicad-packages3D, CC-BY-SA 4.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ de la liste = `neopixel`. Dossier `imports/neopixel/` : un seul fichier `LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm.step`.
+2. ✅ **Source** : `components/source/neopixel/LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm.step` (copie octet pour octet, 123 535 o, empreinte git `48adbf2`) + `SOURCE.md` : kicad-packages3D (lien GitLab), auteur bibliothèque 3D KiCad (« kicad StepUp », 2019), **CC-BY-SA 4.0** avec l'exception KiCad ; écrit dans `SOURCE.md` et la description du paquet : le maillage dérivé (GLB) et le STEP archivé restent sous CC-BY-SA 4.0 ; modifié (découpé par couleur de face, converti en GLB).
+3. ✅ **Paquet** `components/neopixel.kompix` version `2026.12.0`, Béta : 5 pièces GLB — `pixel-0` (boîtier + lentille, `pixel` 0, matière `pmma` blanche comme l'anneau) et `patte-VDD`, `patte-DOUT`, `patte-VSS`, `patte-DIN` (`habillage` : décor, elles touchent le boîtier) ; STEP archivé `sources/led-ws2812b-plcc4-5x5mm.stpZ` (cité par `meshSource`). Conversion dans `packages/kompix-core/scripts/convert-neopixel.ts` (réécrit) ; deux fabrications → paquets identiques octet pour octet. Dessin 2D, pattes, `sim`, fiches d'aide et image : identiques à l'octet à l'ancien paquet (comparés ; l'aide garde les CRLF de Kablix) ; description EN/FR complétée de la licence et des cotes réelles.
+4. ✅ **Modèle** : un seul solide de 68 faces, couleurs par face (boîtier beige 15 faces, lentille bleue 1 face, pattes métal 52 faces). Découpe par couleur : seul boîtier + lentille s'allume en simulation (le matériau `pixel` remplace tout le maillage). Pattes attribuées par quadrant. Chanfrein de repère au coin sud-est = broche 3 (VSS) du WS2812B, côté VSS du dessin : orientation juste sans rotation.
+5. ✅ **Pose** : fichier déjà centré, dessous à Z = 0 : ni déplacement ni échelle. Pas réel des pattes 3,2 (dessin : 2,646 à 3,7795 px/mm) gardé sans déformation. Écart pastille ↔ patte (journal du script) : bout de patte en X **0,05 mm**, milieu de patte en Y **0,33 mm**, pour VDD, DOUT, VSS, DIN ; chaque pastille tombe sur la partie visible de sa patte (hors boîtier, |x| ≥ 2,5). Boîtier centré au milieu des pastilles ; `rect14` du dessin de Kablix décalé de 0,23 mm vers le sud. Cotes : boîtier 5 × 5 × 1,6 (avant 5 × 5 × 1,6 dessiné), pattes J 0,9 de large, bout à ±2,7 ; boîte 5,4 × 5 × 1,6.
+6. ✅ **Pas d'axe** (composant électronique, comme avant).
+7. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `neopixel.kompix` | 4 998 o | 40 294 o |
+| dont maillages GLB (5) | — | 18 788 o (boîtier 7 404, pattes 4 × ~2 845) |
+| dont STEP archivé | — | 24 307 o (STEP brut 123 535) |
+
+8. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit57/capture-neopixel.ts`) : avant `C:\tmp\kompix-nuit57\neopixel-avant.png` (pavé gris, 4 pattes plates), après `C:\tmp\kompix-nuit57\neopixel-apres.png` (boîtier beige, lentille ronde bleue, chanfrein de repère, pattes en J).
+9. ✅ **Tests** : typecheck OK ; `neopixel.test.ts` : test du volume réécrit (version, licence EN/FR, 5 pièces maillées dans le paquet, `meshSource`, boîtier centré 5 × 5 dessus à 1,6, à < 0,25 mm de `rect14`, pattes en décor au ras du dessous, pastille sur sa patte, bout à 2,7, |y| = 1,65, boîte, aucune collision) : 7/7. kompix-core 446/449, éditeur 327/328 ; échecs = ceux connus (araignée : fixture modifiée par Frank ; `led-strip` : paquet modifié par Frank).
+10. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau, paragraphe « NeoPixel seule, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+11. ✅ **Livraison** : `buildNumber` 2026.10.0.96, `kompix-editor-2026.10.0.96.vsix` construit, NON installé (nuit) ; enregistrement `4c4f1d1` envoyé sur `main`. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.58.md`.
+12. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` reconnaît le GLB (`formatMaillage`) ; toujours pas de décodeur meshopt côté Kablix : ne pas recopier ce paquet avant le lot de recopie (noté aux lots .81, .92, .94, .95).
+13. ⏳ **À confirmer par Frank** : pas réel des pattes (3,2) gardé, pastilles du dessin au pas de 2,646 (recaler les pattes sur la grille, comme le HC-SR04 ?) ; boîtier centré sur les pastilles plutôt que sous `rect14` (0,23 mm) ; pattes en décor (hors collisions) ; licence CC-BY-SA 4.0 (partage à l'identique) dans une bibliothèque par ailleurs MIT/CC-BY : acceptable ? ; « Refaire le maillage depuis le STEP » ne retrouve pas les pièces (arbre refait par le script, comme l'anneau et la matrice).
+14. ⏳ **À reporter dans la recette, partie B** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\neopixel.kompix` → boîtier beige 5 × 5 à lentille ronde, chanfrein au coin bas-droit, 4 pattes en J ; essai LED : le boîtier s'allume, pas les pattes ; case « Collisions » : rien en rouge ; vue de dessus avec le dessin : chaque pastille sur sa patte.
 
 ---
 
