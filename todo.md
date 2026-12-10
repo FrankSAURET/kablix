@@ -183,8 +183,8 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    6. ✅ `led-ring` — paquet `2026.12.0`, lot v2026.10.0.94 (Kompix Editor) : anneau 16 LED réel Adafruit 1463 (Noe Ruiz, MIT), LED en pièces `pixel` maillées, pastilles du dos calculées.
    7. ✅ `neopixel-matrix` — paquet `2026.12.0`, lot v2026.10.0.95 (Kompix Editor) : matrice 8 × 8 réelle Adafruit 1487 (MIT), couleurs du fichier, condensateurs en décor.
    8. ✅ `neopixel` — paquet `2026.12.0`, lot v2026.10.0.96 (Kompix Editor) : LED WS2812B PLCC4 réelle de la bibliothèque 3D KiCad (CC-BY-SA 4.0, maillage dérivé sous la même licence), pattes en J en décor sous les pastilles.
-   9. ⬜ `led-strip` (paquet modifié chez Frank : ⏳ probable)
-   10. ⬜ `7seg`
+   9. ⏳ `led-strip` — sauté au lot v2026.10.0.97 : `components/led-strip.kompix` modifié chez Frank hors lot (10 → 12 LED, point 29), non enregistré ; on n'y touche pas tant qu'il n'a pas tranché.
+   10. ✅ `7seg` — paquet `2026.12.0`, lot v2026.10.0.97 (Kompix Editor) : 1 chiffre réel « Display 7 segmentos » (FreeCAD-library, altenife, CC-BY 3.0), broches recalées au pas de 2,54. ⏳ 2 et 4 chiffres : volume calculé gardé (le fichier Adafruit 1,2″ du dossier ne correspond pas).
    11. ⬜ `lcd`
    12. ⬜ `led-bar`
    13. ⬜ `oled-ssd1306`
@@ -594,6 +594,33 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.97 (Kompix Editor) — 7seg : volume réel importé (FreeCAD-library, CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ = `led-strip`, sauté (⏳ : `components/led-strip.kompix` modifié chez Frank, hors lot, non enregistré — interdit d'y toucher). Suivant = `7seg`. Dossier `imports/7seg/` : `Display 7 segmentos.step` (1 chiffre) et `1.2in 7 Segment Display.step` (Adafruit, 4 chiffres 1,2″).
+2. ✅ **Source** : `components/source/7seg/Display 7 segmentos.step` (copie octet pour octet, 451 390 o) + `SOURCE.md` : FreeCAD-library (`Electronics Parts/Displays`), auteur `altenife` (enregistrement `a315eac` du 23/05/2020), **CC-BY 3.0**, modifié (recentré, broches recalées, découpé par face, converti en GLB).
+3. ✅ **Paquet** `components/7seg.kompix` version `2026.12.0`, Béta : 1 chiffre = 19 pièces GLB — `boitier` (matière `abs`, couleurs du fichier), `segment-1-A` à `segment-1-G` et `segment-1-DP` (`pmma`, GLB sans couleur : `shape.mjs` leur donne la couleur de `color`, `habillage`), `broche-<patte>` × 10 (`alu`, `habillage`) ; STEP archivé `sources/display-7-segmentos.stpZ` (cité par `meshSource`). Forme calculée gardée : le script injecte les pièces maillées dans `shape.mjs` (constante `MAILLAGE_1`, nouvelle dans `shape-logic.mjs`) ; 2 et 4 chiffres inchangés (19 → 28 → 46 pièces). Conversion dans `packages/kompix-core/scripts/convert-7seg.ts` (complété) ; deux fabrications → paquets identiques octet pour octet. Dessins 2D, pattes, `sim`, fiches d'aide, `schema.svg` : identiques à l'octet à l'ancien paquet ; description EN/FR complétée de la licence et des cotes réelles.
+4. ✅ **Modèle** : un seul solide de 127 faces, couleurs par face : côtés du boîtier blancs (67), face avant et creux du dessous noirs (2), segments rouges (8, à Z = 8,0, en creux de 0,1 sous la face à 8,1), broches grises (50 = 10 broches 0,5 × 0,5). Découpe par couleur ; faces grises attribuées à leur broche par l'embout à Z = −5. Point décimal en bas à droite, comme le dessin : aucune rotation. Chaque segment réel est à ≤ 0,57 mm du segment calculé du même nom (B 0,13, A 0,52, G 0,02, F 0,10, D 0,56, E 0,15, DP 0,57, C 0,12).
+5. ✅ **Pose** : recentré en X/Y, dessous du boîtier gardé à Z = 0, sans changement d'échelle. Broches recalées du pas de 2,5 du fichier au pas de 2,54 ; écart (|dx| au pas de 2,54 / écart de rangée à ± 7,62) : G 0,08/0,00, F 0,04/0,00, COM.2 0,00/0,00, A 0,04/0,00, B 0,08/0,00, E 0,08/0,01, D 0,04/0,01, COM.1 0,00/0,01, C 0,04/0,01, DP 0,08/0,01 mm. Rangées à ± 7,62 (0,6″ réel) comme l'ancien volume calculé, rangée haute du dessin au nord, chaque rangée dans l'ordre des x. Cotes réelles : boîtier 12,6 × 19 × 8,1 (avant 7,8 face comprise, segments en relief jusqu'à 8,0), broches de Z = −5 à 2,3 (avant −6 à 0), boîte 12,6 × 19 × 13,1 (avant 14).
+6. ✅ **Pas d'axe** (composant électronique, comme avant).
+7. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `7seg.kompix` | 10 576 o | 108 599 o |
+| dont maillages GLB (19) | — | 41 900 o (boîtier 6 064, broches 10 × 2 016, segments 8 × ~1 940) |
+| dont STEP archivé | — | 77 462 o (STEP brut 451 390) |
+| `shape.mjs` | 21 134 o | 27 135 o |
+
+8. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit58/capture-7seg.ts`) : avant `C:\tmp\kompix-nuit58\7seg-avant.png` (pavé noir, segments en relief), après `C:\tmp\kompix-nuit58\7seg-apres.png` (côtés blancs, face noire, segments rouges en creux, plots d'appui et broches au pas de 2,54).
+9. ✅ **Tests** : typecheck OK ; `7seg.test.ts` : version 2026.12.0, boîte du 1 chiffre 13,1 de haut (2 et 4 : 14), nouveau test du volume réel (licence EN/FR, 19 pièces maillées dans le paquet, `meshSource`, `validateModel3d`, boîtier centré 12,6 × 19 × 8,1, segments bleus à Z = 8 en décor, broches au pas de 2,54 à ± 7,62 à 0,01 près de −5 à 2,3, 2 chiffres calculé) : 6/6 ; attentes de simulation inchangées. kompix-core 446/449, éditeur 328/329 ; échecs = ceux connus (araignée : fixture modifiée par Frank ; `led-strip` : paquet modifié par Frank).
+10. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau, paragraphe « Afficheur 7 segments 1 chiffre, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+11. ✅ **Livraison** : `buildNumber` 2026.10.0.97, `kompix-editor-2026.10.0.97.vsix` construit, NON installé (nuit) ; enregistrement `6331308` envoyé sur `main`. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.59.md`.
+12. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` exécute `shape.mjs` et emporte les `p.mesh` du paquet ; toujours pas de décodeur meshopt côté Kablix : ne pas recopier ce paquet avant le lot de recopie (noté aux lots .81, .92, .94-.96).
+13. ⏳ **À confirmer par Frank** : broches du fichier (pas de 2,5) recalées au pas de 2,54 ; côtés du boîtier blancs comme le fichier (le vrai afficheur est souvent noir : recolorer ?) ; segments et broches en décor (hors collisions) ; segments réels jusqu'à 0,57 mm des segments calculés (les fiches d'aide et l'essai n'en dépendent pas) ; 2 et 4 chiffres toujours calculés, faute de modèle 0,56″ ; « Refaire le maillage depuis le STEP » ne retrouve pas les pièces (découpe par face refaite par le script).
+14. ⏳ **À reporter dans la recette, partie B** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\7seg.kompix` → 1 chiffre : boîtier blanc à face noire, segments rouges en creux, 10 broches ; changer `color` en vert : les segments suivent ; `digits` 2 puis 4 : volume calculé d'avant ; case « Collisions » : rien en rouge.
 
 ---
 
