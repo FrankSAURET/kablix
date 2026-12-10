@@ -188,7 +188,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    11. ✅ `lcd` — paquet `2026.12.0`, lot v2026.10.0.98 (Kompix Editor) : 16 × 2 réel « WC1602A » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), 20 × 4 réel « lcd-4x20-backlight » (FreeCAD-library, Juan González-Gómez, CC-BY 3.0), retournés nord-sud ; broches et module PCF8574 calculés. ⏳ Orientation (miroir) à confirmer par Frank.
    12. ✅ `led-bar` — paquet `2026.12.0`, lot v2026.10.0.99 (Kompix Editor) : barre réelle « bargraph » (FreeCAD-library, DiegoLale / Lalebots, CC-BY 3.0), quart de tour, broches et segments à 0,00 mm. ⏳ Couleurs du fichier (côtés blancs) à confirmer par Frank.
    13. ✅ `oled-ssd1306` — paquet `2026.12.0`, lot v2026.10.0.100 (Kompix Editor) : module réel « Adafruit_SSD1306 » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), déplacé pour que ses 8 trous tombent sur les pastilles (0,00 mm), broches calculées. ⏳ Carte de 35,05 mm de large au lieu de 48,26 (cadre du dessin) : à confirmer par Frank.
-   14. ⬜ `ili9341`
+   14. ✅ `ili9341` — paquet `2026.12.0`, lot v2026.10.0.101 (Kompix Editor) : module rouge 2,4″ réel « 2-4_tft_spi_240x320 » (FreeCAD-library, CC-BY 3.0), retourné et colorié par le script, 9 broches du modèle à 0,00 mm, tactile et entretoises en connecteur décor. ⏳ Carte 43 de large décalée de 6,36 vers l'est (dépasse le cadre du dessin) : à confirmer par Frank.
    15. ⬜ `dht11`
    16. ⬜ `photoresistor` (LDR nue → `ldr.kompix`)
    17. ⬜ `relais` (SANYOU SRD ≠ OMRON G5V du paquet : ⏳ probable)
@@ -594,6 +594,31 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.101 (Kompix Editor) — ili9341 : volume réel importé (FreeCAD-library « 2-4_tft_spi_240x320 », CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ = `ili9341` (aucun nouveau dossier dans `imports/`). Dossier `imports/ili9341/` : un seul modèle, `2-4_tft_spi_240x320.step` (module rouge 2,4″ SPI, 29 solides, aucune couleur : tout gris). Rien d'écarté.
+2. ✅ **Source** : `components/source/ili9341/2-4_tft_spi_240x320.step` (1 712 764 o), copie octet pour octet, + `SOURCE.md` : FreeCAD-library (`Electronics Parts/Displays/TFT/2-4_tft_spi_240x320.step`, exporté par FreeCAD / Open CASCADE 6.7 le 16/04/2015, auteur non nommé), **CC-BY 3.0** ; modifié (retourné, déplacé, découpé, colorié, converti en GLB).
+3. ✅ **Paquet** `components/ili9341.kompix` version `2026.12.0`, Béta. Le solide qui fond carte, écran et lecteur SD (41 faces) est découpé par face : `carte` (15 faces, rouge `#a82a29`, `carte`), `ecran` (10 faces, module gris foncé, zone active noire, `pmma`), `lecteur-sd` (16 faces, `alu`). Les 9 broches TFT deviennent `broche-<patte>` (`alu`, décor) ; les 5 broches tactiles et les 14 entretoises forment `connecteur` (`pmma`, décor). Carte, écran et lecteur SD comptent dans les collisions. Couleurs posées par le script (STEP sans couleur). STEP archivé `sources/2-4_tft_spi_240x320.stpZ`. Volume fixe gardé (pas de forme calculée). Conversion dans `packages/kompix-core/scripts/convert-ili9341.ts` (contrôle du nombre de solides, de la boîte, de la découpe et de la place des broches, sinon arrêt) ; deux fabrications → paquets identiques octet pour octet (sha1 `7c4a395a…`). Dessin 2D, pattes, `sim`, fiches d'aide, `schema.svg` : inchangés ; description EN/FR complétée de la licence.
+4. ✅ **Pose** : l'écran du modèle est sur la face inférieure → demi-tour propre (x' = −y, y' = −x, z' = −z, sans miroir), puis déplacé de (−15,14 ; 37,92 ; 1,7) mm : broche ouest sur la pastille VCC, dessous de carte à Z = 0 ; aucun changement d'échelle. Ordre retenu : VCC à l'ouest (seul sens sans miroir où les 5 broches tactiles prolongent la rangée à l'est, après MISO). **Écarts** : 9 broches TFT (0,64 × 0,64 × 11,2, pas de 2,54) à **0,00 mm** en X et en Y de leurs pastilles. Cotes réelles : carte 43 × 77,5 × 1,7 (avant 49,4 × 77,6 × 1,6 au contour du dessin, 4 trous), écran 43 × 60 × 2 (avant dalle 43,3 × 61,9 × 2), lecteur SD 16,5 × 26,5 × 3 sous la carte (nouveau), boîte 43 × 77,5 × 11,9. La carte réelle est décalée de 6,36 mm vers l'est : elle dépasse le cadre du dessin d'environ 2,8 mm à l'est.
+5. ✅ **Pas d'axe** (`axes: {}`, comme avant).
+6. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `ili9341.kompix` | 9 974 o (5 fichiers) | 306 088 o (20 fichiers) |
+| dont maillages GLB (13, compressés) | — | 19 380 o (9 broches 9 582, connecteur 4 024, carte 3 407, lecteur SD 1 255, écran 1 112) |
+| dont STEP archivé | — | 274 939 o (`.stpZ` 275 421, brut 1 712 764) |
+
+7. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit-ili9341/capture-ili9341.ts`) : avant `C:\tmp\kompix-nuit-ili9341\ili9341-avant.png` (plaque rouge, dalle noire, 9 broches courtes), après `C:\tmp\kompix-nuit-ili9341\ili9341-apres.png` (vraie carte rouge, module d'écran à bandeau gris et zone noire, rangée de 14 broches et entretoises au sud, 4 trous de fixation).
+8. ✅ **Tests** : typecheck OK ; `ili9341.test.ts` : version 2026.12.0, nouveau test du volume réel (licences EN/FR, STEP archivé, `validateModel3d`, 13 pièces maillées avec `meshSource`, carte 43 × 77,5 × 1,7 dessous à Z = 0, écran sur la carte, lecteur SD dessous, broches sur les pastilles, décor, boîte, aucune collision) : 5/5 ; `sim-ili9341.test.ts` 2/2. kompix-core 446/449, éditeur 331/332 ; échecs = ceux connus (araignée : fixture modifiée par Frank ; `led-strip` : paquet modifié par Frank).
+9. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau, paragraphe « Écran TFT ILI9341, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+10. ✅ **Livraison** : `buildNumber` 2026.10.0.101, `kompix-editor-2026.10.0.101.vsix` construit, NON installé (nuit) ; enregistrement `0238db3` envoyé sur `main`. Scripts d'inspection dans le scratchpad (hors projet) : rien à ranger. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.63.md`.
+11. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` reconnaît le GLB (`formatMaillage`) ; toujours pas de décodeur meshopt côté Kablix : ne pas recopier ce paquet avant le lot de recopie.
+12. ⏳ **À confirmer par Frank** : carte réelle de 43 de large décalée de 6,36 vers l'est (le volume dépasse le cadre du dessin de ~2,8 mm à l'est et laisse ~9 mm à l'ouest) ; ordre des broches (VCC à l'ouest) ; couleurs choisies par le script (STEP sans couleur) ; « Refaire le maillage depuis le STEP » ne retrouve pas les pièces (découpe faite par le script).
+13. ⏳ **À reporter dans la recette, partie K** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\ili9341.kompix` → carte rouge, écran noir à bandeau gris posé dessus, lecteur SD dessous, rangée de 14 broches au sud (9 sur les pastilles VCC → MISO) ; case « Collisions » : rien en rouge.
 
 ---
 
