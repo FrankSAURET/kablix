@@ -5,7 +5,7 @@
 3. ✅ On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage — **Kompix Editor** : fait en v2026.10.0.105 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.105). Point 5 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.66.md` déposée.
 4. ✅ Quand je supprime une piece, les liaisons restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), même lot que le point 1, ⏳ à vérifier par Frank.
 5. ✅ La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison — **Kompix Editor** : fait en v2026.10.0.106 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.106). Point 6 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.67.md` déposée.
-6. Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions.
+6. ✅ Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions — **Kompix Editor** : propositions rédigées en v2026.10.0.107 (Kompix Editor), ⏳ Frank choisit : [kompix_editor/docs/propositions-contraintes-assemblage.md](../Kablix/kompix_editor/docs/propositions-contraintes-assemblage.md) (chemin complet : `C:/- VS Code/Extensions/Kablix/kompix_editor/docs/propositions-contraintes-assemblage.md`). Point 7 : relève de Kablix (rendu des LED dans `src/webview/composants/led-element.mts` et voisins), consigne `C:/Users/Frank/.claude/nuit/a-lancer/Kablix.68.md` déposée.
 7. Evaluer le cout en temps de simu si on ajoute des halos aux LEDS
 8. Tu dois être  plus précis dans les chemins des exemples en partant soit de kompix-editor soit de kablix-mecatronique
 
@@ -594,6 +594,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.107 (Kompix Editor) — Assemblage : propositions de contraintes façon logiciels 3D (Frank, 10/12/2026)
+
+1. ✅ **Document** : `C:/- VS Code/Extensions/Kablix/kompix_editor/docs/propositions-contraintes-assemblage.md` — comparatif (FreeCAD Assembly, A2plus, Assembly4, SolidWorks, Fusion, Onshape, Inventor, Solid Edge), relevé de l'existant, 17 propositions chiffrées (gain, effort, risque), recommandation.
+2. ℹ️ **Ce qui revient partout** : un repère par pièce + un type de liaison qui dit ce qui reste libre ; aperçu, inversion du sens, type déduit des éléments choisis ; pièce de base fixe marquée ; tirer une pièce pour tester ; butées min / max ; animation d'une liaison ; liaison en trop désignée.
+3. ℹ️ **Manques relevés dans Kompix Editor** : pièce fixe sans contrôle dans la vue (cœur et hôte prêts) ; ni aperçu, ni inversion, ni changement de type après coup ; 24 quarts de tour seulement ; degrés de liberté non affichés ; pas de butées ; angle de pivot à la main, pont vers la cinématique (`assemblySystem`) appelé par les seuls tests ; deux vocabulaires de liaison côte à côte (pastille d'axe / liaison entre pièces).
+4. ⏳ **Groupe A (gain net, effort faible) — recommandé en premier, deux lots** : 1 bouton « Fixer », 2 inverser le sens pendant la pose ; puis 3 aperçu avant « Appliquer », 4 type choisi d'office, 5 type modifiable dans la ligne.
+5. ⏳ **Groupe B (effort moyen)** : 6 mouvements restants affichés, 7 butées min / max (recommandé), 8 animer une liaison (recommandé, après 7), 9 tirer pour tester, 10 contrainte en trop désignée, 11 liaison « telle que posée » (imports STEP).
+6. ⏳ **Groupe C (gros chantiers)** : 12 vocabulaire de liaison unique (à trancher tôt), 13 pilotage par la simulation (servo → pivot, le but de la piste, après 7 et 8), 14 liaisons couplées, 15 orientations quelconques (risque fort, à repousser), 16 repère complet par axe, 17 sous-ensembles (à repousser).
+7. ⏳ **Frank choisit** les propositions et l'ordre. Recherche faite sur sources publiques ; wiki FreeCAD et aide SolidWorks illisibles en lecture automatique (miroir du wiki, article de revendeur) : cases « ? » du comparatif non vérifiées.
+8. ℹ️ Lot sans code : pas de test, pas de `.vsix`, CHANGELOG inchangé (document interne). buildNumber `2026.10.0.107`.
+9. ℹ️ Point 7 (halos des LED) : relève de Kablix, consigne `C:/Users/Frank/.claude/nuit/a-lancer/Kablix.68.md` déposée.
 
 ---
 
