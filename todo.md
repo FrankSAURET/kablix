@@ -1,9 +1,9 @@
 # À faire — piste mécatronique (Kablix + Kompix Editor)
 
-1. ⏳ Si je pose le moteur et que je le supprime, ces spheres et trait d'axe restent — **Kompix Editor** (billes et pointillés : `packages/kompix-editor/src/webview/scene.ts`) : consigne de nuit déposée le 10/12 avec le point 4, `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` (elle déposera ensuite `kompix_editor.65.md` pour le point 3).
+1. ✅ Si je pose le moteur et que je le supprime, ces spheres et trait d'axe restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.104). Point 3 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.65.md` déposée.
 2. Il faut revoir l'ergonomie de Kompix Editor. Lancement par la barre dactivité. Pourquoi led strip ne s'ouvre pas comme roue ou moteur ? Nouveau sur un fichier vierge
 3. On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage.
-4. ⏳ Quand je supprime une piece, les liaisons restent — **Kompix Editor**, même lot que le point 1 (consigne `kompix_editor.md`).
+4. ✅ Quand je supprime une piece, les liaisons restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), même lot que le point 1, ⏳ à vérifier par Frank.
 5. La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison
 6. Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions.
 7. Evaluer le cout en temps de simu si on ajoute des halos aux LEDS
@@ -594,6 +594,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.104 (Kompix Editor) — Suppression d'une pièce : billes, axe et liaisons retirés avec elle (Frank, 10/12/2026)
+
+1. ℹ️ **Cause** : dans l'arbre, les « liaisons » (pivot, rotule…) sont les AXES de l'ensemble, et les billes et pointillés de la vue sont dessinés depuis ces axes. `removePiece` (`packages/kompix-core/src/mesh.ts`) gardait exprès tout axe porté par la pièce supprimée (« reste fixe dans l'ensemble ») : pour un composant posé (moteur, roue…), ses axes de paquet restaient donc orphelins, dans la vue comme dans l'arbre et le fichier. Les liaisons entre pièces (`liaisons`, `contraintes`) tombaient déjà (`dropOrphanLinks`), sauf celles posées sur un axe du composant quand c'est l'AUTRE pièce qui reste.
+2. ✅ **Correction (modèle)** : une pièce composant supprimée emporte les axes de son paquet (`kompix.axes`, portés par elle) et, via `renameKompixAxis`, les liaisons posées sur eux ; gardés si une pièce du même nom reste. La vue étant reconstruite depuis le modèle à chaque écho de l'hôte, billes, pointillés et lignes de l'arbre disparaissent avec.
+3. ℹ️ **Choix gardé** : un axe ajouté À LA MAIN sur la pièce reste, fixe dans l'ensemble (comportement d'avant, test existant). ⏳ Frank : le retirer aussi ? Une ligne à changer.
+4. ✅ **Ctrl+Z** : la suppression et ses axes/liaisons forment UN pas d'annulation (`PoseDocument.apply`) ; test document (`library.test.ts`) : annuler rend le modèle identique.
+5. ✅ **Vue** : l'état caché/isolé (clés à indices) se décale avec la suppression (`ViewState.removePiece`) — avant, la pièce suivante héritait de l'état de la supprimée ; les forçages d'affichage de liaisons disparues sont oubliés au rechargement (une liaison homonyme posée plus tard ne les reprend pas).
+6. ✅ **Tests** : `insert.test.ts` (core), `library.test.ts` et `state.test.ts` (éditeur), banc `npm run bench` à vraie souris + vraie touche Suppr (moteur choisi, Suppr, billes et lignes `arbre_2` retirées, Ctrl+Z les rend). Contre-épreuves faites (`git stash push -m`) : les trois échouent sur l'ancien code.
+7. ℹ️ Suite complète : échecs connus hors lot — `led-strip.test.ts` (12 LED chez Frank) et trois tests araignée (`araignee.kompix … = fixture`, `montage araignee`, `bornes araignee`) dus à `test/fixtures/araignee.model3d.json` modifié chez Frank ; au banc, « boîte three.js = iso3d » et « face HAUT » échouent aussi sur l'ancien code.
+8. ✅ CHANGELOG (Correction › Assemblage), `docs/format-v2.md`, buildNumber `2026.10.0.104`, `.vsix` construit (non installé, lot de nuit).
+9. ⏳ **À recopier dans la recette** (partie K, fichier modifié chez Frank, non touché) : « ⬜ Poser un moteur depuis la bibliothèque, puis une roue ; lier la roue à l'arbre (Contraindre › Liaison). Choisir le moteur, Suppr : ses billes, son trait d'axe et ses lignes `arbre`/`fixation-*` disparaissent de la vue et de l'arbre, l'icône ⛓ de la roue aussi. Ctrl+Z : tout revient d'un coup. Cacher une pièce, supprimer celle d'avant : la pièce cachée reste cachée, aucune autre ne l'est — corrigé v2026.10.0.104, à vérifier. »
+10. ℹ️ Point 3 (assemblage : suppression, renommage, nom orphelin) non couvert par cette correction : consigne `kompix_editor.65.md` déposée.
 
 ---
 
