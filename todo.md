@@ -189,7 +189,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    12. ✅ `led-bar` — paquet `2026.12.0`, lot v2026.10.0.99 (Kompix Editor) : barre réelle « bargraph » (FreeCAD-library, DiegoLale / Lalebots, CC-BY 3.0), quart de tour, broches et segments à 0,00 mm. ⏳ Couleurs du fichier (côtés blancs) à confirmer par Frank.
    13. ✅ `oled-ssd1306` — paquet `2026.12.0`, lot v2026.10.0.100 (Kompix Editor) : module réel « Adafruit_SSD1306 » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), déplacé pour que ses 8 trous tombent sur les pastilles (0,00 mm), broches calculées. ⏳ Carte de 35,05 mm de large au lieu de 48,26 (cadre du dessin) : à confirmer par Frank.
    14. ✅ `ili9341` — paquet `2026.12.0`, lot v2026.10.0.101 (Kompix Editor) : module rouge 2,4″ réel « 2-4_tft_spi_240x320 » (FreeCAD-library, CC-BY 3.0), retourné et colorié par le script, 9 broches du modèle à 0,00 mm, tactile et entretoises en connecteur décor. ⏳ Carte 43 de large décalée de 6,36 vers l'est (dépasse le cadre du dessin) : à confirmer par Frank.
-   15. ⬜ `dht11`
+   15. ✅ `dht11` — paquet `2026.12.0`, lot v2026.10.0.102 (Kompix Editor) : capteur réel « Aosong_DHT11_5.5x12.0_P2.54mm » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), couché face ajourée vers le haut, 4 broches à 0,00 mm des pastilles en X. ⏳ Boîtier 15,5 de long au lieu de 14,7 dessiné (dépasse de 0,8 au nord) : à confirmer par Frank.
    16. ⬜ `photoresistor` (LDR nue → `ldr.kompix`)
    17. ⬜ `relais` (SANYOU SRD ≠ OMRON G5V du paquet : ⏳ probable)
 
@@ -594,6 +594,31 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.102 (Kompix Editor) — dht11 : volume réel importé (KiCad « Aosong_DHT11_5.5x12.0_P2.54mm », CC-BY-SA 4.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ = `dht11` (aucun nouveau dossier dans `imports/`). Dossier `imports/dht11/` : un seul modèle, `Aosong_DHT11_5.5x12.0_P2.54mm.step` (un solide de 289 faces, couleurs par face). Rien d'écarté.
+2. ✅ **Source** : `components/source/dht11/Aosong_DHT11_5.5x12.0_P2.54mm.step` (449 268 o), copie octet pour octet, + `SOURCE.md` : bibliothèque 3D KiCad (`Sensor.3dshapes`, kicad StepUp, exporté le 24/01/2019), **CC-BY-SA 4.0** (maillage dérivé et STEP archivé sous la même licence) ; modifié (couché, déplacé, découpé, converti en GLB).
+3. ✅ **Paquet** `components/dht11.kompix` version `2026.12.0`, Béta. Solide découpé par couleur de face : `boitier` (boîtier bleu, grille et élément sensible, `pmma`, couleurs du fichier) et 4 broches `broche-<patte>` (`alu`, décor, couleur métal repérée par les faces sous Z = 0). STEP archivé `sources/aosong-dht11-5.5x12mm.stpZ`. Conversion dans `packages/kompix-core/scripts/convert-dht.ts` (`dht11Model` : contrôle de la boîte du solide et du boîtier 12 × 15,5 × 5,5, sinon arrêt) ; deux fabrications → paquets identiques octet pour octet ; `dht22.kompix` refait identique octet pour octet (volume dessiné gardé). Dessin 2D, pattes, `sim`, fiches d'aide, `schema.svg` : inchangés ; description EN/FR complétée de la licence. L'ancienne pièce `grille` dessinée disparaît (la grille fait partie du boîtier réel).
+4. ✅ **Pose** : couché face ajourée vers le haut (rotation propre x' = −y, y' = z, z' = −x, sommets et normales), déplacé de (−3,81 ; −5,067 ; 2,75) mm : broche VCC sur la pastille VCC, bas du boîtier au bas du corps dessiné (`rect5185`), dos à Z = 0 ; aucun changement d'échelle. **Écarts** : 4 broches (0,5 × 0,3, pas de 2,54, à mi-épaisseur Z = 2,75) à **0,00 mm** en X de leurs pastilles ; bout des broches à 2,91 mm au-delà de la pastille en Y (broches réelles de 8 mm). Cotes : boîtier 12 × 15,5 × 5,5 (avant 12,1 × 14,7 × 5,5), boîte 12 × 23,5 × 5,5 ; le boîtier dépasse le corps dessiné de 0,8 mm au nord.
+5. ✅ **Pas d'axe** (`axes: {}`, comme avant).
+6. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `dht11.kompix` | 13 252 o (6 fichiers) | 103 789 o (12 fichiers) |
+| dont maillages GLB (5, compressés) | — | 20 204 o (boîtier 12 196, 4 broches 8 008) |
+| dont STEP archivé | — | 82 421 o (`.stpZ`, brut 449 268) |
+
+7. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit-dht11/capture-dht11.ts`) : avant `C:\tmp\kompix-nuit-dht11\dht11-avant.png` (pavé bleu, plaque grise, broches au sol), après `C:\tmp\kompix-nuit-dht11\dht11-apres.png` (vrai DHT11 bleu, grille ajourée vers le haut, 4 broches au sud).
+8. ✅ **Tests** : typecheck OK ; `dht.test.ts` : test du volume dessiné limité au DHT22, version par type, nouveau test du volume réel (licences EN/FR, STEP archivé, `validateModel3d`, 5 pièces maillées avec `meshSource`, boîtier 12 × 15,5 × 5,5 dos à Z = 0, centré sur les pastilles, bas au bas de `rect5185`, broches en décor, boîte, aucune collision) : 10/10. kompix-core 446/449, éditeur 331/332 ; échecs = ceux connus (araignée : fixture modifiée par Frank ; `led-strip` : paquet modifié par Frank).
+9. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau, paragraphe « DHT11, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+10. ✅ **Livraison** : `buildNumber` 2026.10.0.102, `kompix-editor-2026.10.0.102.vsix` construit, NON installé (nuit) ; enregistrement `4ea1903` envoyé sur `main`. Outil de capture dans `C:/tmp/kompix-nuit-dht11/` (hors projet) : rien à ranger. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.64.md`.
+11. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` reconnaît le GLB (`formatMaillage`) ; toujours pas de décodeur meshopt côté Kablix : ne pas recopier ce paquet avant le lot de recopie.
+12. ⏳ **À confirmer par Frank** : boîtier réel 15,5 de long contre 14,7 dessiné (dépasse de 0,8 au nord) ; broches à mi-épaisseur (sortie réelle du boîtier) au lieu du ras du dessous ; couleurs du fichier ; pièce `grille` dessinée supprimée ; « Refaire le maillage depuis le STEP » ne retrouve pas les pièces (découpe faite par le script).
+13. ⏳ **À reporter dans la recette, partie K** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\dht11.kompix` → boîtier bleu, grille ajourée vers le haut, 4 broches au sud sur les pastilles VCC, DATA, NC, GND ; case « Collisions » : rien en rouge.
 
 ---
 
