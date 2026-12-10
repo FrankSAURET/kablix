@@ -2,7 +2,7 @@
 
 1. ✅ Si je pose le moteur et que je le supprime, ces spheres et trait d'axe restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.104). Point 3 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.65.md` déposée.
 2. Il faut revoir l'ergonomie de Kompix Editor. Lancement par la barre dactivité. Pourquoi led strip ne s'ouvre pas comme roue ou moteur ? Nouveau sur un fichier vierge
-3. On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage.
+3. ✅ On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage — **Kompix Editor** : fait en v2026.10.0.105 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.105). Point 5 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.66.md` déposée.
 4. ✅ Quand je supprime une piece, les liaisons restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), même lot que le point 1, ⏳ à vérifier par Frank.
 5. La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison
 6. Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions.
@@ -594,6 +594,23 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.105 (Kompix Editor) — Assemblage : suppression, renommage, nom orphelin (Frank, 10/12/2026)
+
+1. ℹ️ **Constat** : supprimer toutes les pièces d'un ensemble laissait son titre dans l'arbre, sans moyen de le retirer ni de le renommer (le titre était un simple texte).
+2. ✅ **Choix fait sans Frank** : un ensemble vidé RESTE (on peut vouloir y poser des pièces), marqué « (vide) » en italique ; il se supprime explicitement (✕). Un clic sur un titre choisit l'ensemble : imports et composants insérés y vont, même vide. ⏳ Frank : préfères-tu qu'un ensemble vidé disparaisse d'office ?
+3. ✅ **Modèle** (`packages/kompix-core/src/mesh.ts`, fonctions pures) : `removeAssembly` (pièces, axes, liaisons et contraintes avec lui ; le DERNIER ensemble est refusé) ; `renameAssembly` (même place dans l'ordre ; nom rogné ; refus : vide, déjà pris, plus de 64 caractères, `/`, `\`, `#` ou caractère de commande — séparateurs des clés de la vue) ; `assemblyNameError` pour vérifier sans lever. Refus porteurs d'un `code`, traduits par l'éditeur.
+4. ℹ️ **Rien ne cite un ensemble par son nom** hors de la table `assemblies` : le montage passe par les familles d'axes, `.projix` et Kablix ne figent aucun nom. Seul effet : à nombre d'articulations égal, `montage()` départage la racine par ordre alphabétique — un renommage peut changer la racine dans ce cas d'égalité (noté dans `docs/format-v2.md`).
+5. ✅ **Document** : `PoseDocument.removeAssembly` / `renameAssembly`, un pas d'annulation chacun (Ctrl+Z rend l'ensemble à sa place avec pièces, axes, liaisons) ; message `assemblyOp` (`protocol.ts`), traité dans `extension.ts` (refus affichés en clair).
+6. ✅ **Vue** : ligne de titre avec ✎ et ✕ ; double-clic sur le nom ou ✎ → champ, Entrée valide, Échap annule, nom refusé signalé dans la ligne ; ✕ ou Suppr sur le titre choisi → confirmation dans la ligne (« Supprimer » / « Annuler », Échap annule) ; ✕ grisé quand il ne reste qu'un ensemble. État caché/isolé, liaisons forcées et sélection suivent le nouveau nom ou partent avec l'ensemble.
+7. ✅ **Tests** : `assembly.test.ts` (core, nouveau), `document.test.ts`, `state.test.ts` ; banc `npm run bench` étape « 19 ter » à vraie souris et vrai clavier (double-clic réel, saisie, Entrée, Échap, Suppr, clic sur « Supprimer », Ctrl+Z, import dans l'ensemble vidé). Contre-épreuves faites : nouveaux tests et banc échouent sur l'ancien code.
+8. ℹ️ Suite complète : seuls les échecs connus hors lot (`led-strip.test.ts`, trois tests araignée dus à la fixture modifiée chez Frank ; au banc « boîte three.js = iso3d » et « face HAUT »).
+9. ✅ Chaînes : base EN dans le code, FR dans `l10n/bundle.l10n.fr.json`.
+10. ✅ CHANGELOG (Nouveauté › Assemblage, Correction › Assemblage), `docs/format-v2.md`, buildNumber `2026.10.0.105`, `.vsix` construit (non installé, lot de nuit).
+11. ⏳ **À recopier dans la recette** (partie K, fichier modifié chez Frank, non touché) : « ⬜ Ouvrir un `.model3d.json` à deux ensembles. Double-cliquer sur le titre d'un ensemble : un champ s'ouvre ; taper un nom déjà pris puis Entrée : refus dans la ligne ; Échap : rien ne change ; taper un nouveau nom puis Entrée : l'ensemble est renommé, à la même place ; Ctrl+Z rend l'ancien nom. Cliquer sur le titre, Suppr : confirmation dans la ligne ; Échap l'annule ; « Supprimer » retire l'ensemble, ses pièces et ses liaisons ; Ctrl+Z le rend. Avec un seul ensemble, ✕ est grisé. Supprimer toutes les pièces d'un ensemble : le titre reste, marqué « (vide) » ; le choisir puis « Importer… » : la pièce y va — v2026.10.0.105, à vérifier. »
+12. ℹ️ Point 5 (couleur des cases pièce / liaison) : lot suivant, consigne `kompix_editor.66.md` déposée.
 
 ---
 
