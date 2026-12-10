@@ -140,7 +140,7 @@ Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette m�
 3. ✅ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — fait en v2026.10.0.85 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix du champ `kompix`, ⏳ export STL des composants.
 4. ✅ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — fait en v2026.10.0.86 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix.
 5. ✅ Cartes Arduino Uno, Mega et Pico en 3D : cartes sommaires, à retoucher par Frank (aucun modèle de licence libre utilisable) ; axes `fixation-N`, `usb` et `dessous`, insérables depuis le groupe « Cartes » de la bibliothèque — fait en v2026.10.0.87 (Kompix Editor) ; ⏳ recette B à reporter, ⏳ recopie Kablix.
-6. ⬜ Contraintes gardées dans l'ensemble (solveur simple en arbre) et démonstrateur robot type araignée monté uniquement depuis la bibliothèque (servos, carte, plaque de corps, segments de patte paramétriques), 0 collision visée — consigne `.14`. Frank : « valider une construction de robot du type de l'araignée, en partant des éléments assemblés ».
+6. ✅ Contraintes gardées dans l'ensemble (solveur simple en arbre) — fait en v2026.10.0.88 (Kompix Editor) ; rappel noté en v2026.10.0.89. et démonstrateur robot type araignée monté uniquement depuis la bibliothèque (servos, carte, plaque de corps, segments de patte paramétriques), 0 collision visée — consigne `.14`. Frank : « valider une construction de robot du type de l'araignée, en partant des éléments assemblés ».
 7. ⏳ Recette B1.9 (hall à refaire) : « on verra plus tard pour les allures » (Frank).
 8. ℹ️ Recette A5.3, A7.2, A7.3, A8.1 (Kablix) : déjà traités (v2026.11.5.440 et .445), attendent Frank — régénérer `bras-servo-aimant` et `robot-step` après abandon de ses copies, puis revérifier.
 
@@ -165,8 +165,8 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
 2. ✅ GLB compressé (meshopt) pour stocker les maillages : couleurs, noms, normales lissées ; GLB rendu au sélecteur d'import. Fait en v2026.10.0.81 (⏳ lecture GLB côté Kablix : lot de recopie).
 3. ✅ STEP d'origine archivé compressé (`.stpZ`) dans le paquet, lien pièce → source, retessellation si possible : fait en v2026.10.0.82 (×5,9 sur 19 STEP, FreeCAD le lit, commande « Refaire le maillage depuis le STEP… »).
 4. ✅ Création d'axes / points d'ancrage (face, trou, arête) : fait en v2026.10.0.83 (axe porté par sa pièce, champ `piece`). Recette B1.7 : le châssis est absent de `imports/`, donc aucun composant châssis cette nuit.
-5. ⬜ Composants du dossier `imports/` (hors `0-Réserve`), un par lot, volume réel importé à la place du volume dessiné :
-   1. ⬜ `roue`
+5. ⏳ Composants du dossier `imports/` (hors `0-Réserve`), en cours, un par lot, volume réel importé à la place du volume dessiné :
+   1. ✅ `roue` — paquet `2026.12.0`, lot v2026.10.0.89 (Kompix Editor) : Ø 65 = roue réelle FreeCAD-library (Charles Fox, CC-BY 3.0), autres Ø calculés.
    2. ⬜ `engrenage` (BOSL2)
    3. ⬜ `roulement` (paquet `palier` renommé en v2026.10.0.84 ; reste le volume réel importé)
    4. ⬜ `hcsr04`
@@ -596,6 +596,31 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 4. ✅ Étapes neuves : K6.18 à K6.20 (v2026.10.0.80 à .82), K11 axes et points d'ancrage (.83), K12 bibliothèque assemblable (.85), K13 contraintes et liaisons (.86), B7 cartes Uno/Mega/Pico (.87). Étape 0.3 : `roulement` (ex-palier).
 5. ℹ️ Lot sans code : ni CHANGELOG ni `.vsix`. Seuls la recette, `todo.md` et `package.json` sont enregistrés ; les autres fichiers modifiés chez Frank (exemples, testkablix) restent tels quels.
 6. ⏳ Frank : abandonner ses copies de `bras-servo-aimant.projix` et `robot-step.projix`, régénérer (`node scripts/_exemples-meca.mjs bras-servo-aimant`, `node scripts/_exemple-step.mjs`), puis dérouler les ⬜.
+
+---
+
+# v2026.10.0.89 (Kompix Editor) — roue : volume réel importé (FreeCAD-library, CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Reprise d'un lot interrompu** : la série `.50` avait commencé la roue le 09/12 à 20:00 et s'était arrêtée à 20:13 sur la limite de 5 h (journal `C:/Users/Frank/.claude/nuit/journal/2026-12-09.log`). Les fichiers modifiés entre 20:05 et 20:13 étaient ce travail : repris et terminés. Les autres fichiers modifiés chez Frank (`.gitignore`, `led-strip.kompix`, `package-lock.json`, fixture `araignee.model3d.json`, `TestKompixEditor/`…) : non touchés, non enregistrés.
+2. ✅ **Source** : `components/source/meca/roue/Yellow_wheel_65mm.step` (copie de `imports/roue/`) + `SOURCE.md` : FreeCAD-library, auteur Charles Fox (enregistrement du 06/10/2026), CC-BY 3.0, modifié (tourné, découpé par couleur, recentré, converti en GLB). Nouveau `.gitattributes` : `*.step`/`*.stp` en binaire (aucune conversion de fin de ligne, fabrication reproductible).
+3. ✅ **Paquet** `components/meca/roue.kompix` version `2026.12.0`, Béta : à Ø 65 (défaut), `shape.mjs` rend les pièces réelles `jante` (jaune) et `pneu` (noir) en GLB (`meshes/roue-jante.glb`, `meshes/roue-pneu.glb`), STEP archivé `sources/yellow-wheel-65mm.stpZ` ; autres diamètres : volume calculé inchangé. Conversion dans `packages/kompix-core/scripts/build-meca.ts` (`roueImportee`, constante `MAILLAGE_65` injectée dans `shape.mjs`) ; deux fabrications → paquets identiques octet pour octet. Dessin 2D, propriété `diametre`, axes : inchangés.
+4. ✅ **Pose** : axe du fichier (Y) tourné sur X (Rz +90°), bossage du moyeu vers −X (côté moteur), boîte globale recentrée. Axe `moyeu` (0, 0, 0) X gardé : centre de l'alésage double méplat (5,3 × 3,5, profond de 17) à **0,0002 mm** de l'axe. Boîte 29,115 × 65 × 65 (au lieu de 26). Montage type du châssis : face du bossage à 58,94 du centre (60,5 avant), arbre engagé de 4,46 mm (2,9 avant), aucune touche plaque/équerres (test `meca.test.ts`). Pas de pattes (pièce mécanique).
+5. ✅ **Plomberie** : un composant inséré depuis la bibliothèque montre ses maillages de paquet — `componentMeshKey` (kompix-core `insert.ts`), `Library.componentMeshes`, envoi par l'hôte (`extension.ts`), lecture par la webview (`main.ts`, `componentGeometry` de `scene.ts`), `PoseDocument` qui charge les maillages d'une forme calculée (`document.ts`).
+6. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `roue.kompix` | 2 598 o | 1 052 372 o |
+| dont maillages GLB | — | 132 348 o (jante 38 848, pneu 93 500) |
+| dont STEP archivé | — | 963 360 o (STEP brut 5 555 823) |
+
+7. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit50/capture-roue.ts`) : avant `C:\tmp\kompix-nuit50\roue-avant.png`, après `C:\tmp\kompix-nuit50\roue-apres.png` (pneu cranté, jante à cinq branches, bille `moyeu` au centre du moyeu). Banc : section 19 envoie désormais les maillages des paquets comme l'hôte réel (`test/bench.ts`), nouveau contrôle « roue réelle (maillages du paquet lus) » ; `packages/kompix-editor/node_modules/.cache-bench/bibliotheque-robot.png` : deux roues jaunes réelles (boîtes grises avant).
+8. ✅ **Tests** : typecheck OK ; `meca.test.ts` adapté (volume : boîte, pièces, bossage côté moteur, STEP archivé ; simulation inchangée) ; nouveau test bibliothèque (maillages sous clé préfixée, document procédural) ; kompix-core 444/447, éditeur 327/328 ; banc 322 ✓ / 2 ÉCHEC. Échecs = ceux connus du lot .88 : `led-strip`, trois tests araignee + « boîte three.js = iso3d » + « face HAUT » (fixture `araignee.model3d.json` modifiée par Frank le 09/12 à 19:21 : maillage engrenage absent).
+9. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau, section « Roue Ø 65 : volume réel importé », montage type) ; CHANGELOG (Modification, Bibliothèque mécanique).
+10. ✅ **Livraison** : `buildNumber` 2026.10.0.89, `kompix-editor-2026.10.0.89.vsix` construit, NON installé (nuit).
+11. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` lance `shape.mjs` et emporte les maillages d'une forme calculée (`p.mesh`) : la roue y arrive avec ses deux GLB, le `.stpZ` est ignoré sans gêne. Reste la lecture des GLB compressés (meshopt) : lot de recopie Kablix (déjà noté au lot .81). Boîte de roue 29,115 au lieu de 26 : à reprendre dans les démonstrateurs Kablix (`robot-deux-roues`) au lot de recopie.
+12. ⏳ **À confirmer par Frank** : volume réel seulement à Ø 65 (autres diamètres calculés) ; bossage côté moteur vers −X ; matière `pmma` pour jante et pneu.
+13. ⏳ **À reporter dans la recette, partie B** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\roue.kompix` → roue jaune crantée, bille `moyeu` au centre ; propriété diamètre 100 → roue calculée ; revenir à 65 → roue réelle ; insérer la roue dans un ensemble depuis la bibliothèque → roue réelle (pas une boîte grise).
 
 ---
 
