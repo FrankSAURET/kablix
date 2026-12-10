@@ -179,7 +179,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    2. ✅ `engrenage` — paquet `2026.12.0`, lot v2026.10.0.90 (Kompix Editor) : denture BOSL2 (OpenSCAD, BSD-2) pour 8 à 200 dents.
    3. ✅ `roulement` — paquet `2026.12.1`, lot v2026.10.0.91 (Kompix Editor) : 608ZZ réel FreeCAD-library (Normand C, CC-BY 3.0), couleurs par face.
    4. ✅ `hcsr04` — paquet `2026.12.0`, lot v2026.10.0.92 (Kompix Editor) : HC-SR04 réel FreeCAD-library (Charles Fox, CC-BY 3.0), colorié par Frank, broches recalées au pas de 2,54.
-   5. ⬜ `hall` (recette B1.9)
+   5. ✅ `hall` — paquet `2026.12.0`, lot v2026.10.0.93 (Kompix Editor) : TO-92 réel FreeCAD-library (Juan González-Gómez « Obijuan », CC-BY 3.0), pattes en décor sur les pastilles.
    6. ⬜ `led-ring`
    7. ⬜ `neopixel-matrix`
    8. ⬜ `neopixel`
@@ -594,6 +594,31 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.93 (Kompix Editor) — hall : volume réel importé (FreeCAD-library, CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ de la liste = `hall` (recette B1.9 « à refaire, on verra plus tard pour les allures » ; la consigne de nuit l'inclut). Dossier `imports/hall/` : un seul fichier `TO-92.step`. Aucun dossier nouveau dans `imports/` (17 composants, `0-Réserve` exclu).
+2. ✅ **Source** : `components/source/meca/hall/TO-92.step` (copie octet pour octet, 162 106 o, même empreinte git que le fichier en ligne) + `SOURCE.md` : FreeCAD-library `Electronics Parts/Transistors/TO-92.step`, auteur **Juan González-Gómez « Obijuan »** (en-tête du fichier, 2016 ; dernier enregistrement `a001c4d` du 08/11/2022), CC-BY 3.0, modifié (tourné, déplacé, découpé par couleur, converti en GLB).
+3. ✅ **Paquet** `components/meca/hall.kompix` version `2026.12.0`, Béta : 2 pièces GLB — `boitier` (`meshes/hall-boitier.glb`, noir) et `pattes` (`meshes/hall-pattes.glb`, `habillage: true` = décor, hors collisions) ; STEP archivé `sources/to-92.stpZ` (cité par `meshSource`). Conversion dans `packages/kompix-core/scripts/build-meca.ts` (`hallImporte`, à la place du pavé 4,5 × 1,6 × 3,5) ; deux fabrications → paquets identiques octet pour octet ; les autres paquets méca inchangés. Dessin 2D, pattes V+/GND/S, propriétés, `sim` : inchangés (description EN/FR complétée de la licence et de « les pattes sont du décor »).
+4. ✅ **Pose** : tourné de 180° autour de Z (plat du boîtier vers −Y = avant), Z − 2,54 (bas du boîtier à Z = 0), X **+ 1,27** : le dessin fait 50 px de large et sa patte GND est à 30 px, donc les pastilles sont à x = −1,27, 1,27, 3,81 (repère = milieu du dessin, comme le HC-SR04). L'ancien pavé était centré sur x = 0, soit 1,27 mm à côté de la patte du milieu. Écart bouts des pattes ↔ pastilles : **0,00 mm** (contrôlé à la fabrication et au test). Cotes : boîtier Ø 4,9, plat à 0,96 mm de l'axe, haut 4,83 ; pattes 0,5 × 0,5 coudées du pas de 1,27 au pas de 2,54, bouts à Z = −5,54. Boîte 5,588 × 3,424 × 10,37 (avant 4,5 × 1,6 × 3,5).
+5. ✅ **Pas d'axe** (comme avant : le capteur est lu par l'écart des boîtes `hall:`/`aimant:` dans Kablix).
+6. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `hall.kompix` | 2 219 o | 38 142 o |
+| dont maillages GLB (2) | — | 7 016 o |
+| dont STEP archivé | — | 31 581 o (STEP brut 162 106) |
+
+7. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit54/capture-hall.ts`) : avant `C:\tmp\kompix-nuit54\hall-avant.png` (pavé noir), après `C:\tmp\kompix-nuit54\hall-apres.png` (TO-92 noir, plat de face, 3 pattes grises coudées).
+8. ✅ **Tests** : typecheck OK ; `meca.test.ts` : test hall réécrit (version, Béta, pattes V+/GND/S, STEP archivé, `validateModel3d`, axes vides, noms et décor, boîte, cotes du boîtier, bas des pattes, bout de chaque patte sur sa pastille à 0,01 mm) 25/25 ; kompix-core 446/449, éditeur 327/328 ; banc 322 ok / 2 ÉCHEC. Échecs = ceux connus des lots .88-.92 (`led-strip`, araignee : fixture modifiée par Frank, « boîte three.js = iso3d », « face HAUT »). Banc section 16 : « méca hall : 2 pièce(s) affichée(s) ».
+9. ✅ **Doc** : `docs/bibliotheque.md` (version, ligne du tableau, section « Capteur à effet Hall : volume réel TO-92 importé ») ; CHANGELOG (Modification, Bibliothèque mécanique).
+10. ✅ **Livraison** : `buildNumber` 2026.10.0.93, `kompix-editor-2026.10.0.93.vsix` construit, NON installé (nuit) ; enregistrement `181e420` envoyé sur `main`. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.55.md`.
+11. ⏳ **Kablix (lecture seule)** : la boîte du Hall est prise sur tout le groupe (`vue3d.mts`, `Box3.setFromObject`), décor compris : les pattes allongent la boîte vers le bas seulement (écarts X et Y inchangés). `scene3d.mts` charge les GLB par `GLTFLoader` sans décodeur meshopt (repli : boîte grise) : ne pas recopier ce paquet dans Kablix avant le lot de recopie (déjà noté aux lots .81 et .92).
+12. ⏳ **À confirmer par Frank** : TO-92 ROND de transistor (le A3144 réel est souvent en TO-92S aplati) ; décalage X de +1,27 (boîtier au-dessus de la patte GND) ; pattes en décor ; « Refaire le maillage depuis le STEP » dans l'éditeur rendrait le maillage non tourné (STEP d'origine), comme les broches du HC-SR04.
+13. ⏳ **À reporter dans la recette, partie B (B1.9)** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\hall.kompix` → TO-92 noir, plat vers l'avant, 2 pièces dans la liste (pattes en Décor) ; vue de dessous : 3 bouts de pattes alignés au pas de 2,54.
 
 ---
 
