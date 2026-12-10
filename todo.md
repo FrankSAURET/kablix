@@ -178,7 +178,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    1. ✅ `roue` — paquet `2026.12.0`, lot v2026.10.0.89 (Kompix Editor) : Ø 65 = roue réelle FreeCAD-library (Charles Fox, CC-BY 3.0), autres Ø calculés.
    2. ✅ `engrenage` — paquet `2026.12.0`, lot v2026.10.0.90 (Kompix Editor) : denture BOSL2 (OpenSCAD, BSD-2) pour 8 à 200 dents.
    3. ✅ `roulement` — paquet `2026.12.1`, lot v2026.10.0.91 (Kompix Editor) : 608ZZ réel FreeCAD-library (Normand C, CC-BY 3.0), couleurs par face.
-   4. ⬜ `hcsr04`
+   4. ✅ `hcsr04` — paquet `2026.12.0`, lot v2026.10.0.92 (Kompix Editor) : HC-SR04 réel FreeCAD-library (Charles Fox, CC-BY 3.0), colorié par Frank, broches recalées au pas de 2,54.
    5. ⬜ `hall` (recette B1.9)
    6. ⬜ `led-ring`
    7. ⬜ `neopixel-matrix`
@@ -594,6 +594,31 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.92 (Kompix Editor) — hcsr04 : volume réel importé (FreeCAD-library, CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ de la liste = `hcsr04`. Aucun dossier nouveau dans `imports/` (17 composants, `0-Réserve` exclu). Le dossier `imports/hcsr04/` contient `HC-SR04_couleurs.step` : version de Frank du modèle FreeCAD-library (solides nommés `PCB`, `transducteur_T`, `broches`… et colorés) — c'est elle qui est prise.
+2. ✅ **Source** : `components/source/meca/hcsr04/HC-SR04_couleurs.step` (copie octet pour octet, 2 454 889 o) + `SOURCE.md` : FreeCAD-library `Sensors/Ultrasonic Sensors/HC-SR04.step`, auteur **Charles Fox** (enregistrement `71fae7e` du 06/10/2026), CC-BY 3.0, coloré par Frank, modifié (découpé par couleur, broches recalées, converti en GLB).
+3. ✅ **Paquet** `components/meca/hcsr04.kompix` version `2026.12.0`, Béta : 13 pièces GLB découpées par couleur (`meshes/hcsr04-*.glb`, noms de Frank ; `PCB` en matière `carte`), STEP archivé `sources/hc-sr04-couleurs.stpZ` (cité par `meshSource`). Conversion dans `packages/kompix-core/scripts/build-meca.ts` (`hcsr04Importe`, `boiteMaillages`) ; deux fabrications → paquets identiques octet pour octet ; les 11 autres paquets méca inchangés à l'octet. Dessin 2D, pattes VCC/TRIG/ECHO/GND, propriétés, `sim` : inchangés (description EN/FR complétée de la licence).
+4. ✅ **Pose** : le fichier est déjà dans le repère du paquet (dessous de carte à Z = 0, carte centrée, transducteurs vers +Z, broches vers −Y = bas du dessin) : ni rotation ni recentrage. **Broches** : le modèle les met au pas de **2,0 mm** (x = ±1, ±3), les pastilles sont au pas de 2,54 → recalées à ±1,27 et ±3,81 (12 solides de broche, 4 trous carrés de la carte sommet par sommet sans triangle retourné, 15 lettres de sérigraphie VCC/TRIG/ECHO/GND, tous déplacés en bloc). Écart broches ↔ pastilles : **0,00 mm** (contrôlé à la fabrication et au test). Cotes réelles : carte 45 × 21 × 2 (avant 45 × 20 × 1,6), transducteurs Ø 16 × 11 à x = ±13,5 (entraxe 27 au lieu de 26), boîte 45 × 26 × 16,5 (avant 45 × 20 × 13,6 ; broches coudées sous la carte).
+5. ✅ **Axe** `faisceau` gardé au même endroit physique : centre de la face avant des transducteurs, (0, 0, **13**) Z (avant 13,6 : transducteurs moins hauts dans le vrai modèle) ; toujours le sommet du volume.
+6. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `hcsr04.kompix` | 2 894 o | 486 323 o |
+| dont maillages GLB (13) | — | ≈ 162 800 o |
+| dont STEP archivé | — | 414 389 o (STEP brut 2 454 889) |
+
+7. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit53/capture-hcsr04.ts`) : avant `C:\tmp\kompix-nuit53\hcsr04-avant.png` (carte et deux cylindres), après `C:\tmp\kompix-nuit53\hcsr04-apres.png` (carte bleue, transducteurs à grille, quartz, connecteur noir et 4 broches coudées, bille `faisceau` entre les transducteurs).
+8. ✅ **Tests** : typecheck OK ; `meca.test.ts` : test hcsr04 réécrit (version, Béta, STEP archivé, 13 maillages valides, boîte, carte, faisceau au sommet, entraxe 27, bout de chaque broche sur sa pastille à 0,01 mm) ; kompix-core 446/449, éditeur 327/328 ; banc 322 ok / 2 ÉCHEC. Échecs = ceux connus des lots .88-.91 (`led-strip`, araignee : fixture modifiée par Frank, « boîte three.js = iso3d », « face HAUT »). Banc section 16 : « méca hcsr04 : 13 pièce(s) affichée(s) ».
+9. ✅ **Doc** : `docs/bibliotheque.md` (version, ligne du tableau, section « Télémètre HC-SR04 : volume réel importé ») ; CHANGELOG (Modification, Bibliothèque mécanique).
+10. ✅ **Livraison** : `buildNumber` 2026.10.0.92, `kompix-editor-2026.10.0.92.vsix` construit, NON installé (nuit) ; enregistrement `fc5e653` envoyé sur `main`. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.54.md`.
+11. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` emporte les maillages d'un `model3d.json` (`p.mesh`) : les 13 GLB y arrivent, le `.stpZ` est ignoré sans gêne ; le faisceau est lu par l'axe `faisceau` (`capteurs.mts`, `vue3d.mts`), pas par la boîte. Reste la lecture des GLB compressés (meshopt) : lot de recopie Kablix (déjà noté au lot .81). Faisceau à Z = 13 au lieu de 13,6 et boîte changée : démonstrateur `radar-ultrason` à revoir au lot de recopie.
+12. ⏳ **À confirmer par Frank** : broches recalées au pas de 2,54 (le modèle d'origine est au pas de 2,0) ; noms de pièces gardés tels que dans son STEP ; axes sur les 4 trous de fixation de la carte (non créés).
+13. ⏳ **À reporter dans la recette, partie B** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\hcsr04.kompix` → module bleu réel, 13 pièces dans la liste, bille `faisceau` entre les transducteurs à leur sommet ; vue de dessous : 4 broches coudées alignées sur les trous de la carte ; insérer le HC-SR04 dans un ensemble depuis la bibliothèque → même volume (pas une boîte grise).
 
 ---
 
