@@ -599,15 +599,6 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
-# v2026.10.0.89 (Kompix Editor) — roue : volume réel importé (FreeCAD-library, CC-BY 3.0) (Frank, 06/12/2026)
-
-1. ℹ️ **Reprise d'un lot interrompu** : la série `.50` avait commencé la roue le 09/12 à 20:00 et s'était arrêtée à 20:13 sur la limite de 5 h (journal `C:/Users/Frank/.claude/nuit/journal/2026-12-09.log`). Les fichiers modifiés entre 20:05 et 20:13 étaient ce travail : repris et terminés. Les autres fichiers modifiés chez Frank (`.gitignore`, `led-strip.kompix`, `package-lock.json`, fixture `araignee.model3d.json`, `TestKompixEditor/`…) : non touchés, non enregistrés.
-2. ✅ **Source** : `components/source/meca/roue/Yellow_wheel_65mm.step` (copie de `imports/roue/`) + `SOURCE.md` : FreeCAD-library, auteur Charles Fox (enregistrement du 06/10/2026), CC-BY 3.0, modifié (tourné, découpé par couleur, recentré, converti en GLB). Nouveau `.gitattributes` : `*.step`/`*.stp` en binaire (aucune conversion de fin de ligne, fabrication reproductible).
-3. ✅ **Paquet** `components/meca/roue.kompix` version `2026.12.0`, Béta : à Ø 65 (défaut), `shape.mjs` rend les pièces réelles `jante` (jaune) et `pneu` (noir) en GLB (`meshes/roue-jante.glb`, `meshes/roue-pneu.glb`), STEP archivé `sources/yellow-wheel-65mm.stpZ` ; autres diamètres : volume calculé inchangé. Conversion dans `packages/kompix-core/scripts/build-meca.ts` (`roueImportee`, constante `MAILLAGE_65` injectée dans `shape.mjs`) ; deux fabrications → paquets identiques octet pour octet. Dessin 2D, propriété `diametre`, axes : inchangés.
-4. ✅ **Pose** : axe du fichier (Y) tourné sur X (Rz +90°), bossage du moyeu vers −X (côté moteur), boîte globale recentrée. Axe `moyeu` (0, 0, 0) X gardé : centre de l'alésage double méplat (5,3 × 3,5, profond de 17) à **0,0002 mm** de l'axe. Boîte 29,115 × 65 × 65 (au lieu de 26). Montage type du châssis : face du bossage à 58,94 du centre (60,5 avant), arbre engagé de 4,46 mm (2,9 avant), aucune touche plaque/équerres (test `meca.test.ts`). Pas de pattes (pièce mécanique).
-5. ✅ **Plomberie** : un composant inséré depuis la bibliothèque montre ses maillages de paquet — `componentMeshKey` (kompix-core `insert.ts`), `Library.componentMeshes`, envoi par l'hôte (`extension.ts`), lecture par la webview (`main.ts`, `componentGeometry` de `scene.ts`), `PoseDocument` qui charge les maillages d'une forme calculée (`document.ts`).
-6. ✅ **Taille du paquet** :
-
 # v2026.10.0.90 (Kompix Editor) — engrenage : volume réel importé (BOSL2, BSD-2) (Frank, 06/12/2026)
 
 1. ℹ️ **Choix** (la consigne laissait juger : denture BOSL2 à la fabrication, ou forme calculée gardée) : denture BOSL2 retenue, sans GLB ni OpenSCAD à l'exécution. Un GLB par nombre de dents et par épaisseur serait énorme ; à la place, le profil d'UNE dent de `spur_gear2d(mod=1, teeth=n)` est sorti par OpenSCAD pour n = 8 à 200, puis injecté dans `shape.mjs` à la fabrication. Un engrenage droit BOSL2 étant l'extrusion de ce contour, le volume est celui de BOSL2 ; épaisseur et alésage restent réglables.
@@ -625,6 +616,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 13. ⏳ Doc EN (`docs/bibliotheque.md` partie EN si elle existe, description EN du paquet déjà écrite) : avant publication.
 
 ---
+
+# v2026.10.0.89 (Kompix Editor) — roue : volume réel importé (FreeCAD-library, CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Reprise d'un lot interrompu** : la série `.50` avait commencé la roue le 09/12 à 20:00 et s'était arrêtée à 20:13 sur la limite de 5 h (journal `C:/Users/Frank/.claude/nuit/journal/2026-12-09.log`). Les fichiers modifiés entre 20:05 et 20:13 étaient ce travail : repris et terminés. Les autres fichiers modifiés chez Frank (`.gitignore`, `led-strip.kompix`, `package-lock.json`, fixture `araignee.model3d.json`, `TestKompixEditor/`…) : non touchés, non enregistrés.
+2. ✅ **Source** : `components/source/meca/roue/Yellow_wheel_65mm.step` (copie de `imports/roue/`) + `SOURCE.md` : FreeCAD-library, auteur Charles Fox (enregistrement du 06/10/2026), CC-BY 3.0, modifié (tourné, découpé par couleur, recentré, converti en GLB). Nouveau `.gitattributes` : `*.step`/`*.stp` en binaire (aucune conversion de fin de ligne, fabrication reproductible).
+3. ✅ **Paquet** `components/meca/roue.kompix` version `2026.12.0`, Béta : à Ø 65 (défaut), `shape.mjs` rend les pièces réelles `jante` (jaune) et `pneu` (noir) en GLB (`meshes/roue-jante.glb`, `meshes/roue-pneu.glb`), STEP archivé `sources/yellow-wheel-65mm.stpZ` ; autres diamètres : volume calculé inchangé. Conversion dans `packages/kompix-core/scripts/build-meca.ts` (`roueImportee`, constante `MAILLAGE_65` injectée dans `shape.mjs`) ; deux fabrications → paquets identiques octet pour octet. Dessin 2D, propriété `diametre`, axes : inchangés.
+4. ✅ **Pose** : axe du fichier (Y) tourné sur X (Rz +90°), bossage du moyeu vers −X (côté moteur), boîte globale recentrée. Axe `moyeu` (0, 0, 0) X gardé : centre de l'alésage double méplat (5,3 × 3,5, profond de 17) à **0,0002 mm** de l'axe. Boîte 29,115 × 65 × 65 (au lieu de 26). Montage type du châssis : face du bossage à 58,94 du centre (60,5 avant), arbre engagé de 4,46 mm (2,9 avant), aucune touche plaque/équerres (test `meca.test.ts`). Pas de pattes (pièce mécanique).
+5. ✅ **Plomberie** : un composant inséré depuis la bibliothèque montre ses maillages de paquet — `componentMeshKey` (kompix-core `insert.ts`), `Library.componentMeshes`, envoi par l'hôte (`extension.ts`), lecture par la webview (`main.ts`, `componentGeometry` de `scene.ts`), `PoseDocument` qui charge les maillages d'une forme calculée (`document.ts`).
+6. ✅ **Taille du paquet** :
 
 | | avant (2026.11.0) | après (2026.12.0) |
 |---|---|---|
