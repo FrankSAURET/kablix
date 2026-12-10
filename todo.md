@@ -186,7 +186,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    9. ⏳ `led-strip` — sauté au lot v2026.10.0.97 : `components/led-strip.kompix` modifié chez Frank hors lot (10 → 12 LED, point 29), non enregistré ; on n'y touche pas tant qu'il n'a pas tranché.
    10. ✅ `7seg` — paquet `2026.12.0`, lot v2026.10.0.97 (Kompix Editor) : 1 chiffre réel « Display 7 segmentos » (FreeCAD-library, altenife, CC-BY 3.0), broches recalées au pas de 2,54. ⏳ 2 et 4 chiffres : volume calculé gardé (le fichier Adafruit 1,2″ du dossier ne correspond pas).
    11. ✅ `lcd` — paquet `2026.12.0`, lot v2026.10.0.98 (Kompix Editor) : 16 × 2 réel « WC1602A » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), 20 × 4 réel « lcd-4x20-backlight » (FreeCAD-library, Juan González-Gómez, CC-BY 3.0), retournés nord-sud ; broches et module PCF8574 calculés. ⏳ Orientation (miroir) à confirmer par Frank.
-   12. ⬜ `led-bar`
+   12. ✅ `led-bar` — paquet `2026.12.0`, lot v2026.10.0.99 (Kompix Editor) : barre réelle « bargraph » (FreeCAD-library, DiegoLale / Lalebots, CC-BY 3.0), quart de tour, broches et segments à 0,00 mm. ⏳ Couleurs du fichier (côtés blancs) à confirmer par Frank.
    13. ⬜ `oled-ssd1306`
    14. ⬜ `ili9341`
    15. ⬜ `dht11`
@@ -594,6 +594,32 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.99 (Kompix Editor) — led-bar : volume réel importé (FreeCAD-library, DiegoLale / Lalebots, CC-BY 3.0) (Frank, 06/12/2026)
+
+1. ℹ️ **Choix** : premier ⬜ = `led-bar`. Dossier `imports/led-bar/` : `bargraph.step` seul (rien dans `0-Réserve/` pour ce composant).
+2. ✅ **Source** : `components/source/led-bar/bargraph.step` (379 350 o), copie octet pour octet, + `SOURCE.md` : FreeCAD-library `Electronics Parts/LEDs/bargraph.step`, auteur DiegoLale (Lalebots, en-tête du 02/01/2017), **CC-BY 3.0** ; modifié (quart de tour, découpé par face, converti en GLB).
+3. ✅ **Paquet** `components/led-bar.kompix` version `2026.12.0`, Béta. Un seul solide de 120 faces ; occt-import-js ne rend aucune couleur de ce fichier : le script relit les couleurs dans le texte du STEP (`STYLED_ITEM` → couleur, dans l'ordre du `CLOSED_SHELL`, vérifié face par face). Découpe : `boitier` (29 faces blanches + 1 noire, `abs`, compte dans les collisions), `segment-0` à `segment-9` (5 faces rouges chacun, regroupées par Y, `pmma`, sans couleur dans le GLB : la palette les colore, décor), `broche-A1`…`broche-C10` (2 faces beiges chacune, attribuées par leur bout à Z = −5, `alu`, décor). Couleurs du fichier gardées pour le boîtier. STEP archivé `sources/bargraph.stpZ`. Forme calculée gardée : le script injecte les pièces dans `shape.mjs` (constante `MAILLAGE`, nouvelle dans `shape-logic.mjs`). Conversion dans `packages/kompix-core/scripts/convert-led-bar.ts` (contrôle de la boîte et des faces par couleur, sinon arrêt) ; deux fabrications → paquets identiques octet pour octet. Dessin 2D, pattes, `sim`, fiches d'aide, `schema.svg` : identiques à l'octet à l'ancien paquet ; description EN/FR complétée de la licence.
+4. ✅ **Pose** : quart de tour direct autour de Z ((x, y) → (−y, x)), sans miroir, ni déplacement, ni changement d'échelle (fichier déjà centré, dessous du boîtier à Z = 0). Modèle symétrique, sans repère de broche 1 : anodes à l'ouest comme le dessin. **Écarts** : 20 broches à **0,00 mm** de leurs pastilles (rangées à ± 3,81, pas de 2,54 exact), 10 segments à **0,00 mm** des segments calculés. Cotes réelles : boîtier 10,1 × 25,3 × 7,9 (avant 10,1 × 25,4 × 7,9), segments 5 × 1,74 en relief de 0,01 (avant 6,8 × 1,8 × 0,2), broches 0,446 × 0,446 de Z = −5 à 1,5 (avant 0,5 × 0,5 de −6 à 0), boîte 10,1 × 25,3 × 12,91 (avant 10,1 × 25,4 × 14,1).
+5. ✅ **Pas d'axe** (`axes: {}`, comme avant).
+6. ✅ **Taille du paquet** :
+
+| | avant (2026.11.0) | après (2026.12.0) |
+|---|---|---|
+| `led-bar.kompix` | 6 902 o | 115 281 o |
+| dont maillages GLB (31) | — | 76 132 o (boîtier 8 348, 10 segments 20 028, 20 broches 47 756) |
+| dont STEP archivé | — | 65 838 o (brut 379 350) |
+| `shape.mjs` | 9 465 o | 18 702 o |
+
+7. ✅ **Captures** (vraie visionneuse, `C:/tmp/kompix-nuit-led-bar/capture-led-bar.ts`, palette `GYR`) : avant `C:\tmp\kompix-nuit-led-bar\led-bar-avant.png` (pavé noir, segments en relief), après `C:\tmp\kompix-nuit-led-bar\led-bar-apres.png` (côtés blancs, dessus noir, segments affleurants aux couleurs de la palette, broches fines).
+8. ✅ **Tests** : typecheck OK ; `led-bar.test.ts` : version 2026.12.0, boîte 10,1 × 25,3 × 12,91, nouveau test du volume réel (licences EN/FR, STEP archivé, `validateModel3d`, 31 pièces maillées avec `meshSource`, boîtier dans les collisions, segments colorés en décor, broches sur les pastilles à 0,01 près, bout à Z = −5) : 6/6. kompix-core 446/449, éditeur 330/331 ; échecs = ceux connus (araignée : fixture modifiée par Frank ; `led-strip` : paquet modifié par Frank).
+9. ✅ **Doc** : `docs/bibliotheque.md` (ligne du tableau, paragraphe « Barre de 10 LED, volume réel ») ; CHANGELOG (Modification, Composants électroniques).
+10. ✅ **Livraison** : `buildNumber` 2026.10.0.99, `kompix-editor-2026.10.0.99.vsix` construit, NON installé (nuit) ; enregistrement `c311310` envoyé sur `main`. Consigne suivante déposée : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.61.md`.
+11. ⏳ **Kablix (lecture seule)** : `src/systemeVolumes.ts` reconnaît le GLB (`formatMaillage`) ; toujours pas de décodeur meshopt côté Kablix : ne pas recopier ce paquet avant le lot de recopie.
+12. ⏳ **À confirmer par Frank** : couleurs du fichier gardées (côtés **blancs**, dessus noir — l'ancien volume était tout noir) ; segments de 0,01 d'épaisseur (presque à plat) ; pas de repère de broche 1 (modèle symétrique) ; « Refaire le maillage depuis le STEP » ne retrouve pas les pièces (découpe faite par le script).
+13. ⏳ **À reporter dans la recette, partie K** : ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\led-bar.kompix` → barre à côtés blancs, dessus noir, 10 segments verts/jaunes/rouges (segment 0 au nord), 20 broches fines ; `color` = bleu : les 10 segments passent en bleu ; case « Collisions » : rien en rouge.
 
 ---
 
