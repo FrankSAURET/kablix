@@ -52,7 +52,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
    21. ✅ **A4.5** : retirer `roue.kompix` marche, mais le RENOMMER ne la fait pas disparaître de la vue 3D (Frank, 04/12) : examiné en v441, pas un défaut — un paquet est reconnu par le type de son manifeste, pas par le nom du fichier (voir la section v441). ⏳ **Frank** : la case A4.5 de la recette n'a pas été retouchée (fichier modifié chez lui) ; y écrire la réponse au prochain lot qui touche la recette.
    22. ✅ **Recette du 11/12 (Frank), partie A** : A8.2 ❌ « le capteur ne pointe jamais vers le mur, faire un 180° » corrigé en v457 (capteur retourné, boîte et mur de l'autre côté : le mur est derrière le servo, face à la caméra) ; A8.1 ❓ réécrite ; saisies `ok`/`nok`/`??` remplacées par ✅/❌/❓ (voir la section v457). ⏳ **À revérifier par Frank** (A8.1, A8.2).
    23. ⬜ **B5.1 ❌ (recette du 11/12)** — `.projix` de l'import STEP (B4) ouvert dans Kablix : « Rien si ce n'est une carte Arduino que j'ai posée dessus ». À reproduire (import STEP de B4 puis vue 3D) : document système vide ou non relu ? Prochain lot Kablix.
-   24. ✅ **Recette du 11/12, partie B (Kompix Editor)** : B1.7 ❓, B2.1-B2.3 (hublot des LED), B2.4 ❌ (ruban en spirale), B4.4 ❓, B7.1 (filtre `.model3d.json`), B7.2 (bouton Supprimer peu visible), B7.5 ❓ — consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée en v457. ⏳ B2.10-B2.16 « on le refera plus tard » (Frank) ; B1.9 ⏳ (allures).
+   24. ✅ **Recette du 11/12, partie B (Kompix Editor)** : B1.7 ❓, B2.1-B2.3 (hublot des LED), B2.4 ❌ (ruban en spirale), B4.4 ❓, B7.1 (filtre `.model3d.json`), B7.2 (bouton Supprimer peu visible), B7.5 ❓ — consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée en v457. B7.1 fait (Kompix Editor v2026.10.0.109, à revérifier) ; reste B7.2, B2.1-B2.3, B2.4, réécriture B1.7/B4.4/B7.5 (consigne suivante redéposée). ⏳ B2.10-B2.16 « on le refera plus tard » (Frank) ; B1.9 ⏳ (allures).
 4. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
    - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
    - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -597,6 +597,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.109 (Kompix Editor) — Recette B : B7.1, dialogues filtrés sur `.model3d.json` (Frank, 11/12/2026)
+
+1. ✅ **Ouvrir** (`kompixEditor.open`) : premier filtre = volumes `.model3d.json` (affiché d'office), second = paquets `.kompix`. Un `.json` ordinaire choisi quand même est refusé avec un message (« … n'est pas un fichier Kompix »).
+2. ✅ **Nouveau volume 3D** : filtre `.model3d.json`, nom complété (`robot` / `robot.json` → `robot.model3d.json`).
+3. ✅ **Enregistrer sous** : commande neuve `kompixEditor.saveAs`, Ctrl+Maj+S (Cmd+Maj+S sur Mac) quand la visionneuse est active, et dans la palette. Boîte filtrée selon le genre du document (`.model3d.json` ou `.kompix`), suffixe complété, maillages recopiés à côté ; l'original est rendu à son état disque et fermé, la copie s'ouvre à sa place (comme VS Code). Même nom choisi → simple Enregistrer.
+4. ℹ️ « Enregistrer » (Ctrl+S) n'ouvre pas de boîte : le fichier a déjà son nom. Le menu Fichier › Enregistrer sous de VS Code garde sa propre boîte, sans filtre : une extension ne peut pas la remplacer, seul le raccourci est repris.
+5. ℹ️ macOS : son dialogue ne filtre que sur la dernière extension ; le filtre y est `json`, le contrôle au retour refuse les `.json` ordinaires.
+6. ✅ Tests : module pur `src/file-names.ts` + `test/file-names.test.ts` (6) et raccourci dans `manifest.test.ts`, 10/10 ; typecheck, build, paquet. `npm test` : 4 échecs connus, tous sur les fichiers modifiés chez Frank hors lot (`araignee.model3d.json` des fixtures, `components/led-strip.kompix`).
+7. ✅ Recette B7.1 remise à ⬜ « corrigé v2026.10.0.109 ».
+8. ⏳ Reste de la consigne (B7.2, B2.1-B2.3, B2.4, réécriture B1.7/B4.4/B7.5) : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` redéposée.
+9. ℹ️ `.vsix` construit, non installé (mode nuit).
 
 ---
 
