@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { PLANES, cross, pieceColor, placements, type Placement } from './montage3d.mjs';
 import type { AssemblyPiece, Model3D, Vec3 } from './modele3d.mjs';
 import type { Mat } from './cinematique.mjs';
@@ -103,6 +104,62 @@ export function formatDe(chemin: string): FormatMaillage | undefined {
   return m ? (m[1].toLowerCase() as FormatMaillage) : undefined;
 }
 
+/** Nom du matériau « sans couleur » d'un GLB de Kompix Editor (`GLB_NO_COLOR`
+ *  de kompix-core, `glb.ts`) : la pièce prend sa couleur (`fill`). */
+const GLB_SANS_COULEUR = 'kompix:sans-couleur';
+
+/** Attribut en flottants 32 bits, normalisation appliquée (positions
+ *  quantifiées en Int16, normales en Int8 par la compression meshopt) :
+ *  `applyMatrix4` écrit dans le tableau d'origine et tronquerait des entiers. */
+function enFlottants(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): THREE.BufferAttribute {
+  const n = a.count, k = a.itemSize;
+  const out = new Float32Array(n * k);
+  for (let i = 0; i < n; i++) for (let c = 0; c < k; c++) out[i * k + c] = a.getComponent(i, c);
+  return new THREE.BufferAttribute(out, k);
+}
+
+/** Géométries d'une scène glTF, posées (copie de `gltfGeometries`, Kompix
+ *  Editor `mesh-geometry.ts`, lot de nuit 2 du 06/12/2026) : décodeur meshopt
+ *  branché (GLB compressé de Kompix Editor), normales et indices du fichier
+ *  GARDÉS (le rond reste rond). Couleur de sommet seulement si elle apporte
+ *  quelque chose : plusieurs couleurs, ou GLB d'ailleurs ; une seule couleur
+ *  dans un GLB de Kompix Editor → la couleur de la pièce s'applique. */
+async function geometriesGltf(octets: Uint8Array, format: 'glb' | 'gltf'): Promise<THREE.BufferGeometry[]> {
+  const data = format === 'glb' ? tampon(octets) : new TextDecoder().decode(octets);
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data, '');
+  const notre = (gltf.asset as { extras?: { kompix?: unknown } } | undefined)?.extras?.kompix !== undefined;
+  gltf.scene.updateMatrixWorld(true);
+  const trouves: { mesh: THREE.Mesh; couleur?: THREE.Color }[] = [];
+  gltf.scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
+    trouves.push({ mesh, couleur: mat?.name === GLB_SANS_COULEUR ? undefined : mat?.color });
+  });
+  const cles = new Set(trouves.map((t) => t.couleur?.getHexString() ?? ''));
+  const parSommet = cles.size > 1 || (!notre && trouves.some((t) => t.couleur));
+  const gris = new THREE.Color(0xb0b0b0);
+  const out: THREE.BufferGeometry[] = [];
+  for (const { mesh, couleur } of trouves) {
+    const src = mesh.geometry;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', enFlottants(src.getAttribute('position')));
+    if (src.hasAttribute('normal')) g.setAttribute('normal', enFlottants(src.getAttribute('normal')));
+    else g.computeVertexNormals();
+    const n = g.getAttribute('position').count;
+    g.setIndex(src.index ? Array.from(src.index.array as ArrayLike<number>) : Array.from({ length: n }, (_, i) => i));
+    g.applyMatrix4(mesh.matrixWorld);
+    if (parSommet) {
+      const c = couleur ?? gris;
+      const col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    }
+    out.push(g);
+  }
+  return out;
+}
+
 /** Lit un maillage, le met en mm, Z en haut, centre de sa boîte à l'origine
  *  (`recentrer`, pièce `mesh` d'un model3d). Une pièce `fichier` du document
  *  garde ses coordonnées : son repère est celui du fichier (import STEP en
@@ -116,28 +173,10 @@ export async function geometrieMaillage(base64: string, format: FormatMaillage, 
     geo.setAttribute('position', g.getAttribute('position'));
     if (g.hasAttribute('color')) geo.setAttribute('color', g.getAttribute('color'));
   } else {
-    const data = format === 'glb' ? tampon(octets) : new TextDecoder().decode(octets);
-    const gltf = await new GLTFLoader().parseAsync(data, '');
-    gltf.scene.updateMatrixWorld(true);
-    const morceaux: THREE.BufferGeometry[] = [];
-    gltf.scene.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const src = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', src.getAttribute('position'));
-      g.applyMatrix4(mesh.matrixWorld);
-      const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
-      const c = mat?.color ?? new THREE.Color(0xb0b0b0);
-      const n = g.getAttribute('position').count;
-      const col = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
-      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      morceaux.push(g);
-      src.dispose();
-    });
+    const morceaux = await geometriesGltf(octets, format);
     if (!morceaux.length) throw new Error('glTF: no mesh in the file');
     geo = morceaux.length === 1 ? morceaux[0] : mergeGeometries(morceaux, false)!;
+    for (const m of morceaux) if (m !== geo) m.dispose();
   }
   if ((geo.getAttribute('position')?.count ?? 0) < 3) throw new Error('empty mesh');
   if (haut === 'y') geo.rotateX(Math.PI / 2);
@@ -147,7 +186,8 @@ export async function geometrieMaillage(base64: string, format: FormatMaillage, 
     const c = geo.boundingBox!.getCenter(new THREE.Vector3());
     geo.translate(-c.x, -c.y, -c.z);
   }
-  geo.computeVertexNormals();
+  // STL : facettes ; glTF : normales du fichier (lissées), gardées.
+  if (!geo.hasAttribute('normal')) geo.computeVertexNormals();
   return geo;
 }
 

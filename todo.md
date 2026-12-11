@@ -144,7 +144,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 
 Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette mécatronique. L'urgence, c'est de pouvoir assembler des éléments prédessinés : une bibliothèque de composants assemblables avec des contraintes sur les liaisons ou sur les arêtes. » Plan commun : `C:/Users/Frank/.claude/nuit/plan-assemblage.md`. Consignes : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.10.md` à `.14.md`, puis la série `.50` (composants importés) reprend.
 
-1. ✅ Recette B1.6 : paquet `palier` renommé `roulement` (alias de lecture `palier` → `roulement`) — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
+1. ✅ Recette B1.6 : paquet `palier` renommé `roulement` (alias de lecture `palier` → `roulement`) — fait en v2026.10.0.84 (Kompix Editor), recopie Kablix faite en v2026.11.5.454.
 2. ✅ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, 18 axes sur ses vrais trous et ses arêtes, moteur et roue posés à 0,05 mm près — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
 3. ✅ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — fait en v2026.10.0.85 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix du champ `kompix`, ⏳ export STL des composants.
 4. ✅ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — fait en v2026.10.0.86 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix.
@@ -171,7 +171,7 @@ Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette m�
 Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposées dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.1.md` à `.4.md`, puis `.50.md` répétable). Règle de Frank : « on ne fait que les composants du dossier import à l'exclusion de ceux qui sont dans le dossier 0-Réserve » — suite C6 (`npn`/`pnp`) suspendue. Frank va ajouter dans `components/imports/` des composants dessinés par lui : chaque lot composant relit le dossier.
 
 1. ✅ STEP découpé par solide, couleurs gardées (« oui on garde les couleurs », point 8 du lot v2026.10.0.79) : fait en v2026.10.0.80, découpe par couleur (variante choisie, ⏳ à confirmer par Frank).
-2. ✅ GLB compressé (meshopt) pour stocker les maillages : couleurs, noms, normales lissées ; GLB rendu au sélecteur d'import. Fait en v2026.10.0.81 (⏳ lecture GLB côté Kablix : lot de recopie).
+2. ✅ GLB compressé (meshopt) pour stocker les maillages : couleurs, noms, normales lissées ; GLB rendu au sélecteur d'import. Fait en v2026.10.0.81 ; lecture GLB côté Kablix faite en v2026.11.5.454.
 3. ✅ STEP d'origine archivé compressé (`.stpZ`) dans le paquet, lien pièce → source, retessellation si possible : fait en v2026.10.0.82 (×5,9 sur 19 STEP, FreeCAD le lit, commande « Refaire le maillage depuis le STEP… »).
 4. ✅ Création d'axes / points d'ancrage (face, trou, arête) : fait en v2026.10.0.83 (axe porté par sa pièce, champ `piece`). Recette B1.7 : le châssis est absent de `imports/`, donc aucun composant châssis cette nuit.
 5. ⏳ Composants du dossier `imports/` (hors `0-Réserve`), en cours, un par lot, volume réel importé à la place du volume dessiné :
@@ -609,6 +609,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 8. ⏳ Choix d'ergonomie pour Frank : **(a)** led-strip modifiable comme moteur-dc ? [A] garder la forme calculée (réglable par propriétés, lecture seule) / [B] figer un volume (pièces déplaçables, plus de recalcul). **(b)** Contenu de la vue de la barre d'activité : [A] boutons seuls (fait) / [B] y ajouter la liste de la bibliothèque (`.kompix` ouvrables d'un clic) et/ou les fichiers récents. **(c)** « Nouveau composant `.kompix` » (manifeste, type, pattes) : [A] pas pour l'instant / [B] commande avec questions (type, nom) — à définir. **(d)** Icône : cube provisoire, à redessiner si tu veux.
 9. ⏳ Autres langues (ES/ZH) : maintenance arrêtée ; EN fait dans le code et `package.nls.json`.
 10. ℹ️ `.vsix` construit (`kompix-editor-2026.10.0.108.vsix`), non installé (mode nuit).
+
+---
+
+# v2026.11.5.454 — Vue 3D : GLB compressés (meshopt), alias palier → roulement, recopie model3d (nuit du 11/12/2026)
+
+1. ✅ `scene3d.mts` : GLB compressés de Kompix Editor lus (`MeshoptDecoder` de three, CSP déjà prête). `geometriesGltf` = copie de `gltfGeometries` (`mesh-geometry.ts`) : quantification Int16/Int8 remise en flottants, indices et normales du fichier gardés, couleur par sommet seulement si plusieurs couleurs ou GLB étranger. Avant : boîte grise pour roue, roulement, HC-SR04, Hall…
+2. ✅ `systeme.ts` : alias de type `palier` → `roulement` (`ALIAS_DE_TYPE`, `typeActuel`), comme `TYPE_ALIASES` de kompix-core. Corrige le télémètre du banc C (9,06 cm au lieu de 8,9 : obstacle `palier` introuvable).
+3. ✅ `modele3d.mts` recopié de `model3d.ts` (kompix-core v2026.10.0.108) : types `Liaison`, `MeshSource`, `KompixRef`, `AssemblyLink`, `AssemblyConstraint`… ; `ParamValue` ajouté à `socle.mts`. Dérive du banc vue3d levée.
+4. ✅ `verify-vue3d.mjs` : GLB de `roulement.kompix` décodé (indices, >500 triangles, 7 × 22 × 22 mm, normales) ; roue `rg` du robot = maillage indexé ; `palier` lu `roulement`. Contre-épreuve : les deux contrôles GLB échouent sur l'ancien `scene3d.mts`.
+5. ✅ Tests : typecheck, build, vue3d 121, souris 75, araignée 114, volumes 33/33, système 57, cinématique 19 + 12.
+6. ⏳ `verify:exemples-meca` : 4 échecs venus des `.projix` réenregistrés par Frank (8e30327) — `codeFile` avec préfixe de dossier (`robot-deux-roues/robot-deux-roues.ino`, robot-step, radar-ultrason), aimant du bras à x = −13. Sans lien avec le lot : à Frank de dire si `_exemples-meca.mjs` suit ses fichiers ou l'inverse.
+7. ⏳ Reste du lot de recopie : champ `kompix` des pièces, `liaisons`/`contraintes` d'un `model3d.json` vers `buildKinematics`.
+8. ℹ️ `.vsix` construit, non installé (mode nuit).
 
 ---
 

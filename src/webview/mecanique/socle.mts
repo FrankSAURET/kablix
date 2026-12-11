@@ -15,6 +15,8 @@ import type { AssemblyPiece, Vec2 } from './modele3d.mjs';
 
 export type Vec3 = { x: number; y: number; z: number };
 export type AxisDir = 'x' | 'y' | 'z';
+/** Valeur d'une propriété de composant (`types.ts` de kompix-core), pour `modele3d.mts`. */
+export type ParamValue = number | string | boolean;
 /** Axe nommé d'une pièce (repère local) : une droite de direction `dir`, le point est son zéro.
  *  `inverse` : direction retournée (−dir), absent = +dir. */
 export type Axis = Vec3 & { dir?: AxisDir; inverse?: true };

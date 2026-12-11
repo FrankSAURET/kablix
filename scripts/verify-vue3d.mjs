@@ -183,6 +183,35 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   const sc2 = await M.construireScene(M.vue3D({ doc: doc2, volumes: v3, problemes: [] }));
   check(!sc2.enDefaut.has('sol'), 'sol en STL lisible : pas de défaut', [...sc2.enDefaut].join(','));
   void v2;
+  // GLB compressé (meshopt) des paquets de Kompix Editor (v2026.10.0.81 et
+  // suivants) : décodé, et non remplacé par une boîte grise.
+  const JSZip = (await import('jszip')).default;
+  const glbDe = async (type) => {
+    const z = await JSZip.loadAsync(paquets.get(type));
+    const f = Object.keys(z.files).find((n) => n.endsWith('.glb'));
+    return { nom: f, b64: f ? await z.file(f).async('base64') : '' };
+  };
+  const roul = await glbDe('roulement');
+  if (roul.nom) {
+    let gR = null, err = '';
+    try { gR = await M.geometrieMaillage(roul.b64, 'glb'); } catch (e) { err = String(e); }
+    check(!!gR, `GLB compressé lu (${roul.nom})`, err);
+    if (gR) {
+      gR.computeBoundingBox();
+      const b = gR.boundingBox, t = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z].map((v) => +v.toFixed(2)).sort((p, q) => p - q);
+      const tri = (gR.index ? gR.index.count : gR.getAttribute('position').count) / 3;
+      check(!!gR.index && tri > 500, 'GLB : indices gardés, maillage complet', `${tri} triangles`);
+      check(near(t[0], 7, 0.05) && near(t[1], 22, 0.05) && near(t[2], 22, 0.05), 'GLB : 608ZZ Ø 22 × 7 mm (quantification remise en mm)', t.join(' × '));
+      check(gR.hasAttribute('normal'), 'GLB : normales du fichier gardées');
+      gR.dispose();
+    }
+  } else console.log('  ⚠ roulement.kompix sans GLB : contrôle du GLB compressé sauté');
+  // Dans la scène : la roue du robot (maillage GLB) n'est plus une boîte de 12 triangles.
+  const roue = await glbDe('roue');
+  if (roue.nom) {
+    const maillesRoue = sc.objets.filter((o) => o.userData.piece === 'rg' && o.geometry.index && o.geometry.index.count / 3 > 100);
+    check(maillesRoue.length > 0, 'scène : roue du robot en maillage GLB réel', sc.objets.filter((o) => o.userData.piece === 'rg').map((o) => o.geometry.type).join(','));
+  }
   sc.dispose();
   sc2.dispose();
 
@@ -311,6 +340,8 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   for (const [cle, brut] of [['avec', teleBrut(true)], ['sans', teleBrut(false)]]) {
     const dt = M.lireSysteme(brut).systeme;
     check(!!dt, `montage télémètre ${cle} obstacle lu`);
+    // Ancien nom `palier` lu comme `roulement` (alias de kompix-core, recette B1.6).
+    if (cle === 'avec') check(dt?.pieces.find((q) => q.id === 'o')?.source.type === 'roulement', 'type `palier` lu comme `roulement` (alias)', JSON.stringify(dt?.pieces.find((q) => q.id === 'o')?.source));
     donneesTele[cle] = { doc: dt, volumes: await M.volumesDuSysteme(dt, (t) => paquets.get(t), []), problemes: [] };
   }
   check(!!paquets.get('hcsr04'), 'paquet hcsr04 présent dans la bibliothèque mécanique de Kompix Editor');

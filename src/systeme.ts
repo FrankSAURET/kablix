@@ -230,11 +230,22 @@ const vec3 = (v: unknown): Vec3 => {
   return { x: nombre(o.x), y: nombre(o.y), z: nombre(o.z) };
 };
 
+/** Anciens noms de types de la bibliothèque, lus comme leur nom actuel
+ *  (`TYPE_ALIASES` de kompix-core, `system.ts` : `palier` est devenu
+ *  `roulement` en 2026.12, recette B1.6). Le document brut, regravé, garde
+ *  son nom d'origine. */
+export const ALIAS_DE_TYPE: Readonly<Record<string, string>> = Object.freeze({ palier: 'roulement' });
+
+/** Nom actuel d'un type de composant (alias résolu, sinon inchangé). */
+export function typeActuel(type: string): string {
+  return Object.hasOwn(ALIAS_DE_TYPE, type) ? ALIAS_DE_TYPE[type] : type;
+}
+
 function lireSource(v: unknown): SourcePiece | undefined {
   if (!estObjet(v)) return undefined;
   if (v.kind === 'kompix') {
     const type = texte(v.type);
-    return type ? { kind: 'kompix', type } : undefined;
+    return type ? { kind: 'kompix', type: typeActuel(type) } : undefined;
   }
   if (v.kind === 'fichier') {
     const path = texte(v.path);
