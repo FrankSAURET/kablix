@@ -20,11 +20,13 @@
     },
     "python.analysis.typeshedPaths": [
         "c:\\Users\\Frank\\.vscode\\extensions\\paulober.pico-w-go-4.5.0-win32-x64\\mpy_stubs",
-        "c:\\Users\\Frank\\.vscode\\extensions\\paulober.pico-w-go-4.6.1-win32-x64\\mpy_stubs"
+        "c:\\Users\\Frank\\.vscode\\extensions\\paulober.pico-w-go-4.6.1-win32-x64\\mpy_stubs",
+        "c:\\Users\\Frank\\.vscode\\extensions\\paulober.pico-w-go-4.6.2-win32-x64\\mpy_stubs"
     ],
     "python.analysis.extraPaths": [
         "c:\\Users\\Frank\\.vscode\\extensions\\paulober.pico-w-go-4.5.0-win32-x64\\mpy_stubs",
-        "c:\\Users\\Frank\\.vscode\\extensions\\paulober.pico-w-go-4.6.1-win32-x64\\mpy_stubs"
+        "c:\\Users\\Frank\\.vscode\\extensions\\paulober.pico-w-go-4.6.1-win32-x64\\mpy_stubs",
+        "c:\\Users\\Frank\\.vscode\\extensions\\paulober.pico-w-go-4.6.2-win32-x64\\mpy_stubs"
     ],
     "python.analysis.typeCheckingMode": "basic",
     "python.analysis.diagnosticSeverityOverrides": {

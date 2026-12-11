@@ -10,9 +10,10 @@ test-assets/
 __pycache__/
 debug.log
 
-# Sorties de compilation Arduino des schemas de test (locales)
-testkablix/.build/
-testkablix/**/.build/
+# Sorties de compilation Arduino (schémas de test, exemples) : locales
+**/.build/
+# Réglages VS Code créés en ouvrant un exemple
+docs/exemples/**/.vscode/
 
 # Videos de demonstration (trop lourdes pour GitHub, locales)
 media/video/

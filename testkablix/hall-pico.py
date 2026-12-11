@@ -3,7 +3,7 @@
 from machine import Pin
 import time
 
-hall = Pin(16, Pin.IN, Pin.PULL_UP)
+hall = Pin(16, Pin.IN)
 led = Pin(25, Pin.OUT)
 while True:
     aimant = hall.value() == 0
