@@ -146,7 +146,7 @@ Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette m�
 
 1. ✅ Recette B1.6 : paquet `palier` renommé `roulement` (alias de lecture `palier` → `roulement`) — fait en v2026.10.0.84 (Kompix Editor), recopie Kablix faite en v2026.11.5.454.
 2. ✅ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, 18 axes sur ses vrais trous et ses arêtes, moteur et roue posés à 0,05 mm près — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
-3. ✅ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — fait en v2026.10.0.85 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix du champ `kompix`, ⏳ export STL des composants.
+3. ✅ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — fait en v2026.10.0.85 (Kompix Editor) ; ⏳ recette K à reporter, ✅ recopie Kablix du champ `kompix` (passage ensemble → système simulable, v2026.11.5.455), ⏳ export STL des composants.
 4. ✅ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — fait en v2026.10.0.86 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix.
 5. ✅ Cartes Arduino Uno, Mega et Pico en 3D : cartes sommaires, à retoucher par Frank (aucun modèle de licence libre utilisable) ; axes `fixation-N`, `usb` et `dessous`, insérables depuis le groupe « Cartes » de la bibliothèque — fait en v2026.10.0.87 (Kompix Editor) ; ⏳ recette B à reporter, ⏳ recopie Kablix.
 6. ✅ Contraintes gardées dans l'ensemble (solveur simple en arbre) — fait en v2026.10.0.88 (Kompix Editor) ; rappel noté en v2026.10.0.89. et démonstrateur robot type araignée monté uniquement depuis la bibliothèque (servos, carte, plaque de corps, segments de patte paramétriques), 0 collision visée — consigne `.14`. Frank : « valider une construction de robot du type de l'araignée, en partant des éléments assemblés ».
@@ -597,6 +597,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.11.5.455 — Ensemble de Kompix Editor → système simulable dans Kablix (nuit du 11/12/2026)
+
+1. ℹ️ **Choix** : liste de Frank toute ✅ (attend ses vérifications) ; lot pris = ⏳7 de v454 (« champ `kompix` des pièces, `liaisons`/`contraintes` d'un `model3d.json` vers `buildKinematics` »), priorité du 07/12 (assemblage) avant les composants importés (`relais`).
+2. ✅ `src/webview/mecanique/assemblage3d.mts` (module pur) : `systemeDeLAssemblage(model, ensemble)` rend un document système Kablix — pièces `kompix` posées par l'origine du composant (`systemFromAssembly` de kompix-core, copie), liaisons ramenées au type du solveur (`SOLVER_TYPE`, copie : pivot glissant → pivot, rotule sautée) et axes renommés de l'ensemble vers le paquet (`horn_3` → `horn`, par `kompix.axes`) ; pièces dessinées (sans paquet) et liaisons qui ne passent pas listées à part.
+3. ✅ **Règle prise côté Kablix** : une pièce calée par contrainte et enfant d'aucune liaison est ENCASTRÉE dans la pièce restée fixe (première contrainte seulement). Sans elle, le servo du genou de l'araignée ne suit pas le fémur (tibia en l'air). ⏳ À reporter dans kompix-core (`assemblySystem` ignore les contraintes) : consigne à écrire quand un lot Kompix Editor la portera.
+4. ✅ Banc `verify:assemblage-systeme` (ajouté à `verify:all`) : A. fonctions copiées comparées une à une à kompix-core ; B. ensemble fabriqué (sans le dépôt de Kompix Editor) ; C. araignée de `kompix_editor/docs/exemples/araignee-assemblee.model3d.json` avec les vrais paquets : 18 pièces, 8 pivots, 9 encastrements, une racine (le corps), arbre sans problème, axes de chaque liaison à < 0,01 mm et dans la direction de l'ensemble, hanche à 30° qui emporte fémur, servo du genou et tibia et rien d'autre. 27/27. Contre-épreuve : sans la règle des contraintes, 5 contrôles tombent.
+5. ✅ Tests : typecheck, build, cinématique 12, volumes 33/33, système 57, hygiène, assemblage-systeme 27.
+6. ⏳ Pas encore branché dans l'interface : la commande qui écrit ce document dans un `.projix` (import ou export) attend la décision de Frank (⏳ « commande d'export » de D1). Rôles de simulation (`servo:S1`…) et repères du schéma à donner aux pièces : à prévoir avec elle.
+7. ℹ️ Rien de visible pour l'utilisateur : pas de CHANGELOG. `.vsix` construit, non installé (mode nuit).
+
+---
+
 # v2026.10.0.108 (Kompix Editor) — Ergonomie : barre d'activité, Nouveau, led-strip (Frank, 10/12/2026)
 
 1. ✅ Lancement par la barre d'activité : icône Kompix Editor (cube, `packages/kompix-editor/media/activitybar.svg`), vue « Démarrer » à trois boutons : Nouveau volume 3D, Ouvrir…, Importer un assemblage STEP…. Rien d'autre dans la vue (Bibliothèque et import de pièces restent dans l'éditeur).
@@ -620,7 +632,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 4. ✅ `verify-vue3d.mjs` : GLB de `roulement.kompix` décodé (indices, >500 triangles, 7 × 22 × 22 mm, normales) ; roue `rg` du robot = maillage indexé ; `palier` lu `roulement`. Contre-épreuve : les deux contrôles GLB échouent sur l'ancien `scene3d.mts`.
 5. ✅ Tests : typecheck, build, vue3d 121, souris 75, araignée 114, volumes 33/33, système 57, cinématique 19 + 12.
 6. ⏳ `verify:exemples-meca` : 4 échecs venus des `.projix` réenregistrés par Frank (8e30327) — `codeFile` avec préfixe de dossier (`robot-deux-roues/robot-deux-roues.ino`, robot-step, radar-ultrason), aimant du bras à x = −13. Sans lien avec le lot : à Frank de dire si `_exemples-meca.mjs` suit ses fichiers ou l'inverse.
-7. ⏳ Reste du lot de recopie : champ `kompix` des pièces, `liaisons`/`contraintes` d'un `model3d.json` vers `buildKinematics`.
+7. ✅ Reste du lot de recopie : champ `kompix` des pièces, `liaisons`/`contraintes` d'un `model3d.json` vers `buildKinematics` — fait en v2026.11.5.455.
 8. ℹ️ `.vsix` construit, non installé (mode nuit).
 
 ---
