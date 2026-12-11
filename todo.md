@@ -52,7 +52,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
    21. ✅ **A4.5** : retirer `roue.kompix` marche, mais le RENOMMER ne la fait pas disparaître de la vue 3D (Frank, 04/12) : examiné en v441, pas un défaut — un paquet est reconnu par le type de son manifeste, pas par le nom du fichier (voir la section v441). ⏳ **Frank** : la case A4.5 de la recette n'a pas été retouchée (fichier modifié chez lui) ; y écrire la réponse au prochain lot qui touche la recette.
    22. ✅ **Recette du 11/12 (Frank), partie A** : A8.2 ❌ « le capteur ne pointe jamais vers le mur, faire un 180° » corrigé en v457 (capteur retourné, boîte et mur de l'autre côté : le mur est derrière le servo, face à la caméra) ; A8.1 ❓ réécrite ; saisies `ok`/`nok`/`??` remplacées par ✅/❌/❓ (voir la section v457). ⏳ **À revérifier par Frank** (A8.1, A8.2).
    23. ✅ **B5.1 ❌ (recette du 11/12)** — `.projix` de l'import STEP (B4) ouvert dans Kablix : « Rien si ce n'est une carte Arduino que j'ai posée dessus ». Corrigé en v458 : l'onglet resté ouvert ne relisait pas le fichier réécrit par Kompix Editor (voir la section v458). ⏳ **À revérifier par Frank** (B5.1 remise à ⬜).
-   24. ✅ **Recette du 11/12, partie B (Kompix Editor)** : B1.7 ❓, B2.1-B2.3 (hublot des LED), B2.4 ❌ (ruban en spirale), B4.4 ❓, B7.1 (filtre `.model3d.json`), B7.2 (bouton Supprimer peu visible), B7.5 ❓ — consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée en v457. B7.1 fait (Kompix Editor v2026.10.0.109, à revérifier) ; B7.2 fait (Kompix Editor v2026.10.0.110, à revérifier) ; reste B2.1-B2.3, B2.4, réécriture B1.7/B4.4/B7.5 (consigne suivante redéposée, puis rangée dans `fait/` par le lanceur sans avoir tourné : recopiée en `kompix_editor.71.md` le 11/12, voir le journal du 11/12 « Consigne Kompix Editor avalée » ; suite en `kompix_editor.72.md`). ⏳ B2.10-B2.16 « on le refera plus tard » (Frank) ; B1.9 ⏳ (allures).
+   24. ✅ **Recette du 11/12, partie B (Kompix Editor)** : B1.7 ❓, B2.1-B2.3 (hublot des LED), B2.4 ❌ (ruban en spirale), B4.4 ❓, B7.1 (filtre `.model3d.json`), B7.2 (bouton Supprimer peu visible), B7.5 ❓ — consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée en v457. B7.1 fait (Kompix Editor v2026.10.0.109, à revérifier) ; B7.2 fait (Kompix Editor v2026.10.0.110, à revérifier) ; B2.1-B2.3 faits (hublot des LED, Kompix Editor v2026.10.0.111, à revérifier) ; reste B2.4, réécriture B1.7/B4.4/B7.5 (consigne suivante redéposée, puis rangée dans `fait/` par le lanceur sans avoir tourné : recopiée en `kompix_editor.71.md` le 11/12, voir le journal du 11/12 « Consigne Kompix Editor avalée » ; suite en `kompix_editor.72.md`, puis `kompix_editor.73.md`). ⏳ B2.10-B2.16 « on le refera plus tard » (Frank) ; B1.9 ⏳ (allures).
 4. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
    - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
    - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -597,6 +597,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.111 (Kompix Editor) — Recette B : B2.1-B2.3, hublot des LED (anneau, matrice, NeoPixel seule) (Frank, 11/12/2026)
+
+1. ✅ **Constat** (« faire le hublot de la led ») : en simulation, toute la LED 5050 (boîtier entier) prenait la couleur ; une vraie WS2812B n'éclaire que sa fenêtre ronde de résine (Ø 3,33 mm sur la lentille du modèle KiCad).
+2. ✅ **Fonction commune** `packages/kompix-core/scripts/hublot.ts` : disque `hublot-k` Ø 3,33 × 0,05, 32 côtés, pièce de décor (hors collisions), teinte éteinte `#d9d2b8` (résine claire), qui porte `pixel` = k ; le boîtier `led-k` ne s'allume plus.
+3. ✅ `led-ring` et `neopixel-matrix` : boîtiers renommés `led-k` (maillages `…-led-k.glb`), hublot posé sur le dessus de chaque LED. `neopixel` : `pixel-0` → `led-0`, hublot posé sur la lentille KiCad au fond de la cavité (Z 1,225, relevée sur la face de couleur unique du corps). Trois paquets refabriqués en version `2026.12.1` (Béta gardé).
+4. ✅ Tests : contrôle commun `test/hublot-check.ts` (un hublot par LED, dans l'ordre, centré, posé, Ø 3,33, décor) dans les tests des trois composants ; boîtes mises à jour (anneau z 3,45, matrice z 3,12). Banc `npm run bench` : essai des LED du volume vert.
+5. ✅ Doc `docs/bibliotheque.md` (versions, paragraphe hublot) et `components/source/neopixel/SOURCE.md` ; CHANGELOG (Modification, Composants électroniques).
+6. ✅ Recette B2.1, B2.2, B2.3 remises à ⬜ « corrigé v2026.10.0.111 ».
+7. ⏳ Reste de la consigne (B2.4 ruban en spirale, réécriture B1.7/B4.4/B7.5) : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.73.md` déposée.
+8. ℹ️ `npm test` : 4 échecs connus (fichiers modifiés chez Frank hors lot). `.vsix` construit, non installé (mode nuit).
 
 ---
 
