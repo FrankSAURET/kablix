@@ -202,8 +202,11 @@ if (editeur) {
     };
     const r0 = lancer(0), r90 = lancer(90), r180 = lancer(180);
     check(near(r0.d[2], 0) && r0.o[2] > 50, 'radar : rayon horizontal, au-dessus du servo', JSON.stringify(r0));
-    check(near(r0.mm, 106.4, 1e-3), 'radar : à 0°, la boîte à 10,6 cm', String(r0.mm));
-    check(near(r90.mm, 236.4, 1e-3), 'radar : à 90°, le mur à 23,6 cm', String(r90.mm));
+    // Sens du rayon (recette A8.2, Frank 11/12) : à 0° vers −X (boîte), à 90°
+    // vers +Y (mur derrière le servo, face à la caméra de la vue par défaut).
+    check(near(r0.d[0], -1, 1e-9) && near(r90.d[1], 1, 1e-9), 'radar : rayon vers −X à 0°, vers +Y (mur, derrière le servo) à 90°', JSON.stringify({ d0: r0.d, d90: r90.d }));
+    check(near(r0.mm, 107, 1e-3), 'radar : à 0°, la boîte à 10,7 cm', String(r0.mm));
+    check(near(r90.mm, 237, 1e-3), 'radar : à 90°, le mur à 23,7 cm', String(r90.mm));
     check(r180.mm === Infinity, 'radar : à 180°, rien (borne haute du composant)', String(r180.mm));
     radar.remettre();
   }

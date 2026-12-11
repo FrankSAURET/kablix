@@ -40,6 +40,8 @@ const RECETTE = [
   { genere: 'bras-servo-aimant', sortie: 'docs/img/recette/A5.1.webp', servos: { Act1: 90 } },
   // Robot STEP : refait par son propre générateur (couleurs posées après l'import).
   { genere: 'robot-step', script: '_exemple-step.mjs', sortie: 'docs/img/recette/A7.1.webp' },
+  // Radar : servo à 90°, le capteur fait face au mur (derrière le servo).
+  { genere: 'radar-ultrason', sortie: 'docs/img/recette/A8.2.webp', servos: { Act1: 90 }, duree: 2 },
 ];
 
 // ------------------------------------------------ arguments

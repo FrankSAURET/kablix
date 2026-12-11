@@ -50,6 +50,9 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
    19. ✅ **A7.3 et A8.1 — robot STEP** : traité en v445 — pièces colorées (le STEP n'en porte aucune, d'où le « truc gris »), explication du Hall fixe à 17 mm dans la fiche 3D, image A7.1 refaite (voir la section v445). ⏳ **Frank** : abandonner sa copie de `robot-step.projix` puis `node scripts/_exemple-step.mjs` ; dire s'il veut une liaison ajoutée au démonstrateur (l'aimant du STEP est posé sur le châssis, pas sur le palonnier : le faire bouger serait une invention) ; cases A7.1/A7.3/A8.1 de la recette non retouchées (fichier modifié chez lui).
    20. ✅ **A8.2** : démonstrateur HC-SR04 3D fait en v442, `docs/exemples/mecanique/radar-ultrason/` (voir la section v442). ⏳ **À essayer par Frank** ; case A8.2 de la recette à réécrire au prochain lot qui la touche.
    21. ✅ **A4.5** : retirer `roue.kompix` marche, mais le RENOMMER ne la fait pas disparaître de la vue 3D (Frank, 04/12) : examiné en v441, pas un défaut — un paquet est reconnu par le type de son manifeste, pas par le nom du fichier (voir la section v441). ⏳ **Frank** : la case A4.5 de la recette n'a pas été retouchée (fichier modifié chez lui) ; y écrire la réponse au prochain lot qui touche la recette.
+   22. ✅ **Recette du 11/12 (Frank), partie A** : A8.2 ❌ « le capteur ne pointe jamais vers le mur, faire un 180° » corrigé en v457 (capteur retourné, boîte et mur de l'autre côté : le mur est derrière le servo, face à la caméra) ; A8.1 ❓ réécrite ; saisies `ok`/`nok`/`??` remplacées par ✅/❌/❓ (voir la section v457). ⏳ **À revérifier par Frank** (A8.1, A8.2).
+   23. ⬜ **B5.1 ❌ (recette du 11/12)** — `.projix` de l'import STEP (B4) ouvert dans Kablix : « Rien si ce n'est une carte Arduino que j'ai posée dessus ». À reproduire (import STEP de B4 puis vue 3D) : document système vide ou non relu ? Prochain lot Kablix.
+   24. ✅ **Recette du 11/12, partie B (Kompix Editor)** : B1.7 ❓, B2.1-B2.3 (hublot des LED), B2.4 ❌ (ruban en spirale), B4.4 ❓, B7.1 (filtre `.model3d.json`), B7.2 (bouton Supprimer peu visible), B7.5 ❓ — consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée en v457. ⏳ B2.10-B2.16 « on le refera plus tard » (Frank) ; B1.9 ⏳ (allures).
 4. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
    - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
    - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -594,6 +597,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.457 — Recette du 11/12 : radar A8.2 retourné, A8.1 réécrite, saisies converties (nuit du 11/12/2026)
+
+1. ℹ️ **Choix** : liste de Frank toute ✅ ; retours de recette du 11/12 (enregistrement 8e30327) pas encore lus. Partie A (Kablix) traitée ici, partie B confiée à Kompix Editor.
+2. ✅ **A8.2 — cause** : rendu vérifié en Chrome sans fenêtre (vue de dessus et vue par défaut). Le capteur visait bien le mur à 90° (−Y, 23,7 cm lus), mais dans la vue par défaut (côté AVANT) le mur paraît à gauche et le capteur semble regarder la caméra : impossible de voir qu'il vise le mur.
+3. ✅ **A8.2 — correction** (`scripts/_exemples-meca.mjs`) : capteur retourné de 180° (rot Y −90° au lieu de +90°), boîte à X = −160..−120, mur à Y = +250..+260 : à 0° la boîte, à 90° le mur DERRIÈRE le servo, face à la caméra, à 180° le vide. `radar-ultrason.projix` régénéré. Image de la recette [A8.2.webp](docs/img/recette/A8.2.webp) (servo à 90°), ajoutée à `_capture-vue3d.mjs --recette`.
+4. ✅ **Banc** `verify-exemples-meca` : contrôle neuf du sens du rayon (−X à 0°, +Y à 90°) ; distances attendues remises au paquet `hcsr04` actuel (rayon parti à 13 mm de l'axe : 10,7 et 23,7 cm, l'ancien 10,6 / 23,6 datait du volume dessiné). Sur une copie régénérée hors dépôt : 58/59, seul échec connu `robot-step : programme à côté du projet` (copie réenregistrée par Frank, ⏳6 de v453). Contre-épreuve (ancien générateur) : le contrôle du sens tombe.
+5. ✅ **Recette** : A8.2 réécrite (Attendu, image) et remise à ⬜ « corrigé v457 » ; A8.1 ❓ réécrite (survol = bulle nom/rôle/repère ; la commutation est celle d'A7.2, déjà ✅) ; 33 saisies `ok`/`nok`/`??` des parties A et B remplacées par ✅/❌/❓, constats de Frank gardés mot pour mot.
+6. ✅ Consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée pour la partie B (point 3.24).
+7. ⏳ B5.1 ❌ (Kablix, point 3.23) : prochain lot.
+8. ✅ Tests : typecheck, build. Fiche [3D-view.md](docs/fr/3D-view.md) juste telle quelle (10 cm / 23 cm / 400 cm). CHANGELOG inchangé : l'exemple radar n'est pas encore publié, l'entrée « quatre projets d'exemple » le couvre.
+9. ℹ️ `.vsix` construit, non installé (mode nuit).
 
 ---
 

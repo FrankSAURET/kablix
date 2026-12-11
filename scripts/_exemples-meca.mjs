@@ -238,12 +238,16 @@ void loop() {
 // Un servo fait pivoter un HC-SR04 posé debout sur son palonnier ; deux
 // obstacles fixes (une boîte, un mur) et un côté dégagé. Le rayon du capteur
 // (axe `faisceau` du paquet `hcsr04`) part à 54 mm du sol, horizontal ; à 0°
-// il vise +X, puis tourne dans le sens horaire vu de dessus avec le servo
+// il vise −X, puis tourne dans le sens horaire vu de dessus avec le servo
 // (axe `horn` inversé du servo 2026.12.0, comme la feuille) :
-//   • 0° : boîte de X = 120 mm  → 10,6 cm ;
-//   • 90° : mur de Y = −250 mm  → 23,6 cm (mur de X = −150 à +150) ;
+//   • 0° : boîte de X = −120 mm → 10,7 cm (rayon parti à 13 mm de l'axe) ;
+//   • 90° : mur de Y = +250 mm  → 23,7 cm (mur de X = −150 à +150) ;
 //   • 180° : rien               → 400 cm (borne haute du composant).
-// Capteur couché d'un quart de tour (rot Y = 90°) : sa carte de 45 mm passe
+// Mur DERRIÈRE le servo (+Y), face à la caméra de la vue par défaut (côté
+// AVANT) : à 90°, le capteur lui fait face, ce qui se voit sans tourner la
+// vue (recette A8.2, Frank 11/12 : avec le mur à −Y, le capteur semblait
+// regarder la caméra et jamais le mur).
+// Capteur couché d'un quart de tour (rot Y = −90°) : sa carte de 45 mm passe
 // à la verticale, de Z = −22,5 à +22,5 autour de la pose, d'où Z = 53,2 pour
 // qu'elle repose sur le palonnier (dessus à 30,7).
 const RADAR_Z = 30.7 + 22.5;
@@ -270,7 +274,7 @@ await ecrire('radar-ultrason', {
     version: 1,
     pieces: [
       { id: 'servo', nom: 'servo:Act1', source: { kind: 'kompix', type: 'servo' }, pose: pose(0, 0, 0) },
-      { id: 'capteur', nom: 'ultrason:Capt1', source: { kind: 'kompix', type: 'hcsr04' }, pose: { pos: { x: 0, y: 0, z: RADAR_Z }, rot: { x: 0, y: 90, z: 0 } } },
+      { id: 'capteur', nom: 'ultrason:Capt1', source: { kind: 'kompix', type: 'hcsr04' }, pose: { pos: { x: 0, y: 0, z: RADAR_Z }, rot: { x: 0, y: -90, z: 0 } } },
       { id: 'boite', nom: 'boite', source: { kind: 'fichier', path: 'boite.stl' }, pose: pose(0, 0, 0), extra: { couleur: '#d08c3c' } },
       { id: 'mur', nom: 'mur', source: { kind: 'fichier', path: 'mur.stl' }, pose: pose(0, 0, 0), extra: { couleur: '#9aa3ad' } },
     ],
@@ -280,8 +284,8 @@ await ecrire('radar-ultrason', {
     ],
   },
   systemFiles: [
-    { path: 'boite.stl', data: new TextEncoder().encode(pave('boite', [120, -20, 0], [160, 20, 80])) },
-    { path: 'mur.stl', data: new TextEncoder().encode(pave('mur', [-150, -260, 0], [150, -250, 120])) },
+    { path: 'boite.stl', data: new TextEncoder().encode(pave('boite', [-160, -20, 0], [-120, 20, 80])) },
+    { path: 'mur.stl', data: new TextEncoder().encode(pave('mur', [-150, 250, 0], [150, 260, 120])) },
   ],
   code: `// Démonstrateur de la vue 3D : radar à ultrason.
 // Ouvrir la vue 3D (bouton « 3D ») puis lancer la simulation : le servo fait
