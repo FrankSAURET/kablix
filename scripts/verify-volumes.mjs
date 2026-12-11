@@ -99,6 +99,36 @@ if (editeur) {
   const v2 = await M.volumesDuSysteme(doc, (t) => paquets.get(t), []);
   const pb = M.problemesVolumes(doc, v2);
   check(pb.length === 1 && pb[0].code === 'fichier-absent' && pb[0].target === 'sol', 'sol absent : fichier-absent', JSON.stringify(pb));
+
+  // A2. Cartes du schéma (`uno`, `mega`, `pico`…) : volume pris dans les
+  // paquets `arduino-uno`, `arduino-mega`, `pico` de Kompix Editor (v2026.10.0.87).
+  const comp = join(editeur, 'components');
+  const cartes = new Map();
+  for (const t of ['arduino-uno', 'arduino-mega', 'pico']) if (existsSync(join(comp, `${t}.kompix`))) cartes.set(t, readFileSync(join(comp, `${t}.kompix`)));
+  if (cartes.size === 3) {
+    const pose0 = { pos: { x: 0, y: 0, z: 0 }, rot: { x: 0, y: 0, z: 0 } };
+    const types = ['uno', 'mega', 'pico', 'picow', 'pico2', 'pico2w', 'nano'];
+    const { systeme: dc } = M.lireSysteme({
+      format: 'kablix-system', version: 1,
+      pieces: types.map((t, i) => ({ id: `c${i}`, ref: `U${i}`, source: { kind: 'kompix', type: t }, pose: pose0 })),
+      liaisons: [{ id: 'F', type: 'encastrement', a: { piece: 'c0', axe: 'fixation-1' }, b: { piece: 'c2', axe: 'dessous' } }],
+    });
+    const demandes = [];
+    const vc = await M.volumesDuSysteme(dc, (t) => (demandes.push(t), cartes.get(t)), []);
+    check(Object.keys(vc.paquets).sort().join() === 'mega,pico,pico2,pico2w,picow,uno', 'cartes : un volume par type du schéma, rangé sous ce type (nano sans paquet)', Object.keys(vc.paquets).join());
+    check(vc.paquets.uno?.origine === 'model3d' && vc.paquets.mega?.origine === 'model3d' && vc.paquets.pico?.origine === 'model3d', 'cartes : model3d.json des paquets lus', JSON.stringify(vc.paquets.uno?.erreur));
+    check(demandes.includes('uno') && demandes.includes('arduino-uno'), 'carte : type exact demandé d\'abord, paquet de la table ensuite', demandes.join());
+    const axU = M.axesDePiece(dc.pieces[0], vc);
+    check(axU?.['fixation-1']?.dir === 'z' && axU?.usb && axU?.dessous, 'Uno : axes fixation-1, usb, dessous', JSON.stringify(Object.keys(axU ?? {})));
+    const axW = M.axesDePiece(dc.pieces[3], vc);
+    check(axW?.dessous && JSON.stringify(axW) === JSON.stringify(M.axesDePiece(dc.pieces[2], vc)), 'Pico W : mêmes axes que le Pico');
+    const pbc = M.problemesVolumes(dc, vc).map((q) => `${q.target}:${q.code}`).join();
+    check(pbc === 'c6:paquet-absent', 'cartes : seule la Nano reste sans volume', pbc);
+    const kc = M.montageCinematique(dc, vc);
+    check(!kc.problems.some((q) => q.code === 'axe-absent'), 'encastrement sur fixation-1 / dessous : axes trouvés', JSON.stringify(kc.problems));
+  } else {
+    console.log('A2. ⚠ paquets de cartes absents de Kompix Editor : étage sauté');
+  }
 } else {
   console.log('A. ⚠ dépôt de Kompix Editor absent : robot sauté (KOMPIX_EDITOR pour l\'indiquer)');
 }

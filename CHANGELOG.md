@@ -25,6 +25,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Cube de navigation dans la vue 3D, dessiné comme celui de FreeCAD (faces octogonales, arêtes et coins coupés) : un clic sur une face, une arête ou un coin oriente la vue ; des flèches la font pivoter ou tourner d'un quart de tour ; le bouton cible recadre le montage.
 - La vue 3D montre un montage importé d'un assemblage STEP (SolidWorks, FreeCAD) par Kompix Editor : chaque pièce à sa place, dans sa couleur d'origine.
 - La vue 3D montre le volume réel des composants mis à jour par Kompix Editor (roue, roulement, HC-SR04, capteur à effet Hall, afficheurs…) au lieu d'une boîte grise. Un montage qui nomme encore un `palier` le trouve sous son nouveau nom, `roulement`.
+- Dans la vue 3D, la carte du schéma (Uno, Mega, Pico, Pico W, Pico 2) prend le volume de la carte 3D de Kompix Editor, avec ses trous de fixation pour l'assembler sur un châssis.
 - Fiche d'aide de la vue 3D, et quatre projets d'exemple dans le dépôt : un bras servo + aimant, un robot à deux roues, un montage importé d'un STEP et un radar à ultrasons (un servo fait pivoter un HC-SR04 dont la distance suit la scène 3D).
 
 **Éditeur**

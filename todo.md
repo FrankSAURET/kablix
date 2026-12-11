@@ -148,7 +148,7 @@ Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette m�
 2. ✅ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, 18 axes sur ses vrais trous et ses arêtes, moteur et roue posés à 0,05 mm près — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
 3. ✅ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — fait en v2026.10.0.85 (Kompix Editor) ; ⏳ recette K à reporter, ✅ recopie Kablix du champ `kompix` (passage ensemble → système simulable, v2026.11.5.455), ⏳ export STL des composants.
 4. ✅ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — fait en v2026.10.0.86 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix.
-5. ✅ Cartes Arduino Uno, Mega et Pico en 3D : cartes sommaires, à retoucher par Frank (aucun modèle de licence libre utilisable) ; axes `fixation-N`, `usb` et `dessous`, insérables depuis le groupe « Cartes » de la bibliothèque — fait en v2026.10.0.87 (Kompix Editor) ; ⏳ recette B à reporter, ⏳ recopie Kablix.
+5. ✅ Cartes Arduino Uno, Mega et Pico en 3D : cartes sommaires, à retoucher par Frank (aucun modèle de licence libre utilisable) ; axes `fixation-N`, `usb` et `dessous`, insérables depuis le groupe « Cartes » de la bibliothèque — fait en v2026.10.0.87 (Kompix Editor) ; ⏳ recette B à reporter, ✅ recopie Kablix (carte du schéma → paquet 3D, v2026.11.5.456).
 6. ✅ Contraintes gardées dans l'ensemble (solveur simple en arbre) — fait en v2026.10.0.88 (Kompix Editor) ; rappel noté en v2026.10.0.89. et démonstrateur robot type araignée monté uniquement depuis la bibliothèque (servos, carte, plaque de corps, segments de patte paramétriques), 0 collision visée — consigne `.14`. Frank : « valider une construction de robot du type de l'araignée, en partant des éléments assemblés ».
 7. ⏳ Recette B1.9 (hall à refaire) : « on verra plus tard pour les allures » (Frank).
 8. ℹ️ Recette A5.3, A7.2, A7.3, A8.1 (Kablix) : déjà traités (v2026.11.5.440 et .445), attendent Frank — régénérer `bras-servo-aimant` et `robot-step` après abandon de ses copies, puis revérifier.
@@ -594,6 +594,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.456 — Vue 3D : carte du schéma → paquet 3D de Kompix Editor (nuit du 11/12/2026)
+
+1. ℹ️ **Choix** : liste de Frank toute ✅ (attend ses vérifications) ; lot pris = ⏳9 de v2026.10.0.87 (« relier les BoardIds `uno`/`mega`/`pico` aux types de paquet »), recopie Kablix de la priorité du 07/12 (assemblage).
+2. ✅ `src/systeme.ts` : table `PAQUET_DE_CARTE` (`uno` → `arduino-uno`, `mega` → `arduino-mega`, `pico`/`picow`/`pico2`/`pico2w` → `pico`) et `paquetDuType`. La pièce garde le type du schéma.
+3. ✅ `src/systemeVolumes.ts` (`volumesDuSysteme`) : paquet du type exact d'abord, puis celui de la table ; volume rangé sous le type de la pièce (la webview cherche par `p.source.type`, rien à changer côté vue 3D).
+4. ✅ Banc `verify:volumes` étage A2 (vrais paquets `components/arduino-*.kompix` et `pico.kompix` de Kompix Editor) : 7 cartes, volumes `model3d` lus, axes `fixation-1`/`usb`/`dessous`, Pico W = Pico, Nano seule sans volume, encastrement sur `fixation-1`. 40/40. Contre-épreuve (table neutralisée) : 6 contrôles tombent.
+5. ✅ Tests : typecheck, build, volumes 40/40, système 57, vue3d 121, assemblage-systeme 27. Fiche [systeme_specification.md](docs/systeme_specification.md) (règle des cartes), CHANGELOG (Nouveauté, vue 3D).
+6. ⏳ Frank : Pico W, Pico 2, Pico 2 W prennent le paquet `pico` (même empreinte) ; paquets séparés à décider (⏳10 de v2026.10.0.87). Nano : pas de paquet.
+7. ⏳ Aucun démonstrateur ne pose encore la carte dans `system.json` (pièce `ref: 'U1'`, type `uno`) : à ajouter avec la commande d'export de Kompix Editor (⏳6 de v455), ou à la demande de Frank dans `_exemples-meca.mjs`.
+8. ℹ️ `.vsix` construit, non installé (mode nuit).
 
 ---
 

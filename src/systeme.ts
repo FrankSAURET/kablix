@@ -241,6 +241,26 @@ export function typeActuel(type: string): string {
   return Object.hasOwn(ALIAS_DE_TYPE, type) ? ALIAS_DE_TYPE[type] : type;
 }
 
+/** Cartes du schéma (`BoardId` de `catalog.mts`) → paquet 3D de Kompix Editor
+ *  (`build-cartes.ts`, v2026.10.0.87). Pico W, Pico 2 et Pico 2 W ont
+ *  l'empreinte du Pico : son paquet sert tant qu'ils n'ont pas le leur. La
+ *  Nano n'a pas de paquet. La pièce garde le type du schéma (`uno`) ; seule
+ *  la recherche du volume passe par cette table. */
+export const PAQUET_DE_CARTE: Readonly<Record<string, string>> = Object.freeze({
+  uno: 'arduino-uno',
+  mega: 'arduino-mega',
+  pico: 'pico',
+  picow: 'pico',
+  pico2: 'pico',
+  pico2w: 'pico',
+});
+
+/** Paquet de bibliothèque qui porte le volume d'un type : la carte de
+ *  `PAQUET_DE_CARTE`, sinon le type lui-même. */
+export function paquetDuType(type: string): string {
+  return Object.hasOwn(PAQUET_DE_CARTE, type) ? PAQUET_DE_CARTE[type] : type;
+}
+
 function lireSource(v: unknown): SourcePiece | undefined {
   if (!estObjet(v)) return undefined;
   if (v.kind === 'kompix') {

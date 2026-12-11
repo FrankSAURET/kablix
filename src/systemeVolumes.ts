@@ -19,7 +19,7 @@ import vm from 'node:vm';
 // JSZip : type seul, la bibliothèque vit dans dist/zip.js, lue à la demande
 // (même règle que `projix.ts` : rien de JSZip dans dist/extension.js).
 import type JSZip from 'jszip';
-import type { DocumentSysteme } from './systeme';
+import { paquetDuType, type DocumentSysteme } from './systeme';
 
 /** Délai d'un appel à `shape()` (ms) : une forme se calcule en quelques ms. */
 export const DELAI_FORME_MS = 1000;
@@ -168,7 +168,11 @@ export async function volumesDuSysteme(
     if (p.source.kind === 'kompix') {
       const type = p.source.type;
       if (type in out.paquets) continue;
-      const octets = paquetDe(type);
+      // Paquet du type exact d'abord (bibliothèque de l'utilisateur), puis
+      // celui de la table des cartes (`uno` → `arduino-uno`). Rangé sous le
+      // type de la pièce : la webview cherche par `p.source.type`.
+      const autre = paquetDuType(type);
+      const octets = paquetDe(type) ?? (autre !== type ? paquetDe(autre) : undefined);
       if (octets) out.paquets[type] = { ...(await volumeDePaquet(octets, delai)), type };
     } else {
       const chemin = p.source.path;
