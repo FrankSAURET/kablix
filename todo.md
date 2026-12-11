@@ -1,7 +1,7 @@
 # À faire — piste mécatronique (Kablix + Kompix Editor)
 
 1. ✅ Si je pose le moteur et que je le supprime, ces spheres et trait d'axe restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.104). Point 3 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.65.md` déposée.
-2. Il faut revoir l'ergonomie de Kompix Editor. Lancement par la barre dactivité. Pourquoi led strip ne s'ouvre pas comme roue ou moteur ? Nouveau sur un fichier vierge
+2. ✅ Il faut revoir l'ergonomie de Kompix Editor. Lancement par la barre dactivité. Pourquoi led strip ne s'ouvre pas comme roue ou moteur ? Nouveau sur un fichier vierge — **Kompix Editor** : fait en v2026.10.0.108 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.108 : réponse sur led-strip et choix d'ergonomie laissés à Frank). Plus aucun point neuf dans la liste : aucune consigne déposée.
 3. ✅ On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage — **Kompix Editor** : fait en v2026.10.0.105 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.105). Point 5 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.66.md` déposée.
 4. ✅ Quand je supprime une piece, les liaisons restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), même lot que le point 1, ⏳ à vérifier par Frank.
 5. ✅ La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison — **Kompix Editor** : fait en v2026.10.0.106 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.106). Point 6 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.67.md` déposée.
@@ -594,6 +594,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.108 (Kompix Editor) — Ergonomie : barre d'activité, Nouveau, led-strip (Frank, 10/12/2026)
+
+1. ✅ Lancement par la barre d'activité : icône Kompix Editor (cube, `packages/kompix-editor/media/activitybar.svg`), vue « Démarrer » à trois boutons : Nouveau volume 3D, Ouvrir…, Importer un assemblage STEP…. Rien d'autre dans la vue (Bibliothèque et import de pièces restent dans l'éditeur).
+2. ✅ « Nouveau » : commande `kompixEditor.newModel3d` (palette et bouton de la vue) — dialogue d'enregistrement (`nouveau-volume.model3d.json` dans le premier dossier de l'espace de travail), nom complété en `.model3d.json`, volume à UN ensemble vide nommé d'après le fichier (`robot.model3d.json` → ensemble `robot`), ouvert dans la visionneuse. Cœur : `blankModel3d` / `assemblyNameOfFile` (`kompix-core/src/mesh.ts`).
+3. ✅ Fichier vierge : un `.model3d.json` de 0 octet (créé à la main dans l'Explorateur) s'ouvre comme un volume neuf, plus d'erreur « illisible ». Un `.kompix` vide reste une erreur (il faut un manifeste).
+4. ✅ Commande `kompixEditor.open` « Ouvrir dans Kompix Editor… » : un ou plusieurs `.kompix` / `.model3d.json`.
+5. ✅ Tests : `blank-model.test.ts` (cœur), `document.test.ts` (fichier vierge), `manifest.test.ts` (textes EN/FR de chaque clé, commandes enregistrées, icône présente, boutons de la vue). Textes EN + FR (`package.nls*.json`, `bundle.l10n.fr.json`), CHANGELOG. Pas de geste de souris neuf (boutons natifs de VS Code) : pas de banc souris ; visionneuse non touchée : pas de `npm run bench`.
+6. ℹ️ **Pourquoi led-strip ne s'ouvre pas comme moteur-dc** : `moteur-dc.kompix` porte un volume FIGÉ (`model3d.json` dans le paquet) → éditeur 3D complet, pièces modifiables. `led-strip.kompix` (comme `meca/roue.kompix`) porte une forme CALCULÉE (`shape.mjs`, champ `shape` du manifeste) → volume en lecture seule, recalculé à chaque changement de propriété ; panneaux Propriétés + Forme 2D + 3D, outils d'édition masqués. led-strip ajoute à roue : pattes (GND, 5V, DIN) et ancre dans la Forme 2D, ligne de simulation (`led-chain`) et bouton de test des LED ; il n'a aucun axe (`axes: {}`), roue a `moyeu`. Chargé dans `PoseDocument` : aucune erreur. **Pas un défaut d'ouverture, un choix de conception** — rien corrigé.
+7. ℹ️ Ta copie locale de `kompix_editor/components/led-strip.kompix` (non enregistrée, hors lot) passe `leds` de 10 à 12 : elle ne change pas l'ouverture, mais fait échouer `led-strip.test.ts` (attend 10). De même ta `araignee.model3d.json` locale (fixture) fait échouer 3 tests araignée. Suite : 454/457 et 339/340, les 4 échecs viennent de ces deux fichiers seuls.
+8. ⏳ Choix d'ergonomie pour Frank : **(a)** led-strip modifiable comme moteur-dc ? [A] garder la forme calculée (réglable par propriétés, lecture seule) / [B] figer un volume (pièces déplaçables, plus de recalcul). **(b)** Contenu de la vue de la barre d'activité : [A] boutons seuls (fait) / [B] y ajouter la liste de la bibliothèque (`.kompix` ouvrables d'un clic) et/ou les fichiers récents. **(c)** « Nouveau composant `.kompix` » (manifeste, type, pattes) : [A] pas pour l'instant / [B] commande avec questions (type, nom) — à définir. **(d)** Icône : cube provisoire, à redessiner si tu veux.
+9. ⏳ Autres langues (ES/ZH) : maintenance arrêtée ; EN fait dans le code et `package.nls.json`.
+10. ℹ️ `.vsix` construit (`kompix-editor-2026.10.0.108.vsix`), non installé (mode nuit).
 
 ---
 
