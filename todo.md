@@ -6,7 +6,7 @@
 4. ✅ Quand je supprime une piece, les liaisons restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), même lot que le point 1, ⏳ à vérifier par Frank.
 5. ✅ La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison — **Kompix Editor** : fait en v2026.10.0.106 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.106). Point 6 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.67.md` déposée.
 6. ✅ Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions — **Kompix Editor** : propositions rédigées en v2026.10.0.107 (Kompix Editor), ⏳ Frank choisit : [kompix_editor/docs/propositions-contraintes-assemblage.md](../Kablix/kompix_editor/docs/propositions-contraintes-assemblage.md) (chemin complet : `C:/- VS Code/Extensions/Kablix/kompix_editor/docs/propositions-contraintes-assemblage.md`). Point 7 : relève de Kablix (rendu des LED dans `src/webview/composants/led-element.mts` et voisins), consigne `C:/Users/Frank/.claude/nuit/a-lancer/Kablix.68.md` déposée.
-7. Evaluer le cout en temps de simu si on ajoute des halos aux LEDS
+7. ✅ Evaluer le cout en temps de simu si on ajoute des halos aux LEDS — **Kablix** : mesures et propositions en v452, ⏳ Frank choisit : [docs/etude-halos-led.md](docs/etude-halos-led.md) (chemin complet : `C:/- VS Code/Extensions/Kablix-mecatronique/docs/etude-halos-led.md`). Point 8 : relève de la recette (dépôt Kablix), consigne `C:/Users/Frank/.claude/nuit/a-lancer/Kablix.69.md` déposée.
 8. Tu dois être  plus précis dans les chemins des exemples en partant soit de kompix-editor soit de kablix-mecatronique
 
 Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). Recette commune : [Recette mécatronique.md](Recette%20mécatronique.md) (parties A et B pour la piste, partie K pour l'éditeur Kompix Editor).
@@ -594,6 +594,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.452 — LED : coût des halos en simulation (Frank, 10/12/2026)
+
+1. ✅ Relevé de l'existant : halo en flou SVG sur la LED, la LED RGB et les NeoPixel ; `drop-shadow` CSS sur l'anneau, le bandeau et la LED de la Pico ; aucun halo sur le bargraphe ni le 7 segments. LED actualisées une fois par image (`renderTick`), moteur dans un Worker par défaut.
+2. ✅ Banc de mesure `scripts/bench-halos-led.mjs` (Chrome piloté en CDP, vraie `<kablix-led>` + 4 variantes en sous-classes, rien dans `src/`) : 1/10/60/300 LED, tout-ou-rien et PWM, moteur factice en Worker ou sur le fil principal, rendu logiciel et GPU.
+3. ✅ Document [docs/etude-halos-led.md](docs/etude-halos-led.md) : méthode, tableaux, ce qui coûte, 6 propositions classées.
+4. ℹ️ Chiffres clés : vitesse de simulation intacte en réglage par défaut (Worker), toutes variantes. Jusqu'à 60 LED, halos gratuits (55-60 images/s). À 300 LED, halo actuel 9-29 images/s, dégradé radial 35-60, calque `<canvas>` 53-60. À 300 LED en PWM, lit et le style seuls prennent déjà 10 ms par image.
+5. ℹ️ Recommandation : arrondir la luminosité au 1/32 (gratuit), puis halo en dégradé radial à la place du flou SVG, réutilisé pour donner un halo au bargraphe et au 7 segments ; calque `<canvas>` en réserve (> 150 LED).
+6. ⏳ Frank choisit les propositions. Rien de changé dans le rendu livré ; pas de CHANGELOG (document d'étude), pas de `.vsix`.
+7. ℹ️ Premier essai du banc bloqué : `${TRANCHE}` resté littéral dans la source du Worker (Worker mort en silence) ; corrigé, le Worker s'arrête seul à l'échéance, délai dépassé à 5 s.
 
 ---
 
