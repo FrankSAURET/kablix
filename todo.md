@@ -52,7 +52,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
    21. ✅ **A4.5** : retirer `roue.kompix` marche, mais le RENOMMER ne la fait pas disparaître de la vue 3D (Frank, 04/12) : examiné en v441, pas un défaut — un paquet est reconnu par le type de son manifeste, pas par le nom du fichier (voir la section v441). ⏳ **Frank** : la case A4.5 de la recette n'a pas été retouchée (fichier modifié chez lui) ; y écrire la réponse au prochain lot qui touche la recette.
    22. ✅ **Recette du 11/12 (Frank), partie A** : A8.2 ❌ « le capteur ne pointe jamais vers le mur, faire un 180° » corrigé en v457 (capteur retourné, boîte et mur de l'autre côté : le mur est derrière le servo, face à la caméra) ; A8.1 ❓ réécrite ; saisies `ok`/`nok`/`??` remplacées par ✅/❌/❓ (voir la section v457). ⏳ **À revérifier par Frank** (A8.1, A8.2).
    23. ✅ **B5.1 ❌ (recette du 11/12)** — `.projix` de l'import STEP (B4) ouvert dans Kablix : « Rien si ce n'est une carte Arduino que j'ai posée dessus ». Corrigé en v458 : l'onglet resté ouvert ne relisait pas le fichier réécrit par Kompix Editor (voir la section v458). ⏳ **À revérifier par Frank** (B5.1 remise à ⬜).
-   24. ✅ **Recette du 11/12, partie B (Kompix Editor)** : B1.7 ❓, B2.1-B2.3 (hublot des LED), B2.4 ❌ (ruban en spirale), B4.4 ❓, B7.1 (filtre `.model3d.json`), B7.2 (bouton Supprimer peu visible), B7.5 ❓ — consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée en v457. B7.1 fait (Kompix Editor v2026.10.0.109, à revérifier) ; reste B7.2, B2.1-B2.3, B2.4, réécriture B1.7/B4.4/B7.5 (consigne suivante redéposée). ⏳ B2.10-B2.16 « on le refera plus tard » (Frank) ; B1.9 ⏳ (allures).
+   24. ✅ **Recette du 11/12, partie B (Kompix Editor)** : B1.7 ❓, B2.1-B2.3 (hublot des LED), B2.4 ❌ (ruban en spirale), B4.4 ❓, B7.1 (filtre `.model3d.json`), B7.2 (bouton Supprimer peu visible), B7.5 ❓ — consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée en v457. B7.1 fait (Kompix Editor v2026.10.0.109, à revérifier) ; reste B7.2, B2.1-B2.3, B2.4, réécriture B1.7/B4.4/B7.5 (consigne suivante redéposée, puis rangée dans `fait/` par le lanceur sans avoir tourné : recopiée en `kompix_editor.71.md` le 11/12, voir le journal du 11/12 « Consigne Kompix Editor avalée »). ⏳ B2.10-B2.16 « on le refera plus tard » (Frank) ; B1.9 ⏳ (allures).
 4. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
    - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
    - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -597,6 +597,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# Consigne Kompix Editor avalée par le lanceur, redéposée (nuit du 11/12/2026, lot sans code)
+
+1. ℹ️ **Choix** : aucun ⬜ faisable côté Kablix (point 3 tout ✅ et à revérifier par Frank ; D7c ⏳ simulation du fin de course à préciser ; D9 suspendu). Reste le point 3.24, côté Kompix Editor.
+2. ✅ **Constat** : la consigne `kompix_editor.md` redéposée par le lot Kompix Editor v2026.10.0.109 (B7.2, B2.1-B2.3, B2.4, réécriture B1.7/B4.4/B7.5) n'a jamais tourné. Le lanceur (`nuit.mjs`, ligne 226) renomme le fichier de la consigne vers `fait/` APRÈS la session ; la session l'avait recréé sous le même nom, c'est donc la nouvelle consigne qui est partie dans `fait/` (`1797017744412-kompix_editor.md`, 20:35).
+3. ✅ Consigne recopiée en `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.71.md` ; elle impose à la suivante un nom numéroté (`kompix_editor.72.md`).
+4. ⏳ **Frank** : défaut du lanceur à corriger dans `C:/Users/Frank/.claude/nuit/nuit.mjs` — [A] ranger la consigne dans `fait/` AVANT de lancer la session ; [B] ne la ranger que si son contenu n'a pas changé pendant la session. Pas touché de nuit (hors projet).
+5. ℹ️ Lot sans code : pas de `buildNumber`, pas de `.vsix`, pas de CHANGELOG.
 
 ---
 
