@@ -5,9 +5,9 @@
 3. ✅ On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage — **Kompix Editor** : fait en v2026.10.0.105 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.105). Point 5 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.66.md` déposée.
 4. ✅ Quand je supprime une piece, les liaisons restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), même lot que le point 1, ⏳ à vérifier par Frank.
 5. ✅ La couleur des cases à cocher doit être différente selon si c'est une piece ou un liaison — **Kompix Editor** : fait en v2026.10.0.106 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.106). Point 6 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.67.md` déposée.
-6. ✅ Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions — **Kompix Editor** : propositions rédigées en v2026.10.0.107 (Kompix Editor), ⏳ Frank choisit : [kompix_editor/docs/propositions-contraintes-assemblage.md](../Kablix/kompix_editor/docs/propositions-contraintes-assemblage.md) (chemin complet : `C:/- VS Code/Extensions/Kablix/kompix_editor/docs/propositions-contraintes-assemblage.md`). Point 7 : relève de Kablix (rendu des LED dans `src/webview/composants/led-element.mts` et voisins), consigne `C:/Users/Frank/.claude/nuit/a-lancer/Kablix.68.md` déposée.
+6. ✅ Regarde comment c'est fait dans les logiciels 3 D pour les contraintes pour faire un assemblage et fais moi des propositions — **Kompix Editor** : propositions rédigées en v2026.10.0.107 (Kompix Editor), ⏳ Frank choisit : [kompix_editor/docs/propositions-contraintes-assemblage.md](../Kablix/kompix_editor/docs/propositions-contraintes-assemblage.md) (chemin complet : `C:/- VS Code/Extensions/Kablix/kompix_editor/docs/propositions-contraintes-assemblage.md`). Point 7 : relève de Kablix (rendu des LED dans `Kablix-mecatronique\src\webview\composants\led-element.mts` et voisins), consigne `C:/Users/Frank/.claude/nuit/a-lancer/Kablix.68.md` déposée.
 7. ✅ Evaluer le cout en temps de simu si on ajoute des halos aux LEDS — **Kablix** : mesures et propositions en v452, ⏳ Frank choisit : [docs/etude-halos-led.md](docs/etude-halos-led.md) (chemin complet : `C:/- VS Code/Extensions/Kablix-mecatronique/docs/etude-halos-led.md`). Point 8 : relève de la recette (dépôt Kablix), consigne `C:/Users/Frank/.claude/nuit/a-lancer/Kablix.69.md` déposée.
-8. Tu dois être  plus précis dans les chemins des exemples en partant soit de kompix-editor soit de kablix-mecatronique
+8. ✅ Tu dois être  plus précis dans les chemins des exemples en partant soit de kompix-editor soit de kablix-mecatronique — **Kablix** : fait en v453, ⏳ à vérifier par Frank (voir la section v2026.11.5.453). Point 2 : relève de Kompix Editor, consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.70.md` déposée.
 
 Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). Recette commune : [Recette mécatronique.md](Recette%20mécatronique.md) (parties A et B pour la piste, partie K pour l'éditeur Kompix Editor).
 
@@ -594,6 +594,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.453 — Recette : chemins des exemples précisés (Frank, 10/12/2026)
+
+1. ✅ Point 8 de Frank : chaque chemin de `Kablix-mecatronique\Recette mécatronique.md` part désormais de la racine de son dépôt (`Kablix-mecatronique\docs\exemples\mecanique\robot-step\robot-step.projix`, `kompix_editor\components\meca\chassis-2-roues.kompix`…), parties 0, A, B et K. Ligne neuve sous « Mode d'emploi » : les deux racines complètes (`C:\- VS Code\Extensions\Kablix-mecatronique`, `C:\- VS Code\Extensions\Kablix\kompix_editor`).
+2. ✅ Commandes : « depuis `Kablix-mecatronique` » pour `npm run verify:…`, `node scripts/_exemples-meca.mjs`, `node scripts/_exemple-step.mjs` ; « dans `kompix_editor/` » pour K0.2-K0.4 et `build-recette.ts` (K9.1).
+3. ✅ Chaque fichier cité vérifié sur disque. Précisions au passage : `aimant-uno` et `hall-uno` sont des dossiers (chemin du `.projix` donné) ; `Servo-sg90.step` est dans `components\imports\0-Réserve\servo\`, `WC1602A.step` dans `components\imports\lcd\`, `608zz_ball_bearing.stl` dans `components\imports\meshes\` ; le script `associer-kompix-windows.ps1` est dans `kompix_editor\packages\kompix-editor\outils\` (K1.8).
+4. ✅ todo.md, liste « À faire » : seul chemin ambigu (`led-element.mts`, point 6) préfixé par `Kablix-mecatronique`. Journal non réécrit.
+5. ℹ️ Cases Résultat et constats de Frank inchangés, mot pour mot. Liens Markdown relatifs (images `docs/img/recette/…`) gardés : ils doivent rester relatifs pour s'afficher.
+6. ⏳ À vérifier par Frank : relire la recette.
+7. ℹ️ Lot sans code : pas de `.vsix`, pas de CHANGELOG (document interne).
+8. ℹ️ Point 2 (ergonomie Kompix Editor) : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.70.md` déposée.
 
 ---
 
