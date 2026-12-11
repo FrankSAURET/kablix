@@ -51,7 +51,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
    20. ✅ **A8.2** : démonstrateur HC-SR04 3D fait en v442, `docs/exemples/mecanique/radar-ultrason/` (voir la section v442). ⏳ **À essayer par Frank** ; case A8.2 de la recette à réécrire au prochain lot qui la touche.
    21. ✅ **A4.5** : retirer `roue.kompix` marche, mais le RENOMMER ne la fait pas disparaître de la vue 3D (Frank, 04/12) : examiné en v441, pas un défaut — un paquet est reconnu par le type de son manifeste, pas par le nom du fichier (voir la section v441). ⏳ **Frank** : la case A4.5 de la recette n'a pas été retouchée (fichier modifié chez lui) ; y écrire la réponse au prochain lot qui touche la recette.
    22. ✅ **Recette du 11/12 (Frank), partie A** : A8.2 ❌ « le capteur ne pointe jamais vers le mur, faire un 180° » corrigé en v457 (capteur retourné, boîte et mur de l'autre côté : le mur est derrière le servo, face à la caméra) ; A8.1 ❓ réécrite ; saisies `ok`/`nok`/`??` remplacées par ✅/❌/❓ (voir la section v457). ⏳ **À revérifier par Frank** (A8.1, A8.2).
-   23. ⬜ **B5.1 ❌ (recette du 11/12)** — `.projix` de l'import STEP (B4) ouvert dans Kablix : « Rien si ce n'est une carte Arduino que j'ai posée dessus ». À reproduire (import STEP de B4 puis vue 3D) : document système vide ou non relu ? Prochain lot Kablix.
+   23. ✅ **B5.1 ❌ (recette du 11/12)** — `.projix` de l'import STEP (B4) ouvert dans Kablix : « Rien si ce n'est une carte Arduino que j'ai posée dessus ». Corrigé en v458 : l'onglet resté ouvert ne relisait pas le fichier réécrit par Kompix Editor (voir la section v458). ⏳ **À revérifier par Frank** (B5.1 remise à ⬜).
    24. ✅ **Recette du 11/12, partie B (Kompix Editor)** : B1.7 ❓, B2.1-B2.3 (hublot des LED), B2.4 ❌ (ruban en spirale), B4.4 ❓, B7.1 (filtre `.model3d.json`), B7.2 (bouton Supprimer peu visible), B7.5 ❓ — consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée en v457. B7.1 fait (Kompix Editor v2026.10.0.109, à revérifier) ; reste B7.2, B2.1-B2.3, B2.4, réécriture B1.7/B4.4/B7.5 (consigne suivante redéposée). ⏳ B2.10-B2.16 « on le refera plus tard » (Frank) ; B1.9 ⏳ (allures).
 4. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
    - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
@@ -597,6 +597,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.458 — Recette B5.1 : `.projix` réécrit par Kompix Editor relu par l'onglet ouvert (nuit du 11/12/2026)
+
+1. ℹ️ **Choix** : liste de Frank toute ✅ ; seul ⬜ faisable côté Kablix = point 3.23 (B5.1).
+2. ✅ **Reproduction** : projet à Uno seule + `robot-mini.step` converti comme `importStepIntoProjix` (kompix-core `stepToSystem` + `writeProjixSystem`), rendu par `_capture-vue3d.mjs` : les 5 pièces s'affichent. La chaîne de lecture est saine. Cause retenue : la recette B4 fait enregistrer le projet depuis Kablix, l'onglet reste ouvert ; rouvrir le `.projix` ne fait que montrer cet onglet (éditeur personnalisé déjà ouvert), Kablix ne relisait jamais un fichier modifié dehors → ancien schéma, pas de bouton 3D, « rien que la carte posée ». Pire : Enregistrer regravait l'ancien état et effaçait le montage importé.
+3. ✅ **Correction** (`src/panel.ts`) : la surveillance du `.projix` (déjà posée pour la suppression) écoute aussi `onDidChange` → `projetModifieDehors`. Empreinte SHA-1 du dernier contenu lu ou écrit (posée AVANT l'écriture : notre propre enregistrement est reconnu). Contenu neuf + projet propre → rechargé en entier, message « … a été modifié en dehors de Kablix et vient d'être rechargé ». Projet modifié dans l'atelier → schéma gardé, seul `system.json` repris, message `systeme` à la webview (bouton 3D), avertissement. Archive illisible (écriture en cours) ignorée jusqu'à la notification suivante.
+4. ✅ Banc `verify:systeme` étage D (9 contrôles) : 68/68. Contre-épreuve (ancien `panel.ts`/`sim.mts`) : le banc tombe.
+5. ✅ Texte FR (`bundle.l10n.fr.json`), fiche [3D-view.md](docs/fr/3D-view.md), CHANGELOG (Correction, Projets), recette B5.1 remise à ⬜ « corrigé v458 ».
+6. ⏳ ES/ZH des deux messages : avant publication.
+7. ⏳ Frank : si l'onglet était FERMÉ quand il a rouvert le projet, c'est un autre défaut — le dire dans B5.1.
+8. ℹ️ `.vsix` construit, non installé (mode nuit).
 
 ---
 

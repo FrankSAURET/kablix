@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 const l10n = vscode.l10n;
@@ -1283,8 +1284,65 @@ ${err instanceof Error ? err.message : String(err)}`
     // Rétabli (annulation, restauration depuis la corbeille, ré-enregistrement) :
     // le nom redevient normal, sinon il resterait barré pour de bon.
     watcher.onDidCreate(() => this.setGone(role, false), null, this.disposables);
+    // Projet réécrit DEHORS (import STEP de Kompix Editor, recette B5.1) : relu.
+    if (role === 'project') watcher.onDidChange(() => void this.projetModifieDehors(uri), null, this.disposables);
     this.watches.set(role, { path, watcher });
     this.disposables.push(watcher);
+  }
+
+  // --- .projix réécrit par un AUTRE outil pendant qu'il est ouvert ------------
+  // Recette B5.1 (11/12/2026) : projet enregistré depuis Kablix, montage STEP
+  // importé dedans par Kompix Editor, onglet Kablix resté ouvert. Rouvrir le
+  // fichier ne faisait que montrer cet onglet, avec l'ancien contenu : pas de
+  // bouton 3D, « rien que la carte posée ». Pire, Enregistrer regravait
+  // l'ancien état et effaçait le montage importé.
+
+  /** Empreinte du .projix tel que Kablix l'a lu ou écrit en dernier : une
+   *  notification du disque qui la retrouve est notre propre écriture. */
+  private empreinteProjet: string | undefined;
+
+  private static empreinte(bytes: Uint8Array): string {
+    return createHash('sha1').update(bytes).digest('hex');
+  }
+
+  /**
+   * Le .projix ouvert a changé sur le disque. Contenu identique au dernier lu
+   * ou écrit : rien (notre propre enregistrement). Sinon, projet propre :
+   * rechargé en entier. Projet modifié dans l'atelier : le schéma de
+   * l'utilisateur est gardé, seul le montage 3D (`system.json`, que Kablix
+   * n'édite pas) est repris du disque.
+   */
+  private async projetModifieDehors(uri: vscode.Uri): Promise<void> {
+    if (this.projectUri?.fsPath !== uri.fsPath) return;
+    let bytes: Uint8Array;
+    try {
+      bytes = await vscode.workspace.fs.readFile(uri);
+    } catch {
+      return; // en cours d'écriture ou supprimé : la notification suivante tranchera
+    }
+    const empreinte = SimulatorPanel.empreinte(bytes);
+    if (empreinte === this.empreinteProjet) return;
+    let project: Awaited<ReturnType<typeof unpackProject>>;
+    try {
+      project = await unpackProject(bytes);
+    } catch {
+      return; // archive incomplète (écriture en cours) : rien à reprendre
+    }
+    this.empreinteProjet = empreinte;
+    const nom = uri.fsPath.split(/[\\/]/).pop() ?? '';
+    if (!this.projectDirty) {
+      await this.openProjectFromBytes(bytes, uri);
+      void vscode.window.showInformationMessage(
+        l10n.t('Kablix: {0} was modified outside Kablix and has been reloaded.', nom)
+      );
+      return;
+    }
+    this.systemeDuProjet =
+      project.system !== undefined ? { brut: project.system, fichiers: project.systemFiles } : undefined;
+    this.post({ type: 'systeme', hasSystem: this.systemeDuProjet !== undefined });
+    void vscode.window.showWarningMessage(
+      l10n.t('Kablix: {0} was modified outside Kablix. Its 3D assembly has been reloaded; your unsaved changes to the schematic are kept.', nom)
+    );
   }
 
   /** Bascule l'état « disparu » d'un rôle et rafraîchit l'affichage concerné. */
@@ -3058,6 +3116,9 @@ ${err instanceof Error ? err.message : String(err)}`
       }
 
       const bytes = await this.buildProjixBytes(diagram, board);
+      // Empreinte posée AVANT l'écriture : la notification du disque qui suit
+      // doit se reconnaître comme la nôtre (projetModifieDehors).
+      this.empreinteProjet = SimulatorPanel.empreinte(bytes);
       await vscode.workspace.fs.writeFile(target, bytes);
       this.projectUri = target;
       this.projectBaseName = baseNameNoExt(target.fsPath);
@@ -3177,6 +3238,7 @@ ${err instanceof Error ? err.message : String(err)}`
    */
   private async openProjectFromBytes(bytes: Uint8Array, uri: vscode.Uri): Promise<void> {
     const project = await unpackProject(bytes);
+    this.empreinteProjet = SimulatorPanel.empreinte(bytes);
     this.projectUri = uri; // cible du bouton Enregistrer (sans dialogue)
     this.projectBaseName = baseNameNoExt(uri.fsPath);
     this.rememberLastProject(uri);

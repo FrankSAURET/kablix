@@ -6925,6 +6925,10 @@ window.addEventListener('message', (event: MessageEvent) => {
     case 'vue3d':
       void vue3dPage.recevoir(msg.donnees);
       break;
+    case 'systeme':
+      // Montage 3D relu du disque (projet réécrit par Kompix Editor), schéma gardé.
+      vue3dPage.projet(msg.hasSystem === true);
+      break;
     case 'loadProject':
       // Recharge un projet .projix : coupe d'abord une simulation en cours (sinon
       // le nouveau schéma se recâble sur un moteur qui tourne encore pour l'ancien).

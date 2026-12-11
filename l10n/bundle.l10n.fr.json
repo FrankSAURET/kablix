@@ -99,6 +99,8 @@
   "Choose where to extract the code": "Choisir où extraire le code",
   "Kablix: code extracted to {0}": "Kablix : code extrait vers {0}",
   "Kablix: project {0} loaded.": "Kablix : projet {0} chargé.",
+  "Kablix: {0} was modified outside Kablix and has been reloaded.": "Kablix : {0} a été modifié en dehors de Kablix et vient d'être rechargé.",
+  "Kablix: {0} was modified outside Kablix. Its 3D assembly has been reloaded; your unsaved changes to the schematic are kept.": "Kablix : {0} a été modifié en dehors de Kablix. Son montage 3D vient d'être rechargé ; vos modifications du schéma non enregistrées sont conservées.",
   "Start": "Démarrer",
   "Stop": "Arrêter",
   "Compile &amp; run the active file": "Compiler &amp; exécuter le fichier actif",

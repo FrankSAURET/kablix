@@ -51,6 +51,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Les composants mécaniques de Kompix Editor copiés dans la bibliothèque (capteur à effet Hall, aimant, servo…) n'apparaissent plus en double dans la bibliothèque à côté des composants de Kablix du même nom.
 - Un composant de bibliothèque retouché puis réenregistré depuis l'atelier garde son volume 3D ; il le perdait jusqu'ici.
 
+**Projets**
+
+- Un projet ouvert dans Kablix et modifié par un autre outil (import STEP de Kompix Editor…) est relu aussitôt ; Kablix gardait l'ancien contenu, et l'enregistrer effaçait le travail de l'autre outil. Des modifications non enregistrées sur la feuille sont conservées : seul le montage 3D est alors repris.
+
 **Aide**
 
 - Fiches des capteurs de flamme, de gaz, de son et de lumière : elles décrivent la vraie propriété « Sensibilité » (seuil de détection), le sens réel des sorties (tension analogique qui baisse quand le signal monte, sortie numérique à LOW en détection) et le réglage par le curseur du composant.

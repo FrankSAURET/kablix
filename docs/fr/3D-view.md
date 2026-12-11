@@ -54,6 +54,8 @@ Une pièce sans rôle (châssis, décor) suit les pièces auxquelles elle est fi
 
 Kompix Editor importe un assemblage STEP (exporté de SolidWorks, FreeCAD…) dans un projet `.projix` : commande **Importer un assemblage STEP…**. Chaque pièce garde la place et la couleur qu'elle a dans le STEP ; un STEP sans couleur s'affiche tout en gris (le démonstrateur `robot-step` reçoit les siennes après l'import : châssis orange, servo bleu, aimant rouge, capteur noir, entretoise jaune). Nommez les pièces dans votre logiciel de CAO selon la convention `rôle:repère` (`servo:S1`, `aimant:A1`, `hall:U3`) : elles prennent leur rôle à l'import.
 
+Le projet peut rester ouvert dans Kablix pendant l'import : Kablix voit le fichier changer et le relit (bouton **3D** compris). S'il y avait des modifications non enregistrées sur la feuille, elles sont gardées et seul le montage 3D est repris du fichier.
+
 Un STEP ne décrit aucune liaison : le montage importé reste **fixe** dans la vue 3D. Les capteurs (Hall, ultrasons) y lisent quand même la position des pièces. Conséquence : dans `robot-step`, l'aimant reste à 17 mm du capteur, vue ouverte. Avec un seuil de 10 mm le capteur ne voit jamais l'aimant, avec 20 mm il le voit toujours, quel que soit l'angle du servo sur la feuille. Vue fermée, le capteur revient à la feuille et réagit au passage de l'aimant porté par le palonnier.
 
 ## Pendant la simulation

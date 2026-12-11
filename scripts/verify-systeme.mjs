@@ -42,7 +42,8 @@ export const ViewColumn = { One: 1, Two: 2, Active: -1, Beside: -2 };
 export const l10n = { t: (s, ...a) => String(s).replace(/\\{(\\d+)\\}/g, (_m, i) => a[i]) };
 globalThis.__avertis = [];
 export const window = {
-  showSaveDialog: async () => undefined, showInformationMessage: () => Promise.resolve(undefined),
+  showSaveDialog: async () => undefined,
+  showInformationMessage: (m) => { (globalThis.__infos ??= []).push(m); return Promise.resolve(undefined); },
   showErrorMessage: () => Promise.resolve(undefined),
   showWarningMessage: (m) => { globalThis.__avertis.push(m); return Promise.resolve(undefined); },
   setStatusBarMessage: () => ({ dispose() {} }), createWebviewPanel: () => { throw new Error('non utilisé'); },
@@ -52,7 +53,8 @@ export const window = {
 };
 export const workspace = {
   workspaceFolders: [{ uri: uri('W:/projet') }],
-  fs: { writeFile: async () => {}, readFile: async () => new Uint8Array(), stat: async () => ({ type: 1 }), delete: async () => {} },
+  // __disque : contenu rendu par readFile (étage D, fichier réécrit dehors).
+  fs: { writeFile: async () => {}, readFile: async () => globalThis.__disque ?? new Uint8Array(), stat: async () => ({ type: 1 }), delete: async () => {} },
   getConfiguration: () => ({ get: (_k, d) => d, update: async () => {} }),
   onDidSaveTextDocument: () => ({ dispose() {} }), onDidChangeTextDocument: () => ({ dispose() {} }),
   onDidCloseTextDocument: () => ({ dispose() {} }), openTextDocument: async () => { throw new Error('non utilisé'); },
@@ -292,6 +294,66 @@ const panneau = () => {
   const src = (await import('node:fs')).readFileSync(join(ROOT, 'src/panel.ts'), 'utf8');
   const bloc = src.slice(src.indexOf("case 'newProject':"), src.indexOf("case 'help':"));
   check(/systemeDuProjet = undefined/.test(bloc), 'C : « nouveau projet » oublie le montage de l’ancien');
+}
+
+// ------------------------------------------------- D. .projix réécrit dehors (recette B5.1)
+// Projet enregistré depuis Kablix, montage STEP importé dedans par Kompix
+// Editor, onglet resté ouvert : Kablix doit relire le fichier, sinon il montre
+// l'ancien contenu et un Enregistrer efface le montage importé.
+{
+  SimulatorPanel.library = undefined;
+  const uri = { fsPath: 'W:/projet/vide.projix' };
+  const vide = await P.packProject({ manifest, diagramJson: JSON.stringify(schema) });
+  const importe = await P.packProject({ manifest, diagramJson: JSON.stringify(schema), system: systeme(),
+    systemFiles: [{ path: 'meshes/chassis.stl', data: maillage }] });
+
+  // Projet propre : rechargé en entier, bouton 3D rendu.
+  const p = panneau();
+  await p.openProjectFromBytes(vide, uri);
+  check(p.systemeDuProjet === undefined, 'D : projet vide ouvert sans montage');
+  globalThis.__disque = importe;
+  globalThis.__infos = [];
+  await p.projetModifieDehors(uri);
+  check(p.systemeDuProjet !== undefined, 'D : montage importé dehors repris (projet propre)');
+  check(globalThis.__infos.some((m) => /modified outside Kablix and has been reloaded/.test(m)), 'D : rechargement annoncé', globalThis.__infos.join(' | '));
+  const regrave = await JSZip.loadAsync(await p.buildProjixBytes(schema, 'uno'));
+  check(!!regrave.file('system.json') && !!regrave.file('system/meshes/chassis.stl'),
+    'D : réenregistré après la relecture, le montage importé n’est plus effacé');
+
+  // Notification de notre propre écriture : contenu déjà connu, rien ne bouge.
+  globalThis.__infos = [];
+  await p.projetModifieDehors(uri);
+  check(globalThis.__infos.length === 0, 'D : contenu déjà connu → aucune relecture');
+
+  // Projet modifié dans l'atelier : schéma gardé, montage seul repris, message à la webview.
+  const q = panneau();
+  const postes = [];
+  q.post = (m) => postes.push(m);
+  await q.openProjectFromBytes(vide, uri);
+  q.projectDirty = true;
+  q.openProjectFromBytes = async () => { throw new Error('schéma non enregistré écrasé'); };
+  globalThis.__avertis.length = 0;
+  await q.projetModifieDehors(uri);
+  check(q.systemeDuProjet !== undefined, 'D : projet modifié → montage repris quand même');
+  check(postes.some((m) => m.type === 'systeme' && m.hasSystem === true), 'D : projet modifié → bouton 3D signalé à la webview');
+  check(globalThis.__avertis.some((m) => /unsaved changes to the schematic are kept/.test(m)), 'D : projet modifié → avertissement', globalThis.__avertis.join(' | '));
+
+  // Autre fichier que le projet ouvert, ou archive illisible (écriture en cours) : ignoré.
+  const r = panneau();
+  await r.openProjectFromBytes(vide, uri);
+  await r.projetModifieDehors({ fsPath: 'W:/projet/autre.projix' });
+  check(r.systemeDuProjet === undefined, 'D : autre fichier → ignoré');
+  globalThis.__disque = new Uint8Array([1, 2, 3]);
+  await r.projetModifieDehors(uri);
+  check(r.systemeDuProjet === undefined, 'D : archive illisible (écriture en cours) → ignorée');
+  globalThis.__disque = undefined;
+}
+
+// Le webview traite le message « systeme » (bouton 3D sans recharger le schéma).
+{
+  const src = (await import('node:fs')).readFileSync(join(ROOT, 'src/webview/sim.mts'), 'utf8');
+  const bloc = src.slice(src.indexOf("case 'systeme':"), src.indexOf("case 'systeme':") + 300);
+  check(/vue3dPage\.projet\(msg\.hasSystem === true\)/.test(bloc), 'D : la webview rend le bouton 3D au message « systeme »');
 }
 
 console.log(`\nverify:systeme — ${ok} contrôles OK, ${fails.length} échec(s)`);
