@@ -600,6 +600,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# Nuit du 11/12/2026 : plus aucun lot faisable sans Frank (lot sans code)
+
+1. ℹ️ **Constat** : liste de Frank toute ✅ ; point 3 (recette) tout ✅, à revérifier par Frank ; D7c (fin de course) sans dessin dans `Composants2D.svg` ni simulation précisée ; D9 suspendu ; côté Kompix Editor, B2.4 (ruban en spirale) attend `kompix_editor\components\led-strip.kompix`, modifié chez Frank et non enregistré (déjà noté dans `nuit/etat/kompix_editor.2026-12-11.bloque`).
+2. ⏳ **Frank** : [A] enregistrer ou mettre de côté sa version de `led-strip.kompix` pour débloquer B2.4 / [B] dessiner le fin de course (2D) et préciser sa simulation pour D7c / [C] dérouler les ⬜ « à revérifier » de la recette.
+3. ✅ Raison écrite dans `C:/Users/Frank/.claude/nuit/etat/Kablix.2026-12-11.bloque`.
+4. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
+
+---
+
 # v2026.10.0.112 (Kompix Editor) — Recette B : B1.7, B4.4, B7.5 réécrites pour être faisables sans deviner (Frank, 11/12/2026)
 
 1. ✅ **B1.7** (« je ne sais pas comment faire un assemblage ») : la ligne renvoie à un tableau neuf « B1.7 en détail » (B1.7a à B1.7h, colonnes Faire / Attendu) : châssis seul (axes, « Ajouter un axe » sur un trou d'équerre et sur un côté de la plaque), puis assemblage de zéro — « Nouveau volume 3D » par la barre d'activité, insertion par double-clic dans la Bibliothèque, moteur monté par « Contraindre » trou sur trou (deux fois), roue par « Liaison » Pivot `moyeu` → `roue-gauche`, export SVG et STL de la plaque par la palette.
