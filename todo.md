@@ -600,6 +600,14 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# Nuit du 12/12/2026 : recette K14, étapes des lots Kompix Editor .104 à .108 recopiées (lot sans code)
+
+1. ℹ️ **Choix** : aucun ⬜ faisable côté Kablix (D7c attend le dessin du fin de course, D9 suspendu, recette à revérifier par Frank) ; `Recette mécatronique.md` n'est plus modifiée chez Frank → les étapes « À recopier dans la recette » des lots v2026.10.0.104, .105 et .106 deviennent faisables.
+2. ✅ Recette : partie **K14** neuve (arbre des pièces) — K14.1 suppression d'une pièce (billes, axe, liaisons ; .104), K14.2 renommer / supprimer un ensemble, ensemble « (vide) » (.105), K14.3 cases bleues (pièces) / orange (liaisons) sur `kompix_editor\docs\exemples\araignee-assemblee.model3d.json` (.106), K14.4 barre d'activité, « Nouveau volume 3D », fichier vierge (.108, ajout : aucune étape n'existait). Toutes ⬜ « à vérifier ».
+3. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
+
+---
+
 # v2026.10.0.113 (Kompix Editor) — Recette B : B2.4, ruban de LED en spirale (Frank, 11/12/2026)
 
 1. ✅ **Constat** (« on ne doit pas voir des carrés tournés mais une spirale continue avec dessus les carrés des LED […] une neopixel dupliquée sur un ruban en spirale ») : le volume calculé du ruban était une suite de bandes 12 × 12 tournées (`ruban-k`), une par LED, avec un pavé 8 × 8 allumé entier ; il était aussi en miroir du dessin (Y du dessin gardé vers le bas).
@@ -815,7 +823,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 3. ⏳ **Choix fait sans Frank** : bleu pour les pièces, orange pour les liaisons. Autres teintes voulues (par exemple la couleur du genre de liaison sur chaque case) → les deux variables en tête de bloc suffisent.
 4. ✅ **Banc** (`npm run bench`, étape « 4 bis ») : `getComputedStyle(...).accentColor` différent pour les deux cases, puis pixels réels d'une capture de chaque case cochée (bleu / orange), en thème sombre et en thème clair simulé ; captures `node_modules/.cache-bench/cases-sombre.png` et `cases-clair.png` relues. Contre-épreuve faite : sans les changements de `main.ts` et `viewer.css`, le banc échoue.
 5. ✅ **Tests** : `npm test` et banc verts hors échecs connus (led-strip, trois araignée, « boîte three.js = iso3d », « face HAUT »). `.vsix` `kompix-editor-2026.10.0.106.vsix` construit, non installé (nuit). CHANGELOG : Modification, thème « Arbre des pièces ».
-6. ⏳ **À recopier dans la recette** (partie K, `Recette mécatronique.md` modifiée chez Frank, non touchée) : « Ouvrir un modèle avec liaisons (araignée) : dans l'arbre, les cases des pièces sont bleues, celles des liaisons orange, en thème clair comme en thème sombre. »
+6. ✅ **Recopié dans la recette (K14.3, nuit du 12/12)** — ancien ⏳ « À recopier dans la recette » (partie K, `Recette mécatronique.md` modifiée chez Frank, non touchée) : « Ouvrir un modèle avec liaisons (araignée) : dans l'arbre, les cases des pièces sont bleues, celles des liaisons orange, en thème clair comme en thème sombre. »
 
 ---
 
@@ -831,7 +839,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 8. ℹ️ Suite complète : seuls les échecs connus hors lot (`led-strip.test.ts`, trois tests araignée dus à la fixture modifiée chez Frank ; au banc « boîte three.js = iso3d » et « face HAUT »).
 9. ✅ Chaînes : base EN dans le code, FR dans `l10n/bundle.l10n.fr.json`.
 10. ✅ CHANGELOG (Nouveauté › Assemblage, Correction › Assemblage), `docs/format-v2.md`, buildNumber `2026.10.0.105`, `.vsix` construit (non installé, lot de nuit).
-11. ⏳ **À recopier dans la recette** (partie K, fichier modifié chez Frank, non touché) : « ⬜ Ouvrir un `.model3d.json` à deux ensembles. Double-cliquer sur le titre d'un ensemble : un champ s'ouvre ; taper un nom déjà pris puis Entrée : refus dans la ligne ; Échap : rien ne change ; taper un nouveau nom puis Entrée : l'ensemble est renommé, à la même place ; Ctrl+Z rend l'ancien nom. Cliquer sur le titre, Suppr : confirmation dans la ligne ; Échap l'annule ; « Supprimer » retire l'ensemble, ses pièces et ses liaisons ; Ctrl+Z le rend. Avec un seul ensemble, ✕ est grisé. Supprimer toutes les pièces d'un ensemble : le titre reste, marqué « (vide) » ; le choisir puis « Importer… » : la pièce y va — v2026.10.0.105, à vérifier. »
+11. ✅ **Recopié dans la recette (K14.2, nuit du 12/12)** — ancien ⏳ « À recopier dans la recette » (partie K, fichier modifié chez Frank, non touché) : « ⬜ Ouvrir un `.model3d.json` à deux ensembles. Double-cliquer sur le titre d'un ensemble : un champ s'ouvre ; taper un nom déjà pris puis Entrée : refus dans la ligne ; Échap : rien ne change ; taper un nouveau nom puis Entrée : l'ensemble est renommé, à la même place ; Ctrl+Z rend l'ancien nom. Cliquer sur le titre, Suppr : confirmation dans la ligne ; Échap l'annule ; « Supprimer » retire l'ensemble, ses pièces et ses liaisons ; Ctrl+Z le rend. Avec un seul ensemble, ✕ est grisé. Supprimer toutes les pièces d'un ensemble : le titre reste, marqué « (vide) » ; le choisir puis « Importer… » : la pièce y va — v2026.10.0.105, à vérifier. »
 12. ℹ️ Point 5 (couleur des cases pièce / liaison) : lot suivant, consigne `kompix_editor.66.md` déposée.
 
 ---
@@ -846,7 +854,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 6. ✅ **Tests** : `insert.test.ts` (core), `library.test.ts` et `state.test.ts` (éditeur), banc `npm run bench` à vraie souris + vraie touche Suppr (moteur choisi, Suppr, billes et lignes `arbre_2` retirées, Ctrl+Z les rend). Contre-épreuves faites (`git stash push -m`) : les trois échouent sur l'ancien code.
 7. ℹ️ Suite complète : échecs connus hors lot — `led-strip.test.ts` (12 LED chez Frank) et trois tests araignée (`araignee.kompix … = fixture`, `montage araignee`, `bornes araignee`) dus à `test/fixtures/araignee.model3d.json` modifié chez Frank ; au banc, « boîte three.js = iso3d » et « face HAUT » échouent aussi sur l'ancien code.
 8. ✅ CHANGELOG (Correction › Assemblage), `docs/format-v2.md`, buildNumber `2026.10.0.104`, `.vsix` construit (non installé, lot de nuit).
-9. ⏳ **À recopier dans la recette** (partie K, fichier modifié chez Frank, non touché) : « ⬜ Poser un moteur depuis la bibliothèque, puis une roue ; lier la roue à l'arbre (Contraindre › Liaison). Choisir le moteur, Suppr : ses billes, son trait d'axe et ses lignes `arbre`/`fixation-*` disparaissent de la vue et de l'arbre, l'icône ⛓ de la roue aussi. Ctrl+Z : tout revient d'un coup. Cacher une pièce, supprimer celle d'avant : la pièce cachée reste cachée, aucune autre ne l'est — corrigé v2026.10.0.104, à vérifier. »
+9. ✅ **Recopié dans la recette (K14.1, nuit du 12/12)** — ancien ⏳ « À recopier dans la recette » (partie K, fichier modifié chez Frank, non touché) : « ⬜ Poser un moteur depuis la bibliothèque, puis une roue ; lier la roue à l'arbre (Contraindre › Liaison). Choisir le moteur, Suppr : ses billes, son trait d'axe et ses lignes `arbre`/`fixation-*` disparaissent de la vue et de l'arbre, l'icône ⛓ de la roue aussi. Ctrl+Z : tout revient d'un coup. Cacher une pièce, supprimer celle d'avant : la pièce cachée reste cachée, aucune autre ne l'est — corrigé v2026.10.0.104, à vérifier. »
 10. ℹ️ Point 3 (assemblage : suppression, renommage, nom orphelin) non couvert par cette correction : consigne `kompix_editor.65.md` déposée.
 
 ---

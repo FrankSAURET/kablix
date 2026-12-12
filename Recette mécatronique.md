@@ -412,6 +412,13 @@ Insérer châssis, moteur TT et roue (K12). Mode « Contraindre » : premier cli
 7. ⬜ Déplacer le moteur → la roue suit (le porteur entraîne ses pièces).
 8. ⬜ Enregistrer, rouvrir → contraintes et liaison gardées.
 
+## K14. Arbre des pièces : suppression, ensembles, couleurs, démarrage (v2026.10.0.104 à .108)
+
+1. ⬜ Poser un moteur depuis la bibliothèque, puis une roue ; lier la roue à l'arbre (Contraindre › Liaison). Choisir le moteur, Suppr : ses billes, son trait d'axe et ses lignes `arbre`/`fixation-*` disparaissent de la vue et de l'arbre, l'icône ⛓ de la roue aussi. Ctrl+Z : tout revient d'un coup. Cacher une pièce, supprimer celle d'avant : la pièce cachée reste cachée, aucune autre ne l'est — corrigé v2026.10.0.104, à vérifier.
+2. ⬜ Ouvrir un `.model3d.json` à deux ensembles. Double-cliquer sur le titre d'un ensemble : un champ s'ouvre ; taper un nom déjà pris puis Entrée : refus dans la ligne ; Échap : rien ne change ; taper un nouveau nom puis Entrée : l'ensemble est renommé, à la même place ; Ctrl+Z rend l'ancien nom. Cliquer sur le titre, Suppr : confirmation dans la ligne ; Échap l'annule ; « Supprimer » retire l'ensemble, ses pièces et ses liaisons ; Ctrl+Z le rend. Avec un seul ensemble, ✕ est grisé. Supprimer toutes les pièces d'un ensemble : le titre reste, marqué « (vide) » ; le choisir puis « Importer… » : la pièce y va — v2026.10.0.105, à vérifier.
+3. ⬜ Ouvrir un modèle avec liaisons (`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`) : dans l'arbre, les cases des pièces sont bleues, celles des liaisons orange, en thème clair comme en thème sombre — v2026.10.0.106, à vérifier.
+4. ⬜ Barre d'activité : icône cube de Kompix Editor → vue « Démarrer » à trois boutons (Nouveau volume 3D, Ouvrir…, Importer un assemblage STEP…). « Nouveau volume 3D » : dialogue d'enregistrement ; nommer `robot` → fichier `robot.model3d.json`, ouvert avec un ensemble vide nommé `robot`. Un `.model3d.json` vide (0 octet, créé dans l'Explorateur) s'ouvre comme un volume neuf, sans erreur — v2026.10.0.108, à vérifier.
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
