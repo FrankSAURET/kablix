@@ -600,6 +600,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# Nuit du 12/12/2026 (suite) : plus aucun lot faisable sans Frank (lot sans code)
+
+1. ℹ️ **Constat** : liste de Frank toute ✅ (à vérifier par lui) ; point 3 (recette) tout ✅, à revérifier ; recette K14 et B2.4 déjà recopiées ; D7c (fin de course) sans dessin ni simulation précisée ; D9 / C6 suspendus ; dernier composant importé `relais` ⏳ (SANYOU SRD du dossier ≠ OMRON G5V du paquet : nouvelle référence ou remplacement, choix de Frank) ; B2.4 : choix (a) (b) (c) ouverts.
+2. ⏳ **Frank** : [A] trancher le relais SANYOU / OMRON / [B] dessiner le fin de course (2D) et préciser sa simulation pour D7c / [C] dérouler les ⬜ « à revérifier » de la recette (parties A, B, K14).
+3. ✅ Raison écrite dans `C:/Users/Frank/.claude/nuit/etat/Kablix.2026-12-12.bloque`.
+4. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
+
+---
+
 # Nuit du 12/12/2026 : recette K14, étapes des lots Kompix Editor .104 à .108 recopiées (lot sans code)
 
 1. ℹ️ **Choix** : aucun ⬜ faisable côté Kablix (D7c attend le dessin du fin de course, D9 suspendu, recette à revérifier par Frank) ; `Recette mécatronique.md` n'est plus modifiée chez Frank → les étapes « À recopier dans la recette » des lots v2026.10.0.104, .105 et .106 deviennent faisables.
