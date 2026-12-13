@@ -600,6 +600,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.11.5.459 — LED en série avec un potentiomètre en rhéostat : jamais allumée (Frank, 13/12/2026)
+
+1. ✅ **Constat** (montage `C:\Users\Frank\Nouveau projet.projix` + `blink-uno.ino`) : D13 → LED → SIG d'un `pot-rot2` 1 kΩ, GND du pot → masse. La LED ne s'allumait jamais : ni luminosité réglable, ni flamme en surintensité.
+2. ✅ **Cause** : `ledOn` (model.mts) décide sur la netlist logique, où une résistance est un fil mais pas un potentiomètre (fusionner VCC/SIG/GND court-circuiterait tout montage en diviseur). La cathode sur SIG n'avait aucun niveau → LED éteinte, et `ledPowerCircuit` (qui modélise pourtant le pot) n'était jamais appelé.
+3. ✅ **Correction** : patte sans niveau logique → repli sur le graphe résistif (`minOhmsPath` vers les masses pour la cathode, vers VCC ou une broche numérique HAUTE pour l'anode).
+4. ✅ `verify:led` : 7 contrôles neufs (pot côté cathode et côté anode, D13 haute/basse, 500 Ω à 50 %, 100 Ω à 10 %, LED grillée à 0). Contre-épreuve sur l'ancien `model.mts` : 2 échecs. Bancs voisins verts (diagram, pot, pwmled, psu, ic, transistor, divider, equipot, gbf, resistance, multimetre, niveau-logique).
+
+---
+
 # Nuit du 12/12/2026 (suite) : plus aucun lot faisable sans Frank (lot sans code)
 
 1. ℹ️ **Constat** : liste de Frank toute ✅ (à vérifier par lui) ; point 3 (recette) tout ✅, à revérifier ; recette K14 et B2.4 déjà recopiées ; D7c (fin de course) sans dessin ni simulation précisée ; D9 / C6 suspendus ; dernier composant importé `relais` ⏳ (SANYOU SRD du dossier ≠ OMRON G5V du paquet : nouvelle référence ou remplacement, choix de Frank) ; B2.4 : choix (a) (b) (c) ouverts.

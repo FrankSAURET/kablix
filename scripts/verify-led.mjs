@@ -21,7 +21,7 @@ await esbuild.build({
   format: 'esm',
   logLevel: 'silent',
 });
-const { ledSeriesOhms, ledElectrical, rgbSeriesOhms, sevenSegSeriesOhms, ledBarSeriesOhms } =
+const { ledSeriesOhms, ledElectrical, rgbSeriesOhms, sevenSegSeriesOhms, ledBarSeriesOhms, ledOn, ledPowerCircuit } =
   await import(pathToFileURL(out).href);
 
 let failures = 0;
@@ -102,6 +102,36 @@ const s6 = {
   ],
 };
 check('1 kΩ ∥ 220 Ω → chemin min 220 Ω', near(ledSeriesOhms(s6, 'led'), 220));
+
+// Potentiomètre en RHÉOSTAT (montage de Frank, 13/12/2026) : D13 → LED →
+// curseur SIG du pot ; borne GND du pot → masse. La cathode n'a aucun niveau
+// logique : avant correction la LED ne s'allumait jamais.
+const pot = (v) => ({ id: 'pot', type: 'pot-rot2', x: 0, y: 0, attrs: { min: '0', max: '100', value: String(v), ohms: '1000' } });
+const sPot = (v) => ({
+  parts: [uno, led, pot(v)],
+  wires: [
+    W('w1', { partId: 'uno', pin: '13' }, { partId: 'led', pin: 'A' }),
+    W('w2', { partId: 'led', pin: 'C' }, { partId: 'pot', pin: 'SIG' }),
+    W('w3', { partId: 'pot', pin: 'GND' }, { partId: 'uno', pin: 'GND.2' }),
+  ],
+});
+const haut = (n) => n === '13';
+check('pot en rhéostat : LED allumée quand D13 est haute', ledOn(sPot(50), 'led', haut));
+check('pot en rhéostat : LED éteinte quand D13 est basse', !ledOn(sPot(50), 'led', () => false));
+check('pot à 50 % de 1 kΩ → 500 Ω en série', near(ledPowerCircuit(sPot(50), 'led').ohms, 500));
+check('pot à 10 % → 100 Ω : luminosité qui change', near(ledPowerCircuit(sPot(10), 'led').ohms, 100));
+check('pot à 0 → 0 Ω : la LED grille', ledElectrical(ledPowerCircuit(sPot(0), 'led').ohms, 5, 'red').overCurrent);
+// Pot côté anode : D13 → SIG, GND du pot → anode, cathode → masse.
+const sPotA = {
+  parts: [uno, led, pot(30)],
+  wires: [
+    W('w1', { partId: 'uno', pin: '13' }, { partId: 'pot', pin: 'SIG' }),
+    W('w2', { partId: 'pot', pin: 'GND' }, { partId: 'led', pin: 'A' }),
+    W('w3', { partId: 'led', pin: 'C' }, { partId: 'uno', pin: 'GND.2' }),
+  ],
+};
+check('pot côté anode : LED allumée quand D13 est haute', ledOn(sPotA, 'led', haut));
+check('pot côté anode : LED éteinte quand D13 est basse', !ledOn(sPotA, 'led', () => false));
 
 // Physique : courant / sur-courant / luminosité.
 const e1 = ledElectrical(220, 5, 'red'); // 3,2 V / 220 Ω = 14,5 mA

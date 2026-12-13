@@ -51,6 +51,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Les composants mécaniques de Kompix Editor copiés dans la bibliothèque (capteur à effet Hall, aimant, servo…) n'apparaissent plus en double dans la bibliothèque à côté des composants de Kablix du même nom.
 - Un composant de bibliothèque retouché puis réenregistré depuis l'atelier garde son volume 3D ; il le perdait jusqu'ici.
 
+**LED**
+
+- Une LED en série avec un potentiomètre monté en rhéostat (curseur et une seule extrémité branchés) s'allume enfin : le potentiomètre règle sa luminosité, et la LED grille si sa résistance devient trop faible.
+
 **Projets**
 
 - Un projet ouvert dans Kablix et modifié par un autre outil (import STEP de Kompix Editor…) est relu aussitôt ; Kablix gardait l'ancien contenu, et l'enregistrer effaçait le travail de l'autre outil. Des modifications non enregistrées sur la feuille sont conservées : seul le montage 3D est alors repris.

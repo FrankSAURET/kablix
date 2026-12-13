@@ -867,8 +867,33 @@ export function ledOn(
 ): boolean {
   const type = partType(diagram, ledId);
   const nets = buildNets(diagram);
-  const anode = netLevel(diagram, nets, nets.netOf({ partId: ledId, pin: rolePin(type, 'A') }), readPin);
-  const cathode = netLevel(diagram, nets, nets.netOf({ partId: ledId, pin: rolePin(type, 'C') }), readPin);
+  let anode = netLevel(diagram, nets, nets.netOf({ partId: ledId, pin: rolePin(type, 'A') }), readPin);
+  let cathode = netLevel(diagram, nets, nets.netOf({ partId: ledId, pin: rolePin(type, 'C') }), readPin);
+  // Patte sans niveau logique : elle peut rejoindre la source ou la masse à
+  // travers un potentiomètre monté en rhéostat. La netlist logique ne fusionne
+  // pas ses bornes (VCC/SIG/GND en court-circuit fausserait tout le reste) :
+  // le graphe résistif tranche. Sans ce repli, une LED en série avec un pot ne
+  // s'allumait jamais, donc ni variation de luminosité ni surintensité (Frank).
+  if (anode === undefined || cathode === undefined) {
+    const graph = resistiveGraph(diagram);
+    if (anode === undefined) {
+      const hauts = new Set(graph.vccNets);
+      for (const { part, board } of mcuParts(diagram)) {
+        for (const pin of mcuPins(board)) {
+          const role = mcuPinRole(board, pin);
+          if (role.role === 'digital' && role.name && readPin(role.name)) {
+            hauts.add(graph.nets.netOf({ partId: part.id, pin }));
+          }
+        }
+      }
+      const a = graph.nets.netOf({ partId: ledId, pin: rolePin(type, 'A') });
+      if (minOhmsPath(a, hauts, graph.adj, undefined, undefined, 'source') !== null) anode = 1;
+    }
+    if (cathode === undefined) {
+      const c = graph.nets.netOf({ partId: ledId, pin: rolePin(type, 'C') });
+      if (minOhmsPath(c, graph.gndNets, graph.adj, undefined, undefined, 'sink') !== null) cathode = 0;
+    }
+  }
   return anode === 1 && cathode === 0;
 }
 
