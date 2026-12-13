@@ -16,6 +16,16 @@
 
 ---
 
+# v2026.12.1.341 — Pico : point d'arrêt ignoré sur une ligne exécutée au démarrage (Frank, 13/12/2026)
+
+1. ✅ **Constat** (Demo_Kablix, `sonde-logique-pico.py`) : point d'arrêt posé avant le lancement sur `rapide = Pin(14, Pin.OUT)` (avant la boucle) jamais atteint ; dans la boucle, il marche.
+2. ✅ **Cause** : le préambule `pydebug.ts` démarre `__kx_bps = {}`, `__kx_on = False` ; les points d'arrêt n'arrivent que par stdin (`sendBreakpoints` dans `enterStdout`), lus par la sonde `machine.Timer` 50 ms. Les lignes exécutées avant (imports, initialisations) passaient sans arrêt. Même course pour le pas à pas : le `\x05` de `enterStdout`, et `doStep` avant lancement ne faisait rien. Le chemin « posé à chaud » (switchToDebug) avait la même course après le rejeu, masquée tant que le point d'arrêt est dans une boucle.
+3. ✅ **Correction** : `armPyPreamble` (`breakpoints.mts`) écrit à l'injection, juste avant `# --- fin du preambule Kablix ---`, une ligne `__kx_set_bps('<json>'); __kx_step = True; __kx_arm()` (partie pas à pas seulement si une pause est demandée). `PicoEngine.injectedScript()` l'applique au moment où le script est figé en octets (raw-paste et envoi direct). Rien à armer → script inchangé (régime 1,00 du script brut intact).
+4. ✅ Point d'arrêt posé avant le lancement : la version instrumentée est injectée d'emblée (`useDebugScript`), sans script rapide ni rejeu silencieux. Pas à pas pendant le démarrage du firmware (pause puis pas) : relance le simulateur gelé, version instrumentée armée, arrêt sur la ligne 1. Script rapide déjà en cours d'envoi : `enterStdout` bascule aussi sur une pause demandée.
+5. ✅ `verify:debug` : 6 contrôles unitaires (`armPyPreamble`, littéral Python relu par `ast.literal_eval` = JSON) + 2 scénarios de bout en bout (point d'arrêt ligne 2 avant lancement, pas à pas avant lancement → ligne 1, puis pas et reprise). Contre-épreuve sur l'ancien `pico.mts` : échec.
+
+---
+
 # v2026.12.1.340 — Luminosité d'une LED : seuil 1 mA et courbe à l'œil (Frank, 13/12/2026)
 
 1. ✅ **Constat** (même montage, pot passé à 10 kΩ) : à 10 kΩ la LED (≈ 0,32 mA) restait visible à 3 % ; Frank : elle doit être éteinte.

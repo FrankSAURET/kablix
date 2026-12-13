@@ -22,6 +22,11 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - Une LED en série avec un potentiomètre monté en rhéostat (curseur et une seule extrémité branchés) s'allume enfin : le potentiomètre règle sa luminosité, et la LED grille si sa résistance devient trop faible.
 
+**Mise au point Pico**
+
+- Un point d'arrêt posé avant le lancement sur une ligne du début du programme (avant la boucle) arrête bien le programme.
+- Pause pendant le démarrage puis pas à pas : le programme s'arrête sur sa première ligne.
+
 ## 2026.12.1 (6 décembre 2026)
 
 ### Correction

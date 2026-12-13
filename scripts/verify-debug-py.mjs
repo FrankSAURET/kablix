@@ -151,15 +151,41 @@ check(
 );
 check('locales : niveau module sans lambda', lineFor(15) === '__kx_on and __kx(15)', lineFor(15));
 
+// Armement à l'injection (v2026.12.1.341) : points d'arrêt et pas à pas connus
+// avant le lancement sont écrits en fin de préambule, actifs dès la 1re ligne.
+const { armPyPreamble, PY_PREAMBLE_END } = await load('src/webview/engines/breakpoints.mts', 'bps.mjs');
+check('armement : marqueur de fin de préambule partagé', allLines.includes(PY_PREAMBLE_END));
+check('armement : rien à armer → script inchangé', armPyPreamble(instrumented, [], false) === instrumented);
+const armed = armPyPreamble(
+  instrumented,
+  [{ line: 3, condition: "x == 'a\"b\\\\c'", hitCondition: '>2', logMessage: 'v={x}\n' }],
+  true
+);
+const armedLines = armed.split('\n');
+const armLine = armedLines[armedLines.indexOf(PY_PREAMBLE_END) - 1] ?? '';
+check(
+  'armement : ligne posée juste avant la fin du préambule',
+  armLine.startsWith('__kx_set_bps(') && armLine.endsWith('; __kx_step = True; __kx_arm()'),
+  armLine
+);
+check('armement : une seule ligne ajoutée', armedLines.length === allLines.length + 1);
+
 // Si un Python local est disponible, vérifie que le résultat compile (syntaxe).
 let pyChecked = false;
 for (const py of ['python', 'python3', 'py']) {
   try {
     execFileSync(py, ['-c', 'import sys; compile(sys.stdin.read(), "<kx>", "exec")'], {
-      input: instrumented + '\n' + instrumentPython(sampleLoc),
+      input: armed + '\n' + instrumentPython(sampleLoc),
       stdio: ['pipe', 'ignore', 'pipe'],
     });
     check(`syntaxe Python valide (${py})`, true);
+    // Le littéral Python relu doit redonner exactement le JSON des points d'arrêt.
+    const lit = armLine.slice('__kx_set_bps('.length, armLine.indexOf('); __kx_step'));
+    const relu = execFileSync(py, ['-c', 'import sys, ast; sys.stdout.write(ast.literal_eval(sys.stdin.read()))'], {
+      input: lit,
+      encoding: 'utf8',
+    });
+    check('armement : littéral Python = JSON des points d’arrêt', relu === JSON.parse(lit), relu);
     pyChecked = true;
     break;
   } catch (err) {
@@ -456,6 +482,65 @@ try {
 } finally {
   hybrid.dispose();
 }
+
+// --- 4. Avant le lancement : point d'arrêt sur la 1re ligne, pas à pas ------
+// Défaut du 13/12/2026 : les points d'arrêt n'arrivaient au script que par
+// stdin APRÈS son démarrage (sonde 50 ms) ; les premières lignes passaient sans
+// arrêt. Ils sont désormais écrits dans le préambule à l'injection.
+async function avantLancement(label, preparer, ligneAttendue) {
+  console.log(`\nAvant le lancement — ${label} :`);
+  const eng = new PicoEngine({ kind: 'flash', segments, script, scriptDebug: instrumentPython(script) });
+  const st = [];
+  const rs = [];
+  let out = '';
+  eng.onSerial = (c) => (out += c);
+  eng.onDebugPause = (s) => st.push(s);
+  eng.onDebugRestart = (p) => rs.push(p);
+  const avecLigne = () => st.filter((s) => typeof s.line === 'number');
+  try {
+    preparer(eng);
+    await waitFor(() => avecLigne().length >= 1, 300000, `1er arrêt (${label})`);
+    const s = avecLigne()[0];
+    check(`${label} : 1er arrêt sur la ligne ${ligneAttendue}`, s.line === ligneAttendue, `ligne=${s.line}`);
+    check(`${label} : engine.paused`, eng.paused === true);
+    check(`${label} : aucun rejeu silencieux`, rs.length === 0, JSON.stringify(rs));
+    // La suite reste pilotable : un pas mène à la ligne suivante.
+    eng.setBreakpoints([]);
+    const n = avecLigne().length;
+    eng.step();
+    await waitFor(() => avecLigne().length > n, 60000, `pas après le 1er arrêt (${label})`);
+    const s2 = avecLigne()[n];
+    check(`${label} : le pas mène à la ligne ${ligneAttendue + 1}`, s2.line === ligneAttendue + 1, `ligne=${s2.line}`);
+    eng.resume();
+    await waitFor(() => (out.match(/TICK \d+/g) ?? []).length >= 1, 120000, `reprise (${label})`);
+    check(`${label} : reprise`, true);
+  } catch (err) {
+    check(String(err.message ?? err), false, `états=${JSON.stringify(st.map((x) => x.line))}, série : ${JSON.stringify(out.slice(-300))}`);
+  } finally {
+    eng.dispose();
+  }
+}
+
+// Point d'arrêt sur la 1re ligne utile après le print (ligne 2, exécutée une
+// seule fois, en quelques microsecondes) — le cas de sonde-logique-pico.py.
+await avantLancement(
+  'point d’arrêt ligne 2',
+  (eng) => {
+    eng.setBreakpoints([{ line: 2 }]);
+    eng.start();
+  },
+  2
+);
+// Pause pendant le démarrage du firmware, puis pas : arrêt sur la ligne 1.
+await avantLancement(
+  'pas à pas',
+  (eng) => {
+    eng.start();
+    eng.pause();
+    eng.step();
+  },
+  1
+);
 
 console.log(failures === 0 ? '\nRESULTAT: OK' : '\nRESULTAT: ECHEC');
 process.exit(failures === 0 ? 0 : 1);

@@ -107,6 +107,32 @@ export function encodePyBreakpoints(
   return map;
 }
 
+/** Dernière ligne du préambule de débogage MicroPython (pydebug.ts). */
+export const PY_PREAMBLE_END = '# --- fin du preambule Kablix ---';
+
+/**
+ * Arme le script instrumenté AU MOMENT de son injection : points d'arrêt connus
+ * et pas à pas demandé sont écrits en fin de préambule. Sans cela ils
+ * n'arrivaient que par stdin après le lancement, lus par la sonde 50 ms : les
+ * premières lignes de l'élève passaient sans arrêt. Rien à armer → script
+ * inchangé (la garde `__kx_on` reste fausse, régime intact).
+ */
+export function armPyPreamble(
+  script: string,
+  breakpoints: Parameters<typeof encodePyBreakpoints>[0],
+  step: boolean
+): string {
+  const stmts: string[] = [];
+  // Double encodage : chaîne JSON devenue littéral Python (échappements JSON
+  // compatibles Python : \" \\ \n \uXXXX).
+  if (breakpoints.length > 0) stmts.push(`__kx_set_bps(${JSON.stringify(JSON.stringify(encodePyBreakpoints(breakpoints)))})`);
+  if (step) stmts.push('__kx_step = True', '__kx_arm()');
+  if (stmts.length === 0) return script;
+  const at = script.indexOf(PY_PREAMBLE_END + '\n');
+  if (at < 0) return script;
+  return script.slice(0, at) + stmts.join('; ') + '\n' + script.slice(at);
+}
+
 /** Message produit par un point de journalisation (ou une erreur d'évaluation). */
 export interface DebugLogEntry {
   /** Ligne (1-based) du point d'arrêt. */

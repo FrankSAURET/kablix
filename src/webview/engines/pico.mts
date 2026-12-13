@@ -34,7 +34,7 @@ import type {
   UltrasonicSensor,
 } from './types.mjs';
 import { LOGIC_LOG_MAX, SCOPE_LOG_MAX } from './types.mjs';
-import { encodePyBreakpoints, parseHitCondition } from './breakpoints.mjs';
+import { armPyPreamble, encodePyBreakpoints, parseHitCondition } from './breakpoints.mjs';
 import { selectSpiDevice, Hd44780, type I2cDevice, type SpiDevice } from './i2c-devices.mjs';
 import { Ws2812Decoder, type NeopixelStripSpec } from './ws2812.mjs';
 import { SpiLedStripDevice } from './spi-led-strip.mjs';
@@ -1698,6 +1698,20 @@ export class PicoEngine implements SimEngine {
       this.switchToDebug();
       return;
     }
+    if (this.script !== null && this.isPreLaunch) {
+      // Pas demandé avant le lancement (pause pendant le démarrage du firmware) :
+      // la version instrumentée partira armée en pas à pas et s'arrêtera sur la
+      // 1re ligne de l'élève. Script rapide déjà en cours d'envoi : enterStdout
+      // basculera (isPaused).
+      this.isPaused = true;
+      if (this.canSwitchToDebug && this.beforeInjection) this.useDebugScript();
+      if (this.pausedByStop) {
+        this.pausedByStop = false;
+        this.sim.reanchor();
+        this.sim.execute();
+      }
+      return;
+    }
     if (!this.scriptRunning || this.pausedByStop) return;
     if (!this.isPaused) {
       // Première pause : équivalent d'une demande de pause, l'état arrivera
@@ -1739,7 +1753,11 @@ export class PicoEngine implements SimEngine {
       if (hit instanceof Error) this.onDebugLog?.({ line: b.line, message: hit.message, error: true });
     }
     if (this.scriptRunning) this.sendBreakpoints();
-    else if (this.breakpoints.length > 0 && this.canSwitchToDebug && this.replPhase === 'stdout') {
+    else if (this.breakpoints.length > 0 && this.canSwitchToDebug && this.script !== null && this.beforeInjection) {
+      // Point d'arrêt posé avant le lancement : on injecte d'emblée la version
+      // instrumentée, armée (cf. injectedScript) — ni script rapide, ni rejeu.
+      this.useDebugScript();
+    } else if (this.breakpoints.length > 0 && this.canSwitchToDebug && this.replPhase === 'stdout') {
       // Point d'arrêt posé pendant que le script rapide tourne : on relance en
       // version instrumentée, en silence, jusqu'à ce point d'arrêt.
       this.switchToDebug();
@@ -1781,8 +1799,9 @@ export class PicoEngine implements SimEngine {
     if (this.instrumented) {
       if (this.breakpoints.length > 0) this.sendBreakpoints();
       if (this.isPaused && !this.pausedByStop) this.cdc?.sendSerialByte(0x05);
-    } else if (this.breakpoints.length > 0 && this.canSwitchToDebug) {
-      // Point d'arrêt posé pendant le démarrage du firmware : bascule aussitôt.
+    } else if ((this.breakpoints.length > 0 || (this.isPaused && !this.pausedByStop)) && this.canSwitchToDebug) {
+      // Point d'arrêt (ou pas à pas) demandé pendant l'envoi du script rapide :
+      // bascule aussitôt.
       this.switchToDebug();
       return;
     }
@@ -2120,7 +2139,7 @@ export class PicoEngine implements SimEngine {
           this.pasteIncrement = this.pasteHdr[2] | (this.pasteHdr[3] << 8);
           this.pasteWindow = this.pasteIncrement;
           this.sendPos = 0;
-          this.scriptBytes = new TextEncoder().encode(this.script ?? '');
+          this.scriptBytes = new TextEncoder().encode(this.injectedScript());
           this.replPhase = 'paste-stream';
           this.sendPasteChunk();
         }
@@ -2191,10 +2210,31 @@ export class PicoEngine implements SimEngine {
     }
   }
 
+  /**
+   * Script tel qu'injecté : la version instrumentée porte en fin de préambule
+   * les points d'arrêt connus et le pas à pas demandé, actifs dès la 1re ligne
+   * de l'élève (l'envoi par stdin qui suit n'arrive qu'après le démarrage).
+   */
+  private injectedScript(): string {
+    if (!this.script) return '';
+    if (!this.instrumented) return this.script;
+    return armPyPreamble(this.script, this.breakpoints, this.isPaused && !this.pausedByStop);
+  }
+
+  /** Vrai tant que le script n'est pas encore figé en octets pour l'injection. */
+  private get beforeInjection(): boolean {
+    return this.replPhase === 'idle' || this.replPhase === 'wait-raw' || this.replPhase === 'paste-hdr';
+  }
+
+  /** Vrai tant que le script de l'élève n'a pas commencé à s'exécuter. */
+  private get isPreLaunch(): boolean {
+    return this.replPhase !== 'stdout' && this.replPhase !== 'stderr' && this.replPhase !== 'done';
+  }
+
   /** Envoi direct (mode dégradé, firmwares sans raw-paste) : scripts courts. */
   private sendScript(): void {
     if (!this.cdc || !this.script) return;
-    for (const byte of new TextEncoder().encode(this.script)) {
+    for (const byte of new TextEncoder().encode(this.injectedScript())) {
       this.cdc.sendSerialByte(byte);
     }
     this.cdc.sendSerialByte(4); // Ctrl-D : exécute
