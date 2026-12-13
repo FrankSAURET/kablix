@@ -1530,11 +1530,13 @@ for (const [fault, mot] of [
 	['reversed-diode', 'Diode reversed'],
 	['no-diode', 'A relay coil is an inductor'],
 	['weak', 'Coil voltage too low: this relay'],
-	['starved', 'The supply cannot deliver the coil current: raise'],
+	// Courant demandé et fourni en gras (v2026.12.1.345) : la bulle est plus loin
+	// dans le bloc, d'où la fenêtre élargie.
+	['starved', 'The supply cannot deliver the coil current: it delivers'],
 ]) {
 	rows.push({
 		name: `défaut « ${fault} » : une explication accompagne le cadre`,
-		ok: new RegExp(`st\\.fault === '${fault}'[\\s\\S]{0,400}?t\\('${mot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(sim),
+		ok: new RegExp(`st\\.fault === '${fault}'[\\s\\S]{0,900}?t\\('${mot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(sim),
 		detail: 'blame() appelé sans texte d explication',
 	});
 }
@@ -1586,7 +1588,7 @@ rows.push({
 		'Diode reversed',
 		'A relay coil is an inductor',
 		'Coil voltage too low: this relay',
-		'The supply cannot deliver the coil current: raise',
+		'The supply cannot deliver the coil current: it delivers',
 		'This LED burned out',
 		'This capacitor broke down',
 		'This board burned out',

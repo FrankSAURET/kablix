@@ -2952,6 +2952,12 @@ export interface MotorState {
   faultPartId?: string;
   /** Transistor de commande DÉTRUIT par l'absence de diode de roue libre. */
   blownTransistorId?: string;
+  /** Défaut de courant (`starved`, `saturated`) : courant DEMANDÉ par le moteur
+   *  et courant que la source (ou le transistor) peut FOURNIR, en A — chiffres
+   *  donnés à l'élève. `byPin` : la source est une broche de carte. */
+  demandAmps?: number;
+  supplyAmps?: number;
+  byPin?: boolean;
 }
 
 /**
@@ -3022,6 +3028,8 @@ export function motorStates(
     let volts = amps * rMotor;
     /** Transistor qui plafonne le courant, s'il y en a un (cf. juste dessous). */
     let bride: string | undefined;
+    /** Courant demandé AVANT un éventuel plafonnement par le transistor. */
+    const demand = amps;
     // Le courant demandé dépasse ce que le circuit peut donner. DEUX causes,
     // qui ne se reprennent pas du tout de la même façon :
     //
@@ -3035,7 +3043,10 @@ export function motorStates(
     //    5 % au-dessus, et le moteur se coupait en accusant l'alimentation.
     if (amps > circuit.supplyAmps) {
       if (circuit.limitPartId === undefined) {
-        out.push({ ...idle, powered: true, volts, amps, fault: 'starved' });
+        out.push({
+          ...idle, powered: true, volts, amps, fault: 'starved',
+          demandAmps: amps, supplyAmps: circuit.supplyAmps, byPin: circuit.mcuPin !== null,
+        });
         continue;
       }
       // Le transistor bride : le moteur ne voit que ce courant-là, donc que la
@@ -3086,7 +3097,9 @@ export function motorStates(
       partId: part.id, powered: true, volts, amps,
       speed: cale ? 0 : Math.min(MOTOR_MAX_SPEED, ratio),
       fault,
-      ...(fault === 'saturated' ? { faultPartId: bride } : {}),
+      ...(fault === 'saturated'
+        ? { faultPartId: bride, demandAmps: demand, supplyAmps: circuit.supplyAmps }
+        : {}),
     });
   }
   return out;
@@ -3197,6 +3210,10 @@ export interface RelayState {
   /** Composant en cause quand le défaut en désigne un (diode de roue libre
    *  montée à l'envers) : son id, pour que le message dise LEQUEL reprendre. */
   faultPartId?: string;
+  /** Défaut `starved` : courant que la source peut fournir (A), et si cette
+   *  source est une broche de carte — chiffres donnés à l'élève. */
+  supplyAmps?: number;
+  byPin?: boolean;
 }
 
 /** Valeur d'un attribut : celle de l'instance, sinon le défaut du catalogue. */
@@ -3620,6 +3637,9 @@ export function relayStates(
     out.push({
       partId: part.id, commanded: true, closed: fault === 'none', coilVolts, coilAmps, fault,
       ...(flyback?.diodeId ? { faultPartId: flyback.diodeId } : {}),
+      ...(fault === 'starved'
+        ? { supplyAmps: maxAmps, byPin: supply.mcuPin !== null && maxAmps === supply.amps }
+        : {}),
     });
   }
   return out;

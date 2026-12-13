@@ -36,6 +36,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Un ventilateur ou un moteur branché directement sur une broche de carte (40 mA au plus) ne tourne pas, et une erreur l'explique à l'élève, y compris quand la broche ramène le courant à la masse.
 - Un ventilateur que l'alimentation ne peut pas fournir est signalé au lieu de rester immobile sans explication.
 - Un moteur ou un ventilateur en défaut commandé par une broche qui clignote garde son cadre rouge, sans répéter le message à chaque clignotement.
+- Les erreurs de courant (ventilateur, moteur, bobine de relais, transistor de commande) donnent en gras le courant demandé et le courant disponible.
 
 **Mise au point Pico**
 

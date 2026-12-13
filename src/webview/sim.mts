@@ -69,6 +69,7 @@ import './composants/araignee-element.mjs';
 import './composants/custom-part.mjs';
 
 import { initLocale, locale, t } from './i18n.mjs';
+import { remplirAvecGras } from './texte-gras.mjs';
 import { surveillerLiaison, type Liaison } from './liaison.mjs';
 import { lint, piegesExecution, type LintLang } from './linter.mjs';
 import { SUCCES, SuiviSucces, etatValide, etatVierge, type DefSucces, type InfoLancement, type Instantane, type ProtocoleSucces } from './succes.mjs';
@@ -2176,7 +2177,16 @@ function reportRelayFaults(): void {
     } else if (st.fault === 'weak') {
       blame(t('Coil voltage too low: the relay does not pull in'), st.partId, t('Coil voltage too low: this relay does not pull in. Supply the coil at its rated voltage.'));
     } else if (st.fault === 'starved') {
-      blame(t('The supply cannot deliver the coil current'), st.partId, t('The supply cannot deliver the coil current: raise its maximum current, or share fewer coils on the same source.'));
+      // Courant demandé et courant fourni, en gras (règle de Frank, 13/12/2026).
+      const besoin = mA(st.coilAmps);
+      const dispo = mA(st.supplyAmps ?? 0);
+      blame(
+        t(st.byPin ? 'A board pin cannot power a relay coil' : 'The supply cannot deliver the coil current') + t(': **{0} mA** drawn, **{1} mA** available', besoin, dispo),
+        st.partId,
+        st.byPin
+          ? t('A board pin delivers **{1} mA** at most, far too little for this relay coil, which draws **{0} mA**: the relay does not pull in. Drive the coil through a transistor.', besoin, dispo)
+          : t('The supply cannot deliver the coil current: it delivers **{1} mA** at most, the coil draws **{0} mA**. Raise its maximum current, or share fewer coils on the same source.', besoin, dispo)
+      );
     }
   }
 }
@@ -2248,12 +2258,27 @@ function reportMotorFaults(): void {
     } else if (st.fault === 'no-diode') {
       signalerMessage(`${t('A flyback diode is required')} (${st.partId})`);
     } else if (st.fault === 'starved') {
-      blame(t('The supply cannot deliver the motor current'), st.partId, t('The supply cannot deliver the current this motor draws: a board pin is far too weak for a motor. Use a power supply and a transistor.'));
+      // Même message que le ventilateur : courant demandé et fourni, en gras.
+      const besoin = mA(st.demandAmps ?? st.amps);
+      const dispo = mA(st.supplyAmps ?? 0);
+      blame(
+        t(st.byPin ? 'A board pin cannot power a motor' : 'The supply cannot deliver the motor current') + t(': **{0} mA** drawn, **{1} mA** available', besoin, dispo),
+        st.partId,
+        st.byPin
+          ? t('A board pin delivers **{1} mA** at most, far too little for this motor, which draws **{0} mA**: it does not turn. Power it from a power supply, switched by a transistor.', besoin, dispo)
+          : t('The supply delivers **{1} mA** at most, but this motor draws **{0} mA**: it does not turn. Use a power supply able to deliver it.', besoin, dispo)
+      );
     } else if (st.fault === 'saturated') {
       // Ce n'est PAS l'alimentation : elle a du courant à revendre. C'est le
       // transistor de commande qui n'en transmet plus assez — le cadre rouge va
       // donc sur LUI, et l'explication dit quoi reprendre.
-      blame(t('The driving transistor cannot pass enough current'), st.faultPartId ?? st.partId, t('This transistor saturates: it only passes gain × base current, less than the motor draws, so the motor stays stalled. Lower the base resistor to drive more base current, or use a transistor with more gain.'));
+      const besoin = mA(st.demandAmps ?? st.amps);
+      const dispo = mA(st.supplyAmps ?? st.amps);
+      blame(
+        t('The driving transistor cannot pass enough current') + t(': **{0} mA** drawn, **{1} mA** available', besoin, dispo),
+        st.faultPartId ?? st.partId,
+        t('This transistor saturates: it only passes gain × base current, **{1} mA**, while the motor draws **{0} mA**, so the motor stays stalled. Lower the base resistor to drive more base current, or use a transistor with more gain.', besoin, dispo)
+      );
     } else if (st.fault === 'weak') {
       blame(t('Motor voltage too low: it does not turn'), st.partId, t('Too little voltage to overcome the motor friction: the rotor stays stalled and the winding heats up. Supply it at its rated voltage, or cut the losses in series with it.'));
     } else if (st.fault === 'overvolt') {
@@ -3007,15 +3032,16 @@ function refreshVisualsInner(): void {
         // et le message ne repart pas à chaque cycle.
         if (st.starved && !fanStarved.has(part.id)) {
           fanStarved.add(part.id);
-          const mA = Math.round(amps * 1000);
+          const besoin = mA(st.amps);
+          const dispo = mA(circ?.supplyAmps ?? 0);
           const parBroche = circ?.mcuPin != null;
-          signalerMessage(`${t(parBroche ? 'A board pin cannot power a fan' : 'The supply cannot deliver the fan current')} (${part.id})`);
+          signalerMessage(`${t(parBroche ? 'A board pin cannot power a fan' : 'The supply cannot deliver the fan current')}${t(': **{0} mA** drawn, **{1} mA** available', besoin, dispo)} (${part.id})`);
           editor.setFaulty(
             part.id,
             true,
             parBroche
-              ? t('A board pin delivers 40 mA at most, far too little for this fan, which draws {0} mA: it does not turn. Power it from a power supply, switched by a transistor.', mA)
-              : t('The supply cannot deliver the {0} mA this fan draws: it does not turn. Use a power supply able to deliver it.', mA)
+              ? t('A board pin delivers **{1} mA** at most, far too little for this fan, which draws **{0} mA**: it does not turn. Power it from a power supply, switched by a transistor.', besoin, dispo)
+              : t('The supply delivers **{1} mA** at most, but this fan draws **{0} mA**: it does not turn. Use a power supply able to deliver it.', besoin, dispo)
           );
         } else if (fanStarved.has(part.id) && (!circ || st.speed > 0)) {
           fanStarved.delete(part.id);
@@ -5432,6 +5458,11 @@ function runLinter(): void {
  */
 const debugErrorsEl = document.getElementById('debug-errors') as HTMLDivElement;
 let messagesDefaut: Array<{ texte: string; destructif: boolean }> = [];
+/** Courant en A → mA arrondi, pour les messages de défaut de courant. */
+function mA(amps: number): number {
+  return Math.round(amps * 1000);
+}
+
 function signalerMessage(texte: string, destructif = false): void {
   const deja = messagesDefaut.find((m) => m.texte === texte);
   if (deja) deja.destructif ||= destructif;
@@ -5449,7 +5480,7 @@ function afficherMessagesDefaut(): void {
   for (const m of messagesDefaut) {
     const ligne = document.createElement('div');
     ligne.className = `debug__msg${m.destructif ? ' debug__msg--destructif' : ''}`;
-    ligne.textContent = `${m.destructif ? '🔥' : '⚠'} ${m.texte}`;
+    remplirAvecGras(ligne, `${m.destructif ? '🔥' : '⚠'} ${m.texte}`);
     debugErrorsEl.append(ligne);
   }
 }

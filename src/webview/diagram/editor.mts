@@ -55,6 +55,7 @@ import { breadboardPins, normalizeSize, stripOfPin } from './breadboard.mjs';
 import { embedClipboardInSvg, encodeClipboard, extractClipboard, type ClipboardPayload } from './clipboard.mjs';
 import { GROVE_H, GROVE_W, groveSignalGpio, groveSocketPins } from './grove-shield.mjs';
 import { shieldSignalTarget } from './shield.mjs';
+import { remplirAvecGras } from '../texte-gras.mjs';
 import { internalWiringSvg, type PinPoint } from './internal-wiring.mjs';
 import { hasPinout, pinoutPoster, loadPinoutSvg } from './pinout.mjs';
 import { boardSize } from '../composants/pico-board.mjs';
@@ -2465,7 +2466,7 @@ export class Editor {
       note.dataset.part = id;
       this.faultLayer.appendChild(note);
     }
-    note.textContent = text;
+    remplirAvecGras(note, text); // chiffres clés entre ** : en gras
     note.classList.toggle('part__fault--destructif', destructive);
     this.placeFaultNote(note, container);
     // La boîte du cadre (`.part__selbox`) est calée sur le dessin APRÈS le

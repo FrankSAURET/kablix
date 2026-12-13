@@ -143,6 +143,8 @@ for (const [nom, d] of [
     const m = mot(w('1', '2'));
     const mOn = motSt(m, actif), mOff = motSt(m, !actif);
     check(`moteur en ${nom} sur D13 : broche active → calé ET signalé, inactive → rien`, mOn.fault === 'starved' && mOn.speed === 0 && mOff.fault === 'none' && mOff.speed === 0);
+    // Message : courant demandé et courant fourni (40 mA, par une broche).
+    check(`moteur en ${nom} : chiffres du message (demandé > 40 mA, fourni 40 mA, par broche)`, mOn.byPin === true && Math.round(mOn.supplyAmps * 1000) === 40 && mOn.demandAmps > 0.04);
   }
   // Témoin : sur une alimentation de laboratoire, les deux tournent.
   const psu = { id: 'alim', type: 'alim', x: 0, y: 0, attrs: { voltage: '5', maxcurrent: '2' } };

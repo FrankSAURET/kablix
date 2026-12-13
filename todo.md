@@ -17,6 +17,15 @@
 
 ---
 
+# v2026.12.1.345 — Défauts de courant : courant demandé et fourni, en gras (Frank, 13/12/2026)
+
+1. ✅ **Demande de Frank** : même message pour le moteur que pour le ventilateur, avec le courant demandé et le courant fourni, en gras. Règle valable pour toutes les erreurs de ce type.
+2. ✅ Gras : `remplirAvecGras` (`src/webview/texte-gras.mts`) rend le texte entre `**` en `<strong>`, en nœuds texte (pas de HTML). Branché sur la liste des messages (`afficherMessagesDefaut`) et sur la bulle du composant (`setFaultNote`).
+3. ✅ Erreurs concernées, titre + bulle avec les deux chiffres : ventilateur (broche / alimentation), moteur (broche / alimentation, nouveau titre « Une broche de carte ne peut pas alimenter un moteur »), transistor de commande saturé (courant demandé / gain × Ib), bobine de relais (broche / alimentation, nouveau titre pour la broche). Titre suivi de « : **X mA** demandés, **Y mA** disponibles ».
+4. ✅ Modèle : `MotorState` porte `demandAmps`, `supplyAmps`, `byPin` (`starved` et `saturated`) ; `RelayState` porte `supplyAmps`, `byPin` (`starved`). Ventilateur : `fanSpeed().amps` (courant réellement demandé) et `FanCircuit.supplyAmps`.
+5. ✅ Bancs : `verify:charges` contrôle les chiffres du moteur sur broche (40 mA fournis) ; `verify:selection` suit la nouvelle phrase du relais.
+---
+
 # v2026.12.1.344 — `.micropico` posé au lancement d'une simulation Pico ; moteur : défaut signalé une fois (Frank, 13/12/2026)
 
 1. ✅ **Demande de Frank** (point 1 du « À faire ») : à la pose d'une carte Pico, ou plutôt au lancement de la première simulation, créer le fichier `.micropico` avec le contenu `{ "info": "This file is just used to identify a project folder." }`.

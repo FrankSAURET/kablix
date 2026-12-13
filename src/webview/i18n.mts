@@ -51,14 +51,24 @@ const FR: Record<string, string> = {
   // relais — mêmes règles de roue libre, plus la surtension qui le grille.
   'The supply cannot deliver the motor current':
     'L\'alimentation ne peut pas fournir le courant du moteur',
+  'A board pin cannot power a motor': 'Une broche de carte ne peut pas alimenter un moteur',
+  'A board pin cannot power a relay coil': 'Une broche de carte ne peut pas alimenter la bobine d\'un relais',
+  // Défauts de courant : courant demandé et courant fourni, en gras (Frank, 13/12/2026).
+  ': **{0} mA** drawn, **{1} mA** available': ' : **{0} mA** demandés, **{1} mA** disponibles',
+  'A board pin delivers **{1} mA** at most, far too little for this motor, which draws **{0} mA**: it does not turn. Power it from a power supply, switched by a transistor.':
+    'Une broche de carte fournit **{1} mA** au plus, bien trop peu pour ce moteur qui demande **{0} mA** : il ne tourne pas. Alimentez-le par une alimentation, commandée par un transistor.',
+  'The supply delivers **{1} mA** at most, but this motor draws **{0} mA**: it does not turn. Use a power supply able to deliver it.':
+    'L\'alimentation fournit **{1} mA** au plus, mais ce moteur demande **{0} mA** : il ne tourne pas. Prenez une alimentation capable de les fournir.',
+  'A board pin delivers **{1} mA** at most, far too little for this relay coil, which draws **{0} mA**: the relay does not pull in. Drive the coil through a transistor.':
+    'Une broche de carte fournit **{1} mA** au plus, bien trop peu pour cette bobine de relais qui demande **{0} mA** : le relais ne colle pas. Commandez la bobine par un transistor.',
   'Motor overvoltage: it burned out': 'Surtension : le moteur a grillé',
   // Ventilateur : même règle, une broche ne fournit que 40 mA.
   'A board pin cannot power a fan': 'Une broche de carte ne peut pas alimenter un ventilateur',
   'The supply cannot deliver the fan current': 'L\'alimentation ne peut pas fournir le courant du ventilateur',
-  'A board pin delivers 40 mA at most, far too little for this fan, which draws {0} mA: it does not turn. Power it from a power supply, switched by a transistor.':
-    'Une broche de carte fournit 40 mA au plus, bien trop peu pour ce ventilateur qui demande {0} mA : il ne tourne pas. Alimentez-le par une alimentation, commandée par un transistor.',
-  'The supply cannot deliver the {0} mA this fan draws: it does not turn. Use a power supply able to deliver it.':
-    'L\'alimentation ne fournit pas les {0} mA que demande ce ventilateur : il ne tourne pas. Prenez une alimentation capable de les fournir.',
+  'A board pin delivers **{1} mA** at most, far too little for this fan, which draws **{0} mA**: it does not turn. Power it from a power supply, switched by a transistor.':
+    'Une broche de carte fournit **{1} mA** au plus, bien trop peu pour ce ventilateur qui demande **{0} mA** : il ne tourne pas. Alimentez-le par une alimentation, commandée par un transistor.',
+  'The supply delivers **{1} mA** at most, but this fan draws **{0} mA**: it does not turn. Use a power supply able to deliver it.':
+    'L\'alimentation fournit **{1} mA** au plus, mais ce ventilateur demande **{0} mA** : il ne tourne pas. Prenez une alimentation capable de les fournir.',
   'Motor voltage too low: it does not turn':
     'Tension trop faible : le moteur ne tourne pas',
   // Étiquette posée à côté du composant encadré : elle EXPLIQUE le défaut, là
@@ -70,8 +80,8 @@ const FR: Record<string, string> = {
     'Tension de bobine trop faible : ce relais ne colle pas. Alimentez la bobine sous sa tension nominale.',
   'Too little voltage to overcome the motor friction: the rotor stays stalled and the winding heats up. Supply it at its rated voltage, or cut the losses in series with it.':
     "Trop peu de tension pour vaincre les frottements du moteur : le rotor reste calé et l'enroulement chauffe. Alimentez-le sous sa tension nominale, ou réduisez les pertes en série avec lui.",
-  'The supply cannot deliver the coil current: raise its maximum current, or share fewer coils on the same source.':
-    'L\'alimentation ne fournit pas le courant de la bobine : augmentez son courant maximal, ou mettez moins de bobines sur la même source.',
+  'The supply cannot deliver the coil current: it delivers **{1} mA** at most, the coil draws **{0} mA**. Raise its maximum current, or share fewer coils on the same source.':
+    'L\'alimentation ne fournit pas le courant de la bobine : elle donne **{1} mA** au plus, la bobine demande **{0} mA**. Augmentez son courant maximal, ou mettez moins de bobines sur la même source.',
   // Même étiquette pour les composants qui viennent d'exploser : l'explosion dit
   // qui est mort, le texte dit pourquoi.
   'This resistor burned out: it turned more power into heat than its package can shed. Fit a higher wattage one, or raise the resistance.':
@@ -86,8 +96,6 @@ const FR: Record<string, string> = {
     'Ce moteur a grillé : il a reçu plus de 1,5 fois sa tension nominale. Ses bobinages ne le supportent pas.',
   'This transistor was destroyed: a motor is a coil, and cutting its current sends back a surge. A flyback diode across the motor absorbs it — it is not optional.':
     'Ce transistor a été détruit : un moteur est une bobine, et couper son courant renvoie une surtension. Une diode de roue libre aux bornes du moteur l\'absorbe — elle n\'est pas facultative.',
-  'The supply cannot deliver the current this motor draws: a board pin is far too weak for a motor. Use a power supply and a transistor.':
-    'L\'alimentation ne fournit pas le courant que demande ce moteur : une broche de carte est très loin du compte. Passez par une alimentation et un transistor.',
   // Capteur à effet Hall : sortie à drain ouvert, inutilisable sans rappel au plus.
   'Hall sensor is not powered': 'Le capteur à effet Hall n\'est pas alimenté',
   'This sensor is not powered: V+ must reach a supply rail (5 V / 3V3 / V+ of a supply) and GND a ground.':
@@ -896,8 +904,8 @@ const FR: Record<string, string> = {
   // Défaut de commande : le transistor sature avant de passer le courant demandé.
   'The driving transistor cannot pass enough current':
     'Le transistor de commande ne peut pas passer assez de courant',
-  'This transistor saturates: it only passes gain × base current, less than the motor draws, so the motor stays stalled. Lower the base resistor to drive more base current, or use a transistor with more gain.':
-    'Ce transistor sature : il ne passe que gain × courant de base, moins que ce que le moteur demande, donc le moteur reste bloqué. Baissez la résistance de base pour envoyer plus de courant de base, ou prenez un transistor de plus grand gain.',
+  'This transistor saturates: it only passes gain × base current, **{1} mA**, while the motor draws **{0} mA**, so the motor stays stalled. Lower the base resistor to drive more base current, or use a transistor with more gain.':
+    'Ce transistor sature : il ne passe que gain × courant de base, **{1} mA**, alors que le moteur demande **{0} mA** ; le moteur reste bloqué. Baissez la résistance de base pour envoyer plus de courant de base, ou prenez un transistor de plus grand gain.',
   // Lot de traduction avant publication 2026.10.0
   'Capacity (mAh)':
     'Capacité (mAh)',
