@@ -431,6 +431,18 @@ Ouvrir `kompix_editor\docs\exemples\araignee-assemblee.model3d.json` (ou un asse
 6. ⬜ Liaison : axe `moyeu` de la roue, puis axe `arbre` du moteur, type Pivot, F, Appliquer : la roue est montée retournée sur l'arbre. Type Rotule : bouton ⇅ grisé.
 7. ⬜ Déplacer la pièce porteuse, enregistrer et rouvrir : la pièce inversée garde son sens (rien de neuf dans le fichier, le sens est relu de la contrainte rangée).
 
+## K16. Aperçu de la pose et type de contrainte (v2026.10.0.116, Kompix Editor)
+
+Même assemblage qu'en K15 (châssis, moteur TT, roue avec axe `moyeu`, moteur avec axe `arbre`).
+
+1. ⬜ Contraindre face sur face : dès la seconde face choisie, la pièce mobile se montre posée, avant « Appliquer ». Le titre du document ne passe pas à « modifié ».
+2. ⬜ Pendant l'aperçu : changer le type, saisir un décalage (3), appuyer sur F : la pièce suit à chaque fois.
+3. ⬜ Échap (ou « Annuler ») : la pièce revient à sa pose d'origine, rien dans l'historique. Refaire, puis « Appliquer » : pose gardée, un seul Ctrl+Z la défait.
+4. ⬜ Contrainte impossible (ex. liaison qui ferait une boucle : axe de la pièce porteuse vers la pièce déjà portée) : pas d'aperçu, raison écrite en rouge sous la consigne, « Appliquer » grisé.
+5. ⬜ Type d'office : face sur face → Face ; trou sur trou → Cercle ; arête sur arête → Arête ; arête sur face → Arête sur face. Liaison entre deux axes neufs → Pivot ; si l'un des axes porte déjà un type (glissière…), c'est lui qui est proposé ; axe sans direction → Rotule seule.
+6. ⬜ Section « Contraintes » : chaque ligne porte une liste du type. Liaison : choisir Glissière → la pièce rejoue, ligne ✓. Ctrl+Z → retour à Pivot. Contrainte face sur face : liste grisée (un seul type possible). Arête sur arête : Arête ↔ Parallèle.
+7. ⬜ Enregistrer, rouvrir : le type changé est gardé.
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
