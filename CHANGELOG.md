@@ -27,6 +27,8 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - LED RGB, afficheur 7 segments, barre de LED, buzzer, relais et transistor fonctionnent aussi à travers un potentiomètre monté en rhéostat.
 - Une résistance de rappel à la masse (base d'un transistor, par exemple) n'empêche plus la charge de s'activer.
 - Une résistance de rappel au + sur la broche n'allume plus la charge quand la broche est à l'état bas.
+- Un ventilateur ou un moteur branché directement sur une broche de carte (40 mA au plus) ne tourne pas, et une erreur l'explique à l'élève, y compris quand la broche ramène le courant à la masse.
+- Un ventilateur que l'alimentation ne peut pas fournir est signalé au lieu de rester immobile sans explication.
 
 **Mise au point Pico**
 

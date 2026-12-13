@@ -7,9 +7,9 @@
 //  - charge en série avec un potentiomètre en rhéostat → jamais alimentée ;
 //  - rappel 10 kΩ à la masse sur la commande (base de transistor) → jamais active ;
 //  - rappel 10 kΩ au + sur la broche → active même broche basse.
-// Hors modèle (non testé) : ventilateur ou moteur alimenté EN PUITS par une
-// broche — leur circuit ne lit pas le niveau des broches, et 40 mA n'entraînent
-// de toute façon aucun des deux.
+// Ventilateur et moteur commandés par une broche (source ou puits) : 40 mA ne
+// les entraînent pas — calés, et l'erreur est signalée (`starved`). Le puits
+// n'était pas vu du tout avant v2026.12.1.343 (montage muet, aucun message).
 import esbuild from 'esbuild';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -119,6 +119,38 @@ for (const [nom, d] of [
   };
   check(`NPN — ${nom} : conduit broche haute, bloqué broche basse`, conduit(haut) && !conduit(bas));
   check(`NPN — ${nom} : LED du collecteur allumée broche haute, éteinte broche basse`, led(haut) && !led(bas));
+}
+
+// Ventilateur et moteur commandés par une broche : 40 mA au plus, c'est très
+// loin du compte. Broche active → la charge ne tourne pas et c'est une ERREUR
+// (`starved`, dite à l'élève) ; broche inactive → rien. En source (broche → charge
+// → masse) comme en puits (5V → charge → broche, active à l'état bas).
+{
+  const fan = (wires) => ({ parts: [uno, { id: 'X', type: 'ventilo', x: 0, y: 0, attrs: {} }], wires });
+  const mot = (wires) => ({ parts: [uno, { id: 'X', type: 'moteur-dc', x: 0, y: 0, attrs: {} }], wires });
+  const fanSt = (d, niveau) => {
+    const c = M.fanCircuit(d, 'X', 5);
+    const lu = niveau ? 1 : 0;
+    return M.fanSpeed(c, 5, 0.85, c?.mcuSink ? 1 - lu : lu);
+  };
+  const motSt = (d, niveau) => M.motorStates(d, 5, (pin) => (pin ? (niveau ? 1 : 0) : 1))[0];
+  const source = (h, l) => [W(D13, P('X', h)), W(P('X', l), GND)];
+  const puits = (h, l) => [W(P('uno', '5V'), P('X', h)), W(P('X', l), D13)];
+  for (const [nom, w, actif] of [['source', source, true], ['puits', puits, false]]) {
+    const f = fan(w('+', '-'));
+    const on = fanSt(f, actif), off = fanSt(f, !actif);
+    check(`ventilateur en ${nom} sur D13 : broche active → calé ET signalé, inactive → rien`, on.starved && on.speed === 0 && !off.starved && off.speed === 0);
+    const m = mot(w('1', '2'));
+    const mOn = motSt(m, actif), mOff = motSt(m, !actif);
+    check(`moteur en ${nom} sur D13 : broche active → calé ET signalé, inactive → rien`, mOn.fault === 'starved' && mOn.speed === 0 && mOff.fault === 'none' && mOff.speed === 0);
+  }
+  // Témoin : sur une alimentation de laboratoire, les deux tournent.
+  const psu = { id: 'alim', type: 'alim', x: 0, y: 0, attrs: { voltage: '5', maxcurrent: '2' } };
+  const surAlim = (type, h, l) => ({ parts: [uno, psu, { id: 'X', type, x: 0, y: 0, attrs: {} }], wires: [W(P('alim', 'V+'), P('X', h)), W(P('X', l), P('alim', 'GND'))] });
+  const fOk = M.fanSpeed(M.fanCircuit(surAlim('ventilo', '+', '-'), 'X', 5), 5, 0.85, 1);
+  check('témoin : ventilateur sur alimentation 5 V / 2 A → tourne', !fOk.starved && fOk.speed > 0.9);
+  const mOk = M.motorStates(surAlim('moteur-dc', '1', '2'), 5, () => 1)[0];
+  check('témoin : moteur sur alimentation 5 V / 2 A → tourne', mOk.fault === 'none' && mOk.speed > 0.9);
 }
 
 // PWM : la broche qui attaque une LED à travers un potentiomètre est retrouvée.

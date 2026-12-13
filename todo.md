@@ -25,6 +25,17 @@
 
 ---
 
+# v2026.12.1.343 — Ventilateur et moteur sur une broche : calés ET signalés (Frank, 13/12/2026)
+
+1. ✅ **Demande de Frank** : un ventilateur alimenté par une carte (40 mA max) ne doit pas tourner, et l'erreur doit être signalée à l'élève.
+2. ✅ **Constat** (mesuré) : broche → ventilateur → masse : calé (`fanSpeed.starved`) mais AUCUN message ; ventilateur 850 mA sur le 5V USB (0,5 A) : idem, muet. Montage en puits (5V → charge → broche) : `dcLoadCircuit` ne voyait pas de masse (une broche n'est pas dans `gndNets`) → ventilateur ET moteur muets. Le moteur alimenté par une broche était déjà signalé (`starved`).
+3. ✅ **Modèle** (`dcLoadCircuit`, option `pinSink` réservée au ventilateur et au moteur — pas aux CI logiques) : à défaut de masse, une broche de carte sert de retour, plafonnée à 40 mA (`MCU_PIN_AMPS`) ; `mcuPin` = cette broche, `mcuSink: true` (alimenté broche BASSE). `motorStates` inverse le rapport cyclique en puits.
+4. ✅ **Simulation** (`sim.mts`, cas `fan`) : rapport cyclique inversé en puits ; ventilateur calé → message (« Une broche de carte ne peut pas alimenter un ventilateur » ou « L'alimentation ne peut pas fournir le courant du ventilateur ») + cadre rouge avec l'explication (courant demandé en mA). Le cadre reste tant que le montage n'est pas repris : une broche qui clignote ne relance pas le message à chaque cycle.
+5. ✅ FR dans `i18n.mts` (4 chaînes). `verify:charges` : +6 contrôles (ventilateur et moteur en source et en puits, témoins sur alimentation 5 V / 2 A) ; contre-épreuve : 2 échecs (puits) sur le modèle v342. Bancs verts : fan, motor, ic, transistor, psu, led, pwmled, charges.
+6. ⏳ ES/ZH : plus maintenus (`verify:i18n` les signale, attendu).
+
+---
+
 # v2026.12.1.342 — Audit électrique de toutes les charges (Frank, 13/12/2026)
 
 1. ✅ **Demande** : après la LED et le potentiomètre (v339), vérifier tous les composants d'un point de vue électrique.
@@ -32,7 +43,7 @@
 3. ✅ **Causes** : (a) chaque charge décidait sur la netlist logique, où un potentiomètre n'est pas un fil → RGB, 7 segments, barre, buzzer, relais, base de transistor jamais alimentés à travers un pot ; (b) une résistance y devient un fil, donc un rappel 10 kΩ à la masse collait le nœud de commande à 0 → base de transistor avec rappel jamais passante, LED éteinte ; (c) un rappel au + sur la broche la collait à 1 → charge allumée broche basse.
 4. ✅ **Correction** (`model.mts`) : un seul juge, `pinView` + `pinPull` (Dijkstra sur le graphe résistif : un nœud est haut si sa résistance vers une source est ≤ celle vers une masse), `loadDriven`, `pulledHigh`/`pulledLow`/`pulledLevel`. Utilisé par `ledOn`, `rgbLedState`, `sevenSegmentState`, `sevenSegmentDigit`, `ledBarState`, `buzzerOn`, `relayStates`, `transistorStates` et les entrées de portes logiques (`logicIcStates`). Broche MLI : `drivingPin` (cherche la broche derrière une résistance ou un pot) pour LED, buzzer, RGB, 7 segments. Repli d'urgence de v339 retiré.
 5. ✅ `verify:charges` (133 contrôles) inscrit dans `verify:all`. Contre-épreuve : 49 échecs sur l'ancien `model.mts`.
-6. ⏳ Ventilateur ou moteur alimenté EN PUITS par une broche (5V → charge → D13) : leur circuit ne lit pas le niveau des broches, la charge tourne broche haute. Montage irréaliste (40 mA max) : laissé hors modèle, à trancher par Frank.
+6. ✅ Ventilateur ou moteur alimenté EN PUITS par une broche : traité en v343.
 
 ---
 

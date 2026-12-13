@@ -2740,8 +2740,12 @@ export interface FanCircuit {
   limitPartId?: string;
   /** Résistance série du circuit hors ventilateur (Ω). */
   ohms: number;
-  /** Broche MCU alimentant « + », si la source est une sortie de carte (PWM). */
+  /** Broche MCU alimentant « + », si la source est une sortie de carte (PWM) —
+   *  ou absorbant le courant de « − » quand `mcuSink` est vrai. */
   mcuPin: string | null;
+  /** `mcuPin` est la broche de RETOUR (montage en puits : rail → charge →
+   *  broche) : la charge est alimentée quand la broche est BASSE. */
+  mcuSink?: boolean;
   /** `supplyVolts` porte DÉJÀ le hachage d'un transistor de commande présent sur
    *  la maille : l'appelant ne doit pas appliquer de rapport cyclique en plus,
    *  il le compterait au carré. */
@@ -2760,7 +2764,7 @@ export function fanCircuit(
   psuVolts?: (partId: string) => number | null,
   liveOhms?: (part: Part) => number | null
 ): FanCircuit | null {
-  return dcLoadCircuit(diagram, fanId, '+', '-', vcc, psuVolts, liveOhms);
+  return dcLoadCircuit(diagram, fanId, '+', '-', vcc, psuVolts, liveOhms, true);
 }
 
 /**
@@ -2777,7 +2781,10 @@ function dcLoadCircuit(
   loPin: string,
   vcc: number,
   psuVolts?: (partId: string) => number | null,
-  liveOhms?: (part: Part) => number | null
+  liveOhms?: (part: Part) => number | null,
+  /** Accepter une broche de carte comme retour (montage en puits) : moteurs et
+   *  ventilateurs seulement, dont l'appelant lit le niveau de la broche. */
+  pinSink = false
 ): (FanCircuit & { hiNet: string; loNet: string; nets: Nets }) | null {
   const { nets, adj: full, digitalNets, vccNets, gndNets } = resistiveGraph(diagram, liveOhms);
   // La charge analysée est ELLE-MÊME une arête du graphe depuis le lot .53
@@ -2791,7 +2798,22 @@ function dcLoadCircuit(
   const hiNet = nets.netOf({ partId, pin: hiPin });
   const loNet = nets.netOf({ partId, pin: loPin });
   const up = minOhmsPath(hiNet, new Set([...digitalNets, ...vccNets]), adj, undefined, reached, 'source');
-  const down = minOhmsPath(loNet, gndNets, adj, undefined, sink, 'sink');
+  let down = minOhmsPath(loNet, gndNets, adj, undefined, sink, 'sink');
+  // Montage en PUITS (rail → charge → broche) : une broche basse sert de retour
+  // à la masse, mais n'absorbe pas plus que ce qu'elle débiterait (40 mA). Le
+  // circuit est rendu, plafonné : la charge reste calée et l'élève est prévenu,
+  // au lieu d'un montage muet qui ne fait rien.
+  let sinkPin: string | null = null;
+  if (pinSink && down === null && up !== null && reached.net !== undefined && !digitalNets.has(reached.net)) {
+    const pins = new Set([...digitalNets].filter((n) => !vccNets.has(n)));
+    const viaPin: typeof sink = {};
+    const d = minOhmsPath(loNet, pins, adj, undefined, viaPin, 'sink');
+    if (d !== null && viaPin.net !== undefined) {
+      down = d;
+      Object.assign(sink, viaPin, { limitAmps: Math.min(viaPin.limitAmps ?? Infinity, MCU_PIN_AMPS), limitPartId: undefined });
+      sinkPin = mcuDigitalOnNet(diagram, nets, viaPin.net);
+    }
+  }
   if (up === null || down === null || reached.net === undefined) return null;
   const src = netSupply(diagram, nets, reached.net, vcc, digitalNets, vccNets, psuVolts);
   // Les diodes du chemin prélèvent leur tension de seuil au passage ; un
@@ -2820,7 +2842,8 @@ function dcLoadCircuit(
   // AUTRE netlist (les identifiants de net dépendent du graphe construit), et
   // l'appelant a besoin d'y chercher la diode de roue libre et le transistor.
   return {
-    supplyVolts, supplyAmps, ohms: up + down, mcuPin: src.mcuPin,
+    supplyVolts, supplyAmps, ohms: up + down, mcuPin: src.mcuPin ?? sinkPin,
+    ...(src.mcuPin === null && sinkPin !== null ? { mcuSink: true } : {}),
     ...(limitPartId !== undefined ? { limitPartId } : {}),
     ...(chop < 1 ? { chopped: true } : {}),
     hiNet, loNet, nets,
@@ -2964,8 +2987,8 @@ export function motorStates(
     // Les deux fils sont interchangeables : le bon sens est celui qui trouve à
     // la fois une source en haut et une masse en bas.
     const circuit =
-      dcLoadCircuit(diagram, part.id, '1', '2', vcc, psuVolts, liveOhms) ??
-      dcLoadCircuit(diagram, part.id, '2', '1', vcc, psuVolts, liveOhms);
+      dcLoadCircuit(diagram, part.id, '1', '2', vcc, psuVolts, liveOhms, true) ??
+      dcLoadCircuit(diagram, part.id, '2', '1', vcc, psuVolts, liveOhms, true);
     if (!circuit) {
       out.push(idle);
       continue;
@@ -2982,7 +3005,9 @@ export function motorStates(
     // la maille (cf. dcLoadCircuit) : le rapport cyclique ne se demande alors
     // pas ici, on le compterait au carré. Il reste demandé dans l'autre cas,
     // celui d'une broche qui alimente le moteur sans transistor.
-    const pwm = circuit.chopped ? 1 : Math.max(0, Math.min(1, duty?.(circuit.mcuPin) ?? 1));
+    // En puits, la broche alimente le moteur quand elle est BASSE.
+    const lu = duty?.(circuit.mcuPin) ?? 1;
+    const pwm = circuit.chopped ? 1 : Math.max(0, Math.min(1, circuit.mcuSink ? 1 - lu : lu));
     const applied = circuit.supplyVolts * pwm;
     // La commande est HACHÉE des deux façons possibles : par un transistor sur
     // la maille (`chopped`, la tension le porte déjà) ou par la broche qui
@@ -3074,7 +3099,8 @@ export function motorStates(
  */
 export function motorMcuPin(diagram: Diagram, motorId: string, vcc: number): string | null {
   const circuit =
-    dcLoadCircuit(diagram, motorId, '1', '2', vcc) ?? dcLoadCircuit(diagram, motorId, '2', '1', vcc);
+    dcLoadCircuit(diagram, motorId, '1', '2', vcc, undefined, undefined, true) ??
+    dcLoadCircuit(diagram, motorId, '2', '1', vcc, undefined, undefined, true);
   return circuit?.mcuPin ?? null;
 }
 

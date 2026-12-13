@@ -1862,6 +1862,8 @@ const relayFaultMarks = new Map<string, string>();
 const motorFaults = new Map<string, MotorFault>();
 /** Moteur en défaut → composant qui porte actuellement le cadre rouge. */
 const motorFaultMarks = new Map<string, string>();
+/** Ventilateurs dont la source ne fournit pas le courant (cadre rouge posé). */
+const fanStarved = new Set<string>();
 /** État de chaque moteur à cette frame : calculé UNE fois (le modèle refait
  *  sinon tout le graphe résistif par composant), relu par le rendu. */
 let motorFrame = new Map<string, MotorState>();
@@ -2119,6 +2121,7 @@ function clearRelayFaults(): void {
   relayFaultMarks.clear();
   motorFaults.clear();
   motorFaultMarks.clear();
+  fanStarved.clear();
   motorFrame = new Map();
   icFaults.clear();
   icFrame = [];
@@ -2978,7 +2981,7 @@ function refreshVisualsInner(): void {
         );
         // Commande en PWM : c'est le rapport cyclique, pas le niveau instantané,
         // qui fixe la tension moyenne aux bornes du moteur.
-        const duty =
+        const lu =
           circ?.mcuPin && engine.pulseActive?.(circ.mcuPin)
             ? engine.readPwmDuty?.(circ.mcuPin) ?? 1
             : circ?.mcuPin
@@ -2986,10 +2989,32 @@ function refreshVisualsInner(): void {
                 ? 1
                 : 0
               : 1;
+        // Montage en puits (rail → ventilateur → broche) : alimenté broche BASSE.
+        const duty = circ?.mcuSink ? 1 - lu : lu;
         const rated = Number(part.attrs?.voltage) || 5;
         const amps = Number(part.attrs?.current) || 0.85;
         const st = fanSpeed(circ, rated, amps, duty);
         el.speed = st.speed * FAN_NOMINAL_TURNS_PER_S;
+        // Source trop faible : erreur dite à l'élève, cadre rouge sur le
+        // ventilateur. Le cadre reste tant que le montage n'est pas repris : une
+        // broche qui repasse à l'état inactif (clignotement) ne le corrige pas,
+        // et le message ne repart pas à chaque cycle.
+        if (st.starved && !fanStarved.has(part.id)) {
+          fanStarved.add(part.id);
+          const mA = Math.round(amps * 1000);
+          const parBroche = circ?.mcuPin != null;
+          signalerMessage(`${t(parBroche ? 'A board pin cannot power a fan' : 'The supply cannot deliver the fan current')} (${part.id})`);
+          editor.setFaulty(
+            part.id,
+            true,
+            parBroche
+              ? t('A board pin delivers 40 mA at most, far too little for this fan, which draws {0} mA: it does not turn. Power it from a power supply, switched by a transistor.', mA)
+              : t('The supply cannot deliver the {0} mA this fan draws: it does not turn. Use a power supply able to deliver it.', mA)
+          );
+        } else if (fanStarved.has(part.id) && (!circ || st.speed > 0)) {
+          fanStarved.delete(part.id);
+          editor.setFaulty(part.id, false);
+        }
         break;
       }
       case 'motor': {

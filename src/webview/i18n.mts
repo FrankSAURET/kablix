@@ -52,6 +52,13 @@ const FR: Record<string, string> = {
   'The supply cannot deliver the motor current':
     'L\'alimentation ne peut pas fournir le courant du moteur',
   'Motor overvoltage: it burned out': 'Surtension : le moteur a grillé',
+  // Ventilateur : même règle, une broche ne fournit que 40 mA.
+  'A board pin cannot power a fan': 'Une broche de carte ne peut pas alimenter un ventilateur',
+  'The supply cannot deliver the fan current': 'L\'alimentation ne peut pas fournir le courant du ventilateur',
+  'A board pin delivers 40 mA at most, far too little for this fan, which draws {0} mA: it does not turn. Power it from a power supply, switched by a transistor.':
+    'Une broche de carte fournit 40 mA au plus, bien trop peu pour ce ventilateur qui demande {0} mA : il ne tourne pas. Alimentez-le par une alimentation, commandée par un transistor.',
+  'The supply cannot deliver the {0} mA this fan draws: it does not turn. Use a power supply able to deliver it.':
+    'L\'alimentation ne fournit pas les {0} mA que demande ce ventilateur : il ne tourne pas. Prenez une alimentation capable de les fournir.',
   'Motor voltage too low: it does not turn':
     'Tension trop faible : le moteur ne tourne pas',
   // Étiquette posée à côté du composant encadré : elle EXPLIQUE le défaut, là
