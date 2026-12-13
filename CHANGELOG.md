@@ -12,6 +12,12 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - Seuls le français et l'anglais restent maintenus. L'espagnol et le chinois ne sont plus mis à jour, mais restent disponibles. Une langue peut reprendre sur demande de fonctionnalité GitHub (traduction faite par IA).
 
+### Correction
+
+**LED**
+
+- Une LED en série avec un potentiomètre monté en rhéostat (curseur et une seule extrémité branchés) s'allume enfin : le potentiomètre règle sa luminosité, et la LED grille si sa résistance devient trop faible.
+
 ## 2026.12.1 (6 décembre 2026)
 
 ### Correction

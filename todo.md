@@ -16,6 +16,16 @@
 
 ---
 
+# v2026.12.1.339 — LED en série avec un potentiomètre en rhéostat : jamais allumée (Frank, 13/12/2026)
+
+1. ✅ **Constat** (montage `C:\Users\Frank\Nouveau projet.projix` + `blink-uno.ino`) : D13 → LED → SIG d'un `pot-rot2` 1 kΩ, GND du pot → masse. La LED ne s'allumait jamais : ni luminosité réglable, ni flamme en surintensité.
+2. ✅ **Cause** : `ledOn` (model.mts) décide sur la netlist logique, où une résistance est un fil mais pas un potentiomètre (fusionner VCC/SIG/GND court-circuiterait tout montage en diviseur). La cathode sur SIG n'avait aucun niveau → LED éteinte, et `ledPowerCircuit` (qui modélise pourtant le pot) n'était jamais appelé.
+3. ✅ **Correction** : patte sans niveau logique → repli sur le graphe résistif (`minOhmsPath` vers les masses pour la cathode, vers VCC ou une broche numérique HAUTE pour l'anode).
+4. ✅ `verify:led` : 7 contrôles neufs (pot côté cathode et côté anode, D13 haute/basse, 500 Ω à 50 %, 100 Ω à 10 %, LED grillée à 0). Contre-épreuve faite sur la branche `mecatronique` (2 échecs sur l'ancien code). Bancs voisins verts.
+5. ℹ️ Correction faite d'abord par erreur sur la branche `mecatronique` (v2026.11.5.459, `bfadb78`), puis reportée ici.
+
+---
+
 # v2026.12.1.338 — fin de la maintenance ES/ZH
 
 1. ✅ Consigne dans [CLAUDE.md](CLAUDE.md) (Traductions) : FR et EN seuls maintenus, rien supprimé, plus de ⏳ ES/ZH.
