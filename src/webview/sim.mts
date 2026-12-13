@@ -2214,6 +2214,12 @@ function reportMotorFaults(): void {
     const motorEl = editor.elementOf(st.partId);
     if (motorEl) markBurned(st.partId, motorEl, burnedMotors.has(st.partId), BURN_NOTE.motor);
     if ((motorFaults.get(st.partId) ?? 'none') === st.fault) continue;
+    // Commande simplement INACTIVE (broche qui clignote, rapport cyclique nul) :
+    // le moteur alimenté ne demande rien, mais le montage n'a pas été repris.
+    // Le défaut en cours reste affiché, sans repartir à chaque cycle (Frank,
+    // 13/12/2026). Il ne tombe que quand le moteur tourne de nouveau, ou que
+    // son circuit est ouvert.
+    if (st.fault === 'none' && st.powered && st.speed === 0 && st.amps === 0) continue;
     motorFaults.set(st.partId, st.fault);
     // Le cadre rouge désigne, l'étiquette explique (même règle que le relais).
     // Le cadre est retiré dès que le défaut CHANGE — y compris quand il

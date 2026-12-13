@@ -6,6 +6,12 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 ## 2026.12.2 (prochaine publication)
 
+### Nouveauté
+
+**Projets MicroPython**
+
+- Au lancement d'une simulation sur Pico, Kablix crée le fichier `.micropico` du projet s'il manque : le programme est aussitôt reconnu comme MicroPython (boutons de la carte, extension MicroPico).
+
 ### Modification
 
 **Langues**
@@ -29,6 +35,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Une résistance de rappel au + sur la broche n'allume plus la charge quand la broche est à l'état bas.
 - Un ventilateur ou un moteur branché directement sur une broche de carte (40 mA au plus) ne tourne pas, et une erreur l'explique à l'élève, y compris quand la broche ramène le courant à la masse.
 - Un ventilateur que l'alimentation ne peut pas fournir est signalé au lieu de rester immobile sans explication.
+- Un moteur ou un ventilateur en défaut commandé par une broche qui clignote garde son cadre rouge, sans répéter le message à chaque clignotement.
 
 **Mise au point Pico**
 

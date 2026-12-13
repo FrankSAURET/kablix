@@ -1,27 +1,28 @@
 # À faire
 
-1. la pause d'une carter pico (ou plutôt au lancement de la première simulation) le fichier ".micropico" doit être créé avec ce contenu 
-
-   {
-
-       "info": "This file is just used to identify a project folder."
-
-   }
-
 1. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
-    - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
-    - Construction de modèles découpé laser, imprimé en  3D et assemblage
-    - import de modeles assemblés (solidworks, freecad ...)
-    - une dénomination standard des éléments permet de leur attribuer un rôle de simulation
-    - Une fois le systeme monté, il doit être simulable dans kablix
-    - ✅ Décisions de Frank (20/11, [roadmap.md](roadmap.md#11-créateur-de-projets-mécatroniques-3d)) : système monté dans le `.projix` ; cinématique seule au départ ; three.js dans Kablix ; nommage `rôle:repère` ; STEP par OpenCascade WASM téléchargé à la demande ; Kompix Editor reste un outil à part (un composant créé s'utilise dans Kablix sans lui ; il doit aussi créer des composants 3D purement électroniques, sans rôle mécanique : le type de composant actuel, mais en 3D). **Tout ce qui touche Kablix se fait sur la branche `mecatronique`** (dossier de travail `C:\- VS Code\Extensions\Kablix-mecatronique`), jamais sur `main`.
-    - ⬜ **D0** — piste 7 (servo + aimant + Hall : lien de montage, suivi de l'angle simulé, champ binaire), en 2D dans Kablix, branche `mecatronique`.
-    - ⬜ **D1** — document système (composants posés, poses, liaisons) rangé dans le `.projix`, lié aux repères du schéma. Partie Kablix ici, partie Kompix Editor par consigne à son dossier.
-    - ⬜ **D2** — liaisons durables et solveur cinématique en arbre (pivot, glissière, encastrement, engrenage, roue sur sol) dans `kompix-core` : par consigne au dossier `kompix_editor/`.
-    - ℹ️ Lots enchaînés la nuit par le lanceur `C:\Users\Frank\.claude\nuit\nuit.mjs` (v324). **Règle de Frank (21/11)** : travail de 19 h à 9 h ; PC utilisé → nouvel essai une heure plus tard ; on enchaîne les lots **tant que le plafond hebdo fixé pour la nuit n'est pas atteint** — un point qui attend Frank se note ⏳ et on prend le lot faisable suivant, on ne s'arrête que si plus rien n'est faisable.
-    - ℹ️ Nuit du 20/11 perdue : `claude` global (npm) en 2.1.117, refusé par l'API pour Opus 5.5 ; mis à jour en 2.1.330 le 21/11. Un lot en erreur est désormais relancé une fois avant de bloquer la nuit.
+   - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
+   - Construction de modèles découpé laser, imprimé en  3D et assemblage
+   - import de modeles assemblés (solidworks, freecad ...)
+   - une dénomination standard des éléments permet de leur attribuer un rôle de simulation
+   - Une fois le systeme monté, il doit être simulable dans kablix
+   - ✅ Décisions de Frank (20/11, [roadmap.md](roadmap.md#11-créateur-de-projets-mécatroniques-3d)) : système monté dans le `.projix` ; cinématique seule au départ ; three.js dans Kablix ; nommage `rôle:repère` ; STEP par OpenCascade WASM téléchargé à la demande ; Kompix Editor reste un outil à part (un composant créé s'utilise dans Kablix sans lui ; il doit aussi créer des composants 3D purement électroniques, sans rôle mécanique : le type de composant actuel, mais en 3D). **Tout ce qui touche Kablix se fait sur la branche `mecatronique`** (dossier de travail `C:\- VS Code\Extensions\Kablix-mecatronique`), jamais sur `main`.
+   - ⬜ **D0** — piste 7 (servo + aimant + Hall : lien de montage, suivi de l'angle simulé, champ binaire), en 2D dans Kablix, branche `mecatronique`.
+   - ⬜ **D1** — document système (composants posés, poses, liaisons) rangé dans le `.projix`, lié aux repères du schéma. Partie Kablix ici, partie Kompix Editor par consigne à son dossier.
+   - ⬜ **D2** — liaisons durables et solveur cinématique en arbre (pivot, glissière, encastrement, engrenage, roue sur sol) dans `kompix-core` : par consigne au dossier `kompix_editor/`.
+   - ℹ️ Lots enchaînés la nuit par le lanceur `C:\Users\Frank\.claude\nuit\nuit.mjs` (v324). **Règle de Frank (21/11)** : travail de 19 h à 9 h ; PC utilisé → nouvel essai une heure plus tard ; on enchaîne les lots **tant que le plafond hebdo fixé pour la nuit n'est pas atteint** — un point qui attend Frank se note ⏳ et on prend le lot faisable suivant, on ne s'arrête que si plus rien n'est faisable.
+   - ℹ️ Nuit du 20/11 perdue : `claude` global (npm) en 2.1.117, refusé par l'API pour Opus 5.5 ; mis à jour en 2.1.330 le 21/11. Un lot en erreur est désormais relancé une fois avant de bloquer la nuit.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.12.1.344 — `.micropico` posé au lancement d'une simulation Pico ; moteur : défaut signalé une fois (Frank, 13/12/2026)
+
+1. ✅ **Demande de Frank** (point 1 du « À faire ») : à la pose d'une carte Pico, ou plutôt au lancement de la première simulation, créer le fichier `.micropico` avec le contenu `{ "info": "This file is just used to identify a project folder." }`.
+2. ✅ `ensureMicroPythonMarker` (`micropythonProject.ts`), appelé par `panel.ts` sur les messages `compile` et `startRepl` quand la carte est un Pico (`markMicroPythonProject`). Dossier : le dossier de travail du programme (sinon celui du projet `.projix`) ; hors dossier de travail, le dossier du programme. Rien d'écrit si le programme est déjà reconnu MicroPython, si c'est un sketch `.ino`, ou si un `.micropico` existe déjà à cet endroit (même au contenu différent : fichier de l'utilisateur, jamais écrasé). Contenu indenté à 4 espaces, comme MicroPico.
+3. ✅ `verify:micropico` (8 contrôles, faux `vscode` et vrais dossiers temporaires) inscrit dans `verify:all`.
+4. ✅ **Moteur** (même règle que le ventilateur en v343) : `reportMotorFaults` garde le défaut affiché (cadre rouge et message) quand la commande devient simplement inactive (broche basse, rapport cyclique nul : alimenté, vitesse et courant nuls). Le message ne repart plus à chaque cycle d'un clignotement ; il tombe quand le moteur tourne de nouveau ou que son circuit est ouvert. Le cas mesure-pico (calé en commande hachée, courant non nul) retire toujours le cadre. Bancs verts : motor, fan, charges.
 
 ---
 

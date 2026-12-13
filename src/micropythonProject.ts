@@ -55,6 +55,37 @@ export function isMicroPythonFile(uri: vscode.Uri): boolean {
 }
 
 /**
+ * Pose le `.micropico` du projet au lancement d'une simulation Pico (demande
+ * de Frank, 13/12/2026) : le programme est ainsi reconnu comme MicroPython
+ * (boutons de la carte, MicroPico) sans manipulation de l'élève.
+ *
+ * Dossier visé : le dossier de travail qui contient le programme (ou le
+ * projet) ; hors dossier de travail, le dossier du fichier lui-même. Rien
+ * n'est écrit si le programme est déjà reconnu, si ce n'est pas un `.py`
+ * (sketch Arduino sur Pico), ou si un `.micropico` existe déjà à cet endroit —
+ * même au contenu différent : c'est un fichier de l'utilisateur, on n'y touche pas.
+ * Confort pur : toute erreur est avalée.
+ */
+export async function ensureMicroPythonMarker(code?: vscode.Uri, project?: vscode.Uri): Promise<boolean> {
+  try {
+    if (code && (code.scheme !== 'file' || !/\.py$/i.test(code.fsPath))) return false;
+    if (code && isMicroPythonFile(code)) return false;
+    const hint = code ?? (project?.scheme === 'file' ? project : undefined);
+    const folder = hint
+      ? vscode.workspace.getWorkspaceFolder(hint)?.uri.fsPath ?? dirname(hint.fsPath)
+      : vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!folder) return false;
+    const file = join(folder, MARKER);
+    if (existsSync(file)) return false;
+    const json = JSON.stringify({ info: MARKER_INFO }, null, 4) + '\n';
+    await vscode.workspace.fs.writeFile(vscode.Uri.file(file), new TextEncoder().encode(json));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Tient à jour le contexte : à chaque changement d'onglets visibles, et quand
  * un `.micropico` apparaît, change ou disparaît. Une liste plutôt qu'un booléen :
  * avec deux éditeurs côte à côte, chaque onglet garde ses propres boutons.

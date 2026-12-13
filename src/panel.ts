@@ -48,6 +48,7 @@ import { showPartHelp } from './partHelp';
 import { codeColumn, moveEditorToColumn, textTabColumn } from './layout';
 import { defaultAppsDirPath, detectSvgEditor, svgEditorLaunch } from './svgEditorDetect';
 import { syncArduinoIdeBoard } from './arduinoIde';
+import { ensureMicroPythonMarker } from './micropythonProject';
 import { syncIntelliSense, remettreAuPoint } from './intellisense';
 import { versionPublique } from './version';
 import { PicoNetServer, enHexa, depuisHexa } from './netserver';
@@ -436,6 +437,12 @@ export class SimulatorPanel {
   /** Carte du dessin (lue par « Mettre le même firmware sur la carte réelle »). */
   public get board(): Board {
     return this.currentBoard;
+  }
+
+  /** Simulation lancée sur une carte Pico : le projet reçoit son `.micropico`. */
+  private markMicroPythonProject(board: Board | undefined): void {
+    if (!board?.startsWith('pico')) return;
+    void ensureMicroPythonMarker(this.codeFileUri, this.projectUri ?? this.documentUri);
   }
 
   private setCurrentBoard(board: Board): void {
@@ -2371,6 +2378,7 @@ ${err instanceof Error ? err.message : String(err)}`
         // vivant (sans lui, elle signale un hôte muet au bout de quelques secondes).
         this.post({ type: 'compileAck' });
         if (msg.board) this.setCurrentBoard(msg.board);
+        this.markMicroPythonProject(msg.board);
         void this.compileActiveFile(msg.onlyIfChanged === true);
         break;
       case 'cancelCompile':
@@ -2378,6 +2386,7 @@ ${err instanceof Error ? err.message : String(err)}`
         break;
       case 'startRepl':
         if (msg.board) this.setCurrentBoard(msg.board);
+        this.markMicroPythonProject(msg.board);
         void this.startReplMode();
         break;
       case 'loadWorkspace':
