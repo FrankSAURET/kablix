@@ -419,6 +419,18 @@ Insérer châssis, moteur TT et roue (K12). Mode « Contraindre » : premier cli
 3. ⬜ Ouvrir un modèle avec liaisons (`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`) : dans l'arbre, les cases des pièces sont bleues, celles des liaisons orange, en thème clair comme en thème sombre — v2026.10.0.106, à vérifier.
 4. ⬜ Barre d'activité : icône cube de Kompix Editor → vue « Démarrer » à trois boutons (Nouveau volume 3D, Ouvrir…, Importer un assemblage STEP…). « Nouveau volume 3D » : dialogue d'enregistrement ; nommer `robot` → fichier `robot.model3d.json`, ouvert avec un ensemble vide nommé `robot`. Un `.model3d.json` vide (0 octet, créé dans l'Explorateur) s'ouvre comme un volume neuf, sans erreur — v2026.10.0.108, à vérifier.
 
+## K15. Pièce fixe et inversion du sens (v2026.10.0.115, Kompix Editor)
+
+Ouvrir `kompix_editor\docs\exemples\araignee-assemblee.model3d.json` (ou un assemblage fait en K13 : châssis, moteur TT, roue liée).
+
+1. ⬜ Survoler une ligne de pièce dans l'arbre : une punaise 📌 grisée apparaît à droite. Sans pièce fixe, la première pièce porte une punaise estompée en permanence (pièce de base) ; sa bulle le dit.
+2. ⬜ Cliquer la punaise d'une autre pièce : elle devient pleine et reste visible, l'estompée de la première pièce disparaît. Choisir cette pièce : pas de poignées, message « Cette pièce est fixe : retirez sa punaise pour la déplacer. », case « Pièce fixe » cochée dans l'inspecteur.
+3. ⬜ Décocher la case « Pièce fixe » : la pièce est libérée, les poignées reviennent. Ctrl+Z la refixe, Ctrl+Z encore la libère. Enregistrer, rouvrir : la pièce fixe est gardée.
+4. ⬜ Contraindre face sur face (face d'une pièce sur le dessus d'une autre) : avant « Appliquer », appuyer sur F (ou cliquer ⇅ « Inverser ») : le bouton s'enfonce. Appliquer : les deux faces sont alignées du même côté, la pièce passe de l'autre côté du plan au lieu d'être posée dessus. Ligne ✓ dans « Contraintes ».
+5. ⬜ Même essai en arête sur arête (arête retournée), arête sur face (pièce de l'autre côté), trou sur trou (alignés au lieu de plaqués). F tapé dans le champ « Décalage » ne bascule rien ; un second appui sur F remet le sens normal.
+6. ⬜ Liaison : axe `moyeu` de la roue, puis axe `arbre` du moteur, type Pivot, F, Appliquer : la roue est montée retournée sur l'arbre. Type Rotule : bouton ⇅ grisé.
+7. ⬜ Déplacer la pièce porteuse, enregistrer et rouvrir : la pièce inversée garde son sens (rien de neuf dans le fichier, le sens est relu de la contrainte rangée).
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
