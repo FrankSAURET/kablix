@@ -22,7 +22,8 @@
 
 - **Always** a series resistor (220 Ω–1 kΩ).
 - Anode to + (output pin), cathode to ground.
-- Variable brightness: drive the anode with **PWM** (`analogWrite`).
+- Variable brightness: drive the anode with **PWM** (`analogWrite`), or set the current with a potentiometer in series.
+- In the simulation, the LED is off below 1 mA, reaches full brightness from 10 mA and burns out above 35 mA. Example at 5 V (red LED): 10 kΩ keeps it off, 1 kΩ gives a medium glow, 220 Ω full brightness.
 
 ---
 

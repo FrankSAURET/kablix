@@ -17,6 +17,14 @@
 
 ---
 
+# v2026.12.2.346 — Publication 2026.12.2 (Frank, 13/12/2026)
+
+1. ✅ CHANGELOG daté du 13 décembre 2026 ; version publique 2026.12.2 (package.json, lock, CLAUDE.md).
+2. ✅ Traduction EN : `docs/en/composants/led.md` (luminosité, seuils 1/10/35 mA). Chaînes webview : base EN déjà dans le code. ES/ZH figés (attendu).
+3. ✅ Publication par étiquette `v2026.12.2` (Trusted Publishing).
+
+---
+
 # v2026.12.1.345 — Défauts de courant : courant demandé et fourni, en gras (Frank, 13/12/2026)
 
 1. ✅ **Demande de Frank** : même message pour le moteur que pour le ventilateur, avec le courant demandé et le courant fourni, en gras. Règle valable pour toutes les erreurs de ce type.
