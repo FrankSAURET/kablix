@@ -595,8 +595,24 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 423. ⏳ Frank : choix du `pn2222a` comme vingtième composant nu fait de nuit, sans lui.
 424. ⏳ C6an côté Kablix : remplacer `<kablix-transistor>` (référence `pn2222a`) par `pn2222a.kompix`, sur demande de Frank seulement.
 425. ⏳ C6an : libellés et description du paquet `pn2222a` en ES/ZH avant publication (EN et FR faits).
+426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.114 (Kompix Editor) — Nouvelle icône (Frank, 13/12/2026)
+
+1. ✅ Source unique `docs/img/icone kompix editor.png` (1024 px, fond transparent) ajoutée au dépôt, jamais modifiée. Dérivés produits par script : `packages/kompix-editor/scripts/icones.py` (PIL, recadrage sur le dessin, réduction Lanczos).
+2. ✅ `media/icon.png` 256 px remplacé (place de marché, liste des extensions).
+3. ✅ Barre d'activité : `media/activitybar.png` 48 px (la doc VS Code accepte tout format d'image ; seul l'alpha sert, en masque à la couleur du thème). Gain ×2,5 sur l'alpha : sans lui, axes et cube en pointillés presque invisibles à 24 px ; avec, puce + trois axes + cube lisibles. Même dessin, aucun trait ajouté.
+4. ✅ `media/kompix-editor.ico` remplacé : 7 tailles (16, 24, 32, 48, 64, 128, 256), association Windows des `.kompix` / `.model3d.json` (relancer la commande « Associer » pour la voir dans l'Explorateur Windows).
+5. ✅ Onglet de la visionneuse : `panel.iconPath` = `media/icon-32.png` (couleur). Explorateur : langage `kompix` (extension `.kompix`) avec la même icône, montrée quand le thème d'icônes n'en a pas.
+6. ℹ️ `.model3d.json` : pas d'icône d'Explorateur. Déclarer un langage pour `*.model3d.json` le sortirait du mode JSON (coloration, validation) en éditeur texte.
+7. ✅ Déplacés dans `kompix_editor/A Examiner/` (plus utilisés) : `packages/kompix-editor/media/activitybar.svg` (cube provisoire, 0,4 Ko), `kompix-editor.ico` et `kompix-editor.png` de la racine (sources de l'ancienne icône, v2026.10.0.13).
+8. ✅ `manifest.test.ts` : test des usages (icon.png, activitybar.png, icône de langage, onglet, .ico à 7 images). 348 tests verts.
+9. ✅ Planche de contrôle 16/24/32 px (masque clair sur fond sombre, masque sombre sur fond clair, couleur) : `V:/Temp/claude/2b8d244f2998f3d0/810e9bba-ab40-4342-9fee-8ac28a101cdf/scratchpad/controle-icone.png`. À 16 px : la puce reste, les traits fins s'effacent.
+10. ⏳ Frank : vérifier l'icône d'onglet (effet de `iconPath` sur un éditeur personnalisé non vérifié en vrai VS Code) et la barre d'activité après rechargement.
 
 ---
 
