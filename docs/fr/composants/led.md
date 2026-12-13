@@ -22,7 +22,8 @@ Diode électroluminescente 5 mm. S'allume quand l'anode est au + et la cathode �
 
 - **Toujours** une résistance en série (220 Ω–1 kΩ).
 - Anode au + (broche de sortie), cathode à la masse.
-- Luminosité variable : piloter l'anode en **PWM** (`analogWrite`).
+- Luminosité variable : piloter l'anode en **PWM** (`analogWrite`), ou régler le courant avec un potentiomètre en série.
+- En simulation, la LED est éteinte sous 1 mA, brille pleinement à partir de 10 mA et grille au-delà de 35 mA. Exemple sous 5 V (LED rouge) : 10 kΩ l'éteint, 1 kΩ donne une lueur moyenne, 220 Ω la pleine luminosité.
 
 ---
 

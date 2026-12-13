@@ -141,16 +141,29 @@ const e2 = ledElectrical(47, 5, 'red'); // 68 mA → grillée
 check('47 Ω / 5 V rouge : sur-courant → grillée', e2.overCurrent);
 const e3 = ledElectrical(0, 5, 'red');
 check('0 Ω (direct) : courant infini → grillée', e3.overCurrent && e3.amps === Infinity);
-const e4 = ledElectrical(10000, 5, 'red'); // 0,32 mA → très sombre
-check('10 kΩ / 5 V rouge : luminosité très réduite (~3 %)',
-  !e4.overCurrent && e4.lum > 0.02 && e4.lum < 0.05);
-const e5 = ledElectrical(20000, 5, 'red'); // 0,16 mA < 0,2 mA → éteinte
+// Seuil d'extinction 1 mA, puis luminosité perçue en racine carrée du courant
+// jusqu'à 10 mA (Frank, 13/12/2026 : à 10 kΩ la LED doit être éteinte).
+const e4 = ledElectrical(10000, 5, 'red'); // 0,32 mA < 1 mA → éteinte
+check('10 kΩ / 5 V rouge : 0,32 mA → éteinte', e4.lum === 0 && !e4.overCurrent);
+const e5 = ledElectrical(20000, 5, 'red'); // 0,16 mA → éteinte
 check('20 kΩ / 5 V rouge : trop faible → éteinte', e5.lum === 0 && !e5.overCurrent);
+const e2k2 = ledElectrical(2200, 5, 'red'); // 1,45 mA → √0,145 ≈ 38 %
+check('2,2 kΩ / 5 V rouge : 1,45 mA → lueur ≈ 38 % (racine carrée)',
+  Math.abs(e2k2.lum - Math.sqrt(3.2 / 2200 / 0.01)) < 1e-9);
+const e1k = ledElectrical(1000, 5, 'red'); // 3,2 mA → ≈ 57 %
+check('1 kΩ / 5 V rouge : 3,2 mA → ≈ 57 %', Math.abs(e1k.lum - Math.sqrt(0.32)) < 1e-9);
+let monotone = true;
+for (let r = 100, prev = 2; r <= 20000; r += 50) {
+  const l = ledElectrical(r, 5, 'red').lum;
+  if (l > prev) monotone = false;
+  prev = l;
+}
+check('luminosité décroissante quand la résistance augmente', monotone);
 const e6 = ledElectrical(null, 5, 'red');
 check('circuit ouvert : aucun courant', e6.amps === 0 && e6.lum === 0 && !e6.overCurrent);
 const e7 = ledElectrical(220, 3.3, 'blue'); // 0,3 V / 220 = 1,4 mA sur Pico
 check('220 Ω / 3,3 V bleue : conduit faiblement (Vf 3 V)',
-  near(e7.amps, 0.3 / 220) && e7.lum > 0.1 && e7.lum < 0.2);
+  near(e7.amps, 0.3 / 220) && e7.lum > 0.3 && e7.lum < 0.45);
 
 // --- LED RGB : résistance série par canal --------------------------------------
 // Cathode commune : R par canal (220 sur R, rien sur G), COM → GND.

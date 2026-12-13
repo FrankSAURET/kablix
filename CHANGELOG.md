@@ -12,6 +12,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - Seuls le français et l'anglais restent maintenus. L'espagnol et le chinois ne sont plus mis à jour, mais restent disponibles. Une langue peut reprendre sur demande de fonctionnalité GitHub (traduction faite par IA).
 
+**LED**
+
+- La luminosité d'une LED suit mieux ce que voit l'œil : éteinte sous 1 mA (10 kΩ sous 5 V ne l'allume plus), puis une lueur qui monte vite avant de plafonner à 10 mA.
+
 ### Correction
 
 **LED**

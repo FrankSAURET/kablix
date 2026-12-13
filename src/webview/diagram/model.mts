@@ -1505,7 +1505,7 @@ export const GBF_LED_CLIGNOTE_HZ = 5;
 
 /**
  * Luminosité (0..1) d'une LED alimentée par un GBF. Au-dessus de
- * `GBF_LED_CLIGNOTE_HZ` l'œil ne suit plus : la LED brille de son courant MOYEN
+ * `GBF_LED_CLIGNOTE_HZ` l'œil ne suit plus : la LED brille de sa luminosité MOYENNE
  * sur une période (un sinus sans décalage ne la fait conduire qu'une
  * alternance sur deux). En dessous elle clignote : on lit l'instant `tMs`.
  * Un courant de crête > 35 mA la grille (`surintensite`).
@@ -1528,15 +1528,17 @@ export function ledGbfBrightness(
   }
   const N = 64;
   const periode = 1000 / freq;
+  // Moyenne de la luminosité INSTANTANÉE, comme en MLI (rapport cyclique ×
+  // luminosité de crête) : moyenner d'abord le courant puis appliquer le
+  // seuil d'extinction de 1 mA éteindrait une LED qui flashe à 2,6 mA.
   let somme = 0;
   let surintensite = false;
   for (let k = 0; k < N; k++) {
     const e = at((k / N) * periode);
-    somme += e.amps;
+    somme += e.lum;
     if (e.overCurrent) surintensite = true;
   }
-  const moyen = somme / N;
-  return { lum: moyen < 0.0002 ? 0 : Math.min(1, moyen / 0.01), surintensite };
+  return { lum: somme / N, surintensite };
 }
 
 /** Tension de seuil (V) d'une LED, d'après sa couleur (2,0 V par défaut). */
@@ -1914,8 +1916,7 @@ function touchesPotentiometer(
  * État électrique d'une LED alimentée sous `vsupply` volts à travers `ohms` :
  *  - `amps` : courant direct (I = (Vs − Vf) / R ; Infinity si R = 0) ;
  *  - `overCurrent` : courant de crête destructeur (> 35 mA) — LED grillée ;
- *  - `lum` : facteur de luminosité 0..1 (pleine luminosité à partir de 10 mA,
- *    proportionnel en dessous, éteinte sous 0,2 mA — résistance trop forte).
+ *  - `lum` : facteur de luminosité 0..1, voir `ledLumFromAmps`.
  */
 export function ledElectrical(
   ohms: number | null,
@@ -1927,8 +1928,23 @@ export function ledElectrical(
   if (ohms === null || drop <= 0) return { amps: 0, overCurrent: false, lum: 0 };
   const amps = ohms === 0 ? Infinity : drop / ohms;
   const overCurrent = amps > 0.035;
-  const lum = amps < 0.0002 ? 0 : Math.min(1, amps / 0.01);
-  return { amps, overCurrent, lum };
+  return { amps, overCurrent, lum: ledLumFromAmps(amps) };
+}
+
+/** Courant (A) sous lequel une LED est vue éteinte. */
+export const LED_OFF_AMPS = 0.001;
+/** Courant (A) à partir duquel une LED brille à pleine luminosité. */
+export const LED_FULL_AMPS = 0.01;
+
+/**
+ * Luminosité PERÇUE (0..1) d'une LED traversée par `amps` : éteinte sous 1 mA
+ * (10 kΩ sous 5 V ne l'allume pas), pleine à partir de 10 mA, et entre les
+ * deux en racine carrée du courant — l'œil voit la lueur monter vite au
+ * début puis plafonner, pas en ligne droite (Frank, 13/12/2026).
+ */
+export function ledLumFromAmps(amps: number): number {
+  if (!(amps >= LED_OFF_AMPS)) return 0;
+  return Math.min(1, Math.sqrt(amps / LED_FULL_AMPS));
 }
 
 /** Ce que le microcontrôleur impose sur une broche (cf. SimEngine.readPinDrive). */

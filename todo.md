@@ -16,6 +16,17 @@
 
 ---
 
+# v2026.12.1.340 — Luminosité d'une LED : seuil 1 mA et courbe à l'œil (Frank, 13/12/2026)
+
+1. ✅ **Constat** (même montage, pot passé à 10 kΩ) : à 10 kΩ la LED (≈ 0,32 mA) restait visible à 3 % ; Frank : elle doit être éteinte.
+2. ✅ **Choix de Frank** : éteinte sous 1 mA, puis luminosité perçue en racine carrée du courant, pleine à 10 mA. Nouvelle `ledLumFromAmps` (model.mts, constantes `LED_OFF_AMPS` / `LED_FULL_AMPS`), utilisée par `ledElectrical` (LED, RGB, 7 segments, barre).
+3. ✅ LED sur GBF : la luminosité est désormais la MOYENNE des luminosités instantanées (comme en MLI : rapport cyclique × luminosité de crête). Moyenner le courant puis appliquer le seuil éteignait une LED qui flashe à 2,6 mA de crête (`verify:gbf`, réglage d'usine).
+4. ✅ `verify:led` : 10 kΩ → éteinte, 2,2 kΩ → √0,145, 1 kΩ → √0,32, luminosité décroissante de 100 Ω à 20 kΩ ; bleue 3,3 V/220 Ω recalée (0,3-0,45). Bancs verts : led, gbf, pwmled, psu, multimetre, transistor, ic, divider, consommation, boum, diagram, pot, equipot, resistance, niveau-logique, picow-led, boardleds, 7seg-mux, batterie, regulateur.
+5. ✅ Fiche d'aide FR `led.md` : seuils de simulation (1 mA, 10 mA, 35 mA) et exemples sous 5 V.
+6. ⏳ Fiche `docs/en/composants/led.md` : même ajout, avant publication.
+
+---
+
 # v2026.12.1.339 — LED en série avec un potentiomètre en rhéostat : jamais allumée (Frank, 13/12/2026)
 
 1. ✅ **Constat** (montage `C:\Users\Frank\Nouveau projet.projix` + `blink-uno.ino`) : D13 → LED → SIG d'un `pot-rot2` 1 kΩ, GND du pot → masse. La LED ne s'allumait jamais : ni luminosité réglable, ni flamme en surintensité.
