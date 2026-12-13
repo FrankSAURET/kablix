@@ -859,42 +859,123 @@ function partType(diagram: Diagram, partId: string): string {
   return diagram.parts.find((p) => p.id === partId)?.type ?? '';
 }
 
-/** Une LED est allumée si son anode est au niveau haut et sa cathode au niveau bas. */
+/**
+ * Vue électrique d'un composant, pour juger ses pattes : graphe résistif où le
+ * composant lui-même est OUVERT (sinon une LED trouverait la masse à travers
+ * elle-même), et rails classés par niveau à cet instant.
+ *
+ * Pourquoi pas la netlist logique (`netLevel`) : elle fait de chaque résistance
+ * un fil, masse prioritaire, et ignore le potentiomètre. Trois montages courants
+ * y étaient faux (audit du 13/12/2026, après la LED en série avec un pot) :
+ *  - charge en série avec un potentiomètre en rhéostat → jamais alimentée ;
+ *  - résistance de rappel à la masse sur la commande (base d'un transistor :
+ *    1 kΩ vers la broche, 10 kΩ vers GND) → net « à la masse », jamais actif ;
+ *  - rappel au + sur une broche → net « au + », actif même broche basse.
+ */
+interface PinView {
+  adj: Map<string, ResistiveEdge[]>;
+  nets: Nets;
+  sources: Set<string>;
+  sinks: Set<string>;
+}
+
+function pinView(
+  diagram: Diagram,
+  readPin: (name: string) => boolean,
+  openPartId?: string,
+  liveOhms?: (part: Part) => number | null
+): PinView {
+  const g = resistiveGraph(diagram, liveOhms);
+  // Niveau de chaque rail ou broche, au sens de `netLevel` (masse prioritaire,
+  // puis VCC, alimentations, sorties de portes, broches de carte), mais sur la
+  // netlist NON fusionnée : une résistance n'y relie plus deux rails.
+  const sinks = new Set(g.gndNets);
+  const sources = new Set<string>();
+  const candidats = new Set([...g.vccNets, ...g.digitalNets]);
+  for (const psu of psuParts(diagram)) {
+    candidats.add(g.nets.netOf({ partId: psu.id, pin: psuPlus(psu) }));
+    candidats.add(g.nets.netOf({ partId: psu.id, pin: psuMoins(psu) }));
+  }
+  for (const net of candidats) {
+    if (sinks.has(net)) continue;
+    const level = netLevel(diagram, g.nets, net, readPin);
+    if (level === 0) sinks.add(net);
+    else if (level === 1 || g.vccNets.has(net)) sources.add(net);
+  }
+  const adj = openPartId ? withoutPart(g.adj, openPartId) : g.adj;
+  return { adj, nets: g.nets, sources, sinks };
+}
+
+/**
+ * Côté vers lequel une patte est tirée : vers le + (source : rail, alim, broche
+ * haute) et/ou vers la masse (rail GND, broche basse), en ohms. Un net qui EST
+ * un rail est tenu par lui, quoi qu'il y ait derrière ses résistances.
+ */
+function pinPull(v: PinView, net: string): { up: number | null; down: number | null } {
+  if (v.sinks.has(net)) return { up: null, down: 0 };
+  if (v.sources.has(net)) return { up: 0, down: null };
+  return {
+    up: minOhmsPath(net, v.sources, v.adj, v.sinks, undefined, 'source'),
+    down: minOhmsPath(net, v.sinks, v.adj, v.sources, undefined, 'sink'),
+  };
+}
+
+/**
+ * Patte tenue au + : elle rejoint une source, et pas plus difficilement qu'une
+ * masse. Un rappel de 10 kΩ à la masse derrière 220 Ω vers une broche haute ne
+ * l'empêche pas ; une broche basse ne l'est jamais, même rappelée au +. À égalité
+ * (curseur au milieu d'un diviseur) les deux côtés sont vrais : une charge
+ * branchée là reçoit bien une tension.
+ */
+function pulledHigh(v: PinView, net: string): boolean {
+  const { up, down } = pinPull(v, net);
+  return up !== null && (down === null || up <= down);
+}
+
+function pulledLow(v: PinView, net: string): boolean {
+  const { up, down } = pinPull(v, net);
+  return down !== null && (up === null || down <= up);
+}
+
+/** Niveau d'une ENTRÉE (porte logique) : le côté le plus franc, undefined si elle
+ *  flotte ou se trouve au milieu exact d'un diviseur. */
+function pulledLevel(v: PinView, net: string): Level {
+  const { up, down } = pinPull(v, net);
+  if (up !== null && (down === null || up < down)) return 1;
+  if (down !== null && (up === null || down < up)) return 0;
+  return undefined;
+}
+
+/** Charge à deux pattes alimentée dans le sens `hi` → `lo`. */
+function loadDriven(v: PinView, partId: string, hi: string, lo: string): boolean {
+  return (
+    pulledHigh(v, v.nets.netOf({ partId, pin: hi })) &&
+    pulledLow(v, v.nets.netOf({ partId, pin: lo }))
+  );
+}
+
+/** Une LED est allumée si son anode est tirée au + et sa cathode à la masse. */
 export function ledOn(
   diagram: Diagram,
   ledId: string,
   readPin: (name: string) => boolean
 ): boolean {
   const type = partType(diagram, ledId);
+  return loadDriven(pinView(diagram, readPin, ledId), ledId, rolePin(type, 'A'), rolePin(type, 'C'));
+}
+
+/**
+ * Broche de carte qui attaque une patte de composant : sur le même net (fils,
+ * résistances), à défaut de l'autre côté d'un potentiomètre ou d'une résistance
+ * variable, composant ouvert. Sert au rapport cyclique PWM.
+ */
+function drivingPin(diagram: Diagram, partId: string, pin: string): string | null {
   const nets = buildNets(diagram);
-  let anode = netLevel(diagram, nets, nets.netOf({ partId: ledId, pin: rolePin(type, 'A') }), readPin);
-  let cathode = netLevel(diagram, nets, nets.netOf({ partId: ledId, pin: rolePin(type, 'C') }), readPin);
-  // Patte sans niveau logique : elle peut rejoindre la source ou la masse à
-  // travers un potentiomètre monté en rhéostat. La netlist logique ne fusionne
-  // pas ses bornes (VCC/SIG/GND en court-circuit fausserait tout le reste) :
-  // le graphe résistif tranche. Sans ce repli, une LED en série avec un pot ne
-  // s'allumait jamais, donc ni variation de luminosité ni surintensité (Frank).
-  if (anode === undefined || cathode === undefined) {
-    const graph = resistiveGraph(diagram);
-    if (anode === undefined) {
-      const hauts = new Set(graph.vccNets);
-      for (const { part, board } of mcuParts(diagram)) {
-        for (const pin of mcuPins(board)) {
-          const role = mcuPinRole(board, pin);
-          if (role.role === 'digital' && role.name && readPin(role.name)) {
-            hauts.add(graph.nets.netOf({ partId: part.id, pin }));
-          }
-        }
-      }
-      const a = graph.nets.netOf({ partId: ledId, pin: rolePin(type, 'A') });
-      if (minOhmsPath(a, hauts, graph.adj, undefined, undefined, 'source') !== null) anode = 1;
-    }
-    if (cathode === undefined) {
-      const c = graph.nets.netOf({ partId: ledId, pin: rolePin(type, 'C') });
-      if (minOhmsPath(c, graph.gndNets, graph.adj, undefined, undefined, 'sink') !== null) cathode = 0;
-    }
-  }
-  return anode === 1 && cathode === 0;
+  const direct = mcuDigitalOnNet(diagram, nets, nets.netOf({ partId, pin }));
+  if (direct !== null) return direct;
+  const g = resistiveGraph(diagram);
+  const part = diagram.parts.find((p) => p.id === partId);
+  return part ? commandPin(diagram, g, part, pin, withoutPart(g.adj, partId)) : null;
 }
 
 /**
@@ -903,9 +984,7 @@ export function ledOn(
  * plutôt que le niveau instantané, qui ferait « clignoter » la LED en PWM.
  */
 export function ledMcuPin(diagram: Diagram, ledId: string): string | null {
-  const type = partType(diagram, ledId);
-  const nets = buildNets(diagram);
-  return mcuDigitalOnNet(diagram, nets, nets.netOf({ partId: ledId, pin: rolePin(type, 'A') }));
+  return drivingPin(diagram, ledId, rolePin(partType(diagram, ledId), 'A'));
 }
 
 /** Tension directe (V) d'une LED selon sa couleur — valeurs datasheet typiques. */
@@ -3182,7 +3261,6 @@ export function transistorStates(
 ): TransistorState[] {
   const parts = diagram.parts.filter((p) => partDef(p.type).kind === 'transistor');
   if (parts.length === 0) return [];
-  const nets = buildNets(diagram);
   const g = resistiveGraph(diagram, liveOhms);
   const { sources, sinks } = levelledRails(diagram, g, readPin);
   const out: TransistorState[] = [];
@@ -3213,15 +3291,17 @@ export function transistorStates(
         ? vcesatDefaut
         : numAttr(part, 'vcesat', vcesatDefaut, true);
     const ohms = mos ? numAttr(part, 'rdson', RDSON_DEFAULT, true) : 0;
-    const level = (pin: string): Level =>
-      netLevel(diagram, nets, nets.netOf({ partId: part.id, pin }), readPin);
     // Broche de carte qui attaque la commande : directement sur la base/grille,
     // ou de l'autre côté de la résistance de base (le montage habituel). Sans
     // elle, personne ne peut hacher ce transistor depuis le programme.
     const gatePin = commandPin(diagram, g, part, pins.b);
+    // Jugé sur le graphe résistif, transistor ouvert : une base tenue par 1 kΩ
+    // vers la broche ET 10 kΩ vers la masse (rappel anti-flottement) conduit ;
+    // la netlist logique la voyait à la masse (audit du 13/12/2026).
+    const v = pinView(diagram, readPin, part.id, liveOhms);
     const on = npn
-      ? level(pins.b) === 1 && level(pins.e) === 0
-      : level(pins.b) === 0 && level(pins.e) === 1;
+      ? loadDriven(v, part.id, pins.b, pins.e)
+      : loadDriven(v, part.id, pins.e, pins.b);
     // MOSFET : la grille est ISOLÉE, rien n'y entre — pas de maille de base, pas
     // de gain. Son seul critère physique est la TENSION de grille contre Vgs(th).
     //
@@ -3331,7 +3411,8 @@ function commandPin(
   diagram: Diagram,
   g: ResistiveGraph,
   part: Part,
-  basePin: string
+  basePin: string,
+  adj: Map<string, ResistiveEdge[]> = g.adj
 ): string | null {
   const depart = g.nets.netOf({ partId: part.id, pin: basePin });
   const direct = mcuDigitalOnNet(diagram, g.nets, depart);
@@ -3343,7 +3424,7 @@ function commandPin(
   while (bord.length > 0) {
     const suivant: string[] = [];
     for (const net of bord) {
-      for (const e of g.adj.get(net) ?? []) {
+      for (const e of adj.get(net) ?? []) {
         if (vus.has(e.to)) continue;
         vus.add(e.to);
         // Un pont commandé n'est pas un chemin de commande : il mène au
@@ -3464,21 +3545,20 @@ export function relayStates(
 ): RelayState[] {
   const parts = diagram.parts.filter((p) => partDef(p.type).kind === 'relay');
   if (parts.length === 0) return [];
-  const nets = buildNets(diagram);
   const g = resistiveGraph(diagram, liveOhms);
   const { sources, sinks } = levelledRails(diagram, g, readPin);
   const out: RelayState[] = [];
   for (const part of parts) {
     const pins = relayPins(part);
-    const level = (pin: string): Level =>
-      netLevel(diagram, nets, nets.netOf({ partId: part.id, pin }), readPin);
     const idle: RelayState = {
       partId: part.id, commanded: false, closed: false, coilVolts: 0, coilAmps: 0, fault: 'none',
     };
     // La bobine n'a pas de polarité : on essaie les deux sens et on garde celui
-    // qui met bien un + d'un côté et une masse de l'autre.
-    const hi = level(pins.b1) === 1 && level(pins.b2) === 0 ? pins.b1
-      : level(pins.b2) === 1 && level(pins.b1) === 0 ? pins.b2
+    // qui met bien un + d'un côté et une masse de l'autre. Jugé sur le graphe
+    // résistif, relais ouvert (bobine en série avec un pot, rappel de commande).
+    const v = pinView(diagram, readPin, part.id, liveOhms);
+    const hi = loadDriven(v, part.id, pins.b1, pins.b2) ? pins.b1
+      : loadDriven(v, part.id, pins.b2, pins.b1) ? pins.b2
       : null;
     if (hi === null) {
       out.push(idle);
@@ -3726,9 +3806,11 @@ export function logicIcStates(
       out.push(state);
       continue;
     }
-    const nets = buildNets(diagram);
-    const level = (pin: string): Level =>
-      netLevel(diagram, nets, nets.netOf({ partId: part.id, pin }), readPin);
+    // Entrées jugées sur le graphe résistif : une entrée rappelée au + par
+    // 10 kΩ et mise à la masse par un bouton lit bien 0 (la netlist logique la
+    // voyait collée au +, résistance comprise comme un fil).
+    const v = pinView(diagram, readPin, part.id, liveOhms);
+    const level = (pin: string): Level => pulledLevel(v, v.nets.netOf({ partId: part.id, pin }));
     const outputs: Array<{ pin: string; level: 0 | 1 }> = [];
     for (const gate of ref.gates) {
       const value = gateOutput(ref.op, gate.inputs.map(level));
@@ -3777,17 +3859,15 @@ export function rgbLedState(
   partId: string,
   readPin: (name: string) => boolean
 ): { red: boolean; green: boolean; blue: boolean; comOk: boolean; commonAnode: boolean } {
-  const nets = buildNets(diagram);
-  const level = (pin: string): Level =>
-    netLevel(diagram, nets, nets.netOf({ partId, pin }), readPin);
-  const com = level('COM');
+  const v = pinView(diagram, readPin, partId);
+  const net = (pin: string): string => v.nets.netOf({ partId, pin });
   const commonAnode = diagram.parts.find((p) => p.id === partId)?.attrs?.common === 'anode';
   // comOk : le commun est bien câblé au bon rail — condition nécessaire pour
   // qu'un canal puisse s'allumer (y compris en PWM, où le niveau instantané
   // des canaux n'est pas fiable).
-  const comOk = commonAnode ? com === 1 : com === 0;
+  const comOk = commonAnode ? pulledHigh(v, net('COM')) : pulledLow(v, net('COM'));
   const lit = (pin: string): boolean =>
-    comOk && (commonAnode ? level(pin) === 0 : level(pin) === 1);
+    comOk && (commonAnode ? pulledLow(v, net(pin)) : pulledHigh(v, net(pin)));
   return { red: lit('R'), green: lit('G'), blue: lit('B'), comOk, commonAnode };
 }
 
@@ -3798,10 +3878,10 @@ export function buzzerOn(
   readPin: (name: string) => boolean
 ): boolean {
   const type = partType(diagram, partId);
-  const nets = buildNets(diagram);
-  const a = netLevel(diagram, nets, nets.netOf({ partId, pin: rolePin(type, '1') }), readPin);
-  const b = netLevel(diagram, nets, nets.netOf({ partId, pin: rolePin(type, '2') }), readPin);
-  return (a === 1 && b === 0) || (a === 0 && b === 1);
+  const v = pinView(diagram, readPin, partId);
+  const p1 = rolePin(type, '1');
+  const p2 = rolePin(type, '2');
+  return loadDriven(v, partId, p1, p2) || loadDriven(v, partId, p2, p1);
 }
 
 /**
@@ -3817,15 +3897,15 @@ export function sevenSegmentState(
   partId: string,
   readPin: (name: string) => boolean
 ): number[] {
-  const nets = buildNets(diagram);
-  const level = (pin: string): Level =>
-    netLevel(diagram, nets, nets.netOf({ partId, pin }), readPin);
-  const common = level('COM.1') ?? level('COM.2') ?? level('COM') ?? level('DIG1');
+  const v = pinView(diagram, readPin, partId);
+  const net = (pin: string): string => v.nets.netOf({ partId, pin });
   const commonAnode = diagram.parts.find((p) => p.id === partId)?.attrs?.common === 'anode';
-  return ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'DP'].map((seg) => {
-    const s = level(seg);
-    return commonAnode ? (s === 0 && common === 1 ? 1 : 0) : (s === 1 && common === 0 ? 1 : 0);
-  });
+  const tenu = commonAnode ? pulledHigh : pulledLow;
+  const allume = commonAnode ? pulledLow : pulledHigh;
+  const common = ['COM.1', 'COM.2', 'COM', 'DIG1'].some((pin) => tenu(v, net(pin)));
+  return ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'DP'].map((seg) =>
+    common && allume(v, net(seg)) ? 1 : 0
+  );
 }
 
 /**
@@ -3844,15 +3924,13 @@ export function sevenSegmentDigit(
   digitPin: string,
   commonAnode: boolean
 ): { active: boolean; values: number[] } {
-  const nets = buildNets(diagram);
-  const level = (pin: string): Level =>
-    netLevel(diagram, nets, nets.netOf({ partId, pin }), readPin);
-  const common = level(digitPin);
-  const active = commonAnode ? common === 1 : common === 0;
-  const values = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'DP'].map((seg) => {
-    const s = level(seg);
-    return commonAnode ? (s === 0 && common === 1 ? 1 : 0) : (s === 1 && common === 0 ? 1 : 0);
-  });
+  const v = pinView(diagram, readPin, partId);
+  const net = (pin: string): string => v.nets.netOf({ partId, pin });
+  const active = commonAnode ? pulledHigh(v, net(digitPin)) : pulledLow(v, net(digitPin));
+  const allume = commonAnode ? pulledLow : pulledHigh;
+  const values = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'DP'].map((seg) =>
+    active && allume(v, net(seg)) ? 1 : 0
+  );
   return { active, values };
 }
 
@@ -3862,11 +3940,9 @@ export function ledBarState(
   partId: string,
   readPin: (name: string) => boolean
 ): number[] {
-  const nets = buildNets(diagram);
-  const level = (pin: string): Level =>
-    netLevel(diagram, nets, nets.netOf({ partId, pin }), readPin);
+  const v = pinView(diagram, readPin, partId);
   return Array.from({ length: 10 }, (_, i) =>
-    level(`A${i + 1}`) === 1 && level(`C${i + 1}`) === 0 ? 1 : 0
+    loadDriven(v, partId, `A${i + 1}`, `C${i + 1}`) ? 1 : 0
   );
 }
 
@@ -4263,13 +4339,12 @@ export function servoBindings(diagram: Diagram): SourceBinding[] {
 
 /** Buzzers dont une borne (1 ou 2) est reliée à une broche numérique du MCU. */
 export function buzzerBindings(diagram: Diagram): SourceBinding[] {
-  const nets = buildNets(diagram);
   const bindings: SourceBinding[] = [];
   for (const part of diagram.parts) {
     const type = part.type;
     if (partDef(type).kind !== 'buzzer') continue;
-    const p1 = mcuDigitalOnNet(diagram, nets, nets.netOf({ partId: part.id, pin: rolePin(type, '1') }));
-    const p2 = mcuDigitalOnNet(diagram, nets, nets.netOf({ partId: part.id, pin: rolePin(type, '2') }));
+    const p1 = drivingPin(diagram, part.id, rolePin(type, '1'));
+    const p2 = drivingPin(diagram, part.id, rolePin(type, '2'));
     const mcuPin = p1 ?? p2;
     if (mcuPin) bindings.push({ partId: part.id, mcuPin });
   }
@@ -4309,12 +4384,10 @@ export interface RgbLedBinding {
 
 /** LED RGB : broche MCU de chaque canal — pour mesurer le rapport cyclique PWM. */
 export function rgbLedBindings(diagram: Diagram): RgbLedBinding[] {
-  const nets = buildNets(diagram);
   const bindings: RgbLedBinding[] = [];
   for (const part of diagram.parts) {
     if (partDef(part.type).kind !== 'rgb-led') continue;
-    const pinOf = (pin: string): string | null =>
-      mcuDigitalOnNet(diagram, nets, nets.netOf({ partId: part.id, pin }));
+    const pinOf = (pin: string): string | null => drivingPin(diagram, part.id, pin);
     bindings.push({ partId: part.id, r: pinOf('R'), g: pinOf('G'), b: pinOf('B') });
   }
   return bindings;
@@ -4329,13 +4402,11 @@ export interface SevenSegmentBinding {
 /** Afficheur 7 segments à 1 chiffre : broche MCU de chaque segment — pour mesurer
  * le rapport cyclique PWM (variateur de luminosité) plutôt que le niveau instantané. */
 export function sevenSegmentBindings(diagram: Diagram): SevenSegmentBinding[] {
-  const nets = buildNets(diagram);
   const bindings: SevenSegmentBinding[] = [];
   for (const part of diagram.parts) {
     if (partDef(part.type).kind !== '7segment') continue;
     if (Math.max(1, Number(part.attrs?.digits ?? 1) || 1) > 1) continue; // multiplexé : latché ailleurs
-    const pinOf = (pin: string): string | null =>
-      mcuDigitalOnNet(diagram, nets, nets.netOf({ partId: part.id, pin }));
+    const pinOf = (pin: string): string | null => drivingPin(diagram, part.id, pin);
     const segments: Record<string, string | null> = {};
     for (const seg of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'DP']) segments[seg] = pinOf(seg);
     bindings.push({ partId: part.id, segments });

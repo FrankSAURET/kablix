@@ -1,4 +1,13 @@
 # À faire
+
+1. la pause d'une carter pico (ou plutôt au lancement de la première simulation) le fichier ".micropico" doit être créé avec ce contenu 
+
+   {
+
+       "info": "This file is just used to identify a project folder."
+
+   }
+
 1. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
     - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
     - Construction de modèles découpé laser, imprimé en  3D et assemblage
@@ -13,6 +22,17 @@
     - ℹ️ Nuit du 20/11 perdue : `claude` global (npm) en 2.1.117, refusé par l'API pour Opus 5.5 ; mis à jour en 2.1.330 le 21/11. Un lot en erreur est désormais relancé une fois avant de bloquer la nuit.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.12.1.342 — Audit électrique de toutes les charges (Frank, 13/12/2026)
+
+1. ✅ **Demande** : après la LED et le potentiomètre (v339), vérifier tous les composants d'un point de vue électrique.
+2. ✅ **Audit** (`verify:charges`) : LED, LED RGB (cathode et anode commune), 7 segments (simple et multiplexé), barre de LED, buzzer, relais, ventilateur, moteur et transistor NPN, chacun monté de 11 façons en source (direct, R 220 côté haut/bas, pot en rhéostat côté haut/bas/VCC–SIG, LDR, ampèremètre, diode, rappel 10 kΩ à la masse, rappel 10 kΩ au +) et 2 en puits, jugé D13 haute ET basse. Ancien code : 49 échecs.
+3. ✅ **Causes** : (a) chaque charge décidait sur la netlist logique, où un potentiomètre n'est pas un fil → RGB, 7 segments, barre, buzzer, relais, base de transistor jamais alimentés à travers un pot ; (b) une résistance y devient un fil, donc un rappel 10 kΩ à la masse collait le nœud de commande à 0 → base de transistor avec rappel jamais passante, LED éteinte ; (c) un rappel au + sur la broche la collait à 1 → charge allumée broche basse.
+4. ✅ **Correction** (`model.mts`) : un seul juge, `pinView` + `pinPull` (Dijkstra sur le graphe résistif : un nœud est haut si sa résistance vers une source est ≤ celle vers une masse), `loadDriven`, `pulledHigh`/`pulledLow`/`pulledLevel`. Utilisé par `ledOn`, `rgbLedState`, `sevenSegmentState`, `sevenSegmentDigit`, `ledBarState`, `buzzerOn`, `relayStates`, `transistorStates` et les entrées de portes logiques (`logicIcStates`). Broche MLI : `drivingPin` (cherche la broche derrière une résistance ou un pot) pour LED, buzzer, RGB, 7 segments. Repli d'urgence de v339 retiré.
+5. ✅ `verify:charges` (133 contrôles) inscrit dans `verify:all`. Contre-épreuve : 49 échecs sur l'ancien `model.mts`.
+6. ⏳ Ventilateur ou moteur alimenté EN PUITS par une broche (5V → charge → D13) : leur circuit ne lit pas le niveau des broches, la charge tourne broche haute. Montage irréaliste (40 mA max) : laissé hors modèle, à trancher par Frank.
 
 ---
 
