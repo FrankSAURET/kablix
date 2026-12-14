@@ -149,9 +149,9 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette mécatronique. L'urgence, c'est de pouvoir assembler des éléments prédessinés : une bibliothèque de composants assemblables avec des contraintes sur les liaisons ou sur les arêtes. » Plan commun : `C:/Users/Frank/.claude/nuit/plan-assemblage.md`. Consignes : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.10.md` à `.14.md`, puis la série `.50` (composants importés) reprend.
 
 1. ✅ Recette B1.6 : paquet `palier` renommé `roulement` (alias de lecture `palier` → `roulement`) — fait en v2026.10.0.84 (Kompix Editor), recopie Kablix faite en v2026.11.5.454.
-2. ✅ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, 18 axes sur ses vrais trous et ses arêtes, moteur et roue posés à 0,05 mm près — fait en v2026.10.0.84 (Kompix Editor), ⏳ recopie Kablix.
-3. ✅ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — fait en v2026.10.0.85 (Kompix Editor) ; ⏳ recette K à reporter, ✅ recopie Kablix du champ `kompix` (passage ensemble → système simulable, v2026.11.5.455), ⏳ export STL des composants.
-4. ✅ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — fait en v2026.10.0.86 (Kompix Editor) ; ⏳ recette K à reporter, ⏳ recopie Kablix.
+2. ✅ Recette B1.7 : châssis `chassis-2-roues` avec repères justes, 18 axes sur ses vrais trous et ses arêtes, moteur et roue posés à 0,05 mm près — fait en v2026.10.0.84 (Kompix Editor), ✅ rien à recopier : Kablix lit les paquets directement dans `kompix_editor\components\meca\` (constat du 14/12) ; ⏳ démonstrateur `robot-deux-roues` à revoir avec les équerres, attend la décision de Frank sur `_exemples-meca.mjs` (point 6 de v454).
+3. ✅ Bibliothèque de composants assemblables : panneau dans l'éditeur, insertion par glisser ou double-clic, pièce qui référence son paquet avec ses axes nommés — fait en v2026.10.0.85 (Kompix Editor) ; ✅ recette K reportée (K12), ✅ recopie Kablix du champ `kompix` (passage ensemble → système simulable, v2026.11.5.455), ⏳ export STL des composants.
+4. ✅ Contraintes sur les arêtes (arête sur arête, parallèle avec décalage en mm, face sur face, arête sur face, trou sur trou) et par liaison (deux axes + type de liaison → pièce placée et liaison créée) — fait en v2026.10.0.86 (Kompix Editor) ; ✅ recette K reportée (K13), ✅ recopie Kablix (liaisons et contraintes lues, v2026.11.5.455).
 5. ✅ Cartes Arduino Uno, Mega et Pico en 3D : cartes sommaires, à retoucher par Frank (aucun modèle de licence libre utilisable) ; axes `fixation-N`, `usb` et `dessous`, insérables depuis le groupe « Cartes » de la bibliothèque — fait en v2026.10.0.87 (Kompix Editor) ; ⏳ recette B à reporter, ✅ recopie Kablix (carte du schéma → paquet 3D, v2026.11.5.456).
 6. ✅ Contraintes gardées dans l'ensemble (solveur simple en arbre) — fait en v2026.10.0.88 (Kompix Editor) ; rappel noté en v2026.10.0.89. et démonstrateur robot type araignée monté uniquement depuis la bibliothèque (servos, carte, plaque de corps, segments de patte paramétriques), 0 collision visée — consigne `.14`. Frank : « valider une construction de robot du type de l'araignée, en partant des éléments assemblés ».
 7. ⏳ Recette B1.9 (hall à refaire) : « on verra plus tard pour les allures » (Frank).
@@ -599,6 +599,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# Nuit du 14/12/2026 : plus aucun lot faisable sans Frank (lot sans code)
+
+1. ℹ️ **Constat** : liste de Frank toute ✅ (point 1 fait en v2026.10.0.117, à vérifier par lui) ; groupe A des contraintes fini (lots .115 et .116), la suite (proposition 6, puis 7-8) attend son choix ; point 3 (recette) tout ✅, à revérifier ; D7c (fin de course) sans dessin ni simulation précisée ; D9 / C6 suspendus ; import `relais` ⏳ (SANYOU / OMRON).
+2. ✅ Priorité du 07/12, points 2, 3 et 4 : ⏳ périmés levés — châssis lu directement par Kablix (rien à recopier), recette K12 / K13 déjà reportée, liaisons et contraintes recopiées en v455.
+3. ⏳ **Frank** : [A] trancher le relais SANYOU / OMRON / [B] dessiner le fin de course (2D) et préciser sa simulation pour D7c / [C] choisir la suite des contraintes après le groupe A / [D] dire si `_exemples-meca.mjs` suit ses `.projix` réenregistrés (démonstrateurs, châssis à équerres) / [E] dérouler les ⬜ « à revérifier » de la recette.
+4. ✅ Raison écrite dans `C:/Users/Frank/.claude/nuit/etat/Kablix.2026-12-14.bloque`.
+5. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
 
 ---
 
