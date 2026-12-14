@@ -1,6 +1,6 @@
 # À faire — piste mécatronique (Kablix + Kompix Editor)
 
-1. au lancement de kompix edoitor rien de visible même pas de grille. Je pose un aimant tjs rien je fais recadrer -> ok — ⏳ **Kompix Editor** : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée (14/12/2026).
+1. ✅ au lancement de kompix edoitor rien de visible même pas de grille. Je pose un aimant tjs rien je fais recadrer -> ok — **Kompix Editor** : corrigé en v2026.10.0.117 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.117).
 2. ✅ Si je pose le moteur et que je le supprime, ces spheres et trait d'axe restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.104). Point 3 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.65.md` déposée.
 3. ✅ Il faut revoir l'ergonomie de Kompix Editor. Lancement par la barre dactivité. Pourquoi led strip ne s'ouvre pas comme roue ou moteur ? Nouveau sur un fichier vierge — **Kompix Editor** : fait en v2026.10.0.108 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.108 : réponse sur led-strip et choix d'ergonomie laissés à Frank). Plus aucun point neuf dans la liste : aucune consigne déposée.
 4. ✅ On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage — **Kompix Editor** : fait en v2026.10.0.105 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.105). Point 5 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.66.md` déposée.
@@ -599,6 +599,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.117 (Kompix Editor) — Vue vide au lancement (Frank, 14/12/2026)
+
+1. ✅ Cause : un premier modèle vide (fichier neuf) laissait la caméra à l'origine — `fit()` sortait sur boîte vide mais `framed` passait quand même à vrai — donc DANS le plan de la grille (rien de visible), et la première pièce posée n'était jamais cadrée. Ni taille nulle ni `ResizeObserver` en cause : le redimensionnement était déjà suivi.
+2. ✅ Correction (`packages/kompix-editor/src/webview/main.ts`) : vue de départ (100 mm autour de l'origine, grille au sol) dès le montage et chaque fois que rien n'est visible ; `fit()` rend vrai seulement s'il a cadré un volume, et `framed` n'est levé qu'alors : la première pièce posée est cadrée.
+3. ✅ Banc `npm run bench` section 0 : fichier vide ouvert dans un panneau caché (taille 0) puis montré → caméra hors de l'origine, grille visible (9,5 % des pixels), aimant posé ensuite visible (22,9 %), sans « Recadrer ». Contre-épreuve faite : 3 échecs sur l'ancien code (caméra en 0,0,0, 0 % de pixels). `npm test` 467 + 349 verts, banc tout vert (les deux contrôles araignée en échec connu passent : l'araignée est maintenant recadrée explicitement au banc).
+4. ℹ️ Kablix (`src/webview/vue3d.mts`) n'a pas ce défaut : boîte vide → cadre par défaut de 100 mm, caméra posée à la création, `ResizeObserver` + `taille()` au montage. Rien à faire.
+5. ℹ️ CHANGELOG (Correction, Visionneuse 3D) ; recette K17 ajoutée (`Recette mécatronique.md`).
 
 ---
 

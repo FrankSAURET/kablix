@@ -443,6 +443,12 @@ Même assemblage qu'en K15 (châssis, moteur TT, roue avec axe `moyeu`, moteur a
 6. ⬜ Section « Contraintes » : chaque ligne porte une liste du type. Liaison : choisir Glissière → la pièce rejoue, ligne ✓. Ctrl+Z → retour à Pivot. Contrainte face sur face : liste grisée (un seul type possible). Arête sur arête : Arête ↔ Parallèle.
 7. ⬜ Enregistrer, rouvrir : le type changé est gardé.
 
+## K17. Vue au lancement (v2026.10.0.117, Kompix Editor)
+
+1. ⬜ Créer un fichier neuf (vide) dans Kompix Editor : la grille se voit tout de suite, sans « Recadrer ».
+2. ⬜ Poser un aimant depuis la bibliothèque (glisser ou double-clic) : il apparaît cadré à l'écran, sans « Recadrer ».
+3. ⬜ Fermer VS Code avec l'éditeur ouvert sur un fichier vide en arrière-plan (autre onglet devant), rouvrir, cliquer sur l'onglet : la grille se voit.
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
