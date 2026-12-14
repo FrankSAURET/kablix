@@ -1,6 +1,6 @@
 # À faire — piste mécatronique (Kablix + Kompix Editor)
 
-1. au lancement de kompix edoitor rien de visible même pas de grille. Je pose un aimant tjs rien je fais recadrer -> ok
+1. au lancement de kompix edoitor rien de visible même pas de grille. Je pose un aimant tjs rien je fais recadrer -> ok — ⏳ **Kompix Editor** : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` déposée (14/12/2026).
 2. ✅ Si je pose le moteur et que je le supprime, ces spheres et trait d'axe restent — **Kompix Editor** : fait en v2026.10.0.104 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.104). Point 3 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.65.md` déposée.
 3. ✅ Il faut revoir l'ergonomie de Kompix Editor. Lancement par la barre dactivité. Pourquoi led strip ne s'ouvre pas comme roue ou moteur ? Nouveau sur un fichier vierge — **Kompix Editor** : fait en v2026.10.0.108 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.108 : réponse sur led-strip et choix d'ergonomie laissés à Frank). Plus aucun point neuf dans la liste : aucune consigne déposée.
 4. ✅ On doit pouvoir supprimer tout un assemblage et actuellement si je supprime tout le contenu d'un assemblage le nom de l'asssemblage reste. On doit aussi pouvoir changer le nom de l'assemblage — **Kompix Editor** : fait en v2026.10.0.105 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.105). Point 5 : consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.66.md` déposée.
