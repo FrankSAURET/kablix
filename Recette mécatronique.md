@@ -463,6 +463,22 @@ Même assemblage qu'en K15 (châssis, moteur TT, roue avec axe `moyeu`, moteur a
 
 Résultat : ⬜
 
+## K19. Butées des liaisons (v2026.10.0.119, Kompix Editor)
+
+Même assemblage qu'en K18 (châssis fixe, liaison pivot `arbre` → `moyeu`).
+
+1. ⬜ Ligne du pivot dans la section « Contraintes » : champ d'angle, puis deux champs vides « Min (°) » et « Max (°) ». Le survol dit « Butée : vide = pas de butée ».
+2. ⬜ Taper min 0 et max 90. Taper un angle de 150 : la roue s'arrête à 90, le champ affiche 90. Un angle de −30 s'arrête à 0.
+3. ⬜ Angle à 60, puis max à 45 : la roue revient à 45.
+4. ⬜ Min à 120 (plus grand que max) : message « La butée min ne peut pas dépasser la butée max. », le champ revient à sa valeur. Min à 200 : message « Les butées d'un pivot doivent rester entre -180° et 180°. »
+5. ⬜ Vider le champ max : plus de butée haute, un angle de 150 passe.
+6. ⬜ Chaque changement de butée s'annule d'un seul Ctrl+Z.
+7. ⬜ Changer la liaison en pivot glissant : butées gardées (degrés). Puis en glissière : butées vidées, libellés « Min (mm) » / « Max (mm) », champ « Position (mm) » à 0.
+8. ⬜ Glissière, max 5 : position 12 → la roue s'arrête à 5 mm. Tirer la roue à la souris le long de l'axe : elle s'arrête aussi à la butée.
+9. ⬜ Enregistrer, fermer, rouvrir : butées relues. Dans Kablix, le montage simulé respecte les butées (voir le point ⬜ du `todo.md` : Kablix ne les relit pas encore).
+
+Résultat : ⬜
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette

@@ -22,7 +22,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1 à 4 ont leur consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.80.md` à `.83.md`) ; une session Kablix commence par le point 13, puis le point 5 et la suite. Point livré = ✅ ici + « ⏳ à vérifier par Frank » + étapes dans la recette.
 
 1. ✅ **Kompix Editor** — contraintes d'assemblage, proposition 6 : afficher les mouvements restants (`kompix_editor.80.md`) — fait en v2026.10.0.118 (Kompix Editor), ⏳ à vérifier par Frank (recette K18).
-2. ⬜ **Kompix Editor** — proposition 7 : butées min / max sur pivot et glissière (`kompix_editor.81.md`).
+2. ✅ **Kompix Editor** — proposition 7 : butées min / max sur pivot et glissière (`kompix_editor.81.md`) — fait en v2026.10.0.119 (Kompix Editor), ⏳ à vérifier par Frank (recette K19).
 3. ⬜ **Kompix Editor** — proposition 8 : animer une liaison (`kompix_editor.82.md`).
 4. ⬜ **Kompix Editor** — relais : Frank veut **les 2**. L'OMRON G5V-1 reste tel quel, le SANYOU SRD devient un composant de plus, `relais-srd` (`kompix_editor.83.md`).
 5. ⬜ **Kablix** — relais SRD simulable à côté de l'OMRON : composant `relais-srd` (Béta), une fois le point 4 livré, avec tests `testkablix` Uno et Pico et fiche d'aide FR. À sauter tant que le point 4 n'est pas livré.
@@ -34,6 +34,7 @@ Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1
 11. ⬜ **Kompix Editor** — fin de course, lot 2 : paquet 3D **sommaire** `fin-de-course` (boîtier, levier, galet, pattes, trous de fixation), même type, mêmes pattes et même propriété que le point 10. Consigne à déposer par le lot du point 10.
 12. ⬜ **Kablix** — fin de course, lot 3 (D7c, 3D) : dans la vue 3D, une pièce qui touche le levier actionne le contact, sur le modèle du capteur à effet Hall (`src/webview/mecanique/capteurs.mts`). Après le point 11.
 13. ⬜ **Kablix** — **démonstrateurs** (`_exemples-meca.mjs`), à prendre **avant le point 5** (petit lot). Choix de Frank le 15/12 : **[A] le script garde la feuille de Frank et ne met à jour que la 3D**. Si le `.projix` existe déjà, reprendre à l'identique `diagram.json` et toutes les autres entrées, ne réécrire que `system.json` et `system/` ; fabrication complète seulement pour un projet absent. Même règle pour `_exemple-step.mjs`. Puis régénérer `bras-servo-aimant` (aimant mal placé et capteur à effet Hall absent en 3D dans la version enregistrée) : Frank l'autorise par ce choix, sauf si `git status` montre le fichier modifié au départ. Programme `.ino` de Frank gardé lui aussi. Adapter `verify:exemples-meca`, en échec le 15/12 : accepter `codeFile` avec préfixe de dossier seulement si Kablix retrouve bien le programme, sinon corriger la cause ; ajouter un contrôle « feuille déplacée puis script relancé : feuille inchangée, 3D à jour ». Refaire l'image A5.1 si elle change, remettre A5.1 à ⬜ dans la recette.
+14. ⬜ **Kablix** — relire les **butées des liaisons** (proposition 7, Kompix Editor v2026.10.0.119). `cinematique.mts` lit déjà `params.min`, `params.max` et `params.zero`, mais `src/webview/mecanique/assemblage3d.mts:102` recopie chaque liaison sans `params` (`liaisons.push({ id: l.id, type, a: { ...a }, b: { ...b } })`) : les butées sont perdues. À faire : poser `params` = `{ min, max }` quand la liaison en porte, plus `zero` = valeur actuelle (`angle` pour un pivot ou pivot glissant ; pour une glissière, position calculée = produit scalaire (point de `a` − point de `b`) · direction de `b`, en repère monde), sur le modèle d'`assemblySystem` et `linkPosition` (`kompix-core/src/constraints.ts`). Test : pivot borné 0..90 saturé à 90 dans la vue 3D ; glissière bornée arrêtée à sa butée.
 
 ## Kablix
 
@@ -617,6 +618,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.119 (Kompix Editor) — Assemblage : butées des liaisons (proposition 7) (Frank, 15/12/2026)
+
+1. ✅ Cœur : champs facultatifs `min` / `max` sur une liaison (`AssemblyLink`, `model3d.ts`) — degrés pour pivot et pivot glissant (entre −180 et 180), mm pour glissière ; `setLinkLimits` (refus clairs : min > max, hors −180..180, type sans butée), angle du pivot borné, position de glissière mesurée (`linkPosition`) et réglable (`setLinkPosition`), glissière tirée à la souris arrêtée à la butée ; validation du format.
+2. ✅ Changement de type : butées gardées si l'unité reste la même (pivot ↔ pivot glissant), retirées sinon.
+3. ✅ Cinématique : `assemblySystem` passe `params` `{ min, max, zero }` ; `solve` sature bien à la butée.
+4. ✅ Éditeur : champs « Position (mm) », min et max dans la ligne de la liaison (section « Contraintes »), champ vide = pas de butée ; chaque modification = un pas d'annulation.
+5. ✅ Tests `butees.test.ts` (10), `document.test.ts`, banc section 25 (vraie souris, vrai clavier) ; `npm test` 350/350, banc entier vert ; contre-épreuve faite : 3 échecs sur l'ancien code. Chaînes EN + FR ; `format-v2.md` ; CHANGELOG.
+6. ℹ️ Kablix : `cinematique.mts` lit déjà `params.min` / `max` / `zero`, mais `assemblage3d.mts:102` recopie les liaisons sans `params` → butées perdues. Point 14 de la « Priorité de nuit » (⬜), rien modifié depuis cette session.
+7. ⏳ Choix fait sans Frank : pivot glissant borné en degrés comme un pivot (pas de butée sur sa translation).
+8. ⏳ Choix fait sans Frank : butées de pivot limitées à −180..180 ; valeur hors des nouvelles butées ramenée à la plus proche.
+9. ⏳ Choix fait sans Frank : position de la glissière non rangée dans le fichier (lue sur la pose) ; `zero` transmis à la cinématique = valeur actuelle.
+10. ⏳ À vérifier par Frank : recette K19.
 
 ---
 
