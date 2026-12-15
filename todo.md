@@ -21,7 +21,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 
 Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1 à 4 ont leur consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.80.md` à `.83.md`) ; une session Kablix commence par le point 13, puis le point 5 et la suite. Point livré = ✅ ici + « ⏳ à vérifier par Frank » + étapes dans la recette.
 
-1. ⬜ **Kompix Editor** — contraintes d'assemblage, proposition 6 : afficher les mouvements restants (`kompix_editor.80.md`).
+1. ✅ **Kompix Editor** — contraintes d'assemblage, proposition 6 : afficher les mouvements restants (`kompix_editor.80.md`) — fait en v2026.10.0.118 (Kompix Editor), ⏳ à vérifier par Frank (recette K18).
 2. ⬜ **Kompix Editor** — proposition 7 : butées min / max sur pivot et glissière (`kompix_editor.81.md`).
 3. ⬜ **Kompix Editor** — proposition 8 : animer une liaison (`kompix_editor.82.md`).
 4. ⬜ **Kompix Editor** — relais : Frank veut **les 2**. L'OMRON G5V-1 reste tel quel, le SANYOU SRD devient un composant de plus, `relais-srd` (`kompix_editor.83.md`).
@@ -617,6 +617,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.118 (Kompix Editor) — Assemblage : mouvements restants (proposition 6) (Frank, 15/12/2026)
+
+1. ✅ Cœur : `pieceFreedom` (`packages/kompix-core/src/solver.ts`) donne les translations et rotations libres d'une pièce par rapport à ses appuis (torseur cinématique au premier ordre, noyau par élimination de Gauss, base ramenée aux axes x/y/z, axe nommé d'après l'axe de liaison quand il coïncide).
+2. ✅ Tests `freedom.test.ts` (21) : pièce fixe, pièce non liée, pivot, glissière, pivot glissant, rotule, encastrement, face, arête, parallèle, arête sur face, face sur arête, cercle + cercle, cercle + cylindre, deux faces, face + trou, face + deux trous, pièce de départ non fixe, chaîne du robot, pièce tournée, pièce inconnue. `npm test` : 467 → 488, tout vert.
+3. ✅ Vue : flèches droites cyan (translations) et courbes magenta (rotations) sur la pièce choisie, posées sur les vrais axes ; cachées en vue éclatée, vue Kablix, pendant « Contraindre » et sur une pièce masquée.
+4. ✅ Inspecteur : compteur en clair (« Libre : 1 rotation autour de arbre », « Entièrement tenue… », « Pièce fixe… »). Arbre : marque « (−) » sur une pièce encore libre, détail au survol.
+5. ✅ Banc section 24 (vraie souris) vert, banc entier vert ; contre-épreuve faite : échec sur l'ancien code. Chaînes EN + FR ; CHANGELOG ; aucun champ ajouté au fichier.
+6. ⏳ Choix fait sans Frank : marque et compteur seulement dans un assemblage qui porte au moins une contrainte ou une liaison (sinon toutes les pièces seraient marquées).
+7. ⏳ Choix fait sans Frank : mouvements comptés par rapport aux pièces qui tiennent la pièce (ordre du solveur), pas par rapport au sol ; une pièce de départ non fixe ou une pièce non liée affiche 6 mouvements et la marque.
+8. ⏳ Choix fait sans Frank : une liaison compte selon son type cinématique (pivot = 1 rotation, glissière = 1 translation, pivot glissant = 1 + 1, rotule = 3 rotations, encastrement = rien).
+9. ⏳ Choix fait sans Frank : couleurs (cyan / magenta), taille des flèches (moitié de la diagonale de la pièce, 10 mm au moins) ; les flèches ne se redessinent pas pendant un glisser à la poignée.
+10. ⏳ À vérifier par Frank : recette K18.
 
 ---
 

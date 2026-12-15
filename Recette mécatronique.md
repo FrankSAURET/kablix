@@ -449,6 +449,20 @@ Même assemblage qu'en K15 (châssis, moteur TT, roue avec axe `moyeu`, moteur a
 2. ⬜ Poser un aimant depuis la bibliothèque (glisser ou double-clic) : il apparaît cadré à l'écran, sans « Recadrer ».
 3. ⬜ Fermer VS Code avec l'éditeur ouvert sur un fichier vide en arrière-plan (autre onglet devant), rouvrir, cliquer sur l'onglet : la grille se voit.
 
+## K18. Mouvements restants (v2026.10.0.118, Kompix Editor)
+
+Même assemblage qu'en K15 (châssis, moteur TT, roue avec axe `moyeu`, moteur avec axe `arbre`).
+
+1. ⬜ Assemblage sans aucune contrainte ni liaison : ni marque « (−) » dans la liste, ni texte de mouvements dans l'inspecteur, ni flèche.
+2. ⬜ Fixer le châssis (📌), lier `arbre` → `moyeu` en pivot. Choisir la roue : une flèche courbe magenta autour de l'axe de la roue ; l'inspecteur écrit « Libre : 1 rotation autour de … » ; la roue porte « (−) » dans la liste, le survol donne le même texte.
+3. ⬜ Châssis choisi : « Pièce fixe : aucun mouvement. », pas de « (−) », pas de flèche.
+4. ⬜ Changer la liaison en glissière (liste de la section « Contraintes ») : une flèche droite cyan le long de l'axe, « Libre : 1 translation selon … ». En encastrement : « Entièrement tenue : plus aucun mouvement. », la marque « (−) » disparaît.
+5. ⬜ Pièce sans aucun lien dans un assemblage lié : « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) », six flèches.
+6. ⬜ Face sur face entre deux pièces : 2 flèches droites dans le plan, 1 flèche courbe autour de la normale. Ajouter un trou sur trou : il ne reste que la rotation.
+7. ⬜ Les flèches disparaissent en vue éclatée, en vue Kablix et pendant « Contraindre » ; elles reviennent après Échap.
+
+Résultat : ⬜
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
