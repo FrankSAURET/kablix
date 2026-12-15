@@ -24,8 +24,12 @@ Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1
 1. ✅ **Kompix Editor** — contraintes d'assemblage, proposition 6 : afficher les mouvements restants (`kompix_editor.80.md`) — fait en v2026.10.0.118 (Kompix Editor), ⏳ à vérifier par Frank (recette K18).
 2. ✅ **Kompix Editor** — proposition 7 : butées min / max sur pivot et glissière (`kompix_editor.81.md`) — fait en v2026.10.0.119 (Kompix Editor), ⏳ à vérifier par Frank (recette K19).
 3. ✅ **Kompix Editor** — proposition 8 : animer une liaison (`kompix_editor.82.md`) — fait en v2026.10.0.120 (Kompix Editor), ⏳ à vérifier par Frank (recette K20).
-4. ⬜ **Kompix Editor** — relais : Frank veut **les 2**. L'OMRON G5V-1 reste tel quel, le SANYOU SRD devient un composant de plus, `relais-srd` (`kompix_editor.83.md`).
-5. ⬜ **Kablix** — relais SRD simulable à côté de l'OMRON : composant `relais-srd` (Béta), une fois le point 4 livré, avec tests `testkablix` Uno et Pico et fiche d'aide FR. À sauter tant que le point 4 n'est pas livré.
+4. ✅ **Kompix Editor** — relais : Frank veut **les 2**. L'OMRON G5V-1 reste tel quel, le SANYOU SRD devient un composant de plus, `relais-srd` (`kompix_editor.83.md`) — fait en v2026.10.0.121 (Kompix Editor), ⏳ à vérifier par Frank (recette K21).
+5. ⬜ **Kablix** — relais SRD simulable à côté de l'OMRON : composant `relais-srd` (Béta), avec tests `testkablix` Uno et Pico et fiche d'aide FR. Point 4 livré. Ce que Kablix doit changer :
+   1. Lire `manifest.sim` du paquet : `watts` (0,36) et `pullIn` (0,75), facultatifs. Aujourd'hui `COIL_WATTS` 0,2 et `PULL_IN_RATIO` 0,8 sont fixes dans `model.mts` (`coilOhms`, `relayStates`). Les faire passer par `CustomPartData` / `kompixLibrary.ts` → `catalog.mts` (`custom`), repli sur 0,2 / 0,8 sans eux. Sans ce changement, le SRD est simulé comme l'OMRON : 125 Ω et 0,8 au lieu de 69,4 Ω et 0,75 à 5 V.
+   2. Champ `com` du paquet (`'Com'`) : un seul commun, pas de Com.1/Com.2. `relayPins` trouve déjà la patte `Com` par `rolePin` : rien à changer, juste le vérifier par un test.
+   3. Tests `testkablix` `relais-srd-uno` et `relais-srd-pico` via `_spec.mjs` + `_generate.mjs`, ligne dans `testkablix/README.md` ; essai à 5 V : collage au-dessus de 3,75 V.
+   4. Si le SRD entre au catalogue Kablix : fiche `docs/fr/composants/relais-srd.md` et image par `node scripts/_capture-part.mjs relais-srd`.
 6. ⬜ **Kablix** — halos des LED en **dégradé** (choix de Frank, [étude](docs/etude-halos-led.md)), lot 1 : propositions 1 et 3. Dégradé radial à la place du flou SVG dans `externe/led.svg` et `led-element.mts`, aspect le plus proche possible de l'actuel ; luminosité arrondie au 1/32 dans `sim.mts`, sans qu'une LED faiblement allumée passe à 0. Images avant / après pour Frank, mesure refaite avec `scripts/bench-halos-led.mjs`.
 7. ⬜ **Kablix** — halos, lot 2 : proposition 2, le même dégradé pour le bargraphe et l'afficheur 7 segments, qui n'ont pas de halo.
 8. ⬜ **Kablix** — halos, lot 3 : proposition 4, dégradé pour la LED RGB, la NeoPixel, la matrice, l'anneau et le bandeau.
@@ -214,7 +218,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    14. ✅ `ili9341` — paquet `2026.12.0`, lot v2026.10.0.101 (Kompix Editor) : module rouge 2,4″ réel « 2-4_tft_spi_240x320 » (FreeCAD-library, CC-BY 3.0), retourné et colorié par le script, 9 broches du modèle à 0,00 mm, tactile et entretoises en connecteur décor. ⏳ Carte 43 de large décalée de 6,36 vers l'est (dépasse le cadre du dessin) : à confirmer par Frank.
    15. ✅ `dht11` — paquet `2026.12.0`, lot v2026.10.0.102 (Kompix Editor) : capteur réel « Aosong_DHT11_5.5x12.0_P2.54mm » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), couché face ajourée vers le haut, 4 broches à 0,00 mm des pastilles en X. ⏳ Boîtier 15,5 de long au lieu de 14,7 dessiné (dépasse de 0,8 au nord) : à confirmer par Frank.
    16. ✅ `photoresistor` → `ldr` — paquet `2026.12.1`, lot v2026.10.0.103 (Kompix Editor) : LDR réelle « Photoresistor » (FreeCAD-library, joseluis / Printbot, CC-BY 3.0), soulevée de 5 mm sur ses pattes réelles (décor), rallonges calculées jusqu'aux broches (jonction 0,00 mm). ⏳ Corps soulevé au lieu de posé au sol, rallonges calculées : à confirmer par Frank.
-   17. ⬜ `relais` : Frank veut les deux (15/12), SANYOU SRD en plus de l'OMRON G5V — point 4 de la « Priorité de nuit (Frank, 15/12/2026) ».
+   17. ✅ `relais` : Frank veut les deux (15/12), SANYOU SRD en plus de l'OMRON G5V — point 4 de la « Priorité de nuit (Frank, 15/12/2026) », fait en v2026.10.0.121 (Kompix Editor), ⏳ à vérifier par Frank (recette K21).
 
 ### Priorité de nuit (Frank, 04/12/2026) — terminée
 
@@ -618,6 +622,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.121 (Kompix Editor) — Relais SANYOU SRD, en plus de l'OMRON (Frank, 15/12/2026)
+
+1. ✅ Nouveau paquet `components/relais-srd.kompix` : type `relais-srd`, Béta, version 2026.12.0, forme calculée (la tension de bobine s'inscrit sous « SRD »). `relais.kompix` (OMRON) inchangé octet pour octet, contrôlé par un test.
+2. ✅ Volume réel du modèle KiCad `Relay_SPDT_SANYOU_SRD_Series_Form_C` (CC-BY-SA 4.0) : boîtier maillé, cinq broches réelles en décor, STEP archivé dans le paquet. Copie du STEP et `SOURCE.md` dans `components/source/relais-srd/`. Licence citée dans les descriptions EN et FR, l'aide et `docs/bibliotheque.md`.
+3. ✅ Cœur : modèle `relais` avec champs facultatifs `watts`, `pullIn` et `com`. Absents : OMRON inchangé (0,2 W, 0,8, Com.1/Com.2). SRD : 0,36 W, collage à 75 %, commun unique `Com`, d'après la fiche SRD-05VDC-SL-C.
+4. ✅ Aide FR, script `convert-relais-srd.ts` (deux fabrications identiques), tests `relais-srd.test.ts` (6) et `sim-relais.test.ts`, contre-épreuve faite (échec sans la modification de `sim.ts`). `npm test` et `npm run bench` verts. CHANGELOG.
+5. ⏳ Choix fait sans Frank : dessin 2D sommaire 120 × 100 (boîtier bleu à l'échelle du volume), pattes B1 (30;10), B2 (30;90), Com (10;50), NF (110;30), NO (110;70).
+6. ⏳ Choix fait sans Frank : un seul commun `Com` (le SRD n'en a qu'un), au lieu de Com.1/Com.2 de l'OMRON.
+7. ⏳ Choix fait sans Frank : NF au nord, NO au sud. L'empreinte KiCad ne nomme pas les broches : à confirmer sur un vrai SRD.
+8. ⏳ Choix fait sans Frank : broches réelles reliées aux pastilles par des rallonges en L au ras du support.
+9. ⏳ Aide EN et image d'aide absentes : avant publication.
+10. ℹ️ Kablix ne lit pas encore `watts` / `pullIn` : il simule le SRD comme l'OMRON. Changements notés au point 5 de la « Priorité de nuit (Frank, 15/12/2026) ».
 
 ---
 

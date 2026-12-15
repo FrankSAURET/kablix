@@ -496,6 +496,20 @@ Même assemblage qu'en K18 (châssis fixe, liaison pivot `arbre` → `moyeu`), p
 
 Résultat : ⬜
 
+## K21. Relais SANYOU SRD, en plus de l'OMRON (v2026.10.0.121, Kompix Editor)
+
+Ouvrir `components/relais-srd.kompix` dans Kompix Editor, puis `components/relais.kompix` pour comparer. Le dessin 2D et les rallonges des broches ont été faits sans Frank.
+
+1. ⬜ `relais.kompix` (OMRON) : rien n'a changé, ni le dessin, ni le volume, ni les six pattes.
+2. ⬜ `relais-srd` : pastille « Béta », boîtier bleu marqué « SRD » et « 5VDC » dessous, cinq pattes B1 et B2 (bobine, à gauche en haut et en bas), Com (à gauche au milieu), NF et NO (à droite). Les centres des pastilles tombent sur la grille.
+3. ⬜ Propriété « tension de bobine » à 12 : l'inscription devient « 12VDC ».
+4. ⬜ Vue 3D : boîtier bleu du relais SRD, cinq broches sous le boîtier, chacune reliée à sa pastille par une rallonge au ras du support. Taille du boîtier proche du vrai (19 × 15,5 × 15,5 mm environ).
+5. ⬜ NF au nord et NO au sud : à confirmer sur un vrai SRD (l'empreinte KiCad ne les nomme pas).
+6. ⬜ Description (EN et FR) et aide : la licence CC-BY-SA 4.0 du modèle KiCad est citée. L'aide FR donne 0,36 W et un collage à 75 % de la tension.
+7. ⬜ Le dessin sommaire convient, ou Frank le redessine dans `Composants2D.svg`.
+
+Résultat : ⬜
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
