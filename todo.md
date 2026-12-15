@@ -23,7 +23,7 @@ Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1
 
 1. ✅ **Kompix Editor** — contraintes d'assemblage, proposition 6 : afficher les mouvements restants (`kompix_editor.80.md`) — fait en v2026.10.0.118 (Kompix Editor), ⏳ à vérifier par Frank (recette K18).
 2. ✅ **Kompix Editor** — proposition 7 : butées min / max sur pivot et glissière (`kompix_editor.81.md`) — fait en v2026.10.0.119 (Kompix Editor), ⏳ à vérifier par Frank (recette K19).
-3. ⬜ **Kompix Editor** — proposition 8 : animer une liaison (`kompix_editor.82.md`).
+3. ✅ **Kompix Editor** — proposition 8 : animer une liaison (`kompix_editor.82.md`) — fait en v2026.10.0.120 (Kompix Editor), ⏳ à vérifier par Frank (recette K20).
 4. ⬜ **Kompix Editor** — relais : Frank veut **les 2**. L'OMRON G5V-1 reste tel quel, le SANYOU SRD devient un composant de plus, `relais-srd` (`kompix_editor.83.md`).
 5. ⬜ **Kablix** — relais SRD simulable à côté de l'OMRON : composant `relais-srd` (Béta), une fois le point 4 livré, avec tests `testkablix` Uno et Pico et fiche d'aide FR. À sauter tant que le point 4 n'est pas livré.
 6. ⬜ **Kablix** — halos des LED en **dégradé** (choix de Frank, [étude](docs/etude-halos-led.md)), lot 1 : propositions 1 et 3. Dégradé radial à la place du flou SVG dans `externe/led.svg` et `led-element.mts`, aspect le plus proche possible de l'actuel ; luminosité arrondie au 1/32 dans `sim.mts`, sans qu'une LED faiblement allumée passe à 0. Images avant / après pour Frank, mesure refaite avec `scripts/bench-halos-led.mjs`.
@@ -618,6 +618,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.120 (Kompix Editor) — Assemblage : animer une liaison (proposition 8) (Frank, 15/12/2026)
+
+1. ✅ Cœur : `animate.ts` — `linkSweep` (course : pivot sans butée = tour complet, une seule butée = l'autre à ±180°, glissière = ses butées sinon ±50 mm autour de la position) et `sweepValue` (valeur calée sur l'horloge, aller-retour depuis la valeur actuelle, vers la butée max d'abord).
+2. ✅ Éditeur : seconde ligne sous chaque pivot, pivot glissant ou glissière, avec bouton ▶/■ et curseur. Pose essayée sur une copie du modèle : pièces portées qui suivent, rien envoyé à l'hôte, rien dans l'annulation ; ■ rend la pose et le curseur.
+3. ✅ Arrêt sur rechargement du document, ✕ de la liaison, onglet caché, pose d'une contrainte, poignée saisie.
+4. ✅ Curseur relâché = opération `angle` ou `position`, un pas d'annulation.
+5. ✅ Tests `animate.test.ts` (7), banc section 26 (vraie souris, 20 contrôles) ; `npm test` vert, banc entier vert ; contre-épreuve faite : 2 échecs sur l'ancien code. Débordement en largeur de la seconde ligne trouvé par le banc et corrigé. Chaînes EN + FR ; `docs/cinematique.md` ; CHANGELOG.
+6. ⏳ Choix faits sans Frank : aller-retour en 4 s et tour complet en 4 s ; glissière sans butée sur ±50 mm autour de sa position ; pivot à une seule butée : l'autre borne à ±180° ; commandes sur une seconde ligne sous la liaison ; pivot glissant animé sur son angle.
+7. ℹ️ Vu dans le banc, déjà vrai avant le lot : un inspecteur haut écrase la liste des pièces.
 
 ---
 

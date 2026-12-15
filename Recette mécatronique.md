@@ -479,6 +479,23 @@ Même assemblage qu'en K18 (châssis fixe, liaison pivot `arbre` → `moyeu`).
 
 Résultat : ⬜
 
+## K20. Animer une liaison (v2026.10.0.120, Kompix Editor)
+
+Même assemblage qu'en K18 (châssis fixe, liaison pivot `arbre` → `moyeu`), plus si possible une glissière.
+
+1. ⬜ Ligne du pivot dans la section « Contraintes » : une seconde ligne en dessous, avec un bouton ▶ et un curseur. Pas de barre de défilement horizontale dans le panneau.
+2. ⬜ Pivot sans butée : ▶ fait faire à la roue un tour complet en 4 s, en continu. Le bouton devient ■, le curseur suit.
+3. ⬜ ■ : la roue revient à sa pose d'avant, le curseur aussi. Le fichier n'est pas marqué modifié, Ctrl+Z n'annule rien de l'animation.
+4. ⬜ Butées min 0 et max 90 (K19) : ▶ fait un aller-retour entre 0 et 90, en 4 s par aller-retour.
+5. ⬜ Une seule butée (max 90, min vide) : l'aller-retour va de −180 à 90.
+6. ⬜ Pièce portée par la roue (encastrement ou autre liaison sur le moyeu) : elle suit le mouvement.
+7. ⬜ Glisser le curseur : la roue suit pendant le glissement. Le relâcher : l'angle est gardé, le fichier est marqué modifié, un seul Ctrl+Z rend l'angle d'avant.
+8. ⬜ Glissière sans butée : ▶ fait un aller-retour de ±50 mm autour de la position actuelle. Avec butées : entre les butées.
+9. ⬜ L'animation s'arrête et rend la pose : en passant sur un autre onglet, en retirant la liaison (✕), en modifiant le fichier à la main (rechargement), en commençant la pose d'une contrainte, en saisissant une poignée.
+10. ⬜ Dans un pivot glissant : même bouton et même curseur, sur l'angle.
+
+Résultat : ⬜
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
