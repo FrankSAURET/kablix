@@ -17,6 +17,24 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 - Les renvois « point N du `todo.md` de Kompix Editor » désignent le point N de la partie « Kompix Editor » ci-dessous (numéros gardés).
 - Journal : un seul, les lots des deux projets mêlés, le plus récent en haut. Avant la fusion, chaque projet avait le sien : le journal Kompix Editor (v2026.10.0.2 à .77) suit celui de Kablix.
 
+## Priorité de nuit (Frank, 15/12/2026) — passe avant tout le reste
+
+Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1 à 4 ont leur consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.80.md` à `.83.md`) ; une session Kablix commence au point 5. Point livré = ✅ ici + « ⏳ à vérifier par Frank » + étapes dans la recette.
+
+1. ⬜ **Kompix Editor** — contraintes d'assemblage, proposition 6 : afficher les mouvements restants (`kompix_editor.80.md`).
+2. ⬜ **Kompix Editor** — proposition 7 : butées min / max sur pivot et glissière (`kompix_editor.81.md`).
+3. ⬜ **Kompix Editor** — proposition 8 : animer une liaison (`kompix_editor.82.md`).
+4. ⬜ **Kompix Editor** — relais : Frank veut **les 2**. L'OMRON G5V-1 reste tel quel, le SANYOU SRD devient un composant de plus, `relais-srd` (`kompix_editor.83.md`).
+5. ⬜ **Kablix** — relais SRD simulable à côté de l'OMRON : composant `relais-srd` (Béta), une fois le point 4 livré, avec tests `testkablix` Uno et Pico et fiche d'aide FR. À sauter tant que le point 4 n'est pas livré.
+6. ⬜ **Kablix** — halos des LED en **dégradé** (choix de Frank, [étude](docs/etude-halos-led.md)), lot 1 : propositions 1 et 3. Dégradé radial à la place du flou SVG dans `externe/led.svg` et `led-element.mts`, aspect le plus proche possible de l'actuel ; luminosité arrondie au 1/32 dans `sim.mts`, sans qu'une LED faiblement allumée passe à 0. Images avant / après pour Frank, mesure refaite avec `scripts/bench-halos-led.mjs`.
+7. ⬜ **Kablix** — halos, lot 2 : proposition 2, le même dégradé pour le bargraphe et l'afficheur 7 segments, qui n'ont pas de halo.
+8. ⬜ **Kablix** — halos, lot 3 : proposition 4, dégradé pour la LED RGB, la NeoPixel, la matrice, l'anneau et le bandeau.
+9. ⬜ **Kablix** — **halo dans la vue 3D** : « voir pour le halo 3D. Si peu coûteux, le mettre ». Mesurer d'abord (1, 10, 60 et 300 LED, vue 3D ouverte, avec et sans halo) : matière qui s'éclaire + image de halo en dégradé face à la caméra (`Sprite` three.js, texture partagée, mélange additif), ni source de lumière par LED ni post-traitement. Règle de décision : 60 LED sans perte visible d'images/s et vitesse de simulation inchangée → le livrer ; sinon noter les mesures et laisser ⏳. Vérifier d'abord que les LED du schéma ont une pièce dans la scène 3D et que leur état y arrive ; ce qui manque fait partie du lot.
+10. ⬜ **Kablix** — **fin de course**, lot 1 (D7c, 2D) : nouveau composant `fin-de-course` (Béta), dessin 2D **sommaire** fait par Claude à la demande de Frank (boîtier, levier à galet, deux pattes sur la grille ; levier enfoncé quand il est actionné). Ne pas toucher à `Composants2D.svg`. Simulation = **un interrupteur**, avec une propriété de contact **NO / NF** (normalement ouvert / normalement fermé) : NO conduit quand il est actionné, NF conduit au repos. Commande à la souris comme le bouton-poussoir (Ctrl+clic = maintenu). Tests `testkablix` Uno et Pico, fiche d'aide FR avec image. Puis déposer la consigne du point 11.
+11. ⬜ **Kompix Editor** — fin de course, lot 2 : paquet 3D **sommaire** `fin-de-course` (boîtier, levier, galet, pattes, trous de fixation), même type, mêmes pattes et même propriété que le point 10. Consigne à déposer par le lot du point 10.
+12. ⬜ **Kablix** — fin de course, lot 3 (D7c, 3D) : dans la vue 3D, une pièce qui touche le levier actionne le contact, sur le modèle du capteur à effet Hall (`src/webview/mecanique/capteurs.mts`). Après le point 11.
+13. ⏳ **Démonstrateurs** (`_exemples-meca.mjs`) : question reposée à Frank le 15/12. Son `bras-servo-aimant.projix` enregistré garde sa disposition de feuille mais un montage 3D périmé (aimant mal placé, capteur à effet Hall absent) ; le script refait le bon montage 3D mais écrase sa disposition. [A] le script garde la feuille de Frank et ne met à jour que la 3D (recommandé) / [B] le script écrase tout / [C] on ne touche plus aux fichiers de Frank.
+
 ## Kablix
 
 1. ✅ **Retouches de Frank sur le cube de la vue 3D** (04/12) : fait en v437 (lot Kompix Editor `v2026.10.0.63` recopié, voir la section v437). ⏳ **Essai F5 par Frank** (Kompix Editor ET Kablix) ; écarts restants à FreeCAD : point 374 du `todo.md` de Kompix Editor.
@@ -81,7 +99,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
      2. ✅ **D7b** — HC-SR04 : lancer de rayon depuis la pièce jusqu'au premier obstacle de la scène → distance lue par le moteur ultrason. Deux temps :
         - ✅ **D7b-1, partie Kompix Editor** — consigne (v351), lot Kompix Editor `v2026.10.0.20` exécuté par le lanceur, relu (145/145 rejoué) en v352.
         - ✅ **D7b-2, partie Kablix** — rôle `ultrason` dans `src/systeme.ts`, rayon dans `capteurs.mts` + `vue3d.mts`, distance posée sur le curseur du HC-SR04 dans `sim.mts` ; banc `verify:vue3d` 77/77 (v352). ⏳ Choix faits sans Frank : voir v352.
-     3. ⏳ **D7c** — fin de course (contact) : **aucun composant fin de course dans Kablix** ; sa simulation (et s'il faut un nouveau composant ou un bouton-poussoir) est à préciser par Frank. **Oui il faut l'ensemble en 2d et 3d**.
+     3. ⏳ **D7c** — fin de course (contact) : **aucun composant fin de course dans Kablix** ; sa simulation (et s'il faut un nouveau composant ou un bouton-poussoir) est à préciser par Frank. **Oui il faut l'ensemble en 2d et 3d**. Débloqué par Frank le 15/12 (interrupteur, contact NO / NF, dessins sommaires par Claude) : points 10 à 12 de la « Priorité de nuit (Frank, 15/12/2026) ».
    - ✅ **D8** — import STEP (OpenCascade WASM téléchargé à la demande), arbre d'assemblage et noms → convention D5. Découpé le 24/11 (v353) en trois lots :
      1. ✅ **D8a, partie Kompix Editor** — module pur `kompix-core/src/step.ts` (sortie de `occt-import-js` → `SystemDoc` + STL sous `system/meshes/`, noms passés par `parseRole`), fixture STEP fabriquée par FreeCAD, `occt-import-js` en dépendance de développement seulement. Consigne (v353), lot Kompix Editor `v2026.10.0.21` relu (159/159 rejoué), règles reportées dans [systeme_specification.md](docs/systeme_specification.md) (v354).
      2. ✅ **D8b, partie Kompix Editor** — téléchargement du WASM à la demande (version épinglée, SHA-256, cache), commande « Importer un assemblage STEP… » qui écrit `system.json` + `system/` dans un `.projix`. Consigne (v354), lot Kompix Editor `v2026.10.0.22` relu (159/159 et 52/53 rejoués) en v355.
@@ -195,7 +213,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
    14. ✅ `ili9341` — paquet `2026.12.0`, lot v2026.10.0.101 (Kompix Editor) : module rouge 2,4″ réel « 2-4_tft_spi_240x320 » (FreeCAD-library, CC-BY 3.0), retourné et colorié par le script, 9 broches du modèle à 0,00 mm, tactile et entretoises en connecteur décor. ⏳ Carte 43 de large décalée de 6,36 vers l'est (dépasse le cadre du dessin) : à confirmer par Frank.
    15. ✅ `dht11` — paquet `2026.12.0`, lot v2026.10.0.102 (Kompix Editor) : capteur réel « Aosong_DHT11_5.5x12.0_P2.54mm » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), couché face ajourée vers le haut, 4 broches à 0,00 mm des pastilles en X. ⏳ Boîtier 15,5 de long au lieu de 14,7 dessiné (dépasse de 0,8 au nord) : à confirmer par Frank.
    16. ✅ `photoresistor` → `ldr` — paquet `2026.12.1`, lot v2026.10.0.103 (Kompix Editor) : LDR réelle « Photoresistor » (FreeCAD-library, joseluis / Printbot, CC-BY 3.0), soulevée de 5 mm sur ses pattes réelles (décor), rallonges calculées jusqu'aux broches (jonction 0,00 mm). ⏳ Corps soulevé au lieu de posé au sol, rallonges calculées : à confirmer par Frank.
-   17. ⬜ `relais` (SANYOU SRD ≠ OMRON G5V du paquet : ⏳ probable)
+   17. ⬜ `relais` : Frank veut les deux (15/12), SANYOU SRD en plus de l'OMRON G5V — point 4 de la « Priorité de nuit (Frank, 15/12/2026) ».
 
 ### Priorité de nuit (Frank, 04/12/2026) — terminée
 
