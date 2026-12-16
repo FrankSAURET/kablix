@@ -99,7 +99,7 @@
   - **pas à pas**
   - le sélecteur de **vitesse**, un animal par réglage : 🦅 500 %, 🐆 200 %, 🐇 100 % (temps réel), 🐢 10 %, 🐌 1 %, ou ✎ **Personnalisé** (tape un pourcentage de 1 à 10 000 %, pour voir une pile se vider en quelques minutes). L'accéléré est un **souhait** : la simulation va aussi vite qu'elle peut, jamais plus.
   - **REPL** : pour Pico uniquement, démarre la carte sans programme, à l'invite `>>>` de la console python traditionnelle (n'apparaît que si la carte posée est un Pico)
-  - **ambiance commune** : bouton à bascule, coupé par défaut. Actif, une température, une lumière ou une humidité réglée sur un composant vaut pour tous (voir [Ambiance commune](#ambiance-commune)).
+  - **ambiance commune** : bouton à bascule, coupé par défaut, visible seulement si deux composants au moins partagent une même grandeur. Actif, une température, une lumière ou une humidité réglée sur un composant vaut pour tous (voir [Ambiance commune](#ambiance-commune)).
   - **moniteur série / console**
   - **Traceur** de courbes
   - **rouvrir l'analyseur logique** : n'apparaît que si l'onglet de l'analyseur a été fermé alors qu'une pince est toujours posée sur le schéma. Un clic le rouvre avec sa dernière mesure.
@@ -307,6 +307,7 @@ Sur une vraie table, tous les capteurs sont dans la même pièce. Le bouton **Am
 | Lumière | Photorésistance, module photorésistance, capteur de lumière Grove, phototransistor, photodiode |
 | Humidité du sol, flamme, gaz, son | Les capteurs du même type entre eux |
 
+- Le bouton **n'apparaît que s'il est utile** : au moins deux composants du schéma mesurent la même grandeur.
 - Chaque composant reste **dans sa plage** : à 70 °C, un DHT11 affiche 50 °C, son maximum.
 - La lumière est convertie d'une unité à l'autre : 1 mW/cm² = 1000 lx, et 100 % du module photorésistance = 1000 lx.
 - Activer le bouton ne change rien tout de suite : c'est le **prochain réglage** qui vaut pour tous.

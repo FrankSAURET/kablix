@@ -119,6 +119,21 @@ export function reglagesDe(part: Pick<Part, 'type' | 'attrs'>): Reglage[] {
   }];
 }
 
+/**
+ * Deux composants au moins portent-ils une même grandeur ? Sinon il n'y a rien à
+ * mettre en commun : le bouton est masqué et chacun garde son réglage.
+ */
+export function grandeurPartagee(parts: readonly Part[]): boolean {
+  const vues = new Set<Grandeur>();
+  for (const part of parts) {
+    for (const g of new Set(reglagesDe(part).map((r) => r.grandeur))) {
+      if (vues.has(g)) return true;
+      vues.add(g);
+    }
+  }
+  return false;
+}
+
 /** Valeur d'ambiance → valeur du composant, ramenée à son pas et à sa course. */
 export function versComposant(r: Reglage, commune: number): number {
   const v = Math.round(commune / r.facteur / r.pas) * r.pas;

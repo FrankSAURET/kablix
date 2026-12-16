@@ -10,7 +10,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 **Simulation**
 
-- Ambiance commune : un nouveau bouton de la barre de simulation relie les composants. Une température, une lumière ou une humidité réglée sur l'un vaut alors pour tous, et un composant posé ensuite l'adopte. L'état du bouton est enregistré avec le projet.
+- Ambiance commune : un nouveau bouton de la barre de simulation relie les composants. Une température, une lumière ou une humidité réglée sur l'un vaut alors pour tous, et un composant posé ensuite l'adopte. Le bouton n'apparaît que si deux composants au moins partagent une même grandeur. Son état est enregistré avec le projet.
 
 ### Modification
 

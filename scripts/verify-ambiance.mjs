@@ -168,11 +168,42 @@ try {
 	};
 	const dernierSync = () => ev(`window.__msgs.filter((m) => m?.type === 'syncDiagram').at(-1)?.diagram?.ambiance ?? null`);
 	const allume = () => ev(`document.getElementById('toggle-ambiance')?.classList.contains('is-on') ?? null`);
+	const visible = () => ev(`document.getElementById('toggle-ambiance').getBoundingClientRect().width > 0`);
 	const basculer = async () => clic(await centre(`document.getElementById('toggle-ambiance')`));
 
 	for (let i = 0; i < 150; i++) {
 		if (await ev('(window.__msgs || []).some((m) => m && m.type === "ready")')) break;
 		await attendre(200);
+	}
+
+	const p = (pid, type, x, y, attrs = {}) => ({ id: pid, type, x, y, attrs });
+	if ((await ev(`!!document.getElementById('toggle-ambiance')`))) {
+		// --- 0. Visible seulement s'il sert ----------------------------------------
+		const poser = (...parts) => hote({ type: 'loadProject', diagram: { parts, wires: [] }, board: 'uno' }, 1200);
+		await poser(p('U1', 'uno', 60, 420));
+		check(!(await visible()), 'masqué sans capteur');
+		await poser(p('D1', 'dht22', 60, 60), p('L1', 'ldr', 300, 60));
+		check(!(await visible()), 'masqué quand aucune grandeur n’est partagée (DHT22 + photorésistance)');
+		await ev(`window.__editor.addPart('ntc', 500, 60)`);
+		check(await visible(), 'la pose d’une CTN à côté du DHT22 le fait apparaître');
+		await basculer();
+		const ntc = await ev('window.__editor.diagram.parts.at(-1).id');
+		await ev(`window.__editor.select({ kind: 'part', id: '${ntc}' })`);
+		await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46 });
+		await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46 });
+		await attendre(200);
+		check((await ev('window.__editor.diagram.parts.length')) === 2 && !(await visible()), 'sa suppression le masque');
+		await hote({ type: 'runBlank' }, 1500);
+		await curseur('D1', 0.8, 1);
+		check((await ev('JSON.stringify(window.__editor.ambiance.valeurs)')) === '{}', 'masqué : un curseur reste indépendant');
+		await hote({ type: 'runBlank' }, 300);
+		await clic(await centre(`document.getElementById('stop')`));
+		await attendre(300);
+		await ev('window.__editor.undo()');
+		await attendre(300);
+		check((await visible()) && (await allume()) === true, 'Ctrl+Z le ramène, toujours actif');
+		await poser(p('F1', 'flame', 60, 60), p('F2', 'flame', 300, 60));
+		check((await visible()) && (await allume()) === false, 'deux capteurs identiques suffisent');
 	}
 
 	// --- 1. Le bouton ----------------------------------------------------------
@@ -196,7 +227,6 @@ try {
 		control: { type: 'slider', label: 'V', unit, min, max, step },
 	});
 	const PERSOS = [perso('thermo-perso', '°C', -55, 150, 0.5), perso('remplissage-perso', '%', 0, 100, 1)];
-	const p = (pid, type, x, y, attrs = {}) => ({ id: pid, type, x, y, attrs });
 	const PARTS = [
 		p('U1', 'uno', 60, 420),
 		p('T1', 'ntc', 60, 60, { temperature: '21', tmin: '-55', tmax: '125' }),

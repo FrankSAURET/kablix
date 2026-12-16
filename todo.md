@@ -17,6 +17,14 @@
 
 ---
 
+# v2026.12.2.351 — Ambiance commune : bouton visible seulement s'il est utile (Frank, 16/12/2026)
+
+1. ✅ Bouton masqué tant que deux composants au moins ne partagent pas une même grandeur physique (`grandeurPartagee`, [ambiance.mts](src/webview/diagram/ambiance.mts)). Réévalué à chaque pose, suppression, annulation et ouverture.
+2. ✅ Masqué, un curseur reste indépendant, même si la bascule était active. Elle garde son état et revient telle quelle avec le bouton.
+3. ✅ `verify:ambiance` : 7 contrôles de plus. Guide FR et CHANGELOG complétés.
+
+---
+
 # v2026.12.2.350 — Ambiance commune : un réglage physique vaut pour tous les composants (Frank, 16/12/2026)
 
 1. ✅ Bouton à bascule entre la vitesse et le moniteur série, icône de Frank extraite de `media/icones.svg` (`media/ambiance.svg`). État et valeurs enregistrés dans le `.projix` (champ `ambiance`, absent si coupé).

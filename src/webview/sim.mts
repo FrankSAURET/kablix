@@ -204,7 +204,7 @@ import type {
   SimEngine,
 } from './engines/types.mjs';
 import { clampAirTemp, DEFAULT_AIR_TEMP_C } from './engines/ultrasonic.mjs';
-import { reglagesDe, valeursAAdopter, versAmbiance, versComposant, type Reglage } from './diagram/ambiance.mjs';
+import { grandeurPartagee, reglagesDe, valeursAAdopter, versAmbiance, versComposant, type Reglage } from './diagram/ambiance.mjs';
 import { UNO_DEMO } from './programs/uno-demo.mjs';
 import { AVR_VIDE, PICO_VIDE } from './programs/vide.mjs';
 import { PICO_BLINK } from './programs/pico-blink.mjs';
@@ -4435,7 +4435,8 @@ function relierAmbiance(): void {
           const valeur = lire(el, source.reglage);
           if (!Number.isFinite(valeur) || valeur === source.connue) continue;
           source.connue = valeur;
-          if (!editor.ambiance.actif) continue;
+          // Bouton masqué (composant seul de son espèce) : réglage indépendant.
+          if (!editor.ambiance.actif || toggleAmbianceBtn.hidden) continue;
           const { grandeur } = source.reglage;
           const commune = versAmbiance(source.reglage, valeur);
           editor.ambiance.valeurs[grandeur] = commune;
@@ -6061,6 +6062,7 @@ function renderProjectName(): void {
 let applyingHostUndo = false;
 
 editor.onChange = () => {
+  majBoutonAmbiance();
   persistState();
   if (!loadingProject) {
     // « modifié » = l'état diffère du dernier enregistrement (pas un simple « a
@@ -6111,6 +6113,15 @@ editor.onAmbianceChange = (actif) => {
   toggleAmbianceBtn.classList.toggle('is-on', actif);
   toggleAmbianceBtn.setAttribute('aria-pressed', String(actif));
 };
+
+/**
+ * Le bouton n'apparaît que s'il sert : deux composants au moins partagent une
+ * grandeur (Frank, 16/12/2026). La bascule, elle, garde son état : un capteur
+ * retiré puis remis la retrouve comme elle était.
+ */
+function majBoutonAmbiance(): void {
+  toggleAmbianceBtn.hidden = !grandeurPartagee(editor.diagram.parts);
+}
 
 // Persistance de l'atelier dans l'état de la webview : il survit ainsi au
 // déplacement de l'onglet (passage en plein écran, autre groupe d'éditeurs…)
