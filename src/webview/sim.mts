@@ -146,6 +146,9 @@ import {
   adcDividerLevels,
   psuAdcLevels,
   capacitorNodes,
+  capacitorStartVolts,
+  inputLevel,
+  type CapacitorNode,
   fanCircuit,
   fanSpeed,
   variableResistorOhms,
@@ -574,6 +577,9 @@ const servoAnglePrecedent = new Map<string, number>();
 const capVolts = new Map<string, number>();
 // Date (ms simulées) de la dernière intégration RC ; null = pas encore démarrée.
 let capLastMs: number | null = null;
+// Niveau logique rendu à chaque broche qui observe un condensateur : mémoire de
+// l'hystérésis (`readDigital` ne rend un niveau que sur une SORTIE).
+const capLevels = new Map<string, boolean>();
 // Point de départ de l'exponentielle pour chaque broche analogique qui observe
 // un condensateur : l'ADC recalcule la tension à l'instant de SA conversion à
 // partir de ces valeurs (cf. capSamplerFor).
@@ -2387,15 +2393,33 @@ function stepCapacitors(): void {
   const dt = capLastMs === null ? 0 : Math.max(0, (now - capLastMs) / 1000);
   capLastMs = now;
   const observed = new Set<string>();
+  // Les mêmes nœuds sans les sorties du programme, calculés seulement si un
+  // condensateur attend encore sa tension de départ.
+  let repos: CapacitorNode[] | null = null;
   for (const node of nodes) {
-    let v = capVolts.get(node.partId) ?? 0;
+    let depart = capVolts.get(node.partId);
+    if (depart === undefined && Number.isFinite(node.tau)) {
+      repos ??= capacitorNodes(
+        editor.diagram,
+        vcc,
+        (pin) => {
+          const d = engine!.readPinDrive?.(pin) ?? 'hiz';
+          return d === 'high' || d === 'low' ? 'hiz' : d;
+        },
+        psuLiveVolts,
+        liveVariableOhms
+      );
+      depart = capacitorStartVolts(node, repos.find((n) => n.partId === node.partId)) ?? undefined;
+    }
+    const jamaisAlimente = depart === undefined;
+    let v = depart ?? 0;
     if (node.tau === 0) {
       v = node.target; // aucune résistance : le nœud suit la source instantanément
     } else if (Number.isFinite(node.tau) && dt > 0) {
       v += (node.target - v) * (1 - Math.exp(-dt / node.tau));
     }
     // Nœud flottant (tau infini) : la charge reste où elle est.
-    capVolts.set(node.partId, v);
+    if (!jamaisAlimente) capVolts.set(node.partId, v);
     const el = editor.elementOf(node.partId);
     if (v > node.vmax && !burnedCaps.has(node.partId)) burnedCaps.add(node.partId);
     if (el) markBurned(node.partId, el, burnedCaps.has(node.partId), BURN_NOTE.cap);
@@ -2417,8 +2441,12 @@ function stepCapacitors(): void {
       engine.setAnalog(pin, Math.max(0, Math.min(1, v / vcc)));
       // Hystérésis d'entrée logique : le seuil dépend de l'état précédent, sinon
       // une charge lente ferait osciller l'entrée autour du point de bascule.
-      const wasHigh = engine.readDigital(pin);
-      engine.setInput(pin, wasHigh ? v > 0.3 * vcc : v > 0.6 * vcc);
+      // Nœud qu'aucune source n'a encore atteint (avant `pinMode`) : l'entrée
+      // garde le niveau de repos posé par le câblage du bouton.
+      if (jamaisAlimente) continue;
+      const niveau = inputLevel(v, vcc, capLevels.get(pin) ?? false);
+      capLevels.set(pin, niveau);
+      engine.setInput(pin, niveau);
     }
   }
   // Broches qui n'observent plus de condensateur (fil retiré, nœud flottant) :
@@ -5329,7 +5357,8 @@ function startRun(): void {
   burnedMotors.clear(); // moteurs survoltés « remplacés » à chaque lancement
   blownDrivers.clear(); // transistors percés par une bobine sans roue libre
   ledLumFactor.clear();
-  capVolts.clear(); // condensateurs déchargés au début de chaque simulation
+  capVolts.clear(); // tension de départ redécidée à chaque simulation (capacitorStartVolts)
+  capLevels.clear();
   capLastMs = null;
   clearCapSamplers(); // (le moteur est neuf : on repart sans échantillonneur)
   analogWaves.clear(); // et sans forme d'onde héritée du run précédent

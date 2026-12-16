@@ -17,6 +17,17 @@
 
 ---
 
+# v2026.12.2.347 — Deux rapports : `analogRead(n)` pris pour D n, condensateur d'antirebond vide au démarrage (Frank, 16/12/2026)
+
+1. ✅ **Rapport dbf06c1e** (2026.12.2, build 346) : « D2 est lue mais non raccordée » sur un `analogRead(2)`. `lireArduino` (`src/webview/linter.mts`) traitait l'argument comme un numéro de broche ; c'est un numéro de CANAL (A2). Ajout de la base analogique (14 sur Uno, 54 sur Mega) sous cette base. Canal que la carte n'a pas : doute, rien n'est signalé. `pinMode(pot, INPUT)` avec le même numéro n'accuse plus la broche numérique si elle n'a pas d'autre usage.
+2. ✅ `verify:linter` : +6 contrôles ; contre-épreuve sur l'ancien code : 5 échecs. Projet joint au rapport : plus aucun constat.
+3. ✅ **Rapport ada20601** (2026.12.1, build 337) : « le condensateur de 100 nF fait un court-circuit aux bornes de BP3 ». Programme du rapport rejoué sur le moteur AVR, schéma reconstitué (pas de `.projix` joint) : condensateur parti de 0 V → D2 lue basse au premier tour de `loop()` → appui fantôme, LED bleue allumée. `capacitorStartVolts` (`model.mts`) : départ à l'équilibre si la constante de temps est de 20 ms au plus et qu'aucune sortie du programme n'impose la tension ; les charges lentes (TP RC) partent toujours de 0 V.
+4. ✅ Hystérésis des entrées sur condensateur : elle ne servait à rien (`readDigital` rend toujours faux sur une entrée). Niveau précédent mémorisé par broche (`capLevels`), seuils dans `inputLevel`.
+5. ✅ `verify:capacitor` : +6 contrôles. Programme du rapport rejoué : bleu éteint au départ, allumé à l'appui.
+6. ℹ️ Rapport ada20601 : sans le projet joint, un condensateur mal enfiché sur la platine n'est pas exclu.
+
+---
+
 # v2026.12.2.346 — Publication 2026.12.2 (Frank, 13/12/2026)
 
 1. ✅ CHANGELOG daté du 13 décembre 2026 ; version publique 2026.12.2 (package.json, lock, CLAUDE.md).

@@ -234,6 +234,8 @@ function lireArduino(brut: string, board: BoardId): Lecture {
   const src = nettoyer(brut, 'cpp');
   const cst = constantes(src, 'cpp', board);
   const usages: Usage[] = [];
+  // Numéros écrits nus dans `analogRead` ('2' pour le canal A2).
+  const canaux = new Set<string>();
   let inconnu = false;
   const motif = /\b(pinMode|digitalRead|digitalWrite|analogRead|analogWrite|attachInterrupt)\s*\(/g;
   for (const m of src.matchAll(motif)) {
@@ -278,9 +280,19 @@ function lireArduino(brut: string, board: BoardId): Lecture {
       case 'digitalRead':
         usages.push({ pin, line: ligne, kind: 'read' });
         break;
-      case 'analogRead':
-        usages.push({ pin, line: ligne, kind: 'analogRead' });
+      case 'analogRead': {
+        // `analogRead(2)` lit le CANAL 2, donc A2, et jamais D2 : le cœur Arduino
+        // accepte le numéro de canal comme le numéro de broche (16 ou A2).
+        const base = analogBase(board);
+        const analogique = nomSchema(board, n < base ? base + n : n);
+        if (!analogique.startsWith('A')) {
+          inconnu = true; // canal que la carte n'a pas : on ne conclut rien
+          break;
+        }
+        if (n < base) canaux.add(pin);
+        usages.push({ pin: analogique, line: ligne, kind: 'analogRead' });
         break;
+      }
       case 'digitalWrite':
         usages.push({ pin, line: ligne, kind: 'write' });
         break;
@@ -307,7 +319,12 @@ function lireArduino(brut: string, board: BoardId): Lecture {
       }
     }
   }
-  return { usages, inconnu, bibliotheques, setupLisible };
+  // `int pot = 2; pinMode(pot, INPUT); analogRead(pot);` : ce pinMode vise le
+  // potentiomètre, pas D2. Sans autre usage de D2, il ne prouve pas une lecture.
+  const gardes = usages.filter(
+    (u) => !(u.kind === 'pinMode' && u.mode === 'in' && canaux.has(u.pin) && !usages.some((v) => v.pin === u.pin && v.kind !== 'pinMode'))
+  );
+  return { usages: gardes, inconnu, bibliotheques, setupLisible };
 }
 
 function lirePython(brut: string, board: BoardId): Lecture {

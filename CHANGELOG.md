@@ -4,6 +4,18 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 [Voir en ligne](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md) · [View online](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md)
 
+## 2026.12.3 (prochaine publication)
+
+### Correction
+
+**Contrôle du code face au schéma**
+
+- `analogRead(2)` est compris comme la lecture de A2, et non plus de D2 : la fausse alerte « broche lue mais non câblée » disparaît.
+
+**Condensateurs**
+
+- Un bouton muni d'un condensateur d'antirebond n'est plus vu comme appuyé au lancement de la simulation.
+
 ## 2026.12.2 (13 décembre 2026)
 
 ### Nouveauté

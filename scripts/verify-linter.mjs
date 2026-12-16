@@ -76,6 +76,14 @@ egal(regles(src3, 'cpp', D2('2')), [], 'lue : câblée, rien');
 egal(regles('void setup(){pinMode(2,INPUT_PULLUP);} void loop(){ digitalRead(2); }', 'cpp', schema('uno')), [], 'lue : rappel interne, rien');
 egal(regles(src3, 'cpp', schema('uno', {}, [{ id: 'S', type: 'grove-shield-uno', x: 0, y: 0 }])), [], 'lue : shield présent = broches sans fil, rien');
 egal(regles('void setup(){} void loop(){ analogRead(A0); }', 'cpp', schema('uno')), ['read-unwired:A0'], 'lue : analogRead A0 non câblée');
+// analogRead(2) = canal A2, jamais D2 (rapport dbf06c1e, 2026.12.2).
+const pots = { A0: 'potentiometer', A2: 'potentiometer' };
+egal(regles('void setup(){} void loop(){ analogRead(0); analogRead(2); }', 'cpp', schema('uno', pots)), [], 'canal : analogRead(2) lit A2 câblée, rien');
+egal(regles('void setup(){} void loop(){ analogRead(2); }', 'cpp', schema('uno')), ['read-unwired:A2'], 'canal : analogRead(2) non câblée = A2, pas D2');
+egal(regles('const int pot = 2;\nvoid setup(){pinMode(pot,INPUT);} void loop(){ analogRead(pot); }', 'cpp', schema('uno', { A2: 'potentiometer' })), [], 'canal : constante et pinMode(pot, INPUT), rien');
+egal(regles('void setup(){} void loop(){ analogRead(2); analogRead(56); }', 'cpp', schema('mega', { A2: 'potentiometer' })), [], 'canal : Mega, 2 et 56 = A2');
+egal(regles('void setup(){} void loop(){ analogRead(9); }', 'cpp', schema('uno')), [], 'canal : inexistant sur Uno = doute, rien');
+egal(regles('void setup(){pinMode(2,INPUT);} void loop(){ analogRead(2); digitalRead(2); }', 'cpp', schema('uno', { A2: 'potentiometer' })), ['read-unwired:2'], 'canal : D2 lue pour de bon reste signalée');
 egal(regles('void setup(){attachInterrupt(digitalPinToInterrupt(2),f,RISING);} void f(){} void loop(){}', 'cpp', schema('uno')), ['read-unwired:2'], 'lue : attachInterrupt sur broche libre');
 
 // ------------------------------------------------------------- A4. pilotée sans rien / câblée sans code

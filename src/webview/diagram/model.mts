@@ -2138,6 +2138,37 @@ export function capacitorNodes(
   return out;
 }
 
+/**
+ * Constante de temps (s) sous laquelle un condensateur est déjà chargé quand le
+ * programme démarre : sur une vraie carte, le montage est sous tension bien
+ * avant `setup()`, et un reset ne vide pas le condensateur.
+ */
+const CAP_BOOT_TAU_S = 0.02;
+
+/**
+ * Tension de départ (V) d'un condensateur, décidée la première fois qu'une
+ * source l'atteint. Null = nœud encore flottant : rien à décider.
+ *
+ * Un antirebond (100 nF sur le rappel interne : 6,5 ms) partait de 0 V : la
+ * broche était lue BASSE au premier tour de `loop()`, donc un appui fantôme sur
+ * le bouton. Il part désormais à l'équilibre. Partent toujours de 0 V : les
+ * charges lentes (TP de charge RC) et celles qu'une SORTIE du programme
+ * provoque — `rest` est le même nœud, vu sans les sorties du MCU.
+ */
+export function capacitorStartVolts(node: CapacitorNode, rest: CapacitorNode | undefined): number | null {
+  if (!Number.isFinite(node.tau)) return null;
+  if (!rest || !Number.isFinite(rest.tau) || node.tau > CAP_BOOT_TAU_S) return 0;
+  return Math.abs(rest.target - node.target) < 0.05 ? node.target : 0;
+}
+
+/**
+ * Niveau lu par une entrée logique, avec hystérésis : bascule haute à 0,6·Vcc,
+ * basse à 0,3·Vcc. `wasHigh` = niveau précédent de CETTE entrée.
+ */
+export function inputLevel(volts: number, vcc: number, wasHigh: boolean): boolean {
+  return volts > (wasHigh ? 0.3 : 0.6) * vcc;
+}
+
 /** Résistance de sortie d'un générateur BF (Ω) — la valeur normalisée. */
 const GBF_OUT_OHMS = 50;
 

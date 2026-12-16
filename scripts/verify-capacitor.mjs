@@ -116,6 +116,20 @@ console.log('Bouton + condensateur d’antirebond :');
   const appuye = model.capacitorNodes(bp, 5, drive)[0];
   check(`appuyé : le condensateur se vide dans le bouton (${appuye.target.toFixed(3)} V, ${(appuye.tau * 1e6).toFixed(1)} µs)`,
     appuye.target < 0.1 && appuye.tau < 0.001);
+  // Démarrage (rapport ada20601) : parti de 0 V, l'antirebond faisait lire un
+  // appui fantôme au premier tour de loop().
+  const nu = (d) => (p) => (['high', 'low'].includes(d(p)) ? 'hiz' : d(p));
+  const depart = (diag, d) => model.capacitorStartVolts(model.capacitorNodes(diag, 5, d)[0], model.capacitorNodes(diag, 5, nu(d))[0]);
+  const enAppui = depart(bp, drive);
+  check(`démarrage bouton appuyé : condensateur vide (${enAppui})`, enAppui !== null && enAppui < 0.1);
+  model.setActiveBridges([]);
+  check(`démarrage bouton relâché : déjà chargé (${depart(bp, drive)} V)`, Math.abs(depart(bp, drive) - 5) < 0.01);
+  check('avant pinMode : nœud flottant, rien de décidé', depart(bp, () => 'hiz') === null);
+  check('chargé par une SORTIE du programme : part de 0 V', depart(bp, (p) => (p === '7' ? 'high' : 'hiz')) === 0);
+  const lent = { ...bp, parts: bp.parts.map((p) => (p.id === 'c1' ? { ...p, attrs: { ...p.attrs, value: '1e-6' } } : p)) };
+  check('charge lente (1 µF, 65 ms) : part de 0 V', depart(lent, drive) === 0);
+  check('hystérésis : 2 V reste haut en descente, reste bas en montée',
+    model.inputLevel(2, 5, true) === true && model.inputLevel(2, 5, false) === false);
   check('relâché : aucun contact fermé', model.manualContacts(bp, { pressed: () => false }).length === 0);
   model.setActiveBridges([]);
 }
