@@ -1,17 +1,6 @@
 # À faire
 
-1. transformer kompix editor en créateur de projet info meca (typiquement robotique) en 3D. 
-   - des composants existants (carte et composants electronique, moteur, servo, roue, engrenage, aimants...)
-   - Construction de modèles découpé laser, imprimé en  3D et assemblage
-   - import de modeles assemblés (solidworks, freecad ...)
-   - une dénomination standard des éléments permet de leur attribuer un rôle de simulation
-   - Une fois le systeme monté, il doit être simulable dans kablix
-   - ✅ Décisions de Frank (20/11, [roadmap.md](roadmap.md#11-créateur-de-projets-mécatroniques-3d)) : système monté dans le `.projix` ; cinématique seule au départ ; three.js dans Kablix ; nommage `rôle:repère` ; STEP par OpenCascade WASM téléchargé à la demande ; Kompix Editor reste un outil à part (un composant créé s'utilise dans Kablix sans lui ; il doit aussi créer des composants 3D purement électroniques, sans rôle mécanique : le type de composant actuel, mais en 3D). **Tout ce qui touche Kablix se fait sur la branche `mecatronique`** (dossier de travail `C:\- VS Code\Extensions\Kablix-mecatronique`), jamais sur `main`.
-   - ⬜ **D0** — piste 7 (servo + aimant + Hall : lien de montage, suivi de l'angle simulé, champ binaire), en 2D dans Kablix, branche `mecatronique`.
-   - ⬜ **D1** — document système (composants posés, poses, liaisons) rangé dans le `.projix`, lié aux repères du schéma. Partie Kablix ici, partie Kompix Editor par consigne à son dossier.
-   - ⬜ **D2** — liaisons durables et solveur cinématique en arbre (pivot, glissière, encastrement, engrenage, roue sur sol) dans `kompix-core` : par consigne au dossier `kompix_editor/`.
-   - ℹ️ Lots enchaînés la nuit par le lanceur `C:\Users\Frank\.claude\nuit\nuit.mjs` (v324). **Règle de Frank (21/11)** : travail de 19 h à 9 h ; PC utilisé → nouvel essai une heure plus tard ; on enchaîne les lots **tant que le plafond hebdo fixé pour la nuit n'est pas atteint** — un point qui attend Frank se note ⏳ et on prend le lot faisable suivant, on ne s'arrête que si plus rien n'est faisable.
-   - ℹ️ Nuit du 20/11 perdue : `claude` global (npm) en 2.1.117, refusé par l'API pour Opus 5.5 ; mis à jour en 2.1.330 le 21/11. Un lot en erreur est désormais relancé une fois avant de bloquer la nuit.
+ℹ️ Piste mécatronique 3D (Kablix + Kompix Editor) : suivie uniquement dans le `todo.md` de la branche `mecatronique` (dossier `C:\- VS Code\Extensions\Kablix-mecatronique`), jamais sur `main`.
 
 ## ne pas faire pour l'instant
 
