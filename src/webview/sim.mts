@@ -204,6 +204,7 @@ import type {
   SimEngine,
 } from './engines/types.mjs';
 import { clampAirTemp, DEFAULT_AIR_TEMP_C } from './engines/ultrasonic.mjs';
+import { reglagesDe, valeursAAdopter, versAmbiance, versComposant, type Reglage } from './diagram/ambiance.mjs';
 import { UNO_DEMO } from './programs/uno-demo.mjs';
 import { AVR_VIDE, PICO_VIDE } from './programs/vide.mjs';
 import { PICO_BLINK } from './programs/pico-blink.mjs';
@@ -226,6 +227,7 @@ interface PersistedState {
     parts?: unknown[];
     wires?: unknown[];
     camera?: { zoom?: number; panX?: number; panY?: number } | null;
+    ambiance?: unknown;
   };
   board?: BoardId;
   /** Héritage (≤ v2026.7.107) : true = tous les noms, false = sélection seule. */
@@ -301,6 +303,7 @@ const toggleSerialBtn = document.getElementById('toggle-serial') as HTMLButtonEl
 const plotterSection = document.getElementById('plotter-section') as HTMLElement;
 const togglePlotterBtn = document.getElementById('toggle-plotter') as HTMLButtonElement;
 const openAnalyseurBtn = document.getElementById('open-analyseur') as HTMLButtonElement;
+const toggleAmbianceBtn = document.getElementById('toggle-ambiance') as HTMLButtonElement;
 const toggleFaultsBtn = document.getElementById('toggle-faults') as HTMLButtonElement;
 const closePlotterBtn = document.getElementById('close-plotter') as HTMLButtonElement;
 const canvas = document.getElementById('canvas') as HTMLDivElement;
@@ -4376,6 +4379,94 @@ function bindInputs(nouvelleMesure = false): void {
     inputRemovers.push(() => el.removeEventListener('scope-scale', onScale));
   }
   checkPhotoDevices();
+  relierAmbiance();
+}
+
+/** Un curseur de la simulation a changé l'ambiance : à reporter dans les
+ *  propriétés des composants à l'arrêt (le schéma est figé d'ici là). */
+let ambianceAReporter = false;
+/** Vrai pendant ce report : ce n'est pas l'élève qui modifie son montage. */
+let reportAmbiance = false;
+
+/**
+ * Ambiance commune pendant la simulation. Appelé en FIN de bindInputs : les
+ * propriétés viennent d'y être remises aux valeurs de l'inspecteur, et chaque
+ * capteur relit la sienne sur l'événement `input` — on se contente donc d'écrire
+ * la propriété et d'émettre cet événement, comme le ferait le curseur.
+ */
+function relierAmbiance(): void {
+  type Reglable = HTMLElement & Record<string, unknown>;
+  const cibles: Array<{ el: Reglable; reglage: Reglage; connue: number }> = [];
+  const lire = (el: Reglable, r: Reglage): number => Number(el[r.prop]);
+  let enCours = false;
+  const regler = (cible: (typeof cibles)[number], valeur: number): void => {
+    if (cible.connue === valeur) return;
+    cible.connue = valeur;
+    cible.el[cible.reglage.prop] = valeur;
+    cible.el.dispatchEvent(new Event('input'));
+  };
+
+  const { ambiance, diagram } = editor;
+  for (const part of diagram.parts) {
+    const el = editor.elementOf(part.id) as unknown as Reglable | null;
+    if (!el) continue;
+    const adoptees = valeursAAdopter(part, ambiance, diagram.parts);
+    for (const reglage of reglagesDe(part)) {
+      const cible = { el, reglage, connue: lire(el, reglage) };
+      cibles.push(cible);
+      // Un composant qui a sa valeur dans l'inspecteur la garde tant que rien n'a
+      // été réglé en commun ; les autres (curseur seul) suivent leurs voisins.
+      const commune = ambiance.valeurs[reglage.grandeur] !== undefined || !reglage.attr;
+      const adoptee = adoptees.find((a) => a.reglage.grandeur === reglage.grandeur);
+      if (commune && adoptee) regler(cible, adoptee.valeur);
+    }
+  }
+
+  for (const el of new Set(cibles.map((c) => c.el))) {
+    const siennes = cibles.filter((c) => c.el === el);
+    const surReglage = (): void => {
+      if (enCours) return;
+      enCours = true;
+      try {
+        // Un DHT a deux curseurs et un seul événement : c'est la valeur qui a
+        // bougé qui dit lequel. L'événement peut passer deux fois (le curseur
+        // natif remonte) : au second passage, plus rien n'a bougé.
+        for (const source of siennes) {
+          const valeur = lire(el, source.reglage);
+          if (!Number.isFinite(valeur) || valeur === source.connue) continue;
+          source.connue = valeur;
+          if (!editor.ambiance.actif) continue;
+          const { grandeur } = source.reglage;
+          const commune = versAmbiance(source.reglage, valeur);
+          editor.ambiance.valeurs[grandeur] = commune;
+          ambianceAReporter = true;
+          for (const cible of cibles) {
+            if (cible.el !== el && cible.reglage.grandeur === grandeur) regler(cible, versComposant(cible.reglage, commune));
+          }
+        }
+      } finally {
+        enCours = false;
+      }
+    };
+    el.addEventListener('input', surReglage);
+    inputRemovers.push(() => el.removeEventListener('input', surReglage));
+  }
+}
+
+/** Arrêt : l'ambiance réglée au curseur passe dans les propriétés du schéma. */
+function reporterAmbiance(): void {
+  if (!ambianceAReporter) return;
+  ambianceAReporter = false;
+  reportAmbiance = true;
+  try {
+    editor.ecrireAmbiance();
+  } finally {
+    reportAmbiance = false;
+  }
+  // Composants réglés au seul curseur : aucune propriété n'a changé, donc aucun
+  // `onChange` — la valeur commune doit quand même partir avec le projet.
+  persistState();
+  vscode.postMessage({ type: 'syncDiagram', diagram: editor.serialize(), board });
 }
 
 /**
@@ -5878,6 +5969,7 @@ function stopRun(): void {
   resetSpeedBadge(); // plus de simulation : plus d'alerte de ralentissement
   resetSimGauge(false); // ni chrono ni vitesse hors simulation
   editor.setLocked(false); // édition du schéma de nouveau possible
+  reporterAmbiance();
   showSimBanner(false); // masque le bandeau de simulation
   clearRelayFaults(); // plus de simulation : les cadres rouges n'ont plus de sens
   // Arrêt (ou nouveau lancement, qui commence par un stopRun) : on repart d'un
@@ -5976,7 +6068,7 @@ editor.onChange = () => {
     // qui ramène au même schéma efface bien le point ●.
     const dirty = editor.isDirty();
     setDirty(dirty);
-    if (dirty && !engine) succes.modification(); // « À l'instrument » : on change le montage après avoir mesuré
+    if (dirty && !engine && !reportAmbiance) succes.modification(); // « À l'instrument » : on change le montage après avoir mesuré
     // Tient à jour côté hôte le schéma « à enregistrer » (setDirty ne renotifie
     // pas quand l'état dirty ne change pas) — utile si l'onglet est fermé.
     vscode.postMessage({ type: 'syncDiagram', diagram: editor.serialize(), board });
@@ -6012,6 +6104,12 @@ editor.onCameraChange = () => {
   if (loadingProject) return;
   persistState();
   vscode.postMessage({ type: 'syncDiagram', diagram: editor.serialize(), board });
+};
+
+// Ambiance commune : le bouton suit l'état du projet (bascule, ouverture).
+editor.onAmbianceChange = (actif) => {
+  toggleAmbianceBtn.classList.toggle('is-on', actif);
+  toggleAmbianceBtn.setAttribute('aria-pressed', String(actif));
 };
 
 // Persistance de l'atelier dans l'état de la webview : il survit ainsi au
@@ -6126,6 +6224,12 @@ toggleGridBtn.addEventListener('click', () => {
   gridShown = editor.toggleGrid();
   toggleGridBtn.classList.toggle('is-on', gridShown);
   saveUiState();
+});
+toggleAmbianceBtn.addEventListener('click', () => {
+  // Enregistrée avec le projet comme la caméra : sans le point « modifié ».
+  editor.basculerAmbiance();
+  persistState();
+  vscode.postMessage({ type: 'syncDiagram', diagram: editor.serialize(), board });
 });
 // Explications de défaut (étiquettes jaune sur rouge) : bascule d'affichage.
 // Le cadre rouge reste dans les deux cas — sur un schéma serré, plusieurs
@@ -6963,6 +7067,7 @@ window.addEventListener('message', (event: MessageEvent) => {
       // Projet Wokwi reçu de l'hôte : conversion puis chargement.
       const { parts, wires, skipped } = fromWokwiDiagram(msg.json);
       // Comme `loadProject` : pas de nouveau schéma sur un moteur qui tourne pour l'ancien.
+      ambianceAReporter = false;
       if (engine) stopRun();
       loadingProject = true;
       try {
@@ -6986,6 +7091,7 @@ window.addEventListener('message', (event: MessageEvent) => {
     case 'loadProject':
       // Recharge un projet .projix : coupe d'abord une simulation en cours (sinon
       // le nouveau schéma se recâble sur un moteur qui tourne encore pour l'ancien).
+      ambianceAReporter = false; // l'ancien schéma s'en va, rien à y écrire
       if (engine) stopRun();
       // L'atelier vient du DISQUE : l'état persisté de la webview est périmé et
       // ne doit plus être rejoué. Sans cette ligne, le message `customParts` —

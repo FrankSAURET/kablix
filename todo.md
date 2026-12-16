@@ -17,6 +17,18 @@
 
 ---
 
+# v2026.12.2.350 — Ambiance commune : un réglage physique vaut pour tous les composants (Frank, 16/12/2026)
+
+1. ✅ Bouton à bascule entre la vitesse et le moniteur série, icône de Frank extraite de `media/icones.svg` (`media/ambiance.svg`). État et valeurs enregistrés dans le `.projix` (champ `ambiance`, absent si coupé).
+2. ✅ Grandeurs, plages et conversions : [ambiance.mts](src/webview/diagram/ambiance.mts). Température, humidité de l'air, lumière (1 mW/cm² = 1000 lx ; 100 % du module = 1000 lx), humidité du sol, flamme, gaz, son. Composants de bibliothèque reconnus à l'unité de leur curseur (°C, lx).
+3. ✅ Inspecteur : recopie sur les autres composants, un seul Ctrl+Z. Pose et collage : le composant adopte les valeurs en cours.
+4. ✅ Simulation : les curseurs suivent en direct. À l'arrêt, les valeurs passent dans les propriétés du schéma (le projet devient « modifié ») ; coupé, rien n'est conservé, comme avant.
+5. ✅ Curseur des composants de bibliothèque remis sur la valeur quand elle est réglée d'ailleurs (`custom-part.mts`).
+6. ✅ Banc `verify:ambiance` (vraie page, vraie souris), contre-épreuve `--ancien` en échec. Guide FR, chaîne FR, CHANGELOG.
+7. ⏳ Guide EN (`docs/en/USAGE.md`), avec les mots « shared environment » : avant publication. D'ici là `verify:help-bars` échoue sur ce seul contrôle.
+
+---
+
 # v2026.12.2.349 — L'icône rouvre le projet du dossier (Frank, 16/12/2026)
 
 1. ✅ **Choix de Frank (option A du lot 348)** : sans atelier ouvert, l'icône ouvre le `.projix` du dossier ; plusieurs → liste avec « Nouveau projet » en dernier ; aucun → projet vide. `openFolderProjix` ([openproject.ts](src/openproject.ts)).

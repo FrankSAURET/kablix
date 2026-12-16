@@ -99,6 +99,7 @@
   - **pas à pas**
   - le sélecteur de **vitesse**, un animal par réglage : 🦅 500 %, 🐆 200 %, 🐇 100 % (temps réel), 🐢 10 %, 🐌 1 %, ou ✎ **Personnalisé** (tape un pourcentage de 1 à 10 000 %, pour voir une pile se vider en quelques minutes). L'accéléré est un **souhait** : la simulation va aussi vite qu'elle peut, jamais plus.
   - **REPL** : pour Pico uniquement, démarre la carte sans programme, à l'invite `>>>` de la console python traditionnelle (n'apparaît que si la carte posée est un Pico)
+  - **ambiance commune** : bouton à bascule, coupé par défaut. Actif, une température, une lumière ou une humidité réglée sur un composant vaut pour tous (voir [Ambiance commune](#ambiance-commune)).
   - **moniteur série / console**
   - **Traceur** de courbes
   - **rouvrir l'analyseur logique** : n'apparaît que si l'onglet de l'analyseur a été fermé alors qu'une pince est toujours posée sur le schéma. Un clic le rouvre avec sa dernière mesure.
@@ -294,6 +295,24 @@ La simulation suit le **temps réel** : une seconde à l'écran est une seconde 
 Le sélecteur d'animaux ralentit volontairement l'exécution — 🐢 10 %, 🐌 1 % du temps réel — pour observer un phénomène rapide. Dans l'autre sens, 🐆 200 % et 🦅 500 % **demandent** l'accéléré : la simulation prend alors tout ce que la machine peut donner, mais elle ne dépasse le temps réel que sur un programme qui laisse le cœur dormir. 🐇 100 % est le temps réel.
 
 Si malgré tout la carte n'arrive plus à suivre, un badge **« Ralentie : 0,45× le temps réel »** apparaît à droite de la barre d'état : la page est trop chargée pour la simulation (schéma volumineux, machine occupée). Le ralenti volontaire du sélecteur n'est pas compté comme un défaut. Le badge disparaît dès que la simulation revient à l'heure, et à l'arrêt.
+
+#### Ambiance commune
+
+Sur une vraie table, tous les capteurs sont dans la même pièce. Le bouton **Ambiance commune** de la barre de simulation reproduit cela : quand il est actif, un réglage physique fait sur **n'importe quel** composant s'applique à **tous** ceux du projet qui mesurent la même grandeur. Coupé, chaque composant garde son propre réglage.
+
+| Grandeur | Composants reliés |
+| --- | --- |
+| Température | CTN, CTP, module CTN, DHT11, DHT22, capteur à ultrasons (température de l'air), DS18B20, LM35 |
+| Humidité de l'air | DHT11, DHT22 |
+| Lumière | Photorésistance, module photorésistance, capteur de lumière Grove, phototransistor, photodiode |
+| Humidité du sol, flamme, gaz, son | Les capteurs du même type entre eux |
+
+- Chaque composant reste **dans sa plage** : à 70 °C, un DHT11 affiche 50 °C, son maximum.
+- La lumière est convertie d'une unité à l'autre : 1 mW/cm² = 1000 lx, et 100 % du module photorésistance = 1000 lx.
+- Activer le bouton ne change rien tout de suite : c'est le **prochain réglage** qui vaut pour tous.
+- Un composant **posé** pendant que le bouton est actif adopte les valeurs en cours.
+- À l'arrêt, les valeurs réglées pendant la simulation sont conservées dans le projet. L'état du bouton l'est aussi.
+- Un composant personnalisé à curseur en **°C** ou en **lx** suit l'ambiance lui aussi.
 
 #### Composants en défaut : cadre rouge et explication
 

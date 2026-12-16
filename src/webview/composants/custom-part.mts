@@ -68,6 +68,7 @@ export class CustomPartElement extends HTMLElement {
   set controlValue(v: number) {
     this.controlValueRaw = v;
     this.applyMove();
+    this.syncCurseur?.();
   }
 
   get switchOn(): boolean {
@@ -120,6 +121,8 @@ export class CustomPartElement extends HTMLElement {
   /** Contrôle de simulation défini dans le créateur (curseur/interrupteur). */
   private control: CustomControl | null = null;
   private controlBox: HTMLDivElement | null = null;
+  /** Remet le curseur affiché sur la valeur, quand elle est réglée d'ailleurs. */
+  private syncCurseur: (() => void) | null = null;
   /** Paramètres du composant : un curseur peut y prendre sa borne haute. */
   private controlParams: readonly CustomParam[] = [];
   /** Surveille le paramètre qui donne la borne haute du curseur (`maxParam`). */
@@ -241,6 +244,7 @@ export class CustomPartElement extends HTMLElement {
   private renderControl(): void {
     this.controlBox?.remove();
     this.controlBox = null;
+    this.syncCurseur = null;
     // Hors simulation, la pièce mobile revient là où elle est dessinée : le
     // schéma au repos doit être celui de la planche, pas celui du dernier essai.
     this.applyMove();
@@ -283,6 +287,12 @@ export class CustomPartElement extends HTMLElement {
       input.addEventListener('dblclick', saisir);
       val.addEventListener('dblclick', saisir);
       val.style.cursor = 'text';
+      // Ambiance commune : la valeur peut venir d'un autre composant. On ne touche
+      // pas au curseur déjà en place, sous peine d'interrompre le glisser.
+      this.syncCurseur = () => {
+        if (Number(input.value) !== this.controlValueRaw) input.value = String(this.controlValueRaw);
+        val.textContent = valeurLisible(this.controlValueRaw, unite);
+      };
       box.append(input, val);
     } else {
       // Interrupteur : case à cocher native (lisible à petite taille).

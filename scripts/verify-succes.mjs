@@ -356,7 +356,8 @@ check(/succesLancement\(\);/.test(sim) && /function succesArret\(/.test(sim) && 
 check(/window\.setInterval\(succesTick, 500\)/.test(sim), 'relevé périodique');
 check(/function observerFronts\(/.test(sim) && /\n {2}observerFronts\(\);/.test(sim), 'fronts comptés à chaque image');
 check(/succes\.pas\(\);/.test(sim) && /succes\.pointsArret\(nbPointsArret\)/.test(sim), 'pas et points d\'arrêt rapportés');
-check(/if \(dirty && !engine\) succes\.modification\(\)/.test(sim), 'modification hors simulation rapportée');
+// `reportAmbiance` : à l'arrêt, l'ambiance commune écrite dans le schéma n'est pas une modification de l'élève.
+check(/if \(dirty && !engine && !reportAmbiance\) succes\.modification\(\)/.test(sim), 'modification hors simulation rapportée');
 check(/case 'succesBus':/.test(sim), 'la page reçoit les trames décodées par l\'analyseur');
 check(/type: 'analyseurBus', protocole/.test(ana) && /type: 'analyseurBus'/.test(anaPanel) && /m\.type === 'analyseurBus'/.test(panel), 'analyseur → hôte → page');
 check(/succes: this\.context\.globalState\.get<unknown>\(SUCCES_KEY\)/.test(panel) && /case 'succesSave':/.test(panel), 'l\'hôte conserve les succès (globalState)');

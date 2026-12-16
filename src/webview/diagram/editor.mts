@@ -67,6 +67,10 @@ import { installerListeCrantee } from './liste-crantee.mjs';
 import { PartCreator } from './creator.mjs';
 import '../composants/custom-part.mjs';
 import { t } from '../i18n.mjs';
+import {
+  ambianceVide, lireAmbiance, oublierValeursAnnulees, reglagesDe, valeursAAdopter, versAmbiance, versComposant,
+  type Ambiance,
+} from './ambiance.mjs';
 
 interface WokwiPin {
   name: string;
@@ -432,6 +436,10 @@ function partSearchKey(def: PartDef, label: string): string {
 
 export class Editor {
   readonly diagram: Diagram = { parts: [], wires: [] };
+  /** Ambiance commune du projet (cf. `ambiance.mts`), enregistrée avec lui. */
+  ambiance: Ambiance = ambianceVide();
+  /** Vrai pendant qu'un réglage se recopie sur les autres composants. */
+  private ambianceEnCours = false;
   onChange: (() => void) | null = null;
   /**
    * Case « Ouvrir l'analyseur dans une nouvelle fenêtre » des sondes logiques
@@ -461,6 +469,8 @@ export class Editor {
   onPaletteStateChange: ((state: PaletteState) => void) | null = null;
   /** Appelé à l'ajout d'un composant (pose ou glisser-déposer) — sélection auto de la carte. */
   onPartAdded: ((part: Part) => void) | null = null;
+  /** Appelé quand l'ambiance commune change d'état (bascule, projet chargé). */
+  onAmbianceChange: ((actif: boolean) => void) | null = null;
   /** Appelé pour ouvrir un lien externe (doc Wokwi d'un composant). */
   onOpenExternal: ((url: string) => void) | null = null;
   /** Appelé pour ouvrir l'aide locale d'un composant (fiche docs/<lang>/composants/<type>.md). */
@@ -916,12 +926,66 @@ export class Editor {
   private restoreHistory(): void {
     const state = this.history[this.historyIndex];
     if (!state) return;
+    const avant = [...this.diagram.parts];
     this.restoring = true;
     try {
       this.loadDiagram(JSON.parse(state) as { parts?: Part[]; wires?: Wire[]; texts?: TextNote[] });
     } finally {
       this.restoring = false;
     }
+    oublierValeursAnnulees(this.ambiance, avant, this.diagram.parts);
+  }
+
+  // --- Ambiance commune -------------------------------------------------------
+
+  /**
+   * Active ou coupe l'ambiance commune. Activer ne touche à rien : c'est le
+   * prochain réglage qui vaudra pour tous. Couper oublie les valeurs communes,
+   * chaque composant gardant ce qu'il affiche.
+   */
+  basculerAmbiance(): boolean {
+    this.ambiance = { actif: !this.ambiance.actif, valeurs: {} };
+    this.onAmbianceChange?.(this.ambiance.actif);
+    return this.ambiance.actif;
+  }
+
+  /** Recopie sur les autres composants une grandeur réglée dans l'inspecteur. */
+  private propagerAmbiance(source: Part, attr: string, value: string): void {
+    if (!this.ambiance.actif || this.ambianceEnCours || value.trim() === '') return;
+    const reglage = reglagesDe(source).find((r) => r.attr === attr);
+    const saisie = Number(value.replace(',', '.'));
+    if (!reglage || !Number.isFinite(saisie)) return;
+    this.ambiance.valeurs[reglage.grandeur] = versAmbiance(reglage, saisie);
+    this.ecrireAmbiance(source.id);
+  }
+
+  /**
+   * Écrit les valeurs communes dans les propriétés des composants, en une seule
+   * entrée d'annulation. Sert aussi à l'arrêt de la simulation : ce qu'on y a
+   * réglé au curseur reste l'ambiance du projet, et l'inspecteur doit le dire.
+   */
+  ecrireAmbiance(sauf?: string): void {
+    if (!this.ambiance.actif) return;
+    this.ambianceEnCours = true;
+    let inspecteur = false;
+    try {
+      this.batch(() => {
+        for (const part of this.diagram.parts) {
+          if (part.id === sauf) continue;
+          for (const r of reglagesDe(part)) {
+            const commune = this.ambiance.valeurs[r.grandeur];
+            if (!r.attr || commune === undefined) continue;
+            const valeur = String(versComposant(r, commune));
+            if (part.attrs?.[r.attr] === valeur) continue;
+            this.updatePartAttr(part.id, r.attr, valeur);
+            if (this.selection?.kind === 'part' && this.selection.id === part.id) inspecteur = true;
+          }
+        }
+      });
+    } finally {
+      this.ambianceEnCours = false;
+    }
+    if (inspecteur) this.renderInspector();
   }
 
   // --- Zoom / déplacement de la vue -------------------------------------------
@@ -2237,6 +2301,10 @@ export class Editor {
   addPart(type: string, x = 40 + this.diagram.parts.length * 30, y = 60, silent = false): Part {
     const def = partDef(type);
     const part: Part = { id: this.freeRef(type), type, x, y, attrs: { ...def.attrs } };
+    // Ambiance commune : le nouveau venu prend la température, la lumière… en cours.
+    for (const { reglage, valeur } of valeursAAdopter(part, this.ambiance, this.diagram.parts)) {
+      if (reglage.attr) part.attrs = { ...part.attrs, [reglage.attr]: String(valeur) };
+    }
     this.diagram.parts.push(part);
     this.renderPart(part);
     this.recordRecent(type);
@@ -2564,6 +2632,7 @@ export class Editor {
     wires: Wire[];
     texts?: TextNote[];
     camera: { zoom: number; panX: number; panY: number };
+    ambiance?: Ambiance;
   } {
     const d = JSON.parse(JSON.stringify(this.diagram)) as {
       parts: Part[];
@@ -2575,7 +2644,12 @@ export class Editor {
     if (!d.texts?.length) delete d.texts;
     // Caméra (zoom + position de la page) jointe au schéma : elle est ainsi
     // enregistrée dans le .projix et restaurée à la réouverture.
-    return { ...d, camera: this.getCamera() };
+    // L'ambiance commune n'y va que si elle est active.
+    return {
+      ...d,
+      camera: this.getCamera(),
+      ...(this.ambiance.actif ? { ambiance: { actif: true, valeurs: { ...this.ambiance.valeurs } } } : {}),
+    };
   }
 
   /**
@@ -2593,8 +2667,14 @@ export class Editor {
     wires?: Wire[];
     texts?: TextNote[];
     camera?: { zoom?: number; panX?: number; panY?: number } | null;
+    ambiance?: unknown;
   }): string[] {
     this.clear();
+    // Annuler/rétablir rejoue un schéma, pas la bascule : l'ambiance reste.
+    if (!this.restoring) {
+      this.ambiance = lireAmbiance(data.ambiance);
+      this.onAmbianceChange?.(this.ambiance.actif);
+    }
     // Réalignement doux après rendu : les schémas enregistrés AVANT le re-snap
     // de rotation (v2026.7.105) peuvent porter des composants tournés dont les
     // broches sont à quelques px de la grille — on les recolle au chargement
@@ -6533,6 +6613,9 @@ export class Editor {
         y: p.y + offset,
         attrs: migratePartAttrs(p),
       };
+      for (const { reglage, valeur } of valeursAAdopter(np, this.ambiance, this.diagram.parts)) {
+        if (reglage.attr) np.attrs = { ...np.attrs, [reglage.attr]: String(valeur) };
+      }
       idMap.set(p.id, np.id);
       this.diagram.parts.push(np);
       this.renderPart(np);
@@ -7024,7 +7107,11 @@ export class Editor {
     if (gatesAProp && this.selection?.kind === 'part' && this.selection.id === partId) {
       this.renderInspector();
     }
-    this.notify();
+    // Le réglage et sa recopie sur les autres composants : un seul Ctrl+Z.
+    this.batch(() => {
+      this.propagerAmbiance(r.part, attr, value);
+      this.notify();
+    });
   }
 
   private renderInspector(): void {
