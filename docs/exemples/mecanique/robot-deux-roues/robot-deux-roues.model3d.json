@@ -1,0 +1,399 @@
+{
+  "assemblies": {
+    "robot": {
+      "source": "editor",
+      "box": {
+        "x": 300,
+        "y": 300,
+        "z": 150
+      },
+      "axes": {
+        "moteur-gauche": {
+          "x": -45,
+          "y": -45,
+          "z": 32.5,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "moteur-droit": {
+          "x": 45,
+          "y": -45,
+          "z": 32.5,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "roue-folle": {
+          "x": 0,
+          "y": 62,
+          "z": 43.75,
+          "dir": "z",
+          "piece": "chassis"
+        },
+        "moteur-gauche-fixation-1": {
+          "x": -45,
+          "y": -25,
+          "z": 41.25,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "moteur-gauche-fixation-2": {
+          "x": -45,
+          "y": -25,
+          "z": 23.75,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "moteur-droit-fixation-1": {
+          "x": 45,
+          "y": -25,
+          "z": 41.25,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "moteur-droit-fixation-2": {
+          "x": 45,
+          "y": -25,
+          "z": 23.75,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "roue-gauche": {
+          "x": -73.5,
+          "y": -45,
+          "z": 32.5,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "roue-droite": {
+          "x": 73.5,
+          "y": -45,
+          "z": 32.5,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "roue-folle-1": {
+          "x": -15,
+          "y": 62,
+          "z": 43.75,
+          "dir": "z",
+          "piece": "chassis"
+        },
+        "roue-folle-2": {
+          "x": 15,
+          "y": 62,
+          "z": 43.75,
+          "dir": "z",
+          "piece": "chassis"
+        },
+        "servo": {
+          "x": 0,
+          "y": -68,
+          "z": 46.75,
+          "dir": "z",
+          "piece": "chassis"
+        },
+        "servo-fixation-1": {
+          "x": -8.45,
+          "y": -68,
+          "z": 46.75,
+          "dir": "z",
+          "piece": "chassis"
+        },
+        "servo-fixation-2": {
+          "x": 19.45,
+          "y": -68,
+          "z": 46.75,
+          "dir": "z",
+          "piece": "chassis"
+        },
+        "bord-avant": {
+          "x": 0,
+          "y": -80,
+          "z": 46.75,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "bord-arriere": {
+          "x": 0,
+          "y": 80,
+          "z": 46.75,
+          "dir": "x",
+          "piece": "chassis"
+        },
+        "bord-gauche": {
+          "x": -60,
+          "y": 0,
+          "z": 46.75,
+          "dir": "y",
+          "piece": "chassis"
+        },
+        "bord-droit": {
+          "x": 60,
+          "y": 0,
+          "z": 46.75,
+          "dir": "y",
+          "piece": "chassis"
+        },
+        "arbre": {
+          "x": -45,
+          "y": -45,
+          "z": 32.5,
+          "dir": "x",
+          "piece": "mg"
+        },
+        "fixation-1": {
+          "x": -45,
+          "y": -25,
+          "z": 41.25,
+          "dir": "x",
+          "piece": "mg"
+        },
+        "fixation-2": {
+          "x": -45,
+          "y": -25,
+          "z": 23.75,
+          "dir": "x",
+          "piece": "mg"
+        },
+        "arbre_2": {
+          "x": 45,
+          "y": -45,
+          "z": 32.5,
+          "dir": "x",
+          "piece": "md"
+        },
+        "fixation-1_2": {
+          "x": 45,
+          "y": -25,
+          "z": 41.25,
+          "dir": "x",
+          "piece": "md"
+        },
+        "fixation-2_2": {
+          "x": 45,
+          "y": -25,
+          "z": 23.75,
+          "dir": "x",
+          "piece": "md"
+        },
+        "moyeu": {
+          "x": -73.5,
+          "y": -45,
+          "z": 32.5,
+          "dir": "x",
+          "piece": "rg"
+        },
+        "moyeu_2": {
+          "x": 73.5,
+          "y": -45,
+          "z": 32.5,
+          "dir": "x",
+          "piece": "rd"
+        }
+      },
+      "pieces": [
+        {
+          "name": "chassis",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 27,
+          "pos": {
+            "x": 0,
+            "y": 0,
+            "z": 33.25
+          },
+          "w": 120,
+          "h": 160,
+          "poly": [],
+          "kompix": {
+            "type": "chassis-2-roues",
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": -10.5
+            },
+            "version": "2026.12.0",
+            "axes": {
+              "moteur-gauche": "moteur-gauche",
+              "moteur-droit": "moteur-droit",
+              "roue-folle": "roue-folle",
+              "moteur-gauche-fixation-1": "moteur-gauche-fixation-1",
+              "moteur-gauche-fixation-2": "moteur-gauche-fixation-2",
+              "moteur-droit-fixation-1": "moteur-droit-fixation-1",
+              "moteur-droit-fixation-2": "moteur-droit-fixation-2",
+              "roue-gauche": "roue-gauche",
+              "roue-droite": "roue-droite",
+              "roue-folle-1": "roue-folle-1",
+              "roue-folle-2": "roue-folle-2",
+              "servo": "servo",
+              "servo-fixation-1": "servo-fixation-1",
+              "servo-fixation-2": "servo-fixation-2",
+              "bord-avant": "bord-avant",
+              "bord-arriere": "bord-arriere",
+              "bord-gauche": "bord-gauche",
+              "bord-droit": "bord-droit"
+            }
+          }
+        },
+        {
+          "name": "mg",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 22.5,
+          "pos": {
+            "x": -45,
+            "y": -24,
+            "z": 32.5
+          },
+          "w": 36.8,
+          "h": 64,
+          "poly": [],
+          "kompix": {
+            "type": "moteur-dc",
+            "center": {
+              "x": 0,
+              "y": 21,
+              "z": 0
+            },
+            "version": "2026.11.0",
+            "axes": {
+              "arbre": "arbre",
+              "fixation-1": "fixation-1",
+              "fixation-2": "fixation-2"
+            }
+          }
+        },
+        {
+          "name": "md",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 22.5,
+          "pos": {
+            "x": 45,
+            "y": -24,
+            "z": 32.5
+          },
+          "w": 36.8,
+          "h": 64,
+          "poly": [],
+          "kompix": {
+            "type": "moteur-dc",
+            "center": {
+              "x": 0,
+              "y": 21,
+              "z": 0
+            },
+            "version": "2026.11.0",
+            "axes": {
+              "arbre": "arbre_2",
+              "fixation-1": "fixation-1_2",
+              "fixation-2": "fixation-2_2"
+            }
+          }
+        },
+        {
+          "name": "rg",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 65,
+          "pos": {
+            "x": -73.5,
+            "y": -45,
+            "z": 32.5
+          },
+          "w": 29.116,
+          "h": 65,
+          "poly": [],
+          "kompix": {
+            "type": "roue",
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "version": "2026.12.0",
+            "axes": {
+              "moyeu": "moyeu"
+            }
+          }
+        },
+        {
+          "name": "rd",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 65,
+          "pos": {
+            "x": 73.5,
+            "y": -45,
+            "z": 32.5
+          },
+          "w": 29.116,
+          "h": 65,
+          "poly": [],
+          "kompix": {
+            "type": "roue",
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "version": "2026.12.0",
+            "axes": {
+              "moyeu": "moyeu_2"
+            }
+          }
+        }
+      ],
+      "liaisons": [
+        {
+          "id": "Emg",
+          "type": "encastrement",
+          "a": {
+            "piece": "mg",
+            "axe": "fixation-1"
+          },
+          "b": {
+            "piece": "chassis",
+            "axe": "moteur-gauche"
+          }
+        },
+        {
+          "id": "Emd",
+          "type": "encastrement",
+          "a": {
+            "piece": "md",
+            "axe": "fixation-1_2"
+          },
+          "b": {
+            "piece": "chassis",
+            "axe": "moteur-droit"
+          }
+        },
+        {
+          "id": "Pg",
+          "type": "pivot",
+          "a": {
+            "piece": "rg",
+            "axe": "moyeu"
+          },
+          "b": {
+            "piece": "chassis",
+            "axe": "moteur-gauche"
+          }
+        },
+        {
+          "id": "Pd",
+          "type": "pivot",
+          "a": {
+            "piece": "rd",
+            "axe": "moyeu_2"
+          },
+          "b": {
+            "piece": "chassis",
+            "axe": "moteur-droit"
+          }
+        }
+      ]
+    }
+  }
+}

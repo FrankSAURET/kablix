@@ -1,4 +1,4 @@
 board: arduino:avr:uno
-sketch: Arduino/aimant-uno/aimant-uno.ino
+sketch: Arduino/blink-uno/blink-uno.ino
 port: COM3
 output: .build
