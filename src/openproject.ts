@@ -98,18 +98,129 @@ export interface OpenOrRevealOptions {
   log?: (message: string) => void;
   /** Remplace RESOLVE_WAIT_MS (bancs). */
   resolveWaitMs?: number;
+  /** Remplace SEARCH_WAIT_MS (bancs). */
+  searchWaitMs?: number;
+}
+
+/** Durée maximale de la recherche des .projix du dossier : un lecteur réseau
+ *  lent ne doit pas laisser l'icône sans effet. */
+const SEARCH_WAIT_MS = 3000;
+/** Nombre maximal de projets proposés dans la liste. */
+const SEARCH_MAX = 200;
+
+/**
+ * Projets .projix du dossier ouvert. Ceux posés à la RACINE l'emportent (lecture
+ * directe, sans parcours) ; à défaut seulement, on cherche dans les
+ * sous-dossiers. Tableau vide : aucun dossier, aucun projet, ou délai dépassé.
+ */
+async function findFolderProjix(
+  log: (message: string) => void,
+  waitMs: number
+): Promise<vscode.Uri[]> {
+  const folders = vscode.workspace.workspaceFolders ?? [];
+  if (folders.length === 0) return [];
+  const cancel = new vscode.CancellationTokenSource();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const search = async (): Promise<vscode.Uri[]> => {
+    const perFolder = await Promise.all(
+      folders.map(async (folder) => {
+        try {
+          const entries = await vscode.workspace.fs.readDirectory(folder.uri);
+          return entries
+            .filter(([name, type]) => (type & vscode.FileType.File) !== 0 && /\.projix$/i.test(name))
+            .map(([name]) => vscode.Uri.joinPath(folder.uri, name));
+        } catch {
+          return []; // dossier illisible (lecteur réseau absent)
+        }
+      })
+    );
+    const atRoot = perFolder.flat();
+    if (atRoot.length > 0) return atRoot;
+    return vscode.workspace.findFiles(
+      '**/*.projix',
+      '**/{node_modules,.git,build}/**',
+      SEARCH_MAX,
+      cancel.token
+    );
+  };
+  const timeout = new Promise<vscode.Uri[]>((done) => {
+    timer = setTimeout(() => {
+      log('icône : recherche des .projix du dossier trop longue, abandonnée');
+      cancel.cancel();
+      done([]);
+    }, waitMs);
+  });
+  try {
+    const found = await Promise.race([search(), timeout]);
+    return [...found].sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
+  } catch (err) {
+    log(`icône : recherche des .projix du dossier en échec (${String(err)})`);
+    return [];
+  } finally {
+    clearTimeout(timer);
+    cancel.dispose();
+  }
+}
+
+/**
+ * Aucun atelier ouvert : le projet du dossier plutôt qu'un projet vide (Frank,
+ * 16/12/2026, rapport a24cb102). Un seul .projix → ouvert directement ;
+ * plusieurs → liste, avec « Nouveau projet » à la fin ; aucun → projet vide.
+ * Faux si l'utilisateur referme la liste sans choisir.
+ */
+async function openFolderProjix(
+  context: vscode.ExtensionContext,
+  log: (message: string) => void,
+  waitMs: number
+): Promise<boolean> {
+  const found = await findFolderProjix(log, waitMs);
+  let uri: vscode.Uri | undefined = found[0];
+  if (found.length > 1) {
+    const items: Array<vscode.QuickPickItem & { uri?: vscode.Uri }> = found.map((u) => {
+      const path = vscode.workspace.asRelativePath(u);
+      const cut = path.lastIndexOf('/');
+      return { label: path.slice(cut + 1), description: cut > 0 ? path.slice(0, cut) : '', uri: u };
+    });
+    items.push({ label: `$(add) ${l10n.t('New project')}` });
+    const picked = await vscode.window.showQuickPick(items, {
+      placeHolder: l10n.t('Which Kablix project do you want to open?'),
+      matchOnDescription: true,
+      // Le volet Kablix, tout juste affiché, peut reprendre le focus.
+      ignoreFocusOut: true,
+    });
+    if (!picked) {
+      log(`icône : ${found.length} .projix proposés, aucun choisi`);
+      return false;
+    }
+    uri = picked.uri;
+  }
+  if (uri) {
+    try {
+      await vscode.commands.executeCommand('vscode.openWith', uri, PROJIX_VIEW_TYPE, kablixColumn(context));
+      log(`icône : .projix du dossier ouvert (${found.length} trouvé(s))`);
+      return true;
+    } catch (err) {
+      log(`icône : .projix du dossier illisible (${String(err)}), nouveau projet`);
+    }
+  } else {
+    log(`icône : nouveau projet (${found.length} .projix dans le dossier)`);
+  }
+  await openNewProjix(context);
+  return true;
 }
 
 /**
  * Icône Kablix sans session vivante : on RÉVÈLE l'atelier .projix déjà ouvert
  * s'il y en a un (cas du changement de dossier, cf. `findOpenProjixTab`), sinon
- * seulement on ouvre un nouveau projet. Un onglet qui ne se résout pas après
- * l'ouverture (onglet fantôme, cf. `resolvedProjix`) est fermé puis rouvert.
+ * le projet du dossier, et à défaut seulement un nouveau projet (cf.
+ * `openFolderProjix`). Un onglet qui ne se résout pas après l'ouverture (onglet
+ * fantôme, cf. `resolvedProjix`) est fermé puis rouvert.
+ * Faux si rien n'a été ouvert (liste refermée sans choix).
  */
 export async function openOrRevealProjix(
   context: vscode.ExtensionContext,
   options: OpenOrRevealOptions = {}
-): Promise<void> {
+): Promise<boolean> {
   const log = options.log ?? (() => undefined);
   const tab = findOpenProjixTab();
   if (tab && tab.input instanceof vscode.TabInputCustom) {
@@ -125,15 +236,17 @@ export async function openOrRevealProjix(
       // laisse pas l'icône Kablix sans effet, on ouvre un nouveau projet.
       log('icône : onglet .projix introuvable, nouveau projet');
       await openNewProjix(context);
-      return;
+      return true;
     }
     if (await waitProjixResolved(key, options.resolveWaitMs ?? RESOLVE_WAIT_MS)) {
       log('icône : onglet .projix existant révélé');
-      return;
+      return true;
     }
-    if (await repairGhostProjix(tab, 'icône', log)) return;
+    if (await repairGhostProjix(tab, 'icône', log)) return true;
+    await openNewProjix(context);
+    return true;
   }
-  await openNewProjix(context);
+  return openFolderProjix(context, log, options.searchWaitMs ?? SEARCH_WAIT_MS);
 }
 
 /**

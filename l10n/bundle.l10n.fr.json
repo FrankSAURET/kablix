@@ -58,6 +58,7 @@
   "Save the project as…": "Enregistrer le projet sous…",
   "Open a project": "Ouvrir un projet",
   "New project": "Nouveau projet",
+  "Which Kablix project do you want to open?": "Quel projet Kablix ouvrir ?",
   "Wokwi diagram": "Schéma Wokwi",
   "Export the Wokwi diagram (diagram.json)": "Exporter le schéma Wokwi (diagram.json)",
   "Kablix: Wokwi diagram exported to {0}": "Kablix : schéma Wokwi exporté vers {0}",

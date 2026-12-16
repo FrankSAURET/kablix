@@ -6,6 +6,12 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 ## 2026.12.3 (prochaine publication)
 
+### Modification
+
+**Démarrage**
+
+- L'icône Kablix rouvre le projet du dossier au lieu d'un projet vide. S'il y en a plusieurs, une liste permet de choisir.
+
 ### Correction
 
 **Contrôle du code face au schéma**

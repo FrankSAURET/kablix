@@ -52,7 +52,7 @@
 
 ## Démarrage
 
-1. Pour démarrer, cliquer sur l'icône ![Kablix](../../media/KNB.webp) dans la barre d'activité à gauche ;
+1. Pour démarrer, cliquer sur l'icône ![Kablix](../../media/KNB.webp) dans la barre d'activité à gauche. Kablix rouvre le projet du dossier ; s'il y en a plusieurs, il affiche une liste ; s'il n'y en a aucun, il ouvre un projet vide ;
   - Ou dans un dossier de projet, double cliquer sur un fichier projix ;
   - Ou si vous avez fait l'association, dans l'explorateur Windows double cliquer sur un fichier projix.
 

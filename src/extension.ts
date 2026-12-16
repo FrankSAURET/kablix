@@ -141,12 +141,17 @@ export function activate(context: vscode.ExtensionContext): void {
       relayout(80);
       return;
     }
-    // Atelier existant révélé, ou nouveau projet à défaut. On force en plus le
+    // Atelier existant révélé, sinon .projix du dossier, sinon nouveau projet. On force en plus le
     // layout (clic icône = action explicite) au cas où la disposition aurait
     // déjà été consommée cette session.
     trace(`icône : ${origine} → ouverture d'un atelier${active ? ' (session active perdue)' : ''}`);
     openOrRevealProjix(context, { log: (m) => trace(m) }).then(
-      () => relayout(120),
+      (ouvert) => {
+        if (ouvert) relayout(120);
+        // Liste refermée sans choix : pas de disposition à poser, mais le volet
+        // Kablix est replié, sinon le prochain clic ne ferait que le masquer.
+        else void vscode.commands.executeCommand('workbench.action.closeSidebar');
+      },
       (err) => trace('icône : ouverture en échec', err)
     );
   };

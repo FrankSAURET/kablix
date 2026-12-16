@@ -17,13 +17,23 @@
 
 ---
 
+# v2026.12.2.349 — L'icône rouvre le projet du dossier (Frank, 16/12/2026)
+
+1. ✅ **Choix de Frank (option A du lot 348)** : sans atelier ouvert, l'icône ouvre le `.projix` du dossier ; plusieurs → liste avec « Nouveau projet » en dernier ; aucun → projet vide. `openFolderProjix` ([openproject.ts](src/openproject.ts)).
+2. ✅ Recherche : racine du dossier d'abord, sous-dossiers seulement si la racine n'a aucun `.projix`. Abandon après 3 s (lecteur réseau lent) → projet vide, tracé.
+3. ✅ Liste refermée sans choix : rien ne s'ouvre, le volet Kablix est replié.
+4. ✅ Banc `verify:reveal` : contrôles ajoutés. Guide FR, chaîne FR, CHANGELOG.
+5. ⏳ Guide EN (`docs/en/USAGE.md`) : avant publication.
+
+---
+
 # v2026.12.2.348 — Rapport a24cb102 « liaison entre kablix et l'explorateur » : analyse, aucun code changé (Frank, 16/12/2026)
 
 1. ℹ️ **Rapport a24cb102** (08/12, 2026.12.1 build 337, même poste que 08c2ca50, 8f891187, ef38056a, 3a526ef1, d686971c ; aucun projet joint). Il contient deux sessions de journaux, aux comportements différents.
 2. ✅ **Session du 03/12 (2026.11.5 puis 2026.12.0)** : une dizaine de clics sur l'icône sans effet, de 16:40 à 17:12 (« onglet .projix non résolu mais modifié, laissé tel quel »). Onglet orphelin après un redémarrage de l'hôte d'extensions. Déjà traité en v335, donc en ligne depuis la 2026.12.1 : message et bouton « Recharger la fenêtre ».
 3. ℹ️ **Session du 08/12 (2026.12.1, celle du rapport)** : pas d'onglet orphelin, pas d'erreur Kablix. `Spot.projix` fermé à 14:50:28, hôte relancé à 14:50:30. Trois clics (14:52:05, :14, :18) : chaque fois un projet neuf s'ouvre en 30 à 55 ms et la disposition est posée. Les deux premiers sont refermés après 8 s puis 1 s.
 4. ⏳ **Non tranché** : ce que l'utilisateur attendait. Hypothèse, non prouvée : sans atelier ouvert, l'icône ouvre un projet vide et ferme l'Explorateur, au lieu de proposer le projet du dossier. À lui demander, avec une capture.
-5. ⬜ **Choix pour Frank** : sans atelier ouvert, l'icône pourrait rouvrir le `.projix` du dossier (s'il est seul, sinon liste) au lieu d'un projet vide.
+5. ✅ **Choix pour Frank** (fait en v349) : sans atelier ouvert, l'icône pourrait rouvrir le `.projix` du dossier (s'il est seul, sinon liste) au lieu d'un projet vide.
 6. ℹ️ Trace : « grâce en cours » ressort « grâce en `<dossier>` », l'anonymisation masque le mot « cours » parce qu'un dossier du poste porte ce nom. Sans gêne pour la lecture.
 
 ---

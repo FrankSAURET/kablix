@@ -34,7 +34,27 @@ export class TabInputNotebook { constructor(uri, notebookType) { this.uri = uri;
 export const ViewColumn = { One: 1, Two: 2 };
 export const l10n = { t: (s, ...a) => s.replace(/\\{(\\d+)\\}/g, (_m, i) => a[i]) };
 export const Uri = { parse: (s) => ({ scheme: s.split(':')[0], path: s.slice(s.indexOf(':') + 1), toString: () => s }) };
+Uri.joinPath = (u, n) => Uri.parse(String(u) + '/' + n);
+export const FileType = { File: 1, Directory: 2 };
+export class CancellationTokenSource { constructor() { this.token = {}; } cancel() { globalThis.__vs.cancelled = true; } dispose() {} }
+export const workspace = {
+  get workspaceFolders() { return globalThis.__vs.folder ? [{ uri: Uri.parse(globalThis.__vs.folder) }] : undefined; },
+  fs: { readDirectory: async () => {
+    if (globalThis.__vs.root === 'illisible') throw new Error('lecteur absent');
+    return globalThis.__vs.root ?? [];
+  } },
+  findFiles: async () => {
+    globalThis.__vs.searched = true;
+    if (globalThis.__vs.slow) return new Promise(() => {});
+    return (globalThis.__vs.deep ?? []).map((p) => Uri.parse(globalThis.__vs.folder + '/' + p));
+  },
+  asRelativePath: (u) => String(u).slice(globalThis.__vs.folder.length + 1),
+};
 export const window = {
+  showQuickPick: async (items) => {
+    globalThis.__vs.picks.push(items);
+    return globalThis.__vs.pick?.(items);
+  },
   get tabGroups() {
     return {
       all: globalThis.__vs.groups,
@@ -126,7 +146,7 @@ function setWorld(spec, { failing = [], failingUri, ghost = false } = {}) {
   // Par défaut VS Code résout l'onglet ouvert ; `ghost` : il ne le résout jamais
   // (hôte d'extensions redémarré sous un .projix ouvert, rapport 3a526ef1).
   const onOpen = ghost ? undefined : (uri) => O.noteProjixResolved?.(uri);
-  globalThis.__vs = { groups, calls: [], status: [], errors: [], warnings: [], failing, failingUri, onOpen, closed: [] };
+  globalThis.__vs = { groups, calls: [], status: [], errors: [], warnings: [], picks: [], failing, failingUri, onOpen, closed: [] };
 }
 
 /** Appels `vscode.openWith` émis depuis la remise à zéro du monde. */
@@ -372,6 +392,43 @@ setWorld([{ tabs: [projixTab('sain.projix')], isActive: true }], { ghost: true }
 await O.openOrRevealProjix(makeContext(), { log, resolveWaitMs: 30 });
 ok('onglet fermé puis fantôme : traité comme fantôme', globalThis.__vs.closed.length === 1);
 
+// 8 ter. AUCUN ATELIER OUVERT : le projet du dossier plutôt qu'un projet vide
+//    (rapport a24cb102, choix de Frank du 16/12/2026).
+const dossier = async (monde, options = {}) => {
+  setWorld([{ tabs: [textTab('main.ino')], isActive: true }], monde.echec ? { failingUri: monde.echec } : {});
+  Object.assign(globalThis.__vs, { folder: 'file:/proj' }, monde);
+  return O.openOrRevealProjix(makeContext(), { log, ...options });
+};
+let rendu = await dossier({ root: [['Spot.projix', 1], ['Spot.ino', 1], ['vieux.projix', 2]], deep: ['sous/autre.projix'] });
+ok(
+  'dossier : un seul .projix à la racine → ouvert sans question, colonne Kablix',
+  rendu === true && openings().length === 1 && openings()[0].uri === 'file:/proj/Spot.projix' &&
+    openings()[0].viewType === 'kablix.projix' && openings()[0].column === 2 && globalThis.__vs.picks.length === 0,
+  JSON.stringify(openings())
+);
+ok('dossier : projet à la racine → sous-dossiers non parcourus', !globalThis.__vs.searched);
+await dossier({ root: [['a', 2]], deep: ['a/seul.projix'] });
+ok('dossier : rien à la racine, un seul en sous-dossier → ouvert', openings()[0]?.uri === 'file:/proj/a/seul.projix', JSON.stringify(openings()));
+await dossier({ deep: ['tp10/x.projix', 'tp2/y.projix'], pick: (items) => items[0] });
+ok(
+  'dossier : plusieurs → liste triée (tp2 avant tp10), « Nouveau projet » en dernier',
+  globalThis.__vs.picks[0]?.map((i) => i.description + '|' + i.label).join(' ') === 'tp2|y.projix tp10|x.projix undefined|$(add) New project',
+  JSON.stringify(globalThis.__vs.picks)
+);
+ok('dossier : le projet choisi est ouvert', openings().length === 1 && openings()[0].uri === 'file:/proj/tp2/y.projix', JSON.stringify(openings()));
+await dossier({ deep: ['a.projix', 'b.projix'], pick: (items) => items.at(-1) });
+ok('dossier : « Nouveau projet » choisi → projet vide', openings().length === 1 && openings()[0].uri.startsWith('untitled:'));
+rendu = await dossier({ deep: ['a.projix', 'b.projix'] });
+ok('dossier : liste refermée → rien ouvert, et l’appelant le sait', rendu === false && openings().length === 0);
+await dossier({});
+ok('dossier : aucun .projix → projet vide', openings().length === 1 && openings()[0].uri.startsWith('untitled:'));
+await dossier({ root: 'illisible' });
+ok('dossier : illisible → projet vide, sans exception', openings().length === 1 && openings()[0].uri.startsWith('untitled:'));
+await dossier({ slow: true }, { searchWaitMs: 20 });
+ok('dossier : recherche trop longue → annulée, projet vide', globalThis.__vs.cancelled && openings()[0]?.uri.startsWith('untitled:'));
+await dossier({ root: [['casse.projix', 1]], echec: 'file:/proj/casse.projix' });
+ok('dossier : .projix impossible à ouvrir → projet vide', openings().length === 2 && openings()[1].uri.startsWith('untitled:'));
+
 // 9. Garde-fous de source : le câblage réel de l'icône Kablix.
 const extSrc = readFileSync(join(ROOT, 'src', 'extension.ts'), 'utf8');
 // Ce que fait l'icône de la barre d'activité, isolé du reste du fichier :
@@ -385,6 +442,10 @@ const handler = extSrc.slice(
 ok(
   'extension.ts : sans session vivante, l’icône passe par openOrRevealProjix',
   /openOrRevealProjix\(context\b/.test(handler)
+);
+ok(
+  'extension.ts : liste refermée sans choix → pas de disposition, volet replié',
+  /if \(ouvert\) relayout\(120\);[\s\S]{0,250}?closeSidebar/.test(handler)
 );
 ok(
   'projix-editor.ts : resolveCustomEditor note l’onglet vivant, et sa fermeture',
