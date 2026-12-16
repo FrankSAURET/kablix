@@ -17,6 +17,17 @@
 
 ---
 
+# v2026.12.2.348 — Rapport a24cb102 « liaison entre kablix et l'explorateur » : analyse, aucun code changé (Frank, 16/12/2026)
+
+1. ℹ️ **Rapport a24cb102** (08/12, 2026.12.1 build 337, même poste que 08c2ca50, 8f891187, ef38056a, 3a526ef1, d686971c ; aucun projet joint). Il contient deux sessions de journaux, aux comportements différents.
+2. ✅ **Session du 03/12 (2026.11.5 puis 2026.12.0)** : une dizaine de clics sur l'icône sans effet, de 16:40 à 17:12 (« onglet .projix non résolu mais modifié, laissé tel quel »). Onglet orphelin après un redémarrage de l'hôte d'extensions. Déjà traité en v335, donc en ligne depuis la 2026.12.1 : message et bouton « Recharger la fenêtre ».
+3. ℹ️ **Session du 08/12 (2026.12.1, celle du rapport)** : pas d'onglet orphelin, pas d'erreur Kablix. `Spot.projix` fermé à 14:50:28, hôte relancé à 14:50:30. Trois clics (14:52:05, :14, :18) : chaque fois un projet neuf s'ouvre en 30 à 55 ms et la disposition est posée. Les deux premiers sont refermés après 8 s puis 1 s.
+4. ⏳ **Non tranché** : ce que l'utilisateur attendait. Hypothèse, non prouvée : sans atelier ouvert, l'icône ouvre un projet vide et ferme l'Explorateur, au lieu de proposer le projet du dossier. À lui demander, avec une capture.
+5. ⬜ **Choix pour Frank** : sans atelier ouvert, l'icône pourrait rouvrir le `.projix` du dossier (s'il est seul, sinon liste) au lieu d'un projet vide.
+6. ℹ️ Trace : « grâce en cours » ressort « grâce en `<dossier>` », l'anonymisation masque le mot « cours » parce qu'un dossier du poste porte ce nom. Sans gêne pour la lecture.
+
+---
+
 # v2026.12.2.347 — Deux rapports : `analogRead(n)` pris pour D n, condensateur d'antirebond vide au démarrage (Frank, 16/12/2026)
 
 1. ✅ **Rapport dbf06c1e** (2026.12.2, build 346) : « D2 est lue mais non raccordée » sur un `analogRead(2)`. `lireArduino` (`src/webview/linter.mts`) traitait l'argument comme un numéro de broche ; c'est un numéro de CANAL (A2). Ajout de la base analogique (14 sur Uno, 54 sur Mega) sous cette base. Canal que la carte n'a pas : doute, rien n'est signalé. `pinMode(pot, INPUT)` avec le même numéro n'accuse plus la broche numérique si elle n'a pas d'autre usage.
