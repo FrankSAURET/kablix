@@ -13,13 +13,13 @@
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
 1. ✅ v2026.10.0.123 (Kompix Editor) — Lors du déplacement d'un objet, les points d'ancrages ne suivent pas (sphere bleu et trait de liaison) elle suivent uniquement aprés le relachement de la souris
-2. Déplace les liaisons en dessous de chaque objet et adopte une structure arborescente (avec items repliables) avec indentation (assemblage, objet, liaisons)
+2. ✅ v2026.10.0.124 (Kompix Editor) — Déplace les liaisons en dessous de chaque objet et adopte une structure arborescente (avec items repliables) avec indentation (assemblage, objet, liaisons)
 3. ✅ v2026.10.0.122 (Kompix Editor) — supprimer un ensemble ne marche pas s'il est tout seul (C:- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json)
 4. ✅ v2026.10.0.123 (Kompix Editor) — Quand je fais clic sur l'aimant par exemple, un outil apparait. Il sert à quoi ?
 5. Il n'y a pas de halo sur les led 3D.
 6. J'ai l'impression que led ring et et neopixel ring utilise les mêmes composants et dons qu'un seul fichier de test suffit et pareil pour les autre néopixel? Garde le nom de LED comme prefix.
-7. LA bibliothque et la liste des pièces doivent être repliable. Les catégories dans la bib aussi
-8. Le panneau qui les contients doit être ajustable et repliable exac tement de la même façon que kablix
+7. ✅ v2026.10.0.124 (Kompix Editor) — LA bibliothque et la liste des pièces doivent être repliable. Les catégories dans la bib aussi
+8. ✅ v2026.10.0.124 (Kompix Editor) — Le panneau qui les contients doit être ajustable et repliable exac tement de la même façon que kablix
 9. ✅ v2026.10.0.122 (Kompix Editor) — Dans les fenetre nouveau et enregister pour un nouveau modele 3d, si on met un nom il doit tout seul ajouter model3d.json
 10. ✅ v2026.10.0.123 (Kompix Editor) — Au survol des billes et des axes, le nom doit apparaitre dans une bulle
 11. ✅ v2026.10.0.123 (Kompix Editor) — Le symbol qui indique les degrés de liberté, est supperposé au flèches de déplacement et les rends invisibles. De plus il grossit avec la taille de la pièce. Tu le met plutot en dessous du cube de rotation avec une taille fixe.
@@ -41,7 +41,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
 1. 🔧 **Les 12 points de Frank en tête de ce fichier.** Point livré = ✅ devant sa ligne avec le numéro du lot, texte de Frank gardé, et ses étapes à tester dans la recette.
    1. ✅ **Kompix Editor** — points 3 et 9 (consigne `kompix_editor.90.md`) : fait en v2026.10.0.122, essai dans la recette K22.
    2. ✅ **Kompix Editor** — points 1, 10, 11, et réponse à la question du point 4 (`kompix_editor.91.md`) : fait en v2026.10.0.123, essai et réponse dans la recette K23.
-   3. 🔧 **Kompix Editor** — points 2, 7 et 8 (`kompix_editor.92.md`).
+   3. ✅ **Kompix Editor** — points 2, 7 et 8 (`kompix_editor.92.md`) : fait en v2026.10.0.124, essai dans la recette K24.
    4. 🔧 **Kompix Editor** — point 12 (`kompix_editor.93.md`).
    5. 🔧 **Kablix** — point 5 : halo des LED en 3D. Même sujet que le point 8 de la priorité du 15/12 (mesures et règle de décision y sont) : un seul lot, qui solde les deux.
    6. 🔧 **Kablix** — point 6 : vérifier dans le code si LED Ring et NeoPixel Ring (et les autres NeoPixel) partagent le même élément ; si oui, un seul fichier de test par élément, préfixe `LED` gardé. Fichiers de test en trop : déplacés dans `A Examiner/`, jamais effacés, liste dans la recette.
@@ -607,6 +607,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.124 (Kompix Editor) — Arbre des pièces, bibliothèque et panneau repliables (Frank, 17/12/2026)
+
+1. ✅ Point 2 — la liste devient un arbre : ensemble > pièce > axes et liens. Chaque contrainte ou liaison se range sous ses deux pièces, avec le nom de l'autre (« pivot-1 ↔ bras ») ; sélection, renommage, ✕, pastilles ✓/⚠, butées, angle et animation marchent depuis les deux copies, tenues d'accord. La section « Contraintes » disparaît : l'explication du solveur passe dans la bulle de ✓/⚠. Liens dont aucune pièce n'existe : sous l'ensemble.
+2. ✅ Point 2 — ensembles et pièces repliables par leur flèche ; une pièce choisie dans la vue déplie la branche qui la cache.
+3. ✅ Point 7 — bibliothèque, chacune de ses catégories et liste des pièces repliables au clic sur leur titre (Entrée ou Espace aussi pour la liste des pièces). Pendant une recherche, les catégories repliées s'ouvrent.
+4. ✅ Point 8 — panneau latéral réglable en glissant son bord (90 à 520 px, curseur et trait comme Kablix) et repliable en barre de 26 px par son bouton ; replié, le bord ne se glisse plus.
+5. ✅ État retrouvé à la réouverture : largeur, panneau replié, bibliothèque, catégories et liste des pièces dans l'état global de VS Code ; nœuds repliés de l'arbre par document (100 documents au plus). Rien n'est écrit dans le fichier.
+6. ✅ Banc section 28 (vraie souris, thèmes clair et sombre), section 21 adaptée (26 liens, 52 lignes) ; contre-épreuve faite (échec sur l'ancien code). FR. Docs `cinematique.md` et `format-v2.md`. CHANGELOG.
+7. ℹ️ `npm test` : 5 échecs, les mêmes qu'avant le lot (`led-bar.kompix` et `chassis-2-roues.kompix`, modifiés par Frank hors lot). `npm run bench` : tout vert.
+8. ⏳ Choix faits sans Frank (questions dans la recette K24.14 à K24.16) : lien montré sous ses deux pièces, tout déplié par défaut, largeur par défaut 237 px.
 
 ---
 

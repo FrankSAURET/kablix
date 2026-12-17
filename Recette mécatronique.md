@@ -561,6 +561,31 @@ Réponse au point 4 : l'outil qui apparaît au clic sur une pièce (l'aimant par
 
 Résultat : ⬜
 
+## K24. Arbre des pièces, bibliothèque et panneau repliables (v2026.10.0.124, Kompix Editor)
+
+Points 2, 7 et 8 de Frank (17/12/2026). La liste des pièces devient un arbre : ensemble, puis ses pièces, puis sous chaque pièce ses axes et ses liens (contraintes et liaisons). Un lien relie deux pièces : il apparaît sous chacune, suivi du nom de l'autre. La section « Contraintes » n'existe plus. Le panneau de gauche (bibliothèque et pièces) se règle en largeur et se replie comme celui de Kablix ; tout cela est retenu à la réouverture. Fichier d'essai : `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\exemples\araignee-assemblee.model3d.json` (robot araignée, 18 pièces, liaisons `pivot-1` à `pivot-8`). Le fermer à la fin sans enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir le fichier d'essai. Regarder la liste des pièces à gauche. | Arbre en retrait : titre de l'ensemble `araignee` avec une flèche ▾, dessous les 18 pièces, chacune avec sa flèche. Plus de section « Contraintes » en bas. | ⬜ |
+| 2 | Sous `femur-gh`, lire les lignes en retrait. Puis sous `servo-hanche-gh`. | Sous `femur-gh` : la ligne « pivot-1 ↔ servo-hanche-gh » avec son ✓. Sous `servo-hanche-gh` : la même liaison, « pivot-1 ↔ femur-gh ». Les axes de la pièce sont aussi rangés sous elle. | ⬜ |
+| 3 | Survoler le ✓ de `pivot-1`. | Bulle avec l'état de la liaison (et l'explication du solveur si elle est ⚠). | ⬜ |
+| 4 | Sous `femur-gh`, taper `30` dans le champ angle de `pivot-1`, Entrée. Regarder la même ligne sous `servo-hanche-gh`. Ctrl+Z. | La patte tourne ; la copie sous `servo-hanche-gh` affiche aussi 30. Ctrl+Z rend l'angle d'avant aux deux copies. | ⬜ |
+| 5 | Sous `femur-gh`, cliquer ▶ de `pivot-1`. Regarder la copie sous `servo-hanche-gh`. Cliquer ■ sur la copie. | La patte va et vient ; les deux copies montrent ■ et leurs curseurs bougent ensemble. ■ sur la copie arrête tout, la pose revient. | ⬜ |
+| 6 | Cliquer la flèche de `femur-gh`, puis la recliquer. | Les lignes sous `femur-gh` se cachent (flèche ▸), puis reviennent (▾). | ⬜ |
+| 7 | Cliquer la flèche du titre `araignee`. Puis cliquer le tibia gauche haut (`tibia-gh`) dans la vue 3D. | Repli : toutes les pièces se cachent sous le titre. Clic dans la vue : la branche se déplie seule, la ligne `tibia-gh` est choisie et visible. | ⬜ |
+| 8 | Cliquer le titre « Pièces ». Le recliquer. | La liste entière se replie, puis revient. | ⬜ |
+| 9 | Cliquer le titre « Bibliothèque ». Le recliquer. Puis cliquer le titre de la catégorie « Mécanique ». Taper `roue` dans la recherche, puis effacer. | La bibliothèque se replie puis revient. « Mécanique » se replie seule ; pendant la recherche, ses résultats se montrent quand même ; recherche effacée : elle est de nouveau repliée. | ⬜ |
+| 10 | Saisir le bord droit du panneau (le curseur devient ↔, un trait bleu s'allume), glisser vers la droite, puis très loin à gauche, puis très loin à droite. | Le panneau suit la souris ; il ne descend pas sous 90 px et ne dépasse pas 520 px. La vue 3D prend le reste. | ⬜ |
+| 11 | Cliquer le bouton de repli en haut du panneau (chevron « Bibliothèque et pièces »). Essayer de glisser le bord. Recliquer le bouton. | Le panneau se réduit à une fine barre ; le bord ne se glisse plus. Recliqué : le panneau revient à sa largeur d'avant. | ⬜ |
+| 12 | Régler une largeur, replier `femur-gh` et la catégorie « Mécanique ». Fermer l'onglet sans enregistrer, rouvrir le fichier. Puis `Développeur : Recharger la fenêtre` et rouvrir. | À chaque réouverture : même largeur, `femur-gh` et « Mécanique » toujours repliés. Le fichier n'est pas marqué modifié (rien n'est écrit dedans). | ⬜ |
+| 13 | Ctrl+K Ctrl+T : passer en thème clair, regarder l'arbre et le bord du panneau ; revenir au thème sombre. | Flèches, retraits, lignes de liens et trait du bord lisibles dans les deux thèmes. | ⬜ |
+| 14 | Question : chaque lien est montré sous ses DEUX pièces (choix fait sans vous, d'après votre demande). Le garder, ou le montrer seulement sous la pièce qui bouge ? | Votre réponse. | ⬜ |
+| 15 | Question : à la première ouverture, tout est déplié. Préférez-vous les pièces repliées par défaut (seuls leurs titres visibles) ? | Votre réponse. | ⬜ |
+| 16 | Question : largeur par défaut du panneau 237 px (celle d'avant), bornes 90 et 520 px. Vous conviennent-elles ? | Votre réponse. | ⬜ |
+
+Résultat : ⬜
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
