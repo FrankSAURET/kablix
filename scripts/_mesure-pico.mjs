@@ -70,7 +70,8 @@ async function mesure(nom, script, brancher, { dureeMs = 3000, blocageMs = 0, pe
 
 const lire = (f) =>
   readFileSync(join(ROOT, 'testkablix', f), 'utf8').replace('while True:', "print('KX_GO')\nwhile True:");
-const ring = lire('Neopixel-ring-pico.py');
+// Doublon de led-ring-pico rangé dans A Examiner (point 6 de Frank, 17/12/2026) : gardé ici pour comparer aux mesures passées.
+const ring = lire('../A Examiner/testkablix/Neopixel-ring-pico.py');
 const nu = "from time import sleep_ms\nprint('KX_GO')\nwhile True:\n    sleep_ms(40)\n";
 
 await mesure('témoin, thread libre', nu, null);

@@ -17,7 +17,7 @@ Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remi
 3. ✅ v2026.10.0.122 (Kompix Editor) — supprimer un ensemble ne marche pas s'il est tout seul (C:- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json)
 4. ✅ v2026.10.0.123 (Kompix Editor) — Quand je fais clic sur l'aimant par exemple, un outil apparait. Il sert à quoi ?
 5. Il n'y a pas de halo sur les led 3D.
-6. J'ai l'impression que led ring et et neopixel ring utilise les mêmes composants et dons qu'un seul fichier de test suffit et pareil pour les autre néopixel? Garde le nom de LED comme prefix.
+6. ✅ v2026.11.5.460 — J'ai l'impression que led ring et et neopixel ring utilise les mêmes composants et dons qu'un seul fichier de test suffit et pareil pour les autre néopixel? Garde le nom de LED comme prefix.
 7. ✅ v2026.10.0.124 (Kompix Editor) — LA bibliothque et la liste des pièces doivent être repliable. Les catégories dans la bib aussi
 8. ✅ v2026.10.0.124 (Kompix Editor) — Le panneau qui les contients doit être ajustable et repliable exac tement de la même façon que kablix
 9. ✅ v2026.10.0.122 (Kompix Editor) — Dans les fenetre nouveau et enregister pour un nouveau modele 3d, si on met un nom il doit tout seul ajouter model3d.json
@@ -43,8 +43,8 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
    2. ✅ **Kompix Editor** — points 1, 10, 11, et réponse à la question du point 4 (`kompix_editor.91.md`) : fait en v2026.10.0.123, essai et réponse dans la recette K23.
    3. ✅ **Kompix Editor** — points 2, 7 et 8 (`kompix_editor.92.md`) : fait en v2026.10.0.124, essai dans la recette K24.
    4. ✅ **Kompix Editor** — point 12 (`kompix_editor.93.md`) : fait en v2026.10.0.125, essai et questions dans la recette K25. Reste ⏳ : 3MF par défaut pour l'impression et compensation du trait laser (journal v2026.10.0.125, points 7 et 8).
-   5. 🔧 **Kablix** — point 5 : halo des LED en 3D. Même sujet que le point 8 de la priorité du 15/12 (mesures et règle de décision y sont) : un seul lot, qui solde les deux.
-   6. 🔧 **Kablix** — point 6 : vérifier dans le code si LED Ring et NeoPixel Ring (et les autres NeoPixel) partagent le même élément ; si oui, un seul fichier de test par élément, préfixe `LED` gardé. Fichiers de test en trop : déplacés dans `A Examiner/`, jamais effacés, liste dans la recette.
+   5. ⏳ **Kablix** — point 5 : halo des LED en 3D. Bloqué le 17/12 au soir : un travail non enregistré sur ce sujet est déjà dans le dossier (`halo3d.mts`, `lumiere.mts`, `verify-halo3d.mjs`, `vue3d.mts`…, journal v2026.11.5.460 point 7) ; une session de nuit n'y touche pas. Même sujet que le point 8 de la priorité du 15/12 (mesures et règle de décision y sont) : un seul lot, qui solde les deux.
+   6. ✅ **Kablix** — point 6 : fait en v2026.11.5.460, recette A9. Vérifier dans le code si LED Ring et NeoPixel Ring (et les autres NeoPixel) partagent le même élément ; si oui, un seul fichier de test par élément, préfixe `LED` gardé. Fichiers de test en trop : déplacés dans `A Examiner/`, jamais effacés, liste dans la recette.
 2. 🔧 **Les modifications de la recette.**
    1. La séparation todo / recette : point 1 de la priorité du 16/12 ci-dessous, en entier.
    2. Puis les réponses de Frank dans la recette (`git diff bf9a72e -- "Recette mécatronique.md"` montre ses dernières saisies) : chaque ❌ / `nok`, chaque ❓ / `??` et chaque demande glissée dans un « ok mais… » (B1.7a, B1.7f, B1.7g, B1.7h…) devient un point 🔧 ici, puis se traite, un lot par sujet. « On le refera plus tard » = ⏳, ne pas traiter.
@@ -607,6 +607,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.460 — Tests NeoPixel : un seul fichier par élément (Frank, point 6, nuit du 17/12/2026)
+
+1. ✅ Point 6 — relevé du code : quatre éléments distincts dans la famille NeoPixel (`kablix-neopixel`, `kablix-neopixel-matrix`, `kablix-led-ring`, `kablix-led-strip`), même moteur de décodage (`kind: 'neopixel'`). « LED Ring » et « NeoPixel ring » = le même élément `kablix-led-ring` (type `led-ring`).
+2. ✅ Seul doublon : `testkablix/Neopixel-ring-pico.projix` + `.py`, fait main, hors `_spec.mjs`, sans pendant Uno. Déplacés (`git mv`) dans `A Examiner/testkablix/` ; nom `led-ring` gardé (préfixe LED). Rien effacé.
+3. ✅ `scripts/_mesure-pico.mjs` et `scripts/_mesure-nets.mjs` lisaient ce fichier (banc de vitesse Pico) : chemin pointé sur `A Examiner/testkablix/` pour garder les mesures comparables. `_mesure-nets.mjs` relancé : OK.
+4. ✅ Ruban : trois tests gardés (`led-strip`, `-apa102`, `-ws2801`), un par protocole décodé. `neopixel` et `neopixel-matrix` : un test chacun, pas de doublon.
+5. ✅ Recette A9 : liste des fichiers déplacés, essai de `led-ring-pico`, deux questions (garder ou effacer le doublon ; renommer `neopixel-*` en `led-neopixel-*`).
+6. ✅ `verify:ledring`, `verify:neopixel`, `verify:hygiene` : OK. Pas d'entrée CHANGELOG : `testkablix/` n'est pas dans l'extension publiée, rien ne change pour l'utilisateur.
+7. ⏳ Point 5 (halo 3D) non pris : fichiers d'un travail non enregistré déjà présents (`src/webview/mecanique/halo3d.mts`, `lumiere.mts`, `scripts/verify-halo3d.mjs`, modifications de `vue3d.mts`, `scene3d.mts`, `sim.mts`, `pilotage.mts`, 17/12 vers 14 h 06). Règle de nuit : ne pas y toucher. À reprendre ou enregistrer par la session qui les a écrits, ou par Frank.
 
 ---
 

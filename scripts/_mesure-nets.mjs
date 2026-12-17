@@ -22,7 +22,7 @@ await esbuild.build({
 const model = await import(pathToFileURL(out).href);
 
 const fichiers = [
-  'Neopixel-ring-pico.projix',
+  '../A Examiner/testkablix/Neopixel-ring-pico.projix', // doublon de led-ring-pico, rangé le 17/12/2026
   'keypad-pico.projix',
   'Horloge.projix',
   '16 servo + alim.projix',
