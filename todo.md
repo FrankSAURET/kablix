@@ -23,7 +23,7 @@ Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remi
 9. ✅ v2026.10.0.122 (Kompix Editor) — Dans les fenetre nouveau et enregister pour un nouveau modele 3d, si on met un nom il doit tout seul ajouter model3d.json
 10. ✅ v2026.10.0.123 (Kompix Editor) — Au survol des billes et des axes, le nom doit apparaitre dans une bulle
 11. ✅ v2026.10.0.123 (Kompix Editor) — Le symbol qui indique les degrés de liberté, est supperposé au flèches de déplacement et les rends invisibles. De plus il grossit avec la taille de la pièce. Tu le met plutot en dessous du cube de rotation avec une taille fixe.
-12. le fichier "![C:\- VS Code\Extensions\Kablix\kompix_editor\media\icones](./images/icones-6.svg)" qui contient les icônes pour remplacer les boutons texte actuel. Le contour sera dans la la couleur du theme (celle qui est actuellement celle du texte des boutons. Le nom de chaque groupe est le nom du bouton à remplacer. une bulle doit rester pour expliquer son rôle. les cases à cocher remplacées par des bouton bascule.Le bouton menu hamburger sera tout à droite et reprend l'icone de kablix. Importer va dans ce menu. de même que toutes les autres fonctionnalités trié par catégories.
+12. ✅ v2026.10.0.125 (Kompix Editor) — le fichier "![C:\- VS Code\Extensions\Kablix\kompix_editor\media\icones](./images/icones-6.svg)" qui contient les icônes pour remplacer les boutons texte actuel. Le contour sera dans la la couleur du theme (celle qui est actuellement celle du texte des boutons. Le nom de chaque groupe est le nom du bouton à remplacer. une bulle doit rester pour expliquer son rôle. les cases à cocher remplacées par des bouton bascule.Le bouton menu hamburger sera tout à droite et reprend l'icone de kablix. Importer va dans ce menu. de même que toutes les autres fonctionnalités trié par catégories.
 
 Allégé le 16/12/2026 : les points et les lots sans rien en attente sont retirés, d'où les trous dans la numérotation (numéros gardés, les renvois « point N » restent justes). Version complète : [todo 16-12-2026.md](todo%2016-12-2026.md) ; une section citée et absente ici s'y trouve.
 
@@ -42,7 +42,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
    1. ✅ **Kompix Editor** — points 3 et 9 (consigne `kompix_editor.90.md`) : fait en v2026.10.0.122, essai dans la recette K22.
    2. ✅ **Kompix Editor** — points 1, 10, 11, et réponse à la question du point 4 (`kompix_editor.91.md`) : fait en v2026.10.0.123, essai et réponse dans la recette K23.
    3. ✅ **Kompix Editor** — points 2, 7 et 8 (`kompix_editor.92.md`) : fait en v2026.10.0.124, essai dans la recette K24.
-   4. 🔧 **Kompix Editor** — point 12 (`kompix_editor.93.md`).
+   4. ✅ **Kompix Editor** — point 12 (`kompix_editor.93.md`) : fait en v2026.10.0.125, essai et questions dans la recette K25. Reste ⏳ : 3MF par défaut pour l'impression et compensation du trait laser (journal v2026.10.0.125, points 7 et 8).
    5. 🔧 **Kablix** — point 5 : halo des LED en 3D. Même sujet que le point 8 de la priorité du 15/12 (mesures et règle de décision y sont) : un seul lot, qui solde les deux.
    6. 🔧 **Kablix** — point 6 : vérifier dans le code si LED Ring et NeoPixel Ring (et les autres NeoPixel) partagent le même élément ; si oui, un seul fichier de test par élément, préfixe `LED` gardé. Fichiers de test en trop : déplacés dans `A Examiner/`, jamais effacés, liste dans la recette.
 2. 🔧 **Les modifications de la recette.**
@@ -607,6 +607,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.125 (Kompix Editor) — Barre à icônes, bascules et menu ☰ (Frank, 17/12/2026)
+
+1. ✅ Point 12 — `media/icones.svg` (copie de `images/icones-6.svg`) enregistré tel quel dans Kompix Editor. Le script `scripts/icones-barre.mjs` en tire `src/webview/toolbar-icons.ts` à chaque construction : cadre du bouton retiré, classes et `style` ramenés en attributs (la page interdit les styles en ligne), contour bleu foncé → couleur du texte du thème. Le nom d'un bouton = l'`id` du groupe.
+2. ✅ Point 12 — 11 boutons dessinés : Déplacer, Tourner, Aimanter, Contraindre, Liaison, Axes, Grille, Collisions, Tout afficher, Recadrer, Vue Kablix. Bulle d'explication et `aria-label` gardés, traduits. Sans dessin, un bouton garde son texte : aucun bouton n'en manque ; seuls les champs Pas de grille, Pas d'angle, Vue éclatée et Lacet restent en texte (ce ne sont pas des boutons).
+3. ✅ Point 12 — cases Aimanter, Axes, Grille, Collisions → boutons à bascule (`aria-pressed`). Enfoncé : fond du bouton principal du thème, contour, léger creux ; vérifié en thème clair et sombre.
+4. ✅ Point 12 — menu ☰ tout à droite, icône de Kablix (`media/hamburger.svg`). Rangé par catégorie : Importer (maillage ou STEP, pièce OpenSCAD, assemblage STEP), Fabrication (découpe laser, STL), Maillages (GLB, refaire depuis le STEP), Fichier (nouveau volume, ouvrir, enregistrer sous, associer les `.kompix` sous Windows). Le bouton Importer de la barre y passe. Clavier : flèches, Entrée, Échap. L'hôte n'exécute que les commandes de sa liste.
+5. ✅ Recette B1.7h — nom par défaut des exports laser et STL = nom du document (`chassis-2-roues.svg`, `chassis-2-roues.stl`), plus celui de la pièce.
+6. ✅ Point 12 — fenêtre étroite : les groupes de la barre passent à la ligne, rien ne déborde ni ne se chevauche (banc à 900 et 560 px).
+7. ⏳ Recette B1.7h — 3MF par défaut pour l'impression : Kompix Editor n'écrit pas encore de 3MF (il en lit). Lot à part : écrire le 3MF (archive zip + XML du maillage), puis le mettre en premier filtre de l'export.
+8. ⏳ Recette B1.7h — trait du laser : l'export ne le compense PAS (contour à la cote exacte). Réponse dans la recette K25.11 ; la compensation (décalage du contour, réglage de largeur de trait) attend la décision de Frank.
+9. ✅ Tests : `html.test.ts` (bascules, dessins, menu), `icones-barre.test.ts` (sortie du générateur = fichier enregistré), `file-names.test.ts` (nom par défaut). Banc section 29 : vraie souris et vrai clavier, thèmes clair et sombre, fenêtres étroites ; section 19 adaptée (Importer via le menu). Contre-épreuve faite (échec sur l'ancien code). FR. CHANGELOG.
+10. ℹ️ `npm test` : 3 échecs, ceux de `led-bar.kompix` (modifié par Frank hors lot) ; les 2 de `chassis-2-roues.kompix` du départ passent désormais. `npm run bench` : tout vert (506 ok, 483 avant).
 
 ---
 

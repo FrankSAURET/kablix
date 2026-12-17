@@ -586,6 +586,31 @@ Points 2, 7 et 8 de Frank (17/12/2026). La liste des pièces devient un arbre : 
 
 Résultat : ⬜
 
+## K25. Barre à icônes, bascules et menu ☰ (v2026.10.0.125, Kompix Editor)
+
+Point 12 de Frank (17/12/2026) et remarque de B1.7h. Les boutons de la barre montrent vos dessins de `media/icones.svg` ; les cases à cocher deviennent des boutons enfoncés ou non ; un menu ☰ tout à droite regroupe Importer et les autres fonctions. Fichier d'essai : `C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\chassis-2-roues.kompix`. Le fermer à la fin sans enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir le fichier d'essai. Regarder la barre au-dessus de la vue. | Dessins à la place des mots : Déplacer, Tourner, Aimanter, Contraindre, Liaison, Axes, Grille, Collisions, Tout afficher, Recadrer, Vue Kablix. Contour des dessins de la couleur du texte du thème. Restent en texte : Pas de grille, Pas d'angle, Vue éclatée (ce sont des champs, pas des boutons). | ⬜ |
+| 2 | Survoler chaque bouton dessiné, sans cliquer. | Une bulle explique son rôle (ex. Grille : « Montrer ou cacher la grille du sol. »). | ⬜ |
+| 3 | Cliquer Grille, puis le recliquer. Même chose avec Axes, Aimanter et Collisions. | Relâché : bouton à plat, la grille disparaît. Recliqué : bouton enfoncé (fond bleu, léger creux), la grille revient. Axes : billes et axes cachés puis rendus. Collisions : pièces qui se chevauchent teintées et comptées quand il est enfoncé. | ⬜ |
+| 4 | Cliquer Tourner, puis Déplacer. | Le bouton de l'outil actif est enfoncé, l'autre relâché. | ⬜ |
+| 5 | Ctrl+K Ctrl+T : passer en thème clair. Refaire 3. Revenir au thème sombre. | Dans les deux thèmes, un bouton enfoncé se distingue d'un coup d'œil d'un bouton relâché, et ses dessins restent lisibles. | ⬜ |
+| 6 | Cliquer le bouton ☰ tout à droite de la barre. | Menu ouvert sous le bouton, rangé en quatre catégories : Importer, Fabrication, Maillages, Fichier. Le bouton Importer n'est plus dans la barre. | ⬜ |
+| 7 | Menu ouvert : flèche bas deux fois, puis Échap. | La ligne choisie descend d'une ligne à chaque flèche ; Échap ferme le menu. | ⬜ |
+| 8 | ☰ → Fabrication → « Exporter la pièce pour la découpe laser (SVG/DXF) ». Choisir la plaque. | Le menu se ferme, la boîte d'enregistrement propose `chassis-2-roues.svg` dans le dossier du fichier. Annuler. | ⬜ |
+| 9 | ☰ → « Exporter en STL pour l'impression 3D ». Choisir « Ensemble entier ». | Boîte d'enregistrement : `chassis-2-roues.stl`. Annuler. | ⬜ |
+| 10 | ☰ → Importer → « Importer un maillage ou un fichier STEP… ». Annuler. Puis cliquer ☰, et cliquer dans la vue 3D. | La boîte d'ouverture de fichier s'affiche (même import qu'avant). Clic dans la vue : le menu se ferme. | ⬜ |
+| 11 | Réponse à votre question de B1.7h : « L'export tient-il compte du fait que le laser enlève de la matière ? » | Non : le SVG et le DXF sont à la cote exacte, sans compensation du trait (les trous sortent donc un peu plus grands, les contours un peu plus petits, de la moitié du trait de chaque côté). Voulez-vous un réglage « largeur du trait » (ex. 0,15 mm) qui décale le contour à l'export ? | ⬜ |
+| 12 | Question : le 3MF par défaut pour l'impression demande d'écrire le format 3MF, que Kompix Editor ne sait pas encore produire (il le lit). Je le fais dans un lot à part, avec le 3MF en premier dans la boîte d'enregistrement et le STL en second ? | Votre réponse. | ⬜ |
+| 13 | Réduire la fenêtre de VS Code (ou élargir le panneau de gauche) jusqu'à une vue de 300 px de large. | La barre passe sur plusieurs lignes ; aucun bouton ne disparaît ni n'en chevauche un autre ; le menu ☰ ouvert reste dans la fenêtre. | ⬜ |
+| 14 | Question : dans `icones.svg`, le groupe `recadrer` porte l'étiquette Inkscape « Tout_afficher », et le groupe `tout_afficher` (cube et œil) n'a pas d'étiquette. J'ai suivi l'`id` : le cadre à quatre coins = Recadrer, le cube et l'œil = Tout afficher. Est-ce le bon sens ? | Votre réponse. | ⬜ |
+| 15 | Question : le nom par défaut des exports est toujours celui du document, même pour une seule pièce choisie dans un ensemble qui en a plusieurs. Le garder, ou préférer `chassis-2-roues-plaque` dans ce cas ? | Votre réponse. | ⬜ |
+| 16 | Question : contenu du menu ☰ (Importer, Fabrication, Maillages, Fichier — « Associer les fichiers .kompix » seulement sous Windows). Une fonction à ajouter, retirer ou déplacer ? | Votre réponse. | ⬜ |
+
+Résultat : ⬜
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
