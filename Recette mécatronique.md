@@ -519,6 +519,25 @@ Ouvrir `components/relais-srd.kompix` dans Kompix Editor, puis `components/relai
 
 Résultat : ⬜
 
+## K22. Ensemble tout seul, nom complété (v2026.10.0.122, Kompix Editor)
+
+Points 3 et 9 de Frank (17/12/2026). Cause du point 3 : le dernier ensemble d'un volume était protégé exprès (un volume en exige au moins un), d'où le ✕ grisé. Désormais ✕ le **vide** : pièces, axes, liaisons et contraintes partent, le titre reste.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json`. Survoler le ✕ du titre « servo aimant » dans la liste des pièces. | ✕ actif (plus grisé). Bulle : « Vider le dernier ensemble : ses pièces, ses axes et ses liaisons partent, l'ensemble reste (touche Suppr). Ctrl+Z les rend. » | ⬜ |
+| 2 | Cliquer ✕. | Dans la ligne : « Vider l'ensemble « servo aimant » (2 pièce(s)) ? Il reste, vide. », boutons Supprimer et Annuler. Rien n'a encore changé. | ⬜ |
+| 3 | Cliquer Annuler, puis cliquer le nom « servo aimant » et appuyer sur Suppr. Cliquer Supprimer. | Annuler ferme la question sans rien changer. Suppr rouvre la même question. Supprimer : servo et aimant disparaissent de la vue et de la liste, les billes d'axes aussi ; le titre reste, « servo aimant (vide) », son ✕ grisé. | ⬜ |
+| 4 | Ctrl+Z, puis Ctrl+Y, puis Ctrl+Z. | Ctrl+Z : servo, aimant, leurs axes et la contrainte reviennent, à leur place. Ctrl+Y : revidé. Ctrl+Z : rendu. Fermer ensuite sans enregistrer (le fichier est le vôtre). | ⬜ |
+| 5 | Question : quand il ne reste qu'un ensemble, ✕ le vide en gardant son nom (choix le plus simple, fait sans vous). Le garder, ou préférer qu'il disparaisse entièrement (volume sans ensemble, le prochain import en recréerait un) ? | Votre réponse. | ⬜ |
+| 6 | Palette (Ctrl+Maj+P) › « Kompix : Nouveau volume 3D (.model3d.json) » (ou le lien « Nouveau volume 3D » de la vue Kompix Editor, barre d'activité). Dans la boîte, taper `essai-nom` et valider. | Fichier `essai-nom.model3d.json` créé et ouvert dans Kompix Editor. | ⬜ |
+| 7 | Recommencer en tapant `essai-nom.json`, puis `essai-nom.model3d`. | Les deux fois : même nom `essai-nom.model3d.json`, jamais `essai-nom.json.model3d.json` ni `.model3d.model3d.json`. Comme il existe déjà (étape 6), une question demande « essai-nom.model3d.json existe déjà. Voulez-vous le remplacer ? » : Annuler le laisse intact. | ⬜ |
+| 8 | Recommencer en tapant `essai-nom.model3d.json`. | La boîte de Windows elle-même demande de remplacer (une seule question, pas deux). | ⬜ |
+| 9 | Dans `essai-nom.model3d.json` ouvert, Ctrl+Maj+S, taper `copie` et valider ; puis refaire Ctrl+Maj+S en tapant de nouveau `copie`. | Première fois : `copie.model3d.json` créé et ouvert. Seconde fois : question avant de remplacer `copie.model3d.json`. | ⬜ |
+| 10 | Ranger : `essai-nom.model3d.json` et `copie.model3d.json` créés pour l'essai. | Ils sont à vous : à déplacer ou supprimer à la main. | ⬜ |
+
+Résultat : ⬜
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette

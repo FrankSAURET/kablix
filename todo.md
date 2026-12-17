@@ -14,13 +14,13 @@ Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remi
 
 1. Lors du déplacement d'un objet, les points d'ancrages ne suivent pas (sphere bleu et trait de liaison) elle suivent uniquement aprés le relachement de la souris
 2. Déplace les liaisons en dessous de chaque objet et adopte une structure arborescente (avec items repliables) avec indentation (assemblage, objet, liaisons)
-3. supprimer un ensemble ne marche pas s'il est tout seul (C:- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json)
+3. ✅ v2026.10.0.122 (Kompix Editor) — supprimer un ensemble ne marche pas s'il est tout seul (C:- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json)
 4. Quand je fais clic sur l'aimant par exemple, un outil apparait. Il sert à quoi ?
 5. Il n'y a pas de halo sur les led 3D.
 6. J'ai l'impression que led ring et et neopixel ring utilise les mêmes composants et dons qu'un seul fichier de test suffit et pareil pour les autre néopixel? Garde le nom de LED comme prefix.
 7. LA bibliothque et la liste des pièces doivent être repliable. Les catégories dans la bib aussi
 8. Le panneau qui les contients doit être ajustable et repliable exac tement de la même façon que kablix
-9. Dans les fenetre nouveau et enregister pour un nouveau modele 3d, si on met un nom il doit tout seul ajouter model3d.json
+9. ✅ v2026.10.0.122 (Kompix Editor) — Dans les fenetre nouveau et enregister pour un nouveau modele 3d, si on met un nom il doit tout seul ajouter model3d.json
 10. Au survol des billes et des axes, le nom doit apparaitre dans une bulle
 11. Le symbol qui indique les degrés de liberté, est supperposé au flèches de déplacement et les rends invisibles. De plus il grossit avec la taille de la pièce. Tu le met plutot en dessous du cube de rotation avec une taille fixe.
 12. le fichier "![C:\- VS Code\Extensions\Kablix\kompix_editor\media\icones](./images/icones-6.svg)" qui contient les icônes pour remplacer les boutons texte actuel. Le contour sera dans la la couleur du theme (celle qui est actuellement celle du texte des boutons. Le nom de chaque groupe est le nom du bouton à remplacer. une bulle doit rester pour expliquer son rôle. les cases à cocher remplacées par des bouton bascule.Le bouton menu hamburger sera tout à droite et reprend l'icone de kablix. Importer va dans ce menu. de même que toutes les autres fonctionnalités trié par catégories.
@@ -39,7 +39,7 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) puis les modifs de la recette puis on continue le todo ». Il remplace l'ordre écrit dans les sections du 16/12 et du 15/12. Session Kablix : prendre le premier 🔧 de cette liste.
 
 1. 🔧 **Les 12 points de Frank en tête de ce fichier.** Point livré = ✅ devant sa ligne avec le numéro du lot, texte de Frank gardé, et ses étapes à tester dans la recette.
-   1. 🔧 **Kompix Editor** — points 3 et 9 (consigne `kompix_editor.90.md`).
+   1. ✅ **Kompix Editor** — points 3 et 9 (consigne `kompix_editor.90.md`) : fait en v2026.10.0.122, essai dans la recette K22.
    2. 🔧 **Kompix Editor** — points 1, 10, 11, et réponse à la question du point 4 (`kompix_editor.91.md`).
    3. 🔧 **Kompix Editor** — points 2, 7 et 8 (`kompix_editor.92.md`).
    4. 🔧 **Kompix Editor** — point 12 (`kompix_editor.93.md`).
@@ -610,6 +610,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.10.0.122 (Kompix Editor) — Ensemble tout seul vidé par ✕, nom complété sans doublon (Frank, 17/12/2026)
+
+1. ✅ Point 3 — cause : le dernier ensemble d'un volume était refusé exprès par `removeAssembly` (code `last-assembly`, un volume exige au moins un ensemble) et son ✕ grisé. Désormais ✕ (ou Suppr) le **vide** : pièces, axes, liaisons et contraintes partent, le titre reste, modèle valide. Confirmation « Vider l'ensemble » ; ✕ grisé une fois vide. Ctrl+Z rend tout en un pas.
+2. ✅ Point 9 — la complétion `.model3d.json` existait déjà ; elle retire maintenant les suffixes répétés (`robot.json.model3d.json`, `robot.model3d` → `robot.model3d.json`, idem `.kompix`). Nouveau et Enregistrer sous posent une question avant de remplacer un fichier existant sous le nom complété (la boîte de Windows ne l'a demandé que pour le nom tapé).
+3. ✅ Fichier d'essai : copie du fichier de Frank (`packages/kompix-core/test/fixtures/ensemble-seul.model3d.json`). Tests `assembly.test.ts`, `document.test.ts` (Ctrl+Z / Ctrl+Y), `file-names.test.ts` ; banc section 19 ter, vraie souris et vrai clavier, contre-épreuve faite (3 échecs sur l'ancien code), captures thème clair et sombre lisibles. FR, CHANGELOG.
+4. ℹ️ `npm test` : 5 échecs, déjà là avant le lot (`led-bar.kompix` et `chassis-2-roues.kompix`, modifiés par Frank hors lot). `npm run bench` : 433 ok.
+5. ⏳ Choix fait sans Frank : le dernier ensemble est vidé, pas retiré (question dans la recette K22.5).
+6. ℹ️ Le menu Fichier › Enregistrer sous de VS Code garde sa propre boîte, sans complétion (inchangé).
+
+---
 # v2026.10.0.121 (Kompix Editor) — Relais SANYOU SRD, en plus de l'OMRON (Frank, 15/12/2026)
 
 1. ✅ Nouveau paquet `components/relais-srd.kompix` : type `relais-srd`, Béta, version 2026.12.0, forme calculée (la tension de bobine s'inscrit sous « SRD »). `relais.kompix` (OMRON) inchangé octet pour octet, contrôlé par un test.
