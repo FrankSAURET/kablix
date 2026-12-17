@@ -12,17 +12,17 @@
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
-1. Lors du déplacement d'un objet, les points d'ancrages ne suivent pas (sphere bleu et trait de liaison) elle suivent uniquement aprés le relachement de la souris
+1. ✅ v2026.10.0.123 (Kompix Editor) — Lors du déplacement d'un objet, les points d'ancrages ne suivent pas (sphere bleu et trait de liaison) elle suivent uniquement aprés le relachement de la souris
 2. Déplace les liaisons en dessous de chaque objet et adopte une structure arborescente (avec items repliables) avec indentation (assemblage, objet, liaisons)
 3. ✅ v2026.10.0.122 (Kompix Editor) — supprimer un ensemble ne marche pas s'il est tout seul (C:- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json)
-4. Quand je fais clic sur l'aimant par exemple, un outil apparait. Il sert à quoi ?
+4. ✅ v2026.10.0.123 (Kompix Editor) — Quand je fais clic sur l'aimant par exemple, un outil apparait. Il sert à quoi ?
 5. Il n'y a pas de halo sur les led 3D.
 6. J'ai l'impression que led ring et et neopixel ring utilise les mêmes composants et dons qu'un seul fichier de test suffit et pareil pour les autre néopixel? Garde le nom de LED comme prefix.
 7. LA bibliothque et la liste des pièces doivent être repliable. Les catégories dans la bib aussi
 8. Le panneau qui les contients doit être ajustable et repliable exac tement de la même façon que kablix
 9. ✅ v2026.10.0.122 (Kompix Editor) — Dans les fenetre nouveau et enregister pour un nouveau modele 3d, si on met un nom il doit tout seul ajouter model3d.json
-10. Au survol des billes et des axes, le nom doit apparaitre dans une bulle
-11. Le symbol qui indique les degrés de liberté, est supperposé au flèches de déplacement et les rends invisibles. De plus il grossit avec la taille de la pièce. Tu le met plutot en dessous du cube de rotation avec une taille fixe.
+10. ✅ v2026.10.0.123 (Kompix Editor) — Au survol des billes et des axes, le nom doit apparaitre dans une bulle
+11. ✅ v2026.10.0.123 (Kompix Editor) — Le symbol qui indique les degrés de liberté, est supperposé au flèches de déplacement et les rends invisibles. De plus il grossit avec la taille de la pièce. Tu le met plutot en dessous du cube de rotation avec une taille fixe.
 12. le fichier "![C:\- VS Code\Extensions\Kablix\kompix_editor\media\icones](./images/icones-6.svg)" qui contient les icônes pour remplacer les boutons texte actuel. Le contour sera dans la la couleur du theme (celle qui est actuellement celle du texte des boutons. Le nom de chaque groupe est le nom du bouton à remplacer. une bulle doit rester pour expliquer son rôle. les cases à cocher remplacées par des bouton bascule.Le bouton menu hamburger sera tout à droite et reprend l'icone de kablix. Importer va dans ce menu. de même que toutes les autres fonctionnalités trié par catégories.
 
 Allégé le 16/12/2026 : les points et les lots sans rien en attente sont retirés, d'où les trous dans la numérotation (numéros gardés, les renvois « point N » restent justes). Version complète : [todo 16-12-2026.md](todo%2016-12-2026.md) ; une section citée et absente ici s'y trouve.
@@ -40,7 +40,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
 
 1. 🔧 **Les 12 points de Frank en tête de ce fichier.** Point livré = ✅ devant sa ligne avec le numéro du lot, texte de Frank gardé, et ses étapes à tester dans la recette.
    1. ✅ **Kompix Editor** — points 3 et 9 (consigne `kompix_editor.90.md`) : fait en v2026.10.0.122, essai dans la recette K22.
-   2. 🔧 **Kompix Editor** — points 1, 10, 11, et réponse à la question du point 4 (`kompix_editor.91.md`).
+   2. ✅ **Kompix Editor** — points 1, 10, 11, et réponse à la question du point 4 (`kompix_editor.91.md`) : fait en v2026.10.0.123, essai et réponse dans la recette K23.
    3. 🔧 **Kompix Editor** — points 2, 7 et 8 (`kompix_editor.92.md`).
    4. 🔧 **Kompix Editor** — point 12 (`kompix_editor.93.md`).
    5. 🔧 **Kablix** — point 5 : halo des LED en 3D. Même sujet que le point 8 de la priorité du 15/12 (mesures et règle de décision y sont) : un seul lot, qui solde les deux.
@@ -607,6 +607,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.123 (Kompix Editor) — Billes qui suivent pendant le glisser, bulles des axes, symbole des mouvements sous le cube (Frank, 17/12/2026)
+
+1. ✅ Point 1 — cause : l'aperçu du glisser ne reposait que les pièces ; les billes n'étaient placées qu'à la reconstruction, au lâcher. Désormais chaque bille portée (champ `piece`) suit le déplacement de sa pièce pendant le geste, pointillés compris : déplacer, tourner, pièces entraînées par une liaison, animation, aperçu de contrainte.
+2. ✅ Point 10 — bulle au survol d'une bille ou de son pointillé : « nom (liaison) — pièce » (« horn (Pivot) — servo »). En « Contraindre » et « Ajouter un axe », la bulle nomme aussi la pièce (« cercle Ø 3 mm — moteur », B1.7f).
+3. ✅ Point 11 — symbole des mouvements dessiné à part, carré fixe de 96 px sous le cube de rotation, orienté comme la vue ; il ne cache plus l'outil de pose et ne grossit plus avec la pièce ni au zoom.
+4. ✅ Point 4 — réponse dans la recette K23 : c'est l'outil de pose (flèches et carrés en « Déplacer », anneaux en « Tourner »), pas de code.
+5. ✅ Banc section 27 (vraie souris : glisser, tourner, pièce entraînée, survols, symbole au zoom et sur deux pièces, thèmes clair et sombre), deux contrôles de bulle mis à jour ; contre-épreuve faite (13 échecs sur l'ancien code). CHANGELOG.
+6. ℹ️ `npm test` : 5 échecs, les mêmes qu'avant le lot (`led-bar.kompix` et `chassis-2-roues.kompix`, modifiés par Frank hors lot). `npm run bench` : 455 ok.
+7. ⏳ Choix fait sans Frank : symbole de 96 px sans cadre sous le cube (question dans la recette K23.12).
 
 ---
 

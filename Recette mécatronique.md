@@ -538,6 +538,29 @@ Points 3 et 9 de Frank (17/12/2026). Cause du point 3 : le dernier ensemble d'un
 
 Résultat : ⬜
 
+## K23. Billes qui suivent, bulles des axes, symbole des mouvements, outil de pose (v2026.10.0.123, Kompix Editor)
+
+Points 1, 10, 11 et 4 de Frank (17/12/2026). Fichier d'essai : `C:\- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json` (servo avec ses axes `horn`, `fixation-1`, `fixation-2`, aimant avec `pose`). Le fermer à la fin sans enregistrer.
+
+Réponse au point 4 : l'outil qui apparaît au clic sur une pièce (l'aimant par exemple) est l'**outil de pose**. En mode « Déplacer », ses flèches rouge (X), verte (Y) et bleue (Z) font glisser la pièce selon un axe, et ses petits carrés colorés la font glisser dans un plan ; en mode « Tourner », ses anneaux la font tourner autour d'un axe. Au lâcher, la nouvelle pose est enregistrée dans le fichier (Ctrl+Z l'annule) ; une pièce tenue par ses contraintes, ou la vue éclatée, n'a pas d'outil.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir le fichier d'essai. Cliquer l'aimant dans la vue. Bouton « Déplacer » allumé (barre du haut). | L'outil de pose apparaît sur l'aimant : trois flèches (rouge, verte, bleue) et trois petits carrés. | ⬜ |
+| 2 | Saisir la flèche rouge et glisser lentement, sans relâcher ; relâcher ; Ctrl+Z. | L'aimant glisse selon X pendant le geste ; relâché, il reste ; Ctrl+Z le remet en place. L'outil sert bien à poser la pièce à la main (réponse au point 4). | ⬜ |
+| 3 | Cliquer le servo. Saisir sa flèche rouge et glisser lentement **sans relâcher**. | Pendant tout le geste, les billes bleues `horn`, `fixation-1`, `fixation-2` et leurs pointillés suivent le servo, sans attendre le lâcher. Si l'aimant est contraint au servo, il suit aussi, avec sa bille `pose`. | ⬜ |
+| 4 | Relâcher, puis Ctrl+Z. | Billes et pointillés restent où ils étaient au lâcher, puis reviennent avec le servo. | ⬜ |
+| 5 | Bouton « Tourner ». Saisir l'anneau rouge (rotation autour de X) du servo et tourner sans relâcher ; relâcher ; Ctrl+Z. | Billes et pointillés tournent avec le servo pendant le geste ; le pointillé de `horn` reste dans l'axe du palonnier. | ⬜ |
+| 6 | Bouton « Déplacer ». Survoler la bille `horn`, sans cliquer, une seconde. | Bulle : « horn (Pivot) — servo ». | ⬜ |
+| 7 | Survoler le pointillé de `fixation-1`, loin de sa bille. Puis survoler le vide. | Bulle : « fixation-1 (Pivot) — servo ». Sur le vide : pas de bulle. | ⬜ |
+| 8 | Bouton « Contraindre ». Survoler le bord d'un trou du servo, puis une face de l'aimant. Échap. | Le repère jaune s'affiche ; la bulle nomme l'élément ET la pièce, par exemple « cercle Ø 3 mm — servo », « face — aimant » (recette B1.7f). | ⬜ |
+| 9 | Cliquer une pièce encore libre dans un assemblage contraint (marque « (−) » dans la liste des pièces ; l'aimant si sa contrainte le laisse libre, sinon le servo). | Le symbole des mouvements (flèches cyan et magenta) n'est plus sur la pièce : il est dans un carré, juste sous le cube de rotation, en haut à droite. Les flèches de l'outil de pose restent visibles. | ⬜ |
+| 10 | Molette : zoomer puis dézoomer. Cliquer une autre pièce libre, plus grosse. | Le symbole garde la même taille à l'écran, quels que soient le zoom et la pièce. Il tourne avec la vue quand on fait tourner la caméra. | ⬜ |
+| 11 | Ctrl+K Ctrl+T : passer en thème clair, refaire 6 et 9 ; revenir au thème sombre. | Bulles et symbole lisibles dans les deux thèmes. | ⬜ |
+| 12 | Question : symbole de 96 px sous le cube, dans un carré sans cadre (choix le plus simple, fait sans vous). Le garder, ou le préférer plus grand, encadré, ou ailleurs ? | Votre réponse. | ⬜ |
+
+Résultat : ⬜
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
