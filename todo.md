@@ -13,11 +13,17 @@
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
 1. Lors du déplacement d'un objet, les points d'ancrages ne suivent pas (sphere bleu et trait de liaison) elle suivent uniquement aprés le relachement de la souris
-2. Déplace les liaisons en dessous de chaque objet et adopte une structure arborescente avec indentation (assemblage, objet, liaisons)
-3. supprimer un ensemble ne marche pas s'il est tout seul (C:\- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json)
+2. Déplace les liaisons en dessous de chaque objet et adopte une structure arborescente (avec items repliables) avec indentation (assemblage, objet, liaisons)
+3. supprimer un ensemble ne marche pas s'il est tout seul (C:- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json)
 4. Quand je fais clic sur l'aimant par exemple, un outil apparait. Il sert à quoi ?
 5. Il n'y a pas de halo sur les led 3D.
 6. J'ai l'impression que led ring et et neopixel ring utilise les mêmes composants et dons qu'un seul fichier de test suffit et pareil pour les autre néopixel? Garde le nom de LED comme prefix.
+7. LA bibliothque et la liste des pièces doivent être repliable. Les catégories dans la bib aussi
+8. Le panneau qui les contients doit être ajustable et repliable exac tement de la même façon que kablix
+9. Dans les fenetre nouveau et enregister pour un nouveau modele 3d, si on met un nom il doit tout seul ajouter model3d.json
+10. Au survol des billes et des axes, le nom doit apparaitre dans une bulle
+11. Le symbol qui indique les degrés de liberté, est supperposé au flèches de déplacement et les rends invisibles. De plus il grossit avec la taille de la pièce. Tu le met plutot en dessous du cube de rotation avec une taille fixe.
+12. le fichier "![C:\- VS Code\Extensions\Kablix\kompix_editor\media\icones](./images/icones-6.svg)" qui contient les icônes pour remplacer les boutons texte actuel. Le contour sera dans la la couleur du theme (celle qui est actuellement celle du texte des boutons. Le nom de chaque groupe est le nom du bouton à remplacer. une bulle doit rester pour expliquer son rôle. les cases à cocher remplacées par des bouton bascule.Le bouton menu hamburger sera tout à droite et reprend l'icone de kablix. Importer va dans ce menu. de même que toutes les autres fonctionnalités trié par catégories.
 
 Allégé le 16/12/2026 : les points et les lots sans rien en attente sont retirés, d'où les trous dans la numérotation (numéros gardés, les renvois « point N » restent justes). Version complète : [todo 16-12-2026.md](todo%2016-12-2026.md) ; une section citée et absente ici s'y trouve.
 
@@ -28,7 +34,23 @@ Todo **unique** des deux projets, qui avancent ensemble (fusion du 06/12/2026). 
 - Les renvois « point N du `todo.md` de Kompix Editor » désignent le point N de la partie « Kompix Editor » ci-dessous (numéros gardés).
 - Journal : un seul, les lots des deux projets mêlés, le plus récent en haut. Avant la fusion, chaque projet avait le sien : le journal Kompix Editor (v2026.10.0.2 à .77) suit celui de Kablix.
 
-## Priorité de nuit (Frank, 16/12/2026) — EN PREMIER, avant toute autre priorité
+## Priorité (Frank, 17/12/2026) — EN PREMIER, avant toute autre priorité
+
+Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) puis les modifs de la recette puis on continue le todo ». Il remplace l'ordre écrit dans les sections du 16/12 et du 15/12. Session Kablix : prendre le premier 🔧 de cette liste.
+
+1. 🔧 **Les 12 points de Frank en tête de ce fichier.** Point livré = ✅ devant sa ligne avec le numéro du lot, texte de Frank gardé, et ses étapes à tester dans la recette.
+   1. 🔧 **Kompix Editor** — points 3 et 9 (consigne `kompix_editor.90.md`).
+   2. 🔧 **Kompix Editor** — points 1, 10, 11, et réponse à la question du point 4 (`kompix_editor.91.md`).
+   3. 🔧 **Kompix Editor** — points 2, 7 et 8 (`kompix_editor.92.md`).
+   4. 🔧 **Kompix Editor** — point 12 (`kompix_editor.93.md`).
+   5. 🔧 **Kablix** — point 5 : halo des LED en 3D. Même sujet que le point 8 de la priorité du 15/12 (mesures et règle de décision y sont) : un seul lot, qui solde les deux.
+   6. 🔧 **Kablix** — point 6 : vérifier dans le code si LED Ring et NeoPixel Ring (et les autres NeoPixel) partagent le même élément ; si oui, un seul fichier de test par élément, préfixe `LED` gardé. Fichiers de test en trop : déplacés dans `A Examiner/`, jamais effacés, liste dans la recette.
+2. 🔧 **Les modifications de la recette.**
+   1. La séparation todo / recette : point 1 de la priorité du 16/12 ci-dessous, en entier.
+   2. Puis les réponses de Frank dans la recette (`git diff bf9a72e -- "Recette mécatronique.md"` montre ses dernières saisies) : chaque ❌ / `nok`, chaque ❓ / `??` et chaque demande glissée dans un « ok mais… » (B1.7a, B1.7f, B1.7g, B1.7h…) devient un point 🔧 ici, puis se traite, un lot par sujet. « On le refera plus tard » = ⏳, ne pas traiter.
+3. 🔧 **La suite du todo** : priorité du 15/12, puis les parties « Kablix » et « Kompix Editor ».
+
+## Priorité de nuit (Frank, 16/12/2026) — à son rang dans la priorité du 17/12 (point 2)
 
 1. 🔧 **Kablix** — **séparer todo et recette** (lot sans code). Demande de Frank : « dans le todo, ce qu'il y a à faire et dans la recette un tableau Faire, Attendu, Résultat. Je ne répondrai plus dans le todo mais dans la recette uniquement. »
    1. `todo.md` = seulement ce que **Claude** a à faire (🔧, ou ⏳ avec ce qui bloque), plus le journal. Plus aucune question à Frank ni « à vérifier par Frank » : tout essai, choix ou validation attendu de lui devient une ligne de la recette. Le point du todo garde au plus un renvoi (« recette K18.2 »).
