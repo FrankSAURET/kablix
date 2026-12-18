@@ -7,7 +7,7 @@
 // (outils/signaler-probleme/). Aucun secret dans le paquet : l'adresse de
 // destination ne vit que dans le script.
 //
-// Après un envoi réussi, le suivi Kablix s'allume pour 24 h (suivi.ts).
+// Le journal des actions (suivi.ts) ne part que si sa case, décochée par défaut, est cochée.
 import * as vscode from 'vscode';
 import { execFile } from 'node:child_process';
 import { hostname, homedir, userInfo, platform, release, arch } from 'node:os';
@@ -15,7 +15,7 @@ import { randomBytes } from 'node:crypto';
 import { SimulatorPanel } from './panel';
 import { preparerSecrets, segmentsNominatifs, type Secret } from './anonymiser';
 import { anonymiserProjix, construireRapport, lireJournaux, sessionsAJoindre } from './rapport';
-import { allumerSuivi, note } from './suivi';
+import { fichierSession, journauxActions, note } from './suivi';
 import { versionPublique } from './version';
 
 const l10n = vscode.l10n;
@@ -107,7 +107,12 @@ async function piecesDuProjet(): Promise<{
 }
 
 /** Fiche lisible en tête du zip. */
-function fiche(description: string, joindre: boolean, pieces: { projix?: unknown; programme?: unknown }): string {
+function fiche(
+  description: string,
+  joindre: boolean,
+  pieces: { projix?: unknown; programme?: unknown },
+  actions: boolean
+): string {
   const pkg = vscode.extensions.getExtension('electropol-fr.kablix')?.packageJSON ?? {};
   return [
     `Kablix ${versionPublique()} (build ${pkg.buildNumber ?? '?'})`,
@@ -116,6 +121,7 @@ function fiche(description: string, joindre: boolean, pieces: { projix?: unknown
     `Date ${new Date().toISOString()}`,
     `Projet joint : ${joindre ? (pieces.projix ? 'oui' : 'aucun .projix enregistré') : 'non'}`,
     `Programme joint : ${joindre ? (pieces.programme ? 'oui' : 'aucun') : 'non'}`,
+    `Journal des actions joint : ${actions ? 'oui' : 'non'}`,
     '',
     'Description :',
     description,
@@ -162,32 +168,40 @@ export class SignalerPanel {
   }
 
   /** Fabrique le zip anonymisé. */
-  private async fabriquer(description: string, joindre: boolean): Promise<Uint8Array> {
+  private async fabriquer(description: string, joindre: boolean, actions: boolean): Promise<Uint8Array> {
     const JSZip = (await import('./zip.js')).JSZip;
     const secrets = await collecterSecrets();
     const pieces = joindre ? await piecesDuProjet() : {};
     const projix = pieces.projix ? await anonymiserProjix(JSZip, pieces.projix, secrets) : undefined;
+    const journaux = lireJournaux(sessionsAJoindre(this.context.logUri.fsPath));
+    if (actions) for (const j of journauxActions()) journaux.push({ relatif: `actions/${j.nom}`, contenu: j.contenu });
     return construireRapport(JSZip, {
-      fiche: fiche(description, joindre, pieces),
-      journaux: lireJournaux(sessionsAJoindre(this.context.logUri.fsPath)),
+      fiche: fiche(description, joindre, pieces, actions),
+      journaux,
       projix,
       programme: pieces.programme,
       secrets,
     });
   }
 
-  private async recevoir(m: { type?: string; description?: unknown; joindre?: unknown }): Promise<void> {
+  private async recevoir(m: { type?: string; description?: unknown; joindre?: unknown; actions?: unknown }): Promise<void> {
     if (m.type === 'enregistrer') return this.enregistrer();
+    if (m.type === 'voirActions') {
+      const f = fichierSession();
+      if (f) void vscode.window.showTextDocument(vscode.Uri.file(f), { preview: true, viewColumn: vscode.ViewColumn.Beside });
+      return;
+    }
     if (m.type !== 'envoyer' && m.type !== 'apercu') return;
     const description = String(m.description ?? '').trim();
     const joindre = m.joindre === true;
+    const actions = m.actions === true;
     if (m.type === 'envoyer' && !description) {
       this.etat(l10n.t('Describe the problem first.'), 'erreur');
       return;
     }
     this.etat(l10n.t('Anonymizing the logs…'), 'info');
     try {
-      this.dernier = await this.fabriquer(description, joindre);
+      this.dernier = await this.fabriquer(description, joindre, actions);
     } catch (err) {
       note('Rapport : fabrication impossible', err);
       this.etat(l10n.t('Could not build the report: {0}', String(err)), 'erreur');
@@ -226,8 +240,8 @@ export class SignalerPanel {
       this.etat(l10n.t('Sending failed ({0}). Save the report and send it by mail.', err instanceof Error ? err.message : String(err)), 'erreur', true);
       return;
     }
-    await allumerSuivi();
-    this.etat(l10n.t('Report sent. Thank you! Kablix will keep a detailed log for the next 24 hours.'), 'ok', false, true);
+    note(`Rapport envoyé (journal des actions ${actions ? 'joint' : 'non joint'})`);
+    this.etat(l10n.t('Report sent. Thank you!'), 'ok', false, true);
   }
 
   /** Enregistre le dernier rapport sur le disque (aperçu, ou envoi manuel). */
@@ -262,7 +276,9 @@ export class SignalerPanel {
         ? l10n.t('Attach the project and the program ({0})', pieces)
         : l10n.t('Attach the project and the program (none open)'),
       avert: l10n.t('What is sent: your description, the VS Code logs of this session and the previous one, and, if the box is ticked, the project (.projix) and the program. Everything is anonymized before leaving: user and computer names, folder names in paths, mail, IP and MAC addresses are replaced. The text of your description and of your program is sent as is — do not write your name in it.'),
-      suivi: l10n.t('After sending, Kablix keeps a detailed log of its own actions for 24 hours, to help understand the problem. It stays on this computer and is only sent with another report.'),
+      actions: l10n.t('Attach the action log (last 24 hours)'),
+      suivi: l10n.t('At each VS Code start, Kablix records its own actions in a log: commands run (open a workshop, compile, start the simulation, report a problem…), their duration and any errors. Nothing typed in your program or your description. One log per session, never written beyond 24 hours; logs older than 24 hours are erased automatically at the next start. The log stays on this computer and is only sent if this box is ticked, anonymized like the rest.'),
+      voir: l10n.t('View the log'),
       envoyer: l10n.t('Send'),
       apercu: l10n.t('Save a copy…'),
       enregistrer: l10n.t('Save the report…'),
@@ -287,6 +303,7 @@ export class SignalerPanel {
   button:hover { background: var(--vscode-button-hoverBackground); }
   button.second { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
   button:disabled { opacity: .5; cursor: default; }
+  button.lien { padding: .1rem .6rem; font-size: .9em; }
   #etat { margin-top: 1rem; min-height: 1.4em; }
   #etat.erreur { color: var(--vscode-errorForeground); }
   #etat.ok { color: var(--vscode-testing-iconPassed, #3a3); }
@@ -297,6 +314,8 @@ export class SignalerPanel {
 <textarea id="description" placeholder="${esc(t.placeholder)}"></textarea>
 <label><input type="checkbox" id="joindre" checked> ${esc(t.joindre)}</label>
 <div class="avert">${esc(t.avert)}</div>
+<label><input type="checkbox" id="actions"> ${esc(t.actions)}
+  <button id="voirActions" class="second lien">${esc(t.voir)}</button></label>
 <p class="note">${esc(t.suivi)}</p>
 <div class="boutons">
   <button id="envoyer">${esc(t.envoyer)}</button>
@@ -311,8 +330,9 @@ export class SignalerPanel {
   const occupe = (oui) => boutons.forEach((b) => (b.disabled = oui));
   const demande = (type) => {
     occupe(true);
-    vscode.postMessage({ type, description: $('description').value, joindre: $('joindre').checked });
+    vscode.postMessage({ type, description: $('description').value, joindre: $('joindre').checked, actions: $('actions').checked });
   };
+  $('voirActions').addEventListener('click', (e) => { e.preventDefault(); vscode.postMessage({ type: 'voirActions' }); });
   $('envoyer').addEventListener('click', () => demande('envoyer'));
   $('apercu').addEventListener('click', () => demande('apercu'));
   $('enregistrer').addEventListener('click', () => { occupe(true); vscode.postMessage({ type: 'enregistrer' }); });

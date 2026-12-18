@@ -820,7 +820,7 @@ Ce qui part : la description, les journaux de VS Code de la session en cours et 
 
 Tout est **anonymisé avant l'envoi** : noms d'utilisateur et d'ordinateur, noms de dossiers dans les chemins, comptes en ligne, adresses mail, IP et MAC sont remplacés par des marqueurs neutres (`<utilisateur>`, `<machine>`, `<dossier>`…). Le texte de la description et du programme part tel quel : n'y écrivez pas votre nom. **Enregistrer une copie…** produit le même zip sur le disque, pour voir exactement ce qui serait envoyé.
 
-Après un envoi, Kablix tient pendant **24 heures** un journal « Kablix — suivi » de ses propres commandes (nom, durée, erreur). Il reste sur l'ordinateur et ne part qu'avec un autre rapport. Si l'envoi échoue (pas de réseau), **Enregistrer le rapport…** permet de l'envoyer autrement.
+**Journal des actions** : à chaque démarrage de VS Code, Kablix consigne ses propres actions dans un journal (commandes lancées, durée, erreurs ; rien de ce que vous tapez). Un journal par session, jamais écrit au-delà de **24 heures** ; ceux de plus de 24 heures sont effacés automatiquement au démarrage suivant. Il reste sur l'ordinateur et ne part que si la case **Joindre le journal des actions** est cochée (décochée par défaut), anonymisé comme le reste. **Voir le journal** l'ouvre à côté. Si l'envoi échoue (pas de réseau), **Enregistrer le rapport…** permet de l'envoyer autrement.
 
 ## Extensions conseillées
 

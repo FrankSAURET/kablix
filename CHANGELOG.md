@@ -18,6 +18,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - L'icône Kablix rouvre le projet du dossier au lieu d'un projet vide. S'il y en a plusieurs, une liste permet de choisir.
 
+**Signaler un problème**
+
+- Kablix tient à chaque session un journal de ses actions, 24 heures au plus, effacé au démarrage suivant. Il reste sur l'ordinateur et ne part avec le rapport que si sa case, décochée par défaut, est cochée. Il ne s'allume plus seulement après un envoi.
+
 ### Correction
 
 **Contrôle du code face au schéma**

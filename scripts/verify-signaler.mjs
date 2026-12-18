@@ -7,7 +7,7 @@
 // (ni « élève » ni « prof »).
 //
 // Utilisation : npm run verify:signaler
-import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
@@ -220,6 +220,21 @@ await check('aucun identifiant dans le .projix (contenus ET noms)', async () => 
   }
   const png = await p.file(Object.keys(p.files).find((n) => n.endsWith('.png'))).async('uint8array');
   assert(png[0] === 137 && png.length === 4, 'binaire altéré');
+});
+
+console.log('Journal des actions');
+await check('purge : sessions de 24 h et plus effacées, le reste intouché', () => {
+  const dossier = join(WORK, 'actions');
+  mkdirSync(dossier, { recursive: true });
+  const maintenant = new Date(2026, 11, 18, 13, 0, 0).getTime();
+  const nomA = (heuresAvant) => `actions-${R.horodatage(new Date(maintenant - heuresAvant * 3600000))}.log`;
+  for (const n of [nomA(1), nomA(23.9), nomA(24), nomA(72), 'autre.log']) writeFileSync(join(dossier, n), 'x\n');
+  R.purgerActions(dossier, maintenant);
+  const restants = readdirSync(dossier).sort();
+  const attendus = [nomA(1), nomA(23.9), 'autre.log'].sort();
+  assert(JSON.stringify(restants) === JSON.stringify(attendus), restants.join(', '));
+  assert(R.DUREE_SUIVI_MS === 24 * 3600000, 'durée');
+  R.purgerActions(join(WORK, 'absent'), maintenant); // dossier absent : sans erreur
 });
 
 rmSync(WORK, { recursive: true, force: true });

@@ -6,6 +6,18 @@
 
 ---
 
+# v2026.12.2.353 — Journal des actions tenu à chaque session (24 h max), joint au signalement sur demande (Frank, 18/12/2026)
+
+1. ✅ [suivi.ts](src/suivi.ts) réécrit : plus de canal « Kablix — suivi » ni d'`allumerSuivi`. Un fichier par session `actions-AAAAMMJJTHHMMSS.log` dans `globalStorage/actions/` (hors des journaux de VS Code, qui partent d'office). Plus rien d'écrit 24 h après l'ouverture de la session. `trace()` = `note()` ; `commande()` inchangée (28 commandes).
+2. ✅ [rapport.ts](src/rapport.ts) : `DUREE_SUIVI_MS`, `horodatage()`, `purgerActions()` (date lue dans le nom, à défaut mtime ; fichier verrouillé ignoré). Purge au démarrage et avant chaque rapport.
+3. ✅ [signaler.ts](src/signaler.ts) : case « Joindre le journal des actions » décochée par défaut, bouton « Voir le journal », texte explicatif, `journaux/actions/` dans le zip seulement si cochée, ligne « Journal des actions joint » dans `rapport.txt`. Message après envoi ramené à « Rapport envoyé. Merci ! ».
+4. ✅ FR : 3 chaînes ajoutées, 2 retirées ; guide FR (`docs/fr/USAGE.md`) réécrit. `verify:signaler` : test de purge (22/22).
+5. ℹ️ Pas de journal d'erreurs central dans Kablix (pas d'équivalent du `logger.ts` d'Arduino VsCode IDE) : les `note()` existants (compilation, rapport) restent les points d'entrée.
+6. ⏳ EN (`docs/en/USAGE.md`, paragraphe « After sending… ») : avant publication.
+7. ⬜ **Frank** : lancer VS Code, faire quelques actions, ouvrir *Signaler un problème* → case décochée, **Voir le journal** montre la session ; *Enregistrer une copie…* case cochée puis décochée → `journaux/actions/` présent ou absent.
+
+---
+
 # v2026.12.2.352 — Signaler un problème : sujet du mail selon l'extension qui envoie (Frank, 18/12/2026)
 
 1. ✅ [Code.gs](outils/signaler-probleme/Code.gs) lit `produit` (nettoyé, 40 caractères au plus, défaut `Kablix` pour les versions déjà publiées). Sujet `[<produit> <version>]`, pièce jointe `rapport-<produit>-…zip`, corps et nom d'expéditeur suivent. Erreurs neutres (« pas un rapport valide »). Contrôle du zip inchangé. Vérifié sur banc local (services Apps Script simulés) : sans `produit`, avec `Arduino VsCode IDE`, avec une entrée hostile.

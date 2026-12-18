@@ -32,7 +32,7 @@ const STARTUP_GRACE_MS = 3000;
 export function activate(context: vscode.ExtensionContext): void {
   // Numéro de build interne visible seulement hors production (voir version.ts).
   memoriserModeExtension(context.extensionMode);
-  // Suivi d'un jour après un rapport « Signaler un problème » (suivi.ts).
+  // Journal des actions de la session (24 h max, joint au rapport sur demande, suivi.ts).
   initialiserSuivi(context);
 
   // Journaux de mesure laissés par une session qui s'est arrêtée brutalement :
@@ -97,7 +97,7 @@ export function activate(context: vscode.ExtensionContext): void {
   // Anti-doublon : le cas « déjà visible à l'activation » (ci-dessous) et
   // l'événement de visibilité peuvent tomber ensemble sur un même clic.
   let lastOpen = 0;
-  // Trace TOUJOURS active du chemin « clic sur l'icône » (suivi.ts, trace()) :
+  // Trace du chemin « clic sur l'icône » dans le journal des actions (suivi.ts) :
   // des élèves voient l'icône les renvoyer à l'Explorateur juste après une mise
   // à jour, sans qu'on sache le provoquer. Quelques lignes par clic.
   const pkg = context.extension.packageJSON as { version?: string; buildNumber?: number };
