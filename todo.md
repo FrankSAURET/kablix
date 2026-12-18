@@ -47,7 +47,12 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
    6. ✅ **Kablix** — point 6 : fait en v2026.11.5.460, recette A9. Vérifier dans le code si LED Ring et NeoPixel Ring (et les autres NeoPixel) partagent le même élément ; si oui, un seul fichier de test par élément, préfixe `LED` gardé. Fichiers de test en trop : déplacés dans `A Examiner/`, jamais effacés, liste dans la recette.
 2. 🔧 **Les modifications de la recette.**
    1. ✅ La séparation todo / recette : point 1 de la priorité du 16/12 ci-dessous, fait en v2026.11.5.461.
-   2. Puis les réponses de Frank dans la recette (`git diff bf9a72e -- "Recette mécatronique.md"` montre ses dernières saisies) : chaque ❌ / `nok`, chaque ❓ / `??` et chaque demande glissée dans un « ok mais… » (B1.7a, B1.7f, B1.7g, B1.7h…) devient un point 🔧 ici, puis se traite, un lot par sujet. « On le refera plus tard » = ⏳, ne pas traiter.
+   2. Puis les réponses de Frank dans la recette (`git diff bf9a72e -- "Recette mécatronique.md"` montre ses dernières saisies) : chaque ❌ / `nok`, chaque ❓ / `??` et chaque demande glissée dans un « ok mais… » (B1.7a, B1.7f, B1.7g, B1.7h…) devient un point 🔧 ici, puis se traite, un lot par sujet. « On le refera plus tard » = ⏳, ne pas traiter. ✅ Relevé fait en v2026.11.5.462 : les points 1 à 5 ci-dessous. Déjà soldés, renvoi écrit dans la recette : B1.7f (bulle avec le nom de la pièce, v2026.10.0.123), B1.7h (menu ☰ et nom par défaut, v2026.10.0.125 ; 3MF et trait du laser ⏳, journal v2026.10.0.125 points 7 et 8), B7.1 (réponse : les autres fichiers du dossier ne sont pas des volumes). Rien de neuf : B1.7 et B1.7a (même sujet, point 2), B4.4 et B7.5 (déjà réécrites, ⬜), A10.2 à A10.6 (priorité du 15/12, points 5 à 11), B1.9 et B2.10 à B2.15 (« plus tard »).
+      1. ⏳ **Kablix** — A8.2 : radar à ultrasons, le capteur ne vise jamais le mur (le retourner avec le mur en v457 n'a rien changé). Revoir la place du mur pour qu'il soit dans le balayage 0-180° du palonnier, puis régénérer l'exemple et refaire l'attendu chiffré. Bloqué : `docs/exemples/mecanique/radar-ultrason/radar-ultrason.projix` est modifié et non enregistré dans le dossier (travail du 17/12 sur le halo 3D) ; une session de nuit n'y touche pas.
+      2. 🔧 **Kompix Editor** — B1.7a : en « Contraindre » (et « Ajouter un axe »), plusieurs repères candidats sous la souris (coin = trois arêtes, bout d'arête, face, trou) : **Espace** passe au candidat suivant, la bulle et le repère jaune suivent. Banc à vraie souris et vrai clavier. Ligne de recette à écrire avec le lot.
+      3. 🔧 **Kompix Editor** — B1.7g : (a) réponse dans la recette : comment sont posées les billes (axes du paquet, « Ajouter un axe », pose par la liaison) ; (b) examiner les 2 collisions de l'assemblage châssis + moteur TT + roue monté selon B1.7d à B1.7g : défaut du montage, du paquet ou des collisions par boîte englobante (⏳ maillages, point 7 de la partie Kompix Editor) ; corriger ou expliquer dans la recette.
+      4. 🔧 **Kompix Editor** — B7.3 ❌ : supprimer une carte (Uno, Mega, Pico) dans un `.model3d.json` laisse ses axes et ses billes dans la vue. Supprimer avec la pièce ses billes, pointillés et entrées de la liste des axes (et les contraintes ou liaisons qui la citent, comme pour toute pièce) ; vérifier aussi une pièce de bibliothèque quelconque. Banc à vraie souris, contre-épreuve.
+      5. 🔧 **Kompix Editor** — K6.13 ❌ : clic droit sur un `.step` (ou `.stl`, `.3mf`, `.scad`) dans l'explorateur → « Importer dans l'éditeur Kompix ouvert » doit importer CE fichier dans l'onglet Kompix actif, sans ouvrir de sélecteur de fichier.
    3. 🔧 Reste du point 1.1 de la priorité du 16/12 : les anciennes sections « Kablix » et « Kompix Editor » ci-dessous portent encore environ 275 « à vérifier par Frank » et des questions. Les retirer ; chaque essai ou question encore utile doit avoir sa ligne dans la recette (la créer si elle manque), le point du todo garde au plus le renvoi « recette X.n ». Lot sans code, à part entière.
 3. 🔧 **La suite du todo** : priorité du 15/12, puis les parties « Kablix » et « Kompix Editor ».
 
@@ -606,6 +611,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.462 — Relevé des réponses de Frank dans la recette (priorité du 17/12, point 2.2 ; nuit du 18/12/2026)
+
+1. ✅ Lot sans code. Toutes les lignes ❌ / ❓ / « ✅ mais… » de la recette relues (pas seulement le diff depuis `bf9a72e`) : cinq points ajoutés sous la priorité du 17/12, point 2.2.
+2. ✅ Recette : renvoi « → noté (18/12) » ou réponse ajoutés à la suite du constat de Frank, gardé mot pour mot : A8.2, B1.7a, B1.7f, B1.7g, B1.7h, B7.1, B7.3, K6.13.
+3. ℹ️ Point 5 de Frank (halo 3D) toujours ⏳ : travail non enregistré dans le dossier (`halo3d.mts`, `lumiere.mts`…), non touché.
+4. ℹ️ Pas de CHANGELOG (rien ne change pour l'utilisateur), pas de `.vsix` (lot sans code).
 
 ---
 
