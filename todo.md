@@ -49,7 +49,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
    1. ✅ La séparation todo / recette : point 1 de la priorité du 16/12 ci-dessous, fait en v2026.11.5.461.
    2. Puis les réponses de Frank dans la recette (`git diff bf9a72e -- "Recette mécatronique.md"` montre ses dernières saisies) : chaque ❌ / `nok`, chaque ❓ / `??` et chaque demande glissée dans un « ok mais… » (B1.7a, B1.7f, B1.7g, B1.7h…) devient un point 🔧 ici, puis se traite, un lot par sujet. « On le refera plus tard » = ⏳, ne pas traiter. ✅ Relevé fait en v2026.11.5.462 : les points 1 à 5 ci-dessous. Déjà soldés, renvoi écrit dans la recette : B1.7f (bulle avec le nom de la pièce, v2026.10.0.123), B1.7h (menu ☰ et nom par défaut, v2026.10.0.125 ; 3MF et trait du laser ⏳, journal v2026.10.0.125 points 7 et 8), B7.1 (réponse : les autres fichiers du dossier ne sont pas des volumes). Rien de neuf : B1.7 et B1.7a (même sujet, point 2), B4.4 et B7.5 (déjà réécrites, ⬜), A10.2 à A10.6 (priorité du 15/12, points 5 à 11), B1.9 et B2.10 à B2.15 (« plus tard »).
       1. ⏳ **Kablix** — A8.2 : radar à ultrasons, le capteur ne vise jamais le mur (le retourner avec le mur en v457 n'a rien changé). Revoir la place du mur pour qu'il soit dans le balayage 0-180° du palonnier, puis régénérer l'exemple et refaire l'attendu chiffré. Bloqué : `docs/exemples/mecanique/radar-ultrason/radar-ultrason.projix` est modifié et non enregistré dans le dossier (travail du 17/12 sur le halo 3D) ; une session de nuit n'y touche pas.
-      2. 🔧 **Kompix Editor** — B1.7a : en « Contraindre » (et « Ajouter un axe »), plusieurs repères candidats sous la souris (coin = trois arêtes, bout d'arête, face, trou) : **Espace** passe au candidat suivant, la bulle et le repère jaune suivent. Banc à vraie souris et vrai clavier. Ligne de recette à écrire avec le lot. Consigne déposée le 18/12 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` (le lanceur l'exécute dans `kompix_editor`).
+      2. ✅ **Kompix Editor** — B1.7a : en « Contraindre » (et « Ajouter un axe »), plusieurs repères candidats sous la souris (coin = trois arêtes, bout d'arête, face, trou) : **Espace** passe au candidat suivant, la bulle et le repère jaune suivent. Banc à vraie souris et vrai clavier. Fait en v2026.10.0.126 (Kompix Editor), essai et deux questions dans la recette K26.
       3. 🔧 **Kompix Editor** — B1.7g : (a) réponse dans la recette : comment sont posées les billes (axes du paquet, « Ajouter un axe », pose par la liaison) ; (b) examiner les 2 collisions de l'assemblage châssis + moteur TT + roue monté selon B1.7d à B1.7g : défaut du montage, du paquet ou des collisions par boîte englobante (⏳ maillages, point 7 de la partie Kompix Editor) ; corriger ou expliquer dans la recette.
       4. 🔧 **Kompix Editor** — B7.3 ❌ : supprimer une carte (Uno, Mega, Pico) dans un `.model3d.json` laisse ses axes et ses billes dans la vue. Supprimer avec la pièce ses billes, pointillés et entrées de la liste des axes (et les contraintes ou liaisons qui la citent, comme pour toute pièce) ; vérifier aussi une pièce de bibliothèque quelconque. Banc à vraie souris, contre-épreuve.
       5. 🔧 **Kompix Editor** — K6.13 ❌ : clic droit sur un `.step` (ou `.stl`, `.3mf`, `.scad`) dans l'explorateur → « Importer dans l'éditeur Kompix ouvert » doit importer CE fichier dans l'onglet Kompix actif, sans ouvrir de sélecteur de fichier.
@@ -611,6 +611,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.126 (Kompix Editor) — Espace : repère candidat suivant (recette B1.7a)
+
+1. ✅ kompix-core : `pickAnchors` rend la liste de tous les repères sous la souris (arêtes vives à portée, triées par distance ; milieu et bout de chaque arête, cercle pour un bord de trou ; puis la face), doublons retirés, ordre : le premier, puis ceux du même genre, puis les autres. `pickAnchor` = son premier élément, comportement inchangé.
+2. ✅ Éditeur : en « Contraindre » et « Ajouter un axe », Espace passe au candidat suivant, en boucle ; le repère jaune suit, la bulle porte le rang (« {0} ({1}/{2}, Space: next) », FR « Espace : suivant ») et une bulle maison s'affiche sous la souris (couleurs des bulles de VS Code). Une souris qui change la liste revient au premier. Espace n'est capté que dans ces modes, avec au moins 2 candidats, hors champ de saisie ; Échap inchangé. Textes d'aide des deux modes complétés.
+3. ✅ Le clic prend le candidat montré (contrainte et axe).
+4. ✅ Banc section 28 bis (vraie souris, vrai clavier, thèmes clair et sombre) : coin du pavé à 7 candidats, retour au premier, bouton au focus non déclenché, rang remis à zéro par la souris, contrainte et axe sur le candidat choisi. Contre-épreuve faite : 6 échecs sur l'ancien code. `npm run bench` vert, typecheck propre.
+5. ℹ️ `npm test` : 5 échecs (chassis-2-roues, led-bar), identiques avec l'ancien `anchor.ts` : ils viennent des `.kompix` modifiés et non enregistrés par Frank, pas du lot.
+6. ℹ️ Pas de `.vsix` (session de nuit : le lanceur s'en charge).
+7. ⏳ Deux questions dans la recette K26 (points 8 et 9) : bouts d'arête en premier près d'un coin ; proposer aussi les autres faces du coin.
 
 ---
 
