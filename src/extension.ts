@@ -21,6 +21,7 @@ import { AnalyseurJournal } from './analyseur-journal';
 import { AnalyseurPanel } from './analyseur-panel';
 import { commande, initialiserSuivi, trace } from './suivi';
 import { SignalerPanel } from './signaler';
+import { SettingsPanel } from './settingsPanel';
 
 const l10n = vscode.l10n;
 
@@ -249,10 +250,10 @@ export function activate(context: vscode.ExtensionContext): void {
     commande('kablix.saveDefaultLayout', () => {
       void saveDefaultLayout(context);
     }),
-    commande('kablix.openSettings', () => {
-      // Réglages de Kablix dans l'éditeur graphique de VS Code : le filtre
-      // « @ext:<publisher>.<name> » n'affiche que nos paramètres.
-      void vscode.commands.executeCommand('workbench.action.openSettings', '@ext:electropol-fr.kablix');
+    commande('kablix.openSettings', (cle?: unknown) => {
+      // Onglet « Paramètres de Kablix » par-dessus le simulateur, réglages par
+      // catégories (settingsPanel.ts). `cle` : réglage à mettre en évidence.
+      void SettingsPanel.show(context.extensionUri, kablixColumn(context), typeof cle === 'string' ? cle : undefined);
     }),
     commande('kablix.rearrangeLayout', () => {
       // Icône « réarranger » : rétablit la disposition Kablix mémorisée (côté +

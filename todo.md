@@ -6,6 +6,17 @@
 
 ---
 
+# v2026.12.2.354 — Paramètres : onglet Kablix par-dessus le simulateur, réglages par catégories (Frank, 18/12/2026)
+
+1. ✅ `contributes.configuration` rangé en 7 catégories ordonnées (Démarrage et mises à jour, Simulation, Affichage, Bibliothèque de composants, Pico et MicroPython, Outils de compilation, Autres extensions) : la page de VS Code les montre aussi. Titres EN + FR dans `package.nls*.json`.
+2. ✅ [settingsPage.ts](src/settingsPage.ts) (partie pure : catégories lues du manifeste, libellés courts, Markdown des descriptions, CSS, script) + [settingsPanel.ts](src/settingsPanel.ts) (onglet ouvert dans le groupe du simulateur, enregistrement immédiat ✓, ↺ défaut, liste blanche des clés, suit les changements faits ailleurs). Modèle : page de réglages d'Arduino VsCode IDE (sommaire latéral en plus).
+3. ✅ `kablix.openSettings` ouvre l'onglet ; accepte une clé à mettre en évidence : arduino-cli introuvable et échec d'écriture de l'éditeur SVG y renvoient directement.
+4. ✅ FR : 29 chaînes dans `bundle.l10n.fr.json`. Bancs adaptés à la configuration en tableau (`scripts/_reglages.mjs`, 7 bancs) ; nouveau `verify:parametres` (36/36, page réelle dans Chrome).
+5. ℹ️ EN écrit au fil de l'eau (langue de base) : rien à traduire avant publication. ES/ZH figés (titres de catégories en anglais).
+6. ⬜ **Frank** : menu ☰ du simulateur → *Paramètres* → l'onglet s'ouvre par-dessus Kablix ; cocher/décocher une case (✓), ↺ rétablit le défaut ; bouton *Ouvrir dans les paramètres de VS Code* → réglages natifs, aussi rangés par catégories.
+
+---
+
 # v2026.12.2.353 — Journal des actions tenu à chaque session (24 h max), joint au signalement sur demande (Frank, 18/12/2026)
 
 1. ✅ [suivi.ts](src/suivi.ts) réécrit : plus de canal « Kablix — suivi » ni d'`allumerSuivi`. Un fichier par session `actions-AAAAMMJJTHHMMSS.log` dans `globalStorage/actions/` (hors des journaux de VS Code, qui partent d'office). Plus rien d'écrit 24 h après l'ouverture de la session. `trace()` = `note()` ; `commande()` inchangée (28 commandes).

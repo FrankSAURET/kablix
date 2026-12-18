@@ -12,6 +12,7 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build as esbuild } from 'esbuild';
+import { reglagesDuManifeste } from './_reglages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'node_modules', '.cache-worker');
@@ -50,7 +51,7 @@ ok(
   // Activé depuis v2026.8.55 : mesuré en Chromium, un Pico dont le moteur reste sur
   // le fil principal ne tient plus que 76 % de l'heure sous une page chargée.
   'package.json : le réglage kablix.simulationWorker existe, activé par défaut',
-  manifest.contributes?.configuration?.properties?.['kablix.simulationWorker']?.default === true
+  reglagesDuManifeste(manifest)?.['kablix.simulationWorker']?.default === true
 );
 ok(
   'package.nls.json : le réglage est décrit (langue de base)',

@@ -12,6 +12,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { reglagesDuManifeste } from './_reglages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = mkdtempSync(join(tmpdir(), 'kablix-intellisense-'));
@@ -32,7 +33,7 @@ const nlsEn = JSON.parse(readFileSync(join(ROOT, 'package.nls.json'), 'utf8'));
 const panelSrc = readFileSync(join(ROOT, 'src/panel.ts'), 'utf8');
 const modSrc = readFileSync(join(ROOT, 'src/intellisense.ts'), 'utf8');
 
-const prop = pkg.contributes.configuration.properties['kablix.syncIntelliSense'];
+const prop = reglagesDuManifeste(pkg)['kablix.syncIntelliSense'];
 check(!!prop, 'package.json : réglage kablix.syncIntelliSense');
 check(prop?.type === 'boolean' && prop?.default === true, 'réglage booléen, actif par défaut');
 check(!!nlsEn['kablix.config.syncIntelliSense'], 'description EN du réglage');

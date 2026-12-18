@@ -78,6 +78,6 @@ export async function redetecterArduinoCli(context: vscode.ExtensionContext): Pr
     reglage
   );
   if (choix === reglage) {
-    await vscode.commands.executeCommand('workbench.action.openSettings', 'kablix.arduinoCliPath');
+    await vscode.commands.executeCommand('kablix.openSettings', 'kablix.arduinoCliPath');
   }
 }

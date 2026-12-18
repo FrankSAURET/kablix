@@ -12,6 +12,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reglagesDuManifeste } from './_reglages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 let ok = 0;
@@ -32,7 +33,7 @@ const nlsFr = JSON.parse(readFileSync(join(ROOT, 'package.nls.fr.json'), 'utf8')
 const html = readFileSync(join(ROOT, 'src/webview-html.ts'), 'utf8');
 const sim = readFileSync(join(ROOT, 'src/webview/sim.mts'), 'utf8');
 const panel = readFileSync(join(ROOT, 'src/panel.ts'), 'utf8');
-const props = pkg.contributes.configuration.properties;
+const props = reglagesDuManifeste(pkg);
 
 const BOUTONS = [
   { reglage: 'showResetPartsButton', champ: 'showResetParts', id: 'reset-sim', quoi: 'réinitialiser les composants' },

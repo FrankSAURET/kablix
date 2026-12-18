@@ -8,6 +8,7 @@ import JSZip from 'jszip';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build as esbuild } from 'esbuild';
+import { reglagesDuManifeste } from './_reglages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'node_modules', '.cache-linter');
@@ -205,7 +206,7 @@ check(/editor\.setFaulty\(id, true/.test(sim), 'cadre rouge posé sur la pièce'
 check(/case 'lintSource':/.test(sim), 'webview reçoit lintSource');
 check(/type: 'lintSource',\s+text: \['\.ino'/.test(panel), "l'hôte envoie le code avant le lancement");
 check(/lintCode: cfg\.get<boolean>\('lintCode', true\)/.test(panel), 'le réglage descend vers la webview, actif par défaut');
-check(pkg.contributes.configuration.properties['kablix.lintCode']?.default === true, 'kablix.lintCode déclaré, true par défaut');
+check(reglagesDuManifeste(pkg)['kablix.lintCode']?.default === true, 'kablix.lintCode déclaré, true par défaut');
 
 check(/editor\.setFaultyPin\(carteLint\.id, c\.pin, true\)/.test(sim) && /editor\.setFaultyPin\(carte\.id, b\.pin, true\)/.test(sim), 'la broche en cause est signalée sur la carte (constats et boucle bloquante)');
 check(/setFaultyPin\(id: string, pin: string, faulty: boolean\)/.test(readFileSync(join(ROOT, 'src/webview/diagram/editor.mts'), 'utf8')) && /\.pin\.pin--faulty/.test(readFileSync(join(ROOT, 'media/styles.css'), 'utf8')), 'éditeur et style de la broche fautive');

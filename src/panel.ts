@@ -160,10 +160,7 @@ async function rememberSvgEditor(fsPath: string): Promise<boolean> {
     .showWarningMessage(cause ? `${message} ${cause}` : message, bouton)
     .then((choix) => {
       if (choix === bouton) {
-        void vscode.commands.executeCommand(
-          'workbench.action.openSettings',
-          'kablix.svgEditorPath'
-        );
+        void vscode.commands.executeCommand('kablix.openSettings', 'kablix.svgEditorPath');
       }
     });
   return false;

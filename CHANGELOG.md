@@ -14,6 +14,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 ### Modification
 
+**Paramètres**
+
+- Les paramètres s'ouvrent dans un onglet Kablix, par-dessus le simulateur, rangés par catégories. Chaque changement est enregistré aussitôt et peut revenir à sa valeur par défaut. Les mêmes catégories apparaissent dans les paramètres de VS Code.
+
 **Démarrage**
 
 - L'icône Kablix rouvre le projet du dossier au lieu d'un projet vide. S'il y en a plusieurs, une liste permet de choisir.

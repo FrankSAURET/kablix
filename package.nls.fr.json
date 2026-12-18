@@ -53,5 +53,12 @@
   "kablix.config.checkComponentsOnStartup": "Au démarrage, lire l'index des dépôts de composants et afficher une notification quand un composant installé a une version plus récente, ou quand de nouveaux composants sont apparus depuis la dernière vérification. Chaque mise à jour et chaque nouveau composant n'est signalé qu'une fois. Rien ne s'affiche si rien n'a changé ou si le réseau manque. Activé par défaut.",
   "kablix.config.lintCode": "Relire le code face au schéma au démarrage de la simulation et signaler les erreurs probables (analogWrite sur une broche sans PWM, broche lue mais jamais câblée, broche câblée que le code n'utilise jamais…). Pendant la simulation, une entrée en l'air oscille et une boucle d'attente bloquante est signalée. Un avertissement n'arrête jamais la simulation. Activé par défaut.",
   "kablix.config.analyseurNouvelleFenetre": "Ouvre l'onglet de l'analyseur logique dans une nouvelle fenêtre. Réglé aussi par la case « Ouvrir l'analyseur dans une nouvelle fenêtre » des propriétés de n'importe quelle sonde logique : la case est la même pour toutes les sondes. Désactivé par défaut.",
-  "kablix.config.hidePythonRunButton": "Dans un projet MicroPython (fichier .micropico dans le dossier), masquer le triangle « Exécuter le fichier Python » de l'extension Python : ce programme tourne sur la carte Pico, pas sur l'ordinateur. Effet de bord : tant qu'un tel fichier est l'onglet actif, les tâches de tasks.json sont indisponibles. Activé par défaut."
+  "kablix.config.hidePythonRunButton": "Dans un projet MicroPython (fichier .micropico dans le dossier), masquer le triangle « Exécuter le fichier Python » de l'extension Python : ce programme tourne sur la carte Pico, pas sur l'ordinateur. Effet de bord : tant qu'un tel fichier est l'onglet actif, les tâches de tasks.json sont indisponibles. Activé par défaut.",
+  "kablix.config.category.startup": "Démarrage et mises à jour",
+  "kablix.config.category.simulation": "Simulation",
+  "kablix.config.category.display": "Affichage",
+  "kablix.config.category.components": "Bibliothèque de composants",
+  "kablix.config.category.pico": "Pico et MicroPython",
+  "kablix.config.category.tools": "Outils de compilation",
+  "kablix.config.category.integration": "Autres extensions"
 }

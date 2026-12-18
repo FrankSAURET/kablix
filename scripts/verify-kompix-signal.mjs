@@ -15,6 +15,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { reglagesDuManifeste } from './_reglages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = mkdtempSync(join(tmpdir(), 'kablix-signal-'));
@@ -278,7 +279,7 @@ const SPOT = { type: 'spot', label: 'Spot', version: '2026.9.0', file: 'spot.kom
 	check('activation : la vérification est lancée, sous le réglage (activé par défaut)',
 		/get<boolean>\('checkComponentsOnStartup', true\)\)\s*\{\s*void checkComponentsOnStartup\(context, kompixLibrary\)/.test(ext));
 	const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-	const reglage = pkg.contributes?.configuration?.properties?.['kablix.checkComponentsOnStartup'];
+	const reglage = reglagesDuManifeste(pkg)?.['kablix.checkComponentsOnStartup'];
 	check('réglage déclaré, booléen, activé par défaut', reglage?.type === 'boolean' && reglage?.default === true,
 		JSON.stringify(reglage));
 	const nls = JSON.parse(readFileSync(join(ROOT, 'package.nls.json'), 'utf8'));

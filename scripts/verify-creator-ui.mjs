@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build as esbuild } from 'esbuild';
+import { reglagesDuManifeste } from './_reglages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'node_modules', '.cache-creator-ui');
@@ -258,7 +259,7 @@ const bundle = JSON.parse(readFileSync(join(ROOT, 'l10n', 'bundle.l10n.fr.json')
 const nlsFr = JSON.parse(readFileSync(join(ROOT, 'package.nls.fr.json'), 'utf8'));
 rows.push({
 	name: 'éditeur SVG : réglage kablix.svgEditorPath déclaré',
-	ok: !!pkg.contributes.configuration.properties['kablix.svgEditorPath'],
+	ok: !!reglagesDuManifeste(pkg)['kablix.svgEditorPath'],
 	detail: 'absent de package.json',
 });
 rows.push({
@@ -336,7 +337,7 @@ rows.push({
 rows.push({
 	name: 'éditeur SVG : la cause du refus est DITE, avec accès aux réglages',
 	ok: /cause = err instanceof Error \? err\.message/.test(panelSrc) &&
-		/workbench\.action\.openSettings/.test(panelSrc) &&
+		/kablix\.openSettings', 'kablix\.svgEditorPath'/.test(panelSrc) &&
 		!!bundle['Open settings'],
 	detail: 'erreur avalée par un catch vide',
 });

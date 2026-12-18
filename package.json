@@ -3,7 +3,7 @@
   "displayName": "Kablix",
   "private": true,
   "version": "2026.12.2",
-  "buildNumber": 353,
+  "buildNumber": 354,
   "description": "%kablix.description%",
   "publisher": "electropol-fr",
   "author": {
@@ -267,132 +267,201 @@
         "priority": "default"
       }
     ],
-    "configuration": {
-      "title": "Kablix",
-      "properties": {
-        "kablix.micropythonUf2": {
-          "type": "string",
-          "default": "",
-          "description": "%kablix.config.micropythonUf2%"
-        },
-        "kablix.checkUpdatesOnStartup": {
-          "type": "boolean",
-          "default": false,
-          "description": "%kablix.config.checkUpdatesOnStartup%"
-        },
-        "kablix.simulationWorker": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.simulationWorker%"
-        },
-        "kablix.checkFirmwareUpdatesOnStartup": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.checkFirmwareUpdatesOnStartup%"
-        },
-        "kablix.restoreLastProjectOnStartup": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.restoreLastProjectOnStartup%"
-        },
-        "kablix.arduinoCliPath": {
-          "type": "string",
-          "default": "",
-          "description": "%kablix.config.arduinoCliPath%"
-        },
-        "kablix.toolchainPath": {
-          "type": "string",
-          "default": "",
-          "description": "%kablix.config.toolchainPath%"
-        },
-        "kablix.showLoadBinaryButton": {
-          "type": "boolean",
-          "default": false,
-          "description": "%kablix.config.showLoadBinaryButton%"
-        },
-        "kablix.showResetPartsButton": {
-          "type": "boolean",
-          "default": false,
-          "description": "%kablix.config.showResetPartsButton%"
-        },
-        "kablix.showClearDiagramButton": {
-          "type": "boolean",
-          "default": false,
-          "description": "%kablix.config.showClearDiagramButton%"
-        },
-        "kablix.lintCode": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.lintCode%"
-        },
-        "kablix.analyseurNouvelleFenetre": {
-          "type": "boolean",
-          "default": false,
-          "description": "%kablix.config.analyseurNouvelleFenetre%"
-        },
-        "kablix.foldLibraryOnRun": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.foldLibraryOnRun%"
-        },
-        "kablix.picowNetworkBridge": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.picowNetworkBridge%"
-        },
-        "kablix.picowServerOnLan": {
-          "type": "boolean",
-          "default": false,
-          "description": "%kablix.config.picowServerOnLan%"
-        },
-        "kablix.selectionColor": {
-          "type": "string",
-          "default": "#e973e9",
-          "pattern": "^#[0-9a-fA-F]{6}$",
-          "description": "%kablix.config.selectionColor%"
-        },
-        "kablix.svgEditorPath": {
-          "type": "string",
-          "default": "",
-          "description": "%kablix.config.svgEditorPath%"
-        },
-        "kablix.syncArduinoIdeBoard": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.syncArduinoIdeBoard%"
-        },
-        "kablix.syncIntelliSense": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.syncIntelliSense%"
-        },
-        "kablix.componentsFolder": {
-          "type": "string",
-          "default": "",
-          "markdownDescription": "%kablix.config.componentsFolder%"
-        },
-        "kablix.componentRepositories": {
-          "type": "array",
-          "items": {
-            "type": "string"
+    "configuration": [
+      {
+        "id": "kablix.startup",
+        "title": "%kablix.config.category.startup%",
+        "order": 1,
+        "properties": {
+          "kablix.restoreLastProjectOnStartup": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.restoreLastProjectOnStartup%",
+            "order": 1
           },
-          "default": [
-            "https://raw.githubusercontent.com/FrankSAURET/kablix/main/kablix_components/"
-          ],
-          "description": "%kablix.config.componentRepositories%"
-        },
-        "kablix.checkComponentsOnStartup": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.checkComponentsOnStartup%"
-        },
-        "kablix.hidePythonRunButton": {
-          "type": "boolean",
-          "default": true,
-          "description": "%kablix.config.hidePythonRunButton%"
+          "kablix.checkUpdatesOnStartup": {
+            "type": "boolean",
+            "default": false,
+            "description": "%kablix.config.checkUpdatesOnStartup%",
+            "order": 2
+          },
+          "kablix.checkFirmwareUpdatesOnStartup": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.checkFirmwareUpdatesOnStartup%",
+            "order": 3
+          },
+          "kablix.checkComponentsOnStartup": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.checkComponentsOnStartup%",
+            "order": 4
+          }
+        }
+      },
+      {
+        "id": "kablix.simulation",
+        "title": "%kablix.config.category.simulation%",
+        "order": 2,
+        "properties": {
+          "kablix.simulationWorker": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.simulationWorker%",
+            "order": 1
+          },
+          "kablix.lintCode": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.lintCode%",
+            "order": 2
+          },
+          "kablix.foldLibraryOnRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.foldLibraryOnRun%",
+            "order": 3
+          },
+          "kablix.analyseurNouvelleFenetre": {
+            "type": "boolean",
+            "default": false,
+            "description": "%kablix.config.analyseurNouvelleFenetre%",
+            "order": 4
+          }
+        }
+      },
+      {
+        "id": "kablix.display",
+        "title": "%kablix.config.category.display%",
+        "order": 3,
+        "properties": {
+          "kablix.selectionColor": {
+            "type": "string",
+            "default": "#e973e9",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "%kablix.config.selectionColor%",
+            "order": 1
+          },
+          "kablix.showLoadBinaryButton": {
+            "type": "boolean",
+            "default": false,
+            "description": "%kablix.config.showLoadBinaryButton%",
+            "order": 2
+          },
+          "kablix.showResetPartsButton": {
+            "type": "boolean",
+            "default": false,
+            "description": "%kablix.config.showResetPartsButton%",
+            "order": 3
+          },
+          "kablix.showClearDiagramButton": {
+            "type": "boolean",
+            "default": false,
+            "description": "%kablix.config.showClearDiagramButton%",
+            "order": 4
+          }
+        }
+      },
+      {
+        "id": "kablix.components",
+        "title": "%kablix.config.category.components%",
+        "order": 4,
+        "properties": {
+          "kablix.componentsFolder": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%kablix.config.componentsFolder%",
+            "order": 1
+          },
+          "kablix.componentRepositories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "https://raw.githubusercontent.com/FrankSAURET/kablix/main/kablix_components/"
+            ],
+            "description": "%kablix.config.componentRepositories%",
+            "order": 2
+          },
+          "kablix.svgEditorPath": {
+            "type": "string",
+            "default": "",
+            "description": "%kablix.config.svgEditorPath%",
+            "order": 3
+          }
+        }
+      },
+      {
+        "id": "kablix.pico",
+        "title": "%kablix.config.category.pico%",
+        "order": 5,
+        "properties": {
+          "kablix.micropythonUf2": {
+            "type": "string",
+            "default": "",
+            "description": "%kablix.config.micropythonUf2%",
+            "order": 1
+          },
+          "kablix.picowNetworkBridge": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.picowNetworkBridge%",
+            "order": 2
+          },
+          "kablix.picowServerOnLan": {
+            "type": "boolean",
+            "default": false,
+            "description": "%kablix.config.picowServerOnLan%",
+            "order": 3
+          },
+          "kablix.hidePythonRunButton": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.hidePythonRunButton%",
+            "order": 4
+          }
+        }
+      },
+      {
+        "id": "kablix.tools",
+        "title": "%kablix.config.category.tools%",
+        "order": 6,
+        "properties": {
+          "kablix.arduinoCliPath": {
+            "type": "string",
+            "default": "",
+            "description": "%kablix.config.arduinoCliPath%",
+            "order": 1
+          },
+          "kablix.toolchainPath": {
+            "type": "string",
+            "default": "",
+            "description": "%kablix.config.toolchainPath%",
+            "order": 2
+          }
+        }
+      },
+      {
+        "id": "kablix.integration",
+        "title": "%kablix.config.category.integration%",
+        "order": 7,
+        "properties": {
+          "kablix.syncArduinoIdeBoard": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.syncArduinoIdeBoard%",
+            "order": 1
+          },
+          "kablix.syncIntelliSense": {
+            "type": "boolean",
+            "default": true,
+            "description": "%kablix.config.syncIntelliSense%",
+            "order": 2
+          }
         }
       }
-    }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run build",
@@ -442,6 +511,7 @@
     "verify:kompixhelp": "node scripts/verify-kompix-help.mjs",
     "verify:projixparts": "node scripts/verify-projix-parts.mjs",
     "verify:signaler": "node scripts/verify-signaler.mjs",
+    "verify:parametres": "node scripts/verify-parametres.mjs",
     "verify:picoupload": "node scripts/verify-picoupload.mjs",
     "verify:picoweb": "node scripts/verify-picoweb.mjs",
     "verify:pico2": "node scripts/verify-pico2.mjs --target=rp2040 && node scripts/verify-pico2.mjs --target=rp2350",
@@ -455,7 +525,7 @@
     "verify:batterie": "node scripts/verify-batterie.mjs",
     "verify:regulateur": "node scripts/verify-regulateur.mjs",
     "verify:all": "node scripts/verify-tous.mjs",
-    "verify:all:serie": "npm run verify && npm run verify:compiler && npm run verify:diagram && npm run verify:platine && npm run verify:uf2 && npm run verify:firmware && npm run verify:updates && npm run verify:decode && npm run verify:micropython && npm run verify:wokwi && npm run verify:net && npm run verify:equipot && npm run verify:i2c && npm run verify:components && npm run verify:spi && npm run verify:neopixel && npm run verify:ledring && npm run verify:ledstrip && npm run verify:creator && npm run verify:debug && npm run verify:debugavr && npm run verify:debugavr-pas && npm run verify:debug-objdump && npm run verify:points-arret && npm run verify:kompix && npm run verify:kompix-signal && npm run verify:opendrain && npm run verify:libpalette && npm run verify:kompixhelp && npm run verify:projixparts && npm run verify:plotter && npm run verify:simshift && npm run verify:led && npm run verify:charges && npm run verify:micropico && npm run verify:pwmled && npm run verify:boum && npm run verify:divider && npm run verify:selection && npm run verify:copie-selection && npm run verify:cadre && npm run verify:suppression && npm run verify:align && npm run verify:feuille && npm run verify:route && npm run verify:keypad && npm run verify:grove && npm run verify:psu && npm run verify:gbf && npm run verify:multimetre && npm run verify:oscillo && npm run verify:analyseur && npm run verify:analyseur-rendu && npm run verify:analyseur-bulle && npm run verify:analyseur-dht-vue && npm run verify:analyseur-marqueurs && npm run verify:analyseur-fenetre && npm run verify:analyseur-e2e && npm run verify:analyseur-onewire-e2e && npm run verify:analyseur-onewire-glisse && npm run verify:analyseur-regle && npm run verify:analyseur-sans-declenchement && npm run verify:analyseur-file && npm run verify:analyseur-fronts && npm run verify:analyseur-projix && npm run verify:analyseur-dirty && npm run verify:analyseur-journal && npm run verify:analyseur-restaure && npm run verify:analyseur-recharge && npm run verify:analyseur-zoom && npm run verify:analyseur-trames && npm run verify:analyseur-bits&& npm run verify:analyseur-voies-partagees && npm run verify:analyseur-export && npm run verify:analyseur-bouton && npm run verify:ambiance && npm run verify:analyseur-profondeur && npm run verify:analyseur-i2c && npm run verify:analyseur-i2c-pose && npm run verify:paquet && npm run verify:dictionnaires && npm run verify:sonde-fil && npm run verify:crochet && npm run verify:sonde-dessus && npm run verify:heure-build && npm run verify:etiquette && npm run verify:texte && npm run verify:souris && npm run verify:panneaux && npm run verify:pca && npm run verify:pca-e2e && npm run verify:servo && npm run verify:araignee && npm run verify:proprietes && npm run verify:pinout && npm run verify:export && npm run verify:7seg-mux && npm run verify:docs && npm run verify:debugvars && npm run verify:debugvars-e2e && npm run verify:layout && npm run verify:clipboard && npm run verify:ultrasonic && npm run verify:savename && npm run verify:deleted-file && npm run verify:uiconfig && npm run verify:open-blank && npm run verify:vierge && npm run verify:button-latch && npm run verify:pir && npm run verify:npchain && npm run verify:picow-led && npm run verify:pin-readback && npm run verify:boardleds && npm run verify:dht22 && npm run verify:dht-e2e && npm run verify:ds18b20 && npm run verify:ds18b20-moteur && npm run verify:ds18b20-e2e && npm run verify:ds18b20-uno-e2e && npm run verify:serial && npm run verify:realtime && npm run verify:keypadsim && npm run verify:sdcard && npm run verify:sdcard-e2e && npm run verify:reveal && npm run verify:liaison && npm run verify:worker && npm run verify:simspeed && npm run verify:joystick && npm run verify:netcache && npm run verify:capacitor && npm run verify:condo-e2e && npm run verify:resistance && npm run verify:flip && npm run verify:fan && npm run verify:motor && npm run verify:transistor && npm run verify:ascenseur && npm run verify:ic && npm run verify:creator-ui && npm run verify:refnames && npm run verify:bom && npm run verify:pot && npm run verify:autopan && npm run verify:wirecolor && npm run verify:i18n && npm run verify:tags && npm run verify:help-bars && npm run verify:guide-nav && npm run verify:hygiene && npm run verify:profils && npm run verify:assemblage && npm run verify:dmx && npm run verify:shield && npm run verify:picoupload && npm run verify:pico2 && npm run verify:pico-freq && npm run verify:pico2-onewire && npm run verify:veille-avr && npm run verify:veille-pico && npm run verify:pico-fichiers && npm run verify:pico-console && npm run verify:consommation && npm run verify:batterie && npm run verify:regulateur && npm run verify:sans-programme && npm run verify:arduinoide && npm run verify:arduinocli && npm run verify:arduinolibs && npm run verify:intellisense && npm run verify:rfid && npm run verify:rfid:e2e && npm run verify:reouverture && npm run verify:linter && npm run verify:chaleur && npm run verify:niveau-logique && npm run verify:fleche-broche && npm run verify:succes && npm run verify:signaler",
+    "verify:all:serie": "npm run verify && npm run verify:compiler && npm run verify:diagram && npm run verify:platine && npm run verify:uf2 && npm run verify:firmware && npm run verify:updates && npm run verify:decode && npm run verify:micropython && npm run verify:wokwi && npm run verify:net && npm run verify:equipot && npm run verify:i2c && npm run verify:components && npm run verify:spi && npm run verify:neopixel && npm run verify:ledring && npm run verify:ledstrip && npm run verify:creator && npm run verify:debug && npm run verify:debugavr && npm run verify:debugavr-pas && npm run verify:debug-objdump && npm run verify:points-arret && npm run verify:kompix && npm run verify:kompix-signal && npm run verify:opendrain && npm run verify:libpalette && npm run verify:kompixhelp && npm run verify:projixparts && npm run verify:plotter && npm run verify:simshift && npm run verify:led && npm run verify:charges && npm run verify:micropico && npm run verify:pwmled && npm run verify:boum && npm run verify:divider && npm run verify:selection && npm run verify:copie-selection && npm run verify:cadre && npm run verify:suppression && npm run verify:align && npm run verify:feuille && npm run verify:route && npm run verify:keypad && npm run verify:grove && npm run verify:psu && npm run verify:gbf && npm run verify:multimetre && npm run verify:oscillo && npm run verify:analyseur && npm run verify:analyseur-rendu && npm run verify:analyseur-bulle && npm run verify:analyseur-dht-vue && npm run verify:analyseur-marqueurs && npm run verify:analyseur-fenetre && npm run verify:analyseur-e2e && npm run verify:analyseur-onewire-e2e && npm run verify:analyseur-onewire-glisse && npm run verify:analyseur-regle && npm run verify:analyseur-sans-declenchement && npm run verify:analyseur-file && npm run verify:analyseur-fronts && npm run verify:analyseur-projix && npm run verify:analyseur-dirty && npm run verify:analyseur-journal && npm run verify:analyseur-restaure && npm run verify:analyseur-recharge && npm run verify:analyseur-zoom && npm run verify:analyseur-trames && npm run verify:analyseur-bits&& npm run verify:analyseur-voies-partagees && npm run verify:analyseur-export && npm run verify:analyseur-bouton && npm run verify:ambiance && npm run verify:analyseur-profondeur && npm run verify:analyseur-i2c && npm run verify:analyseur-i2c-pose && npm run verify:paquet && npm run verify:dictionnaires && npm run verify:sonde-fil && npm run verify:crochet && npm run verify:sonde-dessus && npm run verify:heure-build && npm run verify:etiquette && npm run verify:texte && npm run verify:souris && npm run verify:panneaux && npm run verify:pca && npm run verify:pca-e2e && npm run verify:servo && npm run verify:araignee && npm run verify:proprietes && npm run verify:pinout && npm run verify:export && npm run verify:7seg-mux && npm run verify:docs && npm run verify:debugvars && npm run verify:debugvars-e2e && npm run verify:layout && npm run verify:clipboard && npm run verify:ultrasonic && npm run verify:savename && npm run verify:deleted-file && npm run verify:uiconfig && npm run verify:open-blank && npm run verify:vierge && npm run verify:button-latch && npm run verify:pir && npm run verify:npchain && npm run verify:picow-led && npm run verify:pin-readback && npm run verify:boardleds && npm run verify:dht22 && npm run verify:dht-e2e && npm run verify:ds18b20 && npm run verify:ds18b20-moteur && npm run verify:ds18b20-e2e && npm run verify:ds18b20-uno-e2e && npm run verify:serial && npm run verify:realtime && npm run verify:keypadsim && npm run verify:sdcard && npm run verify:sdcard-e2e && npm run verify:reveal && npm run verify:liaison && npm run verify:worker && npm run verify:simspeed && npm run verify:joystick && npm run verify:netcache && npm run verify:capacitor && npm run verify:condo-e2e && npm run verify:resistance && npm run verify:flip && npm run verify:fan && npm run verify:motor && npm run verify:transistor && npm run verify:ascenseur && npm run verify:ic && npm run verify:creator-ui && npm run verify:refnames && npm run verify:bom && npm run verify:pot && npm run verify:autopan && npm run verify:wirecolor && npm run verify:i18n && npm run verify:tags && npm run verify:help-bars && npm run verify:guide-nav && npm run verify:hygiene && npm run verify:profils && npm run verify:assemblage && npm run verify:dmx && npm run verify:shield && npm run verify:picoupload && npm run verify:pico2 && npm run verify:pico-freq && npm run verify:pico2-onewire && npm run verify:veille-avr && npm run verify:veille-pico && npm run verify:pico-fichiers && npm run verify:pico-console && npm run verify:consommation && npm run verify:batterie && npm run verify:regulateur && npm run verify:sans-programme && npm run verify:arduinoide && npm run verify:arduinocli && npm run verify:arduinolibs && npm run verify:intellisense && npm run verify:rfid && npm run verify:rfid:e2e && npm run verify:reouverture && npm run verify:linter && npm run verify:chaleur && npm run verify:niveau-logique && npm run verify:fleche-broche && npm run verify:succes && npm run verify:signaler && npm run verify:parametres",
     "package": "node scripts/package-vsix.mjs",
     "verify:plotter": "node scripts/verify-plotter.mjs",
     "verify:simshift": "node scripts/verify-simshift.mjs",
