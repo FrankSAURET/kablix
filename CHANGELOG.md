@@ -28,7 +28,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 **Signaler un problème**
 
-- Kablix tient à chaque session un journal de ses actions, 24 heures au plus, effacé au démarrage suivant. Il reste sur l'ordinateur et ne part avec le rapport que si sa case, décochée par défaut, est cochée. Il ne s'allume plus seulement après un envoi.
+- Kablix tient à chaque session un journal de ses actions, 24 heures au plus, effacé au démarrage suivant. Il reste sur l'ordinateur et ne part avec le rapport que si sa case est cochée (elle l'est par défaut, on peut la décocher). Il ne s'allume plus seulement après un envoi.
 
 ### Correction
 

@@ -6,6 +6,14 @@
 
 ---
 
+# v2026.12.2.356 — Signaler un problème : case « Joindre le journal des actions » cochée par défaut (Frank, 18/12/2026)
+
+1. ✅ [signaler.ts](src/signaler.ts) : case `actions` cochée par défaut (comme Arduino VsCode IDE v2026.11.1.56). Commentaire d'en-tête, aide FR (`docs/fr/USAGE.md`) et CHANGELOG ajustés.
+2. ⏳ EN (`docs/en/USAGE.md`) : avant publication.
+3. 🔧 **Frank** : ouvrir *Signaler un problème* → la case *Joindre le journal des actions (24 dernières heures)* est cochée ; la décocher → `rapport.txt` dit « Journal des actions joint : non ».
+
+---
+
 # v2026.12.2.355 — Dossier de croquis fait à la main : arduino.yaml créé comme le « + » d'Arduino VS Code IDE (Frank, 18/12/2026)
 
 1. ✅ [arduinoIde.ts](src/arduinoIde.ts) : `arduino.yaml` neuf = modèle du « + » (`sketch`, `output: build`, carte). Croquis trouvé sans programme lié : `.projix` voisin de `<Nom>.ino`, ou seul `.ino` du dossier ; un croquis deviné ne remplace jamais celui déjà inscrit.

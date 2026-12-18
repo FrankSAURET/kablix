@@ -7,7 +7,7 @@
 // (outils/signaler-probleme/). Aucun secret dans le paquet : l'adresse de
 // destination ne vit que dans le script.
 //
-// Le journal des actions (suivi.ts) ne part que si sa case, décochée par défaut, est cochée.
+// Le journal des actions (suivi.ts) ne part que si sa case (cochée par défaut) l'est encore.
 import * as vscode from 'vscode';
 import { execFile } from 'node:child_process';
 import { hostname, homedir, userInfo, platform, release, arch } from 'node:os';
@@ -314,7 +314,7 @@ export class SignalerPanel {
 <textarea id="description" placeholder="${esc(t.placeholder)}"></textarea>
 <label><input type="checkbox" id="joindre" checked> ${esc(t.joindre)}</label>
 <div class="avert">${esc(t.avert)}</div>
-<label><input type="checkbox" id="actions"> ${esc(t.actions)}
+<label><input type="checkbox" id="actions" checked>${esc(t.actions)}
   <button id="voirActions" class="second lien">${esc(t.voir)}</button></label>
 <p class="note">${esc(t.suivi)}</p>
 <div class="boutons">
