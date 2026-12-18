@@ -6,6 +6,15 @@
 
 ---
 
+# v2026.12.2.352 — Signaler un problème : sujet du mail selon l'extension qui envoie (Frank, 18/12/2026)
+
+1. ✅ [Code.gs](outils/signaler-probleme/Code.gs) lit `produit` (nettoyé, 40 caractères au plus, défaut `Kablix` pour les versions déjà publiées). Sujet `[<produit> <version>]`, pièce jointe `rapport-<produit>-…zip`, corps et nom d'expéditeur suivent. Erreurs neutres (« pas un rapport valide »). Contrôle du zip inchangé. Vérifié sur banc local (services Apps Script simulés) : sans `produit`, avec `Arduino VsCode IDE`, avec une entrée hostile.
+2. ✅ [README](outils/signaler-probleme/README.md) : champs reçus documentés, procédure de redéploiement à URL constante.
+3. 🔧 **Frank** : redéployer le script en gardant l'URL (script.google.com → coller le nouveau `Code.gs` → Déployer → Gérer les déploiements → crayon → Version « Nouvelle version » → Déployer), puis envoyer un rapport depuis Kablix et depuis Arduino VsCode IDE et vérifier le sujet des deux mails.
+4. ℹ️ Aucun code de l'extension touché : pas de `.vsix`, rien au CHANGELOG (rien ne change pour l'utilisateur de Kablix).
+
+---
+
 # v2026.12.2.351 — Ambiance commune : bouton visible seulement s'il est utile (Frank, 16/12/2026)
 
 1. ✅ Bouton masqué tant que deux composants au moins ne partagent pas une même grandeur physique (`grandeurPartagee`, [ambiance.mts](src/webview/diagram/ambiance.mts)). Réévalué à chaque pose, suppression, annulation et ouverture.

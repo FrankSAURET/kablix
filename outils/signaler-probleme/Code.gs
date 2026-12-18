@@ -1,8 +1,9 @@
-// Réception des rapports « Kablix : Signaler un problème ».
+// Réception des rapports « Signaler un problème » (Kablix, Arduino VsCode IDE…).
 //
 // Google Apps Script déployé en « Application Web » (exécuter en tant que : moi,
-// accès : tout le monde). Kablix poste un JSON { version, reference, resume,
-// zip (base64) } ; le script renvoie un mail AU PROPRIÉTAIRE du script, zip en
+// accès : tout le monde). L'extension poste un JSON { produit, version,
+// reference, resume, zip (base64) } ; `produit` absent = Kablix (versions déjà
+// publiées). Le script renvoie un mail AU PROPRIÉTAIRE du script, zip en
 // pièce jointe. Aucune adresse n'est écrite ici ni dans l'extension : le
 // destinataire est le compte qui a déployé le script.
 //
@@ -30,35 +31,37 @@ function doPost(e) {
     var octets = Utilities.base64Decode(corps.zip);
     if (octets.length > MAX_ZIP) return repondre({ ok: false, erreur: 'rapport trop gros' });
 
+    // Produit expéditeur : lettres, chiffres, espaces, tirets, points ; 40 car. au plus.
+    var produit = String(corps.produit || '').replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ .-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40).trim() || 'Kablix';
     var version = String(corps.version || '?').replace(/[^0-9.]/g, '').slice(0, 20) || '?';
     var reference = String(corps.reference || '').replace(/[^0-9a-f]/gi, '').slice(0, 16);
     var resume = String(corps.resume || '').replace(/[\r\n]+/g, ' ').slice(0, 80);
-    var nom = 'rapport-kablix-' + version + '-' + (reference || 'sans-ref') + '.zip';
+    var nom = 'rapport-' + produit.toLowerCase().replace(/ /g, '-') + '-' + version + '-' + (reference || 'sans-ref') + '.zip';
     var pj = Utilities.newBlob(octets, 'application/zip', nom);
 
-    // Pièce jointe acceptée seulement si c'est un VRAI rapport Kablix : un zip
+    // Pièce jointe acceptée seulement si c'est un VRAI rapport : un zip
     // qui contient rapport.txt, et rien d'exécutable. Un inconnu qui posterait
     // n'importe quoi à l'URL ne fait pas passer un fichier piégé dans la boîte.
     var contenu;
     try {
       contenu = Utilities.unzip(pj);
     } catch (errZip) {
-      return repondre({ ok: false, erreur: 'pas un rapport Kablix' });
+      return repondre({ ok: false, erreur: 'pas un rapport valide' });
     }
     var noms = contenu.map(function (b) { return b.getName(); });
-    if (noms.indexOf('rapport.txt') < 0) return repondre({ ok: false, erreur: 'pas un rapport Kablix' });
+    if (noms.indexOf('rapport.txt') < 0) return repondre({ ok: false, erreur: 'pas un rapport valide' });
     var interdit = /\.(exe|dll|bat|cmd|com|scr|ps1|vbs|js|jse|wsf|msi|lnk|hta|jar|zip|7z|rar)$/i;
     if (noms.some(function (n) { return interdit.test(n); })) return repondre({ ok: false, erreur: 'contenu refusé' });
 
     MailApp.sendEmail({
       to: Session.getEffectiveUser().getEmail(),
-      subject: '[Kablix ' + version + '] ' + (resume || 'problème signalé'),
+      subject: '[' + produit + ' ' + version + '] ' + (resume || 'problème signalé'),
       body:
-        'Rapport « Signaler un problème » reçu de Kablix ' + version + '.\n' +
+        'Rapport « Signaler un problème » reçu de ' + produit + ' ' + version + '.\n' +
         'Référence : ' + reference + '\n\n' +
         'Description, journaux anonymisés et projet éventuel : voir la pièce jointe (rapport.txt en tête).',
       attachments: [pj],
-      name: 'Kablix',
+      name: produit,
     });
     return repondre({ ok: true, reference: reference });
   } catch (err) {
