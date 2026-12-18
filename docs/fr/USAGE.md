@@ -839,6 +839,8 @@ Si **`electropol-fr.arduino-vscode-ide`** est installée, choisir **Uno**, **Nan
 
 Le réglage de l'autre extension est un fichier : **`.vscode/arduino.yaml`**, où Kablix écrit deux lignes, `board` (l'identifiant complet de la carte, par exemple `arduino:avr:mega`) et `configuration` (l'option de processeur, `cpu=atmega2560`). Tout le reste du fichier — sketch, port, dossier de sortie — est laissé intact.
 
+**Dossier de croquis créé à la main.** Un dossier qui porte le nom de son croquis (`Blink/Blink.ino`) devient un projet Arduino complet dès qu'on pose une carte Arduino dans Kablix : si `.vscode/arduino.yaml` n'existe pas, il est créé comme le ferait le bouton **+** (*Nouveau projet*) d'Arduino VS Code IDE — `sketch: Blink.ino`, `output: build`, puis la carte. Le croquis est trouvé même sans programme lié au dessin : `.projix` rangé à côté, ou seul `.ino` du dossier. Si le dossier ouvert est un dossier parent (`Classe/Blink/Blink.ino`), le dossier du croquis reçoit aussi son propre `.vscode/arduino.yaml`. Un croquis déjà inscrit dans le fichier n'est jamais remplacé par un croquis deviné.
+
 Trois garde-fous :
 
 - **Pico et Pico W ne touchent à rien** : ce sont des cartes MicroPython, la carte Arduino déjà choisie n'est pas effacée.

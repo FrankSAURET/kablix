@@ -147,7 +147,7 @@ const bundle = async (entry, name) => {
   return import(pathToFileURL(outfile).href);
 };
 
-const { arduinoIdeTarget, patchArduinoYaml, sketchRelatif, syncArduinoIdeBoard } = await bundle('src/arduinoIde.ts', 'arduinoide.mjs');
+const { arduinoIdeTarget, patchArduinoYaml, sketchRelatif, syncArduinoIdeBoard, estCroquisConforme } = await bundle('src/arduinoIde.ts', 'arduinoide.mjs');
 const { SimulatorPanel } = await bundle('src/panel.ts', 'panel.mjs');
 
 const ARDUINO_ID = 'electropol-fr.arduino-vscode-ide';
@@ -309,6 +309,42 @@ check(/arduino:avr:mega/.test(yamlOf('W:/projet/.vscode/arduino.yaml') ?? ''), '
 
 world({ folders: [] });
 check((await syncArduinoIdeBoard('uno')) === false, 'aucun dossier ouvert : rien, et aucune erreur');
+
+// ----------------- D bis. dossier de croquis fait à la main = projet du « + »
+check(estCroquisConforme('W:/a/Blink/Blink.ino'), 'Blink/Blink.ino : conforme');
+check(estCroquisConforme('W:\\a\\blink\\Blink.ino'), 'casse ignorée (Windows)');
+check(!estCroquisConforme('W:/a/projet/blink.ino'), 'projet/blink.ino : pas conforme');
+
+// L'élève ouvre son dossier Blink, y crée Blink.ino, pose une Uno : le fichier
+// naît comme celui du « + » (sketch, output: build), carte en plus.
+world({ folders: ['W:/Blink'], files: { 'W:/Blink/Blink.ino': '' } });
+await syncArduinoIdeBoard('uno');
+check(
+  yamlOf('W:/Blink/.vscode/arduino.yaml') === 'sketch: Blink.ino\noutput: build\nboard: arduino:avr:uno\n',
+  'dossier ouvert = croquis conforme : arduino.yaml du « + », sans fichier de code lié',
+  JSON.stringify(yamlOf('W:/Blink/.vscode/arduino.yaml'))
+);
+
+// Le dessin .projix rangé à côté du croquis suffit à le désigner.
+world({ folders: ['W:/Blink'], files: { 'W:/Blink/Blink.ino': '', 'W:/Blink/autre/essai.ino': '' } });
+await syncArduinoIdeBoard('mega', { fsPath: 'W:/Blink/Blink.projix', scheme: 'file' });
+check(/^sketch: Blink\.ino$/m.test(yamlOf('W:/Blink/.vscode/arduino.yaml') ?? ''), '.projix voisin : son croquis est choisi malgré deux .ino');
+
+// Dossier parent ouvert, croquis conforme dessous : il a AUSSI son propre fichier.
+world({ folders: ['W:/Classe'], files: { 'W:/Classe/Blink/Blink.ino': '' } });
+await syncArduinoIdeBoard('nano', { fsPath: 'W:/Classe/Blink/Blink.ino', scheme: 'file' });
+check(
+  yamlOf('W:/Classe/Blink/.vscode/arduino.yaml') === 'sketch: Blink.ino\noutput: build\nboard: arduino:avr:nano\nconfiguration: cpu=atmega328\n',
+  'dossier parent ouvert : le dossier du croquis reçoit son arduino.yaml',
+  JSON.stringify(yamlOf('W:/Classe/Blink/.vscode/arduino.yaml'))
+);
+check(/^sketch: Blink\/Blink\.ino$/m.test(yamlOf('W:/Classe/.vscode/arduino.yaml') ?? ''), 'et le dossier ouvert garde le sien (lu par l’extension d’en face)');
+
+// Un croquis DÉDUIT ne remplace pas celui que l'élève a choisi.
+world({ folders: ['W:/Blink'], files: { 'W:/Blink/Blink.ino': '', 'W:/Blink/.vscode/arduino.yaml': 'sketch: Autre.ino\n' } });
+await syncArduinoIdeBoard('uno');
+check(/^sketch: Autre\.ino$/m.test(yamlOf('W:/Blink/.vscode/arduino.yaml') ?? ''), 'croquis déjà choisi : gardé');
+check(!/output:/.test(yamlOf('W:/Blink/.vscode/arduino.yaml') ?? ''), 'fichier existant : output n’est pas ajouté');
 
 // ---------------------------------- E. bout en bout : le message de la webview
 /** Panneau minimal (pas de webview) : seul le chemin du message `board` sert. */

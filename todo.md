@@ -6,6 +6,16 @@
 
 ---
 
+# v2026.12.2.355 — Dossier de croquis fait à la main : arduino.yaml créé comme le « + » d'Arduino VS Code IDE (Frank, 18/12/2026)
+
+1. ✅ [arduinoIde.ts](src/arduinoIde.ts) : `arduino.yaml` neuf = modèle du « + » (`sketch`, `output: build`, carte). Croquis trouvé sans programme lié : `.projix` voisin de `<Nom>.ino`, ou seul `.ino` du dossier ; un croquis deviné ne remplace jamais celui déjà inscrit.
+2. ✅ Croquis conforme (`<Nom>/<Nom>.ino`) sous un dossier parent ouvert : son dossier reçoit aussi `.vscode/arduino.yaml` (`sketch: <Nom>.ino`) ; le fichier du dossier ouvert reste écrit (c'est lui que lit l'extension d'en face).
+3. ✅ `verify:arduinoide` 66/66 (8 contrôles neufs), `verify:intellisense` 50/50. Aide FR (`docs/fr/USAGE.md`) complétée.
+4. ⏳ EN (`docs/en/USAGE.md`) : avant publication.
+5. 🔧 **Frank** : créer à la main `Blink/Blink.ino`, ouvrir le dossier, poser une Uno dans Kablix → `.vscode/arduino.yaml` avec `sketch`, `output: build`, `board`.
+
+---
+
 # v2026.12.2.354 — Paramètres : onglet Kablix par-dessus le simulateur, réglages par catégories (Frank, 18/12/2026)
 
 1. ✅ `contributes.configuration` rangé en 7 catégories ordonnées (Démarrage et mises à jour, Simulation, Affichage, Bibliothèque de composants, Pico et MicroPython, Outils de compilation, Autres extensions) : la page de VS Code les montre aussi. Titres EN + FR dans `package.nls*.json`.
@@ -13,7 +23,7 @@
 3. ✅ `kablix.openSettings` ouvre l'onglet ; accepte une clé à mettre en évidence : arduino-cli introuvable et échec d'écriture de l'éditeur SVG y renvoient directement.
 4. ✅ FR : 29 chaînes dans `bundle.l10n.fr.json`. Bancs adaptés à la configuration en tableau (`scripts/_reglages.mjs`, 7 bancs) ; nouveau `verify:parametres` (36/36, page réelle dans Chrome).
 5. ℹ️ EN écrit au fil de l'eau (langue de base) : rien à traduire avant publication. ES/ZH figés (titres de catégories en anglais).
-6. ⬜ **Frank** : menu ☰ du simulateur → *Paramètres* → l'onglet s'ouvre par-dessus Kablix ; cocher/décocher une case (✓), ↺ rétablit le défaut ; bouton *Ouvrir dans les paramètres de VS Code* → réglages natifs, aussi rangés par catégories.
+6. ✅  menu ☰ du simulateur → *Paramètres* → l'onglet s'ouvre par-dessus Kablix ; cocher/décocher une case (✓), ↺ rétablit le défaut ; bouton *Ouvrir dans les paramètres de VS Code* → réglages natifs, aussi rangés par catégories.
 
 ---
 
@@ -25,7 +35,7 @@
 4. ✅ FR : 3 chaînes ajoutées, 2 retirées ; guide FR (`docs/fr/USAGE.md`) réécrit. `verify:signaler` : test de purge (22/22).
 5. ℹ️ Pas de journal d'erreurs central dans Kablix (pas d'équivalent du `logger.ts` d'Arduino VsCode IDE) : les `note()` existants (compilation, rapport) restent les points d'entrée.
 6. ⏳ EN (`docs/en/USAGE.md`, paragraphe « After sending… ») : avant publication.
-7. ⬜ **Frank** : lancer VS Code, faire quelques actions, ouvrir *Signaler un problème* → case décochée, **Voir le journal** montre la session ; *Enregistrer une copie…* case cochée puis décochée → `journaux/actions/` présent ou absent.
+7. ✅ lancer VS Code, faire quelques actions, ouvrir *Signaler un problème* → case décochée, **Voir le journal** montre la session ; *Enregistrer une copie…* case cochée puis décochée → `journaux/actions/` présent ou absent.
 
 ---
 

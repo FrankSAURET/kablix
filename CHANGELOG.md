@@ -14,6 +14,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 ### Modification
 
+**Arduino VS Code IDE**
+
+- Un dossier de croquis créé à la main (`Blink/Blink.ino`) devient un projet Arduino dès qu'on pose une carte Arduino : son `.vscode/arduino.yaml` est créé comme avec le bouton + de l'extension.
+
 **Paramètres**
 
 - Les paramètres s'ouvrent dans un onglet Kablix, par-dessus le simulateur, rangés par catégories. Chaque changement est enregistré aussitôt et peut revenir à sa valeur par défaut. Les mêmes catégories apparaissent dans les paramètres de VS Code.

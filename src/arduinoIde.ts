@@ -154,18 +154,75 @@ export function sketchRelatif(folder: string, file: string): string | undefined 
   return cible.slice(base.length + 1);
 }
 
-/** Vrai si ce dossier de travail contient au moins un sketch `.ino`. */
-async function hasSketch(folder: vscode.Uri): Promise<boolean> {
+/**
+ * Croquis « conforme » : `<Nom>/<Nom>.ino`, le dossier porte le nom du croquis
+ * (règle d'arduino-cli). Casse ignorée : un élève sous Windows tape `blink/Blink.ino`.
+ */
+export function estCroquisConforme(file: string): boolean {
+  const parts = file.replace(/\\/g, '/').split('/');
+  const name = parts.pop() ?? '';
+  const dir = parts.pop() ?? '';
+  return dir !== '' && /\.ino$/i.test(name) && name.slice(0, -4).toLowerCase() === dir.toLowerCase();
+}
+
+/** Dossier parent d'un chemin (séparateurs `/` ou `\`). */
+function parentDe(file: string): string {
+  return file.replace(/[\\/][^\\/]*$/, '');
+}
+
+/** Les `.ino` de ce dossier de travail (au plus `max`). */
+async function sketchesOf(folder: vscode.Uri, max: number): Promise<vscode.Uri[]> {
   try {
-    const found = await vscode.workspace.findFiles(
+    return await vscode.workspace.findFiles(
       new vscode.RelativePattern(folder, '**/*.ino'),
       '**/node_modules/**',
-      1
+      max
     );
-    return found.length > 0;
   } catch {
-    return false;
+    return [];
   }
+}
+
+/**
+ * Croquis du projet, et si c'est un choix EXPLICITE. Explicite : le `.ino`
+ * ouvert dans Kablix. Déduit : le `.projix` posé dans un dossier de croquis
+ * conforme (`Blink/Blink.projix` à côté de `Blink/Blink.ino`), ou le seul `.ino`
+ * du dossier de travail. Un croquis déduit ne remplace jamais celui qu'un
+ * `arduino.yaml` désigne déjà.
+ */
+async function croquisDuProjet(
+  folder: vscode.Uri,
+  hint?: vscode.Uri
+): Promise<{ uri: vscode.Uri; explicite: boolean } | undefined> {
+  if (hint && /\.ino$/i.test(hint.fsPath)) return { uri: hint, explicite: true };
+  if (hint) {
+    const dir = parentDe(hint.fsPath);
+    const voisin = vscode.Uri.file(`${dir}/${dir.split(/[\\/]/).pop()}.ino`);
+    if ((await readTextIfExists(voisin)) !== undefined) return { uri: voisin, explicite: false };
+  }
+  const found = await sketchesOf(folder, 2);
+  return found.length === 1 ? { uri: found[0], explicite: false } : undefined;
+}
+
+/**
+ * Écrit la carte dans un `arduino.yaml`. Fichier absent : il naît comme celui
+ * du « + » (Nouveau projet) de l'extension d'en face — `sketch`, puis
+ * `output: build`, puis la carte.
+ */
+async function ecrireConfig(
+  config: vscode.Uri,
+  target: { board: string; configuration: string },
+  sketch: string | undefined,
+  explicite: boolean
+): Promise<boolean> {
+  const current = await readTextIfExists(config);
+  const aDejaSketch = /^sketch\s*:\s*\S/m.test(current ?? '');
+  const base = current ?? (sketch ? `sketch: ${sketch}\noutput: build\n` : 'output: build\n');
+  const garde = sketch && (explicite || !aDejaSketch) ? sketch : undefined;
+  const patched = patchArduinoYaml(base, garde ? { ...target, sketch: garde } : target);
+  if (patched === undefined) return false; // déjà la bonne carte (un fichier neuf n'a pas de carte : jamais ici)
+  await vscode.workspace.fs.writeFile(config, new TextEncoder().encode(patched));
+  return true;
 }
 
 /**
@@ -175,6 +232,10 @@ async function hasSketch(folder: vscode.Uri): Promise<boolean> {
  * installée, la carte n'est pas un Arduino (Pico), aucun dossier n'est ouvert,
  * ou il n'y a NI `arduino.yaml` NI sketch `.ino` dans le dossier — inutile de
  * semer un fichier de réglage dans un projet qui n'a rien d'Arduino.
+ *
+ * Un fichier créé ici reprend le modèle du « + » de l'extension d'en face
+ * (`sketch`, `output: build`, carte) : un dossier de croquis fait à la main
+ * devient un projet Arduino complet dès qu'on y pose une carte.
  *
  * Confort pur : toute erreur est avalée, jamais remontée à l'utilisateur.
  */
@@ -189,17 +250,29 @@ export async function syncArduinoIdeBoard(board: Board, hint?: vscode.Uri): Prom
     if (!folder) return false;
     const config = vscode.Uri.joinPath(folder, CONFIG_DIR, CONFIG_FILE);
 
-    const current = await readTextIfExists(config);
-    const isSketch = hint?.fsPath.toLowerCase().endsWith('.ino') === true;
-    if (current === undefined && !isSketch && !(await hasSketch(folder))) return false;
+    const croquis = await croquisDuProjet(folder, hint);
+    const existe = (await readTextIfExists(config)) !== undefined;
+    if (!existe && !croquis && (await sketchesOf(folder, 1)).length === 0) return false;
 
-    // Le sketch ouvert dans Kablix devient le sketch du projet Arduino : c'est
-    // lui qui débloque la fabrication de c_cpp_properties.json en face.
-    const sketch = hint ? sketchRelatif(folder.fsPath, hint.fsPath) : undefined;
-    const patched = patchArduinoYaml(current ?? '', sketch ? { ...target, sketch } : target);
-    if (patched === undefined) return false; // déjà la bonne carte
-    await vscode.workspace.fs.writeFile(config, new TextEncoder().encode(patched));
-    return true;
+    // Le croquis devient celui du projet Arduino : c'est lui qui débloque la
+    // fabrication de c_cpp_properties.json en face.
+    const explicite = croquis?.explicite ?? false;
+    const sketch = croquis ? sketchRelatif(folder.fsPath, croquis.uri.fsPath) : undefined;
+    let ecrit = await ecrireConfig(config, target, sketch, explicite);
+
+    // Dossier de croquis conforme (`Blink/Blink.ino`) rangé SOUS le dossier
+    // ouvert : il reçoit aussi son propre `.vscode/arduino.yaml`, comme s'il
+    // avait été créé par le « + » — ouvert seul plus tard, il est prêt.
+    if (croquis && estCroquisConforme(croquis.uri.fsPath)) {
+      const dir = parentDe(croquis.uri.fsPath);
+      const memeDossier = dir.replace(/\\/g, '/').toLowerCase() === folder.fsPath.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+      if (!memeDossier) {
+        const propre = vscode.Uri.joinPath(vscode.Uri.file(dir), CONFIG_DIR, CONFIG_FILE);
+        const nom = croquis.uri.fsPath.split(/[\\/]/).pop();
+        if (await ecrireConfig(propre, target, nom, explicite)) ecrit = true;
+      }
+    }
+    return ecrit;
   } catch {
     return false;
   }
