@@ -17,6 +17,12 @@ Chemins : chacun part de la racine de son dépôt, nommée en tête du chemin. `
 
 Saisie : taper `ok` (✅), `nok` (❌), `??` (❓) ou `NN` (⬜) ; Claude les remplace par les symboles à la lecture.
 
+Tu réponds **uniquement ici**, plus dans le `todo.md` : un essai, une question ou une validation est toujours une ligne de tableau (Faire, Attendu, Résultat). Une question à trancher se reconnaît à « Question : » dans Faire ; ta réponse va dans Résultat.
+
+Sections traitées : une section dont toutes les lignes sont ✅ est entourée de marqueurs de région. `Ctrl+K` puis `Ctrl+8` replie les sections traitées, `Ctrl+K` puis `Ctrl+9` les déplie.
+
+**Mise à jour du 18/12/2026** (copie d'avant dans `A Examiner/Recette mécatronique 18-12-2026.md`) : toute la recette est en tableaux `# | Faire | Attendu | Résultat` ; partie K (K1 à K21) et partie C converties, colonne « Paquet » de B1 et B2 devenue « Faire » ; tes saisies `ok`, `nok`, `??` remplacées par ✅, ❌, ❓, tes constats gardés mot pour mot dans Résultat ; sections entièrement ✅ repliables ; K18, K19 et K20 réécrites avec une explication en tête et un montage de départ fourni (`essai-chassis.model3d.json`) ; tes réponses du 16/12 dans le todo (halos, fin de course) reportées en A10.
+
 **Mise à jour du 09/12/2026** (tes saisies du 04/12 et du 06/12 sont gardées mot pour mot, après « Ton constat ») : raccourcis remplacés par les icônes ; cases corrigées depuis remises à ⬜ « corrigé vN, à revérifier » (A5.1, A5.3, A7.1, A7.2, A8.1, B1.6, B1.7) ; réponses écrites dans A4.5 et A7.3 ; A8.2 réécrite (démonstrateur radar) ; étapes neuves : K6.18 à K6.20 (import STEP par couleur, GLB, STEP archivé), K11 (axes et points d'ancrage), K12 (bibliothèque de composants assemblables), K13 (contraintes sur les arêtes et liaisons), B7 (cartes Uno, Mega, Pico). Les lots du 04 au 07/12 n'avaient pas touché la recette, que tu avais modifiée sans l'enregistrer.
 
 ---
@@ -36,6 +42,8 @@ Saisie : taper `ok` (✅), `nok` (❌), `??` (❓) ou `NN` (⬜) ; Claude les re
 # A. Kablix
 
 Aucune nouvelle commande de palette : tout passe par « Kablix : Ouvrir le simulateur », « Kablix : Ouvrir un projet (.projix) » et le bouton « 3D » de la barre.
+
+<!-- #region ✅ A1. Composant Aimant : traité -->
 
 ## A1. Composant Aimant (Béta) sur la feuille 2D
 
@@ -58,6 +66,10 @@ Fichier d'essai : un projet neuf (Uno), ou `Kablix-mecatronique\testkablix\Ardui
 | A1.13 | Hors simulation, aimant fixé sur `Act1` un peu à côté du centre du palonnier : glisser le servo, le tourner (+ / −, boutons ↺ ↻ de l'inspecteur), le retourner (⇆, ⇅), puis le tourner encore une fois retourné. | À chaque geste, l'aimant suit le servo : il garde sa place et son angle sur le palonnier, et se retourne avec lui. « Fixé sur » reste `Act1`. Un aimant LIBRE (non fixé), lui, ne bouge pas avec le servo. | ✅ |
 | A1.14 | Ouvrir la bibliothèque, vue par catégorie. | Une catégorie **Mécanique** (entre Systèmes et Piles / Batteries) contient l'aimant ; il n'est plus dans Divers. | ✅ |
 
+<!-- #endregion -->
+
+<!-- #region ✅ A2. Capteur à effet Hall avec un aimant : traité -->
+
 ## A2. Capteur à effet Hall avec un aimant
 
 Fichiers : `Kablix-mecatronique\testkablix\hall-pico.projix`, `Kablix-mecatronique\testkablix\Arduino\hall-uno\hall-uno.projix`, puis `Kablix-mecatronique\testkablix\Arduino\aimant-uno\aimant-uno.projix` et `Kablix-mecatronique\testkablix\aimant-pico.projix`.
@@ -69,6 +81,8 @@ Fichiers : `Kablix-mecatronique\testkablix\hall-pico.projix`, `Kablix-mecatroniq
 | A2.3 | `aimant-uno` : servo qui balaie 0/90/180°, aimant fixé, Hall en face de 90°.                                                                                                                                                                                                                                                                                                                                                                                                                            | L'aimant de démonstration a disparu. Le Hall ne commute qu'à 90° (cercle vert pointillé sur le capteur).                                                                                                                                                                                 | ✅        |
 | A2.4 | Même chose avec `aimant-pico` (servo par PCA9685).                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Même comportement.                                                                                                                                                                                                                                                                       | ✅        |
 
+<!-- #endregion -->
+
 ## A3. Montage 3D (`system.json`) à l'ouverture d'un projet
 
 | #    | Faire                                                                                               | Attendu                                                                                                                            | Résultat                                                                                                                       |
@@ -77,6 +91,8 @@ Fichiers : `Kablix-mecatronique\testkablix\hall-pico.projix`, `Kablix-mecatroniq
 | A3.2 | Ouvrir un projet sans `system.json` (n'importe quel test de `Kablix-mecatronique\testkablix\`).                          | Pas de bouton « 3D ».                                                                                                              | ✅                                                                                                                              |
 | A3.3 | Dans une COPIE du robot, supprimer le moteur `Act2` du schéma, enregistrer, rouvrir.                | Avertissement d'une ligne « Kablix : montage 3D du projet — composants absents du schéma : Act2 … ». Le projet s'ouvre quand même. | ✅ |
 | A3.4 | Dans la copie, enregistrer après une modification du schéma, puis ouvrir le `.projix` comme un zip. | `system.json` et `system/` sont toujours là, identiques (rien perdu, champs inconnus gardés).                                      | ⏳ On verra plus tard |
+
+<!-- #region ✅ A4. Vue 3D : traité -->
 
 ## A4. Vue 3D (Béta)
 
@@ -90,6 +106,10 @@ Fichiers : `Kablix-mecatronique\testkablix\hall-pico.projix`, `Kablix-mecatroniq
 | A4.6 | Vue du robot deux roues ouverte, ouvrir `Kablix-mecatronique\docs\exemples\mecanique\bras-servo-aimant\bras-servo-aimant.projix` (palette « Kablix : Ouvrir un projet » ou double-clic dans l'explorateur).                                                                                                                                                                                                       | Le bras s'ouvre dans un NOUVEL onglet, vue 3D fermée (le bouton « 3D » est là, le panneau non). Revenir à l'onglet du robot : sa vue est restée ouverte, c'est voulu (un onglet = un projet et sa vue ; la vue d'un onglet caché ne calcule rien). Le défaut serait un panneau 3D déjà ouvert dans l'onglet du bras sans avoir cliqué « 3D ». | ✅        |
 | A4.7 | Dans la copie de A3.3 (moteur absent), ouvrir la vue.                                                                                                                                                                                                                                                                                               | La pièce du moteur absent est rouge, avec un cadre rouge et la bulle « Repère absent du schéma ».                                                                                                                                                                                                                                             | ✅        |
 
+<!-- #endregion -->
+
+<!-- #region ✅ A5. Démonstrateur « bras servo + aimant » : traité -->
+
 ## A5. Démonstrateur « bras servo + aimant »
 
 Fichiers : `Kablix-mecatronique\docs\exemples\mecanique\bras-servo-aimant\bras-servo-aimant.projix` + `bras-servo-aimant.ino` (même dossier).
@@ -100,6 +120,10 @@ Fichiers : `Kablix-mecatronique\docs\exemples\mecanique\bras-servo-aimant\bras-s
 | A5.2 | Regarder la série (115200).                                                                                                                                                                               | « 0 degres : rien », « 90 degres : AIMANT », « 180 degres : rien » ; LED intégrée allumée à 90°. Vue 3D ouverte, le Hall est lu dans la scène (pièce `hall:Capt1`, depuis v444) ; vue fermée, par la feuille 2D.                                                                                                                                                 | ✅        |
 | A5.4 | Le programme compile-t-il ?                                                                                                                                                                               | Les `.ino` des exemples n'ont jamais été compilés (arduino-cli absent à l'époque).                                                                                                                                                                                                                                                                               | ✅        |
 | A5.3 | Arrêter la simulation.                                                                                                                                                                                    | Pendant la simulation, l'encart du bas est affiché (« Simulation en cours : aucun défaut », cadre vert, si tout va bien). À l'arrêt, la scène revient à la pose de départ et l'encart disparaît.                                                                                                                                                                 | ✅       |
+
+<!-- #endregion -->
+
+<!-- #region ✅ A6. Démonstrateur « robot deux roues » : traité -->
 
 ## A6. Démonstrateur « robot deux roues »
 
@@ -112,6 +136,10 @@ Fichiers : `Kablix-mecatronique\docs\exemples\mecanique\robot-deux-roues\robot-d
 | A6.3 | Juger le virage.                                      | Voie de 147 mm (écart des roues). Aucune physique (ni masse, ni frottement, ni glissement).                                                    | ✅                            |
 | A6.4 | Faire griller un moteur (si possible dans le schéma). | Le moteur grillé s'arrête en 3D.                                                                                                               | ✅                            |
 
+<!-- #endregion -->
+
+<!-- #region ✅ A7. Démonstrateur « robot STEP » : traité -->
+
 ## A7. Démonstrateur « robot STEP » (montage importé)
 
 Fichiers : `Kablix-mecatronique\docs\exemples\mecanique\robot-step\robot-step.projix` + `robot-step.ino` (même dossier) ; source CAO : `Kablix-mecatronique\docs\exemples\mecanique\robot-step\robot-mini.step`.
@@ -122,11 +150,13 @@ Fichiers : `Kablix-mecatronique\docs\exemples\mecanique\robot-step\robot-step.pr
 | A7.2 | Lancer, puis régler la « Distance de déclenchement » de U3 à 20 mm (inspecteur), puis la remettre à 10.                 | Sur la feuille, le servo balaie sans fin de 0 à 180° et retour. En 3D, rien ne tourne : c'est voulu, un STEP ne porte aucune liaison, le montage reste fixe. Le Hall 3D lit l'écart aimant/capteur dans la scène, 17 mm : moniteur série « 0 deg : rien », « 10 deg : rien »… à 10 mm ; « … : AIMANT » et LED 13 allumée à 20 mm. | ✅       |
 | A7.3 | Fermer la vue pendant la simulation.                                                                                    | Le Hall repasse sur la feuille 2D.                                                                                                                                                                                                                                                                                                | ✅       |
 
+<!-- #endregion -->
+
 ## A8. Capteurs dans la scène 3D
 
 | #    | Faire                                                                                                                                                                                                                                        | Attendu                                                                                                                                                                                                                                                                                                                                                                                                  | Résultat                                                                                                                                                                                                                                                                                                                |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A8.1 | Robot STEP (A7), vue 3D ouverte : poser la souris, sans cliquer, sur le Hall U3 (noir), puis sur l'aimant A1 (rouge).                                                                                                                        | Une bulle donne le nom de la pièce, son rôle et son repère (U3, puis A1). Rien d'autre à faire ici : la commutation du Hall 3D (écart aimant/capteur de 17 mm, seuil 10 mm → rien, 20 mm → « AIMANT ») est celle que tu as validée en A7.2.                                                                                                                                                              | OK                                                                                                                                                                                                                                                                                                                      |
+| A8.1 | Robot STEP (A7), vue 3D ouverte : poser la souris, sans cliquer, sur le Hall U3 (noir), puis sur l'aimant A1 (rouge).                                                                                                                        | Une bulle donne le nom de la pièce, son rôle et son repère (U3, puis A1). Rien d'autre à faire ici : la commutation du Hall 3D (écart aimant/capteur de 17 mm, seuil 10 mm → rien, 20 mm → « AIMANT ») est celle que tu as validée en A7.2.                                                                                                                                                              | ✅ |
 | A8.2 | HC-SR04 3D : paquet `hcsr04` dans la bibliothèque (étape 0.3), ouvrir `Kablix-mecatronique\docs\exemples\mecanique\radar-ultrason\radar-ultrason.projix` + `radar-ultrason.ino` (même dossier) (démonstrateur fait en v442), vue 3D, lancer. | Le servo `Act1` balaie 0-180° par pas de 15°, le HC-SR04 `Capt1` debout sur le palonnier. À 0° il vise la boîte orange, à 90° le mur gris (derrière le servo, face à toi dans la vue par défaut), à 180° le vide. Le curseur « distance » de `Capt1` bouge seul. Série : environ 10,7 cm à 0° (boîte), 23,7 cm à 90° (mur), 400 cm (rien) à 180°. Image à 90° : [A8.2.webp](docs/img/recette/A8.2.webp). | ⬜ corrigé v457 (capteur retourné, boîte et mur passés de l'autre côté), à revérifier — ton constat : ✅ Ça marche pour la boîte marron mais le capteur ne pointe jamais vers le mur, il faut faire faire un 180° au capteur.<br>Du coup c'est idiot si tu retourne le capteur et le mur le capteur ne vois jamais le mur |
 | A8.3 | Fin de course 3D.                                                                                                                                                                                                                            | ⏳ N'existe pas (D7c attend Frank).                                                                                                                                                                                                                                                                                                                                                                       | —                                                                                                                                                                                                                                                                                                                       |
 
@@ -140,6 +170,19 @@ Réponse au point 6 : oui, ton « Neopixel ring » et le « LED ring » sont le 
 | A9.2 | Ouvrir `Kablix-mecatronique\testkablix\led-ring-pico.projix` + `led-ring-pico.py` (même dossier), lancer la simulation. | Chenillard bleu sur l'anneau de 16 LED (une LED allumée qui tourne). | ⬜ |
 | A9.3 | Question : faut-il aussi renommer les tests `neopixel-*` (1 pixel et matrice) en `led-neopixel-*` pour qu'ils commencent par « LED » ? Aujourd'hui le nom d'un test suit le type du composant (`neopixel`, `neopixel-matrix`). | Ta réponse (renommer / laisser). | ⬜ |
 
+## A10. Halos des LED et fin de course : pas encore faits (réponses du 16/12)
+
+Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 à 10), reportées ici mot pour mot. Ces lots ne sont **pas encore faits** : tu as testé l'état d'avant, d'où « pas de halo » et « pas trouvé ». Rien à tester pour l'instant ; chaque lot livré remplacera sa ligne par de vraies étapes. Tes constats servent d'état de départ.
+
+| #     | Faire | Attendu | Résultat |
+| ----- | ----- | ------- | -------- |
+| A10.1 | Halos des LED en dégradé, lot 1 (LED simple). | ⏳ Pas encore fait (todo, priorité du 15/12, point 5). Ton « OK » ne vaut pas validation : rien n'avait changé. | — ton constat du 16/12 : OK |
+| A10.2 | Halos, lot 2 : bargraphe et afficheur 7 segments. | ⏳ Pas encore fait (point 6). État de départ noté : pas de halo du tout sur ces deux composants. | — ton constat du 16/12 : ❌ j'ai lancé 7seg-pico.projix, 7seg-pico-grove.projix, led-bar-pico.projix -> pas de halo |
+| A10.3 | Question du 16/12 : les halos de la LED RGB, de la NeoPixel, de l'anneau, du ruban et de la matrice sont-ils un dégradé ou un flou ? | Réponse, vérifiée dans le code : un **flou**, pas un dégradé. LED RGB et NeoPixel : flou SVG (`feGaussianBlur`) ; anneau et ruban : ombre floue CSS (`drop-shadow`) ; matrice : cercles « halo » flous ; LED simple : flou SVG aussi. Le dégradé de ton choix (lot 3, point 7) n'est pas encore fait. Rien à tester : `ok` si la réponse te suffit. | ⬜ ton constat du 16/12 : ❓ il ont bien des halo mais je ne sais pas si c'est un degradé ou un flou. |
+| A10.4 | Halo dans la vue 3D. | ⏳ Pas encore fait (point 8) : on mesure d'abord le coût. Les étapes de test viendront avec le lot. | — ton constat du 16/12 : ❓ Je test comment |
+| A10.5 | Composant fin de course en 2D. | ⏳ Pas encore fait (point 9) : le composant n'existe pas encore dans la palette. | — ton constat du 16/12 : ❓ Pas trouvé |
+| A10.6 | Fin de course en 3D (paquet Kompix Editor). | ⏳ Pas encore fait (point 10), vient après le 2D. | — ton constat du 16/12 : ❓ Pas trouvé |
+
 ---
 
 # B. Kompix Editor
@@ -150,18 +193,18 @@ La recette détaillée de la visionneuse et de l'éditeur est la partie [K](#k-k
 
 Ouvrir chaque paquet (clic dans l'explorateur), tourner, cocher Axes.
 
-| #     | Paquet                    | Attendu                                                                                                                                                                                                     | Résultat                                                                                                                                        |
+| #     | Faire | Attendu                                                                                                                                                                                                     | Résultat                                                                                                                                        |
 | ----- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| B1.1  | `servo`                   | Axes `horn`, `fixation-1`, `fixation-2`.                                                                                                                                                                    | ✅                                                                                                                                               |
-| B1.2  | `moteur-dc`               | Axes `arbre`, `fixation-1`, `fixation-2`.                                                                                                                                                                   | ✅                                                                                                                                               |
-| B1.3  | `roue`                    | Propriété `diametre` (30-200, défaut 65), le volume suit ; axe `moyeu`.                                                                                                                                     | ✅                                                                                                                                               |
-| B1.4  | `engrenage`               | Propriétés `dents` (8-200), `epaisseur`, `alesage`, le volume suit ; axe `moyeu`.                                                                                                                           | ✅                                                                                                                                               |
-| B1.5  | `aimant`                  | Sud bleu en bas, nord rouge en haut ; axe `pose`.                                                                                                                                                           | ✅                                                                                                                                               |
-| B1.6  | `roulement` (ex-`palier`) | Axe `alesage`. Bibliothèque mécanique : « Roulement » (« Ball bearing » en anglais), plus de « Palier ». Un montage qui nomme encore `palier` s'ouvre sans erreur ; enregistré, le fichier dit `roulement`. | ✅                                                                                                                                               |
-| B1.7  | `chassis-2-roues`         | Pas à pas dans le tableau « B1.7 en détail » ci-dessous (B1.7a à B1.7h) : le châssis seul, puis un assemblage châssis + moteur TT + roue fait de zéro.                                                      | ?? réécrite v2026.10.0.112 (Kompix Editor), à refaire (tableau B1.7 en détail) — ton constat : ❓ Je ne sais tjs pas comment faire un assemblage |
-| B1.8  | `hcsr04`                  | Axe `faisceau`.                                                                                                                                                                                             | ✅                                                                                                                                               |
-| B1.9  | `hall`                    | TO-92 aplati.                                                                                                                                                                                               | ❌ ⏳ A refaire. On verra plus tard pour les allures des éléements 3 D                                                                            |
-| B1.10 | Toutes                    | Dimensions choisies sans Frank : à valider (points 35 et 45 du `todo.md` de Kompix Editor).                                                                                                                 | ℹ️ Ta réponse : pour les dimensions on partira en mm pour les pièces les unes par rapport aux autres                                            |
+| B1.1  | Ouvrir `kompix_editor\components\meca\servo.kompix`, tourner la vue, cocher Axes. | Axes `horn`, `fixation-1`, `fixation-2`.                                                                                                                                                                    | ✅                                                                                                                                               |
+| B1.2  | Ouvrir `kompix_editor\components\meca\moteur-dc.kompix`, tourner la vue, cocher Axes. | Axes `arbre`, `fixation-1`, `fixation-2`.                                                                                                                                                                   | ✅                                                                                                                                               |
+| B1.3  | Ouvrir `kompix_editor\components\meca\roue.kompix`, tourner la vue, cocher Axes. | Propriété `diametre` (30-200, défaut 65), le volume suit ; axe `moyeu`.                                                                                                                                     | ✅                                                                                                                                               |
+| B1.4  | Ouvrir `kompix_editor\components\meca\engrenage.kompix`, tourner la vue, cocher Axes. | Propriétés `dents` (8-200), `epaisseur`, `alesage`, le volume suit ; axe `moyeu`.                                                                                                                           | ✅                                                                                                                                               |
+| B1.5  | Ouvrir `kompix_editor\components\meca\aimant.kompix`, tourner la vue, cocher Axes. | Sud bleu en bas, nord rouge en haut ; axe `pose`.                                                                                                                                                           | ✅                                                                                                                                               |
+| B1.6  | Ouvrir `kompix_editor\components\meca\roulement.kompix`, `kompix_editor\components\meca\palier.kompix`, tourner la vue, cocher Axes. | Axe `alesage`. Bibliothèque mécanique : « Roulement » (« Ball bearing » en anglais), plus de « Palier ». Un montage qui nomme encore `palier` s'ouvre sans erreur ; enregistré, le fichier dit `roulement`. | ✅                                                                                                                                               |
+| B1.7  | Dérouler le tableau « B1.7 en détail » ci-dessous. | Pas à pas dans le tableau « B1.7 en détail » ci-dessous (B1.7a à B1.7h) : le châssis seul, puis un assemblage châssis + moteur TT + roue fait de zéro.                                                      | ❓ réécrite v2026.10.0.112 (Kompix Editor), à refaire (tableau B1.7 en détail) — ton constat : ❓ Je ne sais tjs pas comment faire un assemblage |
+| B1.8  | Ouvrir `kompix_editor\components\meca\hcsr04.kompix`, tourner la vue, cocher Axes. | Axe `faisceau`.                                                                                                                                                                                             | ✅                                                                                                                                               |
+| B1.9  | Ouvrir `kompix_editor\components\meca\hall.kompix`, tourner la vue, cocher Axes. | TO-92 aplati.                                                                                                                                                                                               | ❌ ⏳ A refaire. On verra plus tard pour les allures des éléements 3 D                                                                            |
+| B1.10 | Question : dimensions des pièces mécaniques choisies sans toi. | Dimensions choisies sans Frank : à valider (points 35 et 45 du `todo.md` de Kompix Editor).                                                                                                                 | ℹ️ Ta réponse : pour les dimensions on partira en mm pour les pièces les unes par rapport aux autres                                            |
 
 ### B1.7 en détail — châssis 2 roues, puis un assemblage fait de zéro
 
@@ -169,37 +212,37 @@ Un assemblage se fait dans un fichier `.model3d.json` : on y insère les composa
 
 | #     | Faire                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Attendu                                                                                                                                                                                                                                                                                | Résultat                                                                                                                                                                                                                                                                                                                                 |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| B1.7a | Dans l'explorateur de VS Code, clic sur `kompix_editor\components\meca\chassis-2-roues.kompix`. Cocher « Axes » dans la barre. Tourner la vue (glisser gauche) pour voir le dessous.                                                                                                                                                                                                                                                                                                          | Plaque, quatre équerres de 3 mm sous la plaque (elles tiendront les moteurs TT, dont les trous de vis sont parallèles à l'arbre), découpe du servo à l'avant. Liste des axes à gauche : 18 axes, chacun avec « Porté par » et le nom de sa pièce (plaque ou équerre).                  | ?? C'est difficile il faut revoir les contrainte et liaison. Quand je clique sur contraindre je dois choisir face, arrête, trou ou bout d'arrêt et pas facile de désigner quel bout d'arrête. Typiquement pour un angle il y en a 3 il faut ajouter un appui sur espace pour passer de l'un à l'autre. Une fois la contrainte appliquée, |
-| B1.7b | Clic sur l'équerre intérieure gauche (`equerre-gauche-int`) dans la vue ou dans la liste « Pièces ». Dans l'inspecteur à gauche, bouton « Ajouter un axe ». Survoler, sans cliquer, un des deux trous de cette équerre. Échap.                                                                                                                                                                                                                                                                | Repère jaune en cercle et bulle « cercle Ø 3 mm », au même endroit que la bille de l'axe existant `moteur-gauche-fixation-1` (ou `-2`). Échap sort du mode sans rien créer.                                                                                                            | ok                                                                                                                                                                                                                                                                                                                                       |
-| B1.7c | Toujours dans le châssis : clic sur la plaque, « Ajouter un axe », survoler un des quatre côtés du dessus de la plaque. Échap.                                                                                                                                                                                                                                                                                                                                                                | Bulle « milieu d'arête », repère jaune au milieu du côté (là où sont les axes `bord-avant`, `bord-gauche`…).                                                                                                                                                                           | ok                                                                                                                                                                                                                                                                                                                                       |
-| B1.7d | Fermer le châssis. Barre d'activité à gauche de VS Code : icône cube « Kompix Editor » → vue « Démarrer » → « Nouveau volume 3D ». Enregistrer `essai-chassis.model3d.json` dans un dossier jetable.                                                                                                                                                                                                                                                                                          | La visionneuse s'ouvre sur un volume vide ; panneau Bibliothèque à gauche avec les groupes Mécanique, Cartes, Électronique.                                                                                                                                                            | ok                                                                                                                                                                                                                                                                                                                                       |
-| B1.7e | Groupe Mécanique : double-clic sur « Châssis 2 roues », puis sur « Motoréducteur TT », puis sur « Roue de robot ». Cocher « Axes ».                                                                                                                                                                                                                                                                                                                                                           | Trois pièces dans la liste « Pièces » : châssis à l'origine, moteur et roue posés à côté (décalés, pas encore montés).                                                                                                                                                                 | ok                                                                                                                                                                                                                                                                                                                                       |
-| B1.7f | Monter le moteur : bouton « Contraindre » de la barre. Premier clic = pièce qui bouge : le bord d'un trou de vis du moteur (bulle « cercle Ø 3 mm »), sur la face du moteur qui doit toucher l'équerre. Second clic = pièce fixe : le bord du trou correspondant de l'équerre intérieure gauche, côté moteur. Dans le panneau d'étapes en bas de la vue : type « Trou sur trou », Décalage 0, bouton « Appliquer ». Recommencer avec le second trou du moteur et le second trou de l'équerre. | Après le premier : le moteur saute contre l'équerre, les deux trous confondus (les quarts de tour se font tout seuls). Après le second : rien ne bouge, l'autre paire de trous est déjà concordante. Le moteur est sous la plaque, arbre vers l'extérieur. Ctrl+Z défait chaque geste. | OK mais dans la bulle (par exemple cercle 3mm) on doit aussi avoir le nom du composant                                                                                                                                                                                                                                                   |
-| B1.7g | Monter la roue : bouton « Liaison » de la barre. Premier clic = bille de l'axe `moyeu` de la roue. Second clic = bille de l'axe `roue-gauche` du châssis (centre de roue prévu, hors du châssis). Dans le panneau d'étapes : type « Pivot », bouton « Appliquer ».                                                                                                                                                                                                                            | La roue vient au bout de l'arbre du moteur, hors du châssis, sans toucher la plaque ni les équerres (case « Collisions » : aucune paire roue / châssis). ⛓ à côté de la roue dans la liste. Déplacer le châssis (flèche X) → moteur et roue suivent.                                   | ok mais comment sont posées les billes et j'ai 2 colisions                                                                                                                                                                                                                                                                               |
-| B1.7h | Revenir à `chassis-2-roues.kompix`. Palette de commandes (Ctrl+Maj+P) : « Kompix: Exporter la pièce pour la découpe laser (SVG/DXF) », choisir la plaque, enregistrer un `.svg` jetable ; puis « Kompix: Exporter en STL pour l'impression 3D », même pièce. Ouvrir les deux fichiers (navigateur pour le SVG, Bambu Studio pour le STL).                                                                                                                                                     | Contour complet de la plaque : aucune matière manquante autour de la découpe du servo, lumières des équerres et trous présents.                                                                                                                                                        | ok mais il faut ajouter uen menu hamburger avec les différentes fonctionnalitées. Le nom par défaut doit être le même (chassis-2-roues) mettre le 3mf par defaut pour l'impression. L'export tient il compte du fait que le laser enlève de la matière (plus de jeux) ?                                                                  |
+| B1.7a | Dans l'explorateur de VS Code, clic sur `kompix_editor\components\meca\chassis-2-roues.kompix`. Cocher « Axes » dans la barre. Tourner la vue (glisser gauche) pour voir le dessous.                                                                                                                                                                                                                                                                                                          | Plaque, quatre équerres de 3 mm sous la plaque (elles tiendront les moteurs TT, dont les trous de vis sont parallèles à l'arbre), découpe du servo à l'avant. Liste des axes à gauche : 18 axes, chacun avec « Porté par » et le nom de sa pièce (plaque ou équerre).                  | ❓ C'est difficile il faut revoir les contrainte et liaison. Quand je clique sur contraindre je dois choisir face, arrête, trou ou bout d'arrêt et pas facile de désigner quel bout d'arrête. Typiquement pour un angle il y en a 3 il faut ajouter un appui sur espace pour passer de l'un à l'autre. Une fois la contrainte appliquée, |
+| B1.7b | Clic sur l'équerre intérieure gauche (`equerre-gauche-int`) dans la vue ou dans la liste « Pièces ». Dans l'inspecteur à gauche, bouton « Ajouter un axe ». Survoler, sans cliquer, un des deux trous de cette équerre. Échap.                                                                                                                                                                                                                                                                | Repère jaune en cercle et bulle « cercle Ø 3 mm », au même endroit que la bille de l'axe existant `moteur-gauche-fixation-1` (ou `-2`). Échap sort du mode sans rien créer.                                                                                                            | ✅ |
+| B1.7c | Toujours dans le châssis : clic sur la plaque, « Ajouter un axe », survoler un des quatre côtés du dessus de la plaque. Échap.                                                                                                                                                                                                                                                                                                                                                                | Bulle « milieu d'arête », repère jaune au milieu du côté (là où sont les axes `bord-avant`, `bord-gauche`…).                                                                                                                                                                           | ✅ |
+| B1.7d | Fermer le châssis. Barre d'activité à gauche de VS Code : icône cube « Kompix Editor » → vue « Démarrer » → « Nouveau volume 3D ». Enregistrer `essai-chassis.model3d.json` dans un dossier jetable.                                                                                                                                                                                                                                                                                          | La visionneuse s'ouvre sur un volume vide ; panneau Bibliothèque à gauche avec les groupes Mécanique, Cartes, Électronique.                                                                                                                                                            | ✅ |
+| B1.7e | Groupe Mécanique : double-clic sur « Châssis 2 roues », puis sur « Motoréducteur TT », puis sur « Roue de robot ». Cocher « Axes ».                                                                                                                                                                                                                                                                                                                                                           | Trois pièces dans la liste « Pièces » : châssis à l'origine, moteur et roue posés à côté (décalés, pas encore montés).                                                                                                                                                                 | ✅ |
+| B1.7f | Monter le moteur : bouton « Contraindre » de la barre. Premier clic = pièce qui bouge : le bord d'un trou de vis du moteur (bulle « cercle Ø 3 mm »), sur la face du moteur qui doit toucher l'équerre. Second clic = pièce fixe : le bord du trou correspondant de l'équerre intérieure gauche, côté moteur. Dans le panneau d'étapes en bas de la vue : type « Trou sur trou », Décalage 0, bouton « Appliquer ». Recommencer avec le second trou du moteur et le second trou de l'équerre. | Après le premier : le moteur saute contre l'équerre, les deux trous confondus (les quarts de tour se font tout seuls). Après le second : rien ne bouge, l'autre paire de trous est déjà concordante. Le moteur est sous la plaque, arbre vers l'extérieur. Ctrl+Z défait chaque geste. | ✅ mais dans la bulle (par exemple cercle 3mm) on doit aussi avoir le nom du composant |
+| B1.7g | Monter la roue : bouton « Liaison » de la barre. Premier clic = bille de l'axe `moyeu` de la roue. Second clic = bille de l'axe `roue-gauche` du châssis (centre de roue prévu, hors du châssis). Dans le panneau d'étapes : type « Pivot », bouton « Appliquer ».                                                                                                                                                                                                                            | La roue vient au bout de l'arbre du moteur, hors du châssis, sans toucher la plaque ni les équerres (case « Collisions » : aucune paire roue / châssis). ⛓ à côté de la roue dans la liste. Déplacer le châssis (flèche X) → moteur et roue suivent.                                   | ✅ mais comment sont posées les billes et j'ai 2 colisions |
+| B1.7h | Revenir à `chassis-2-roues.kompix`. Palette de commandes (Ctrl+Maj+P) : « Kompix: Exporter la pièce pour la découpe laser (SVG/DXF) », choisir la plaque, enregistrer un `.svg` jetable ; puis « Kompix: Exporter en STL pour l'impression 3D », même pièce. Ouvrir les deux fichiers (navigateur pour le SVG, Bambu Studio pour le STL).                                                                                                                                                     | Contour complet de la plaque : aucune matière manquante autour de la découpe du servo, lumières des équerres et trous présents.                                                                                                                                                        | ✅ mais il faut ajouter uen menu hamburger avec les différentes fonctionnalitées. Le nom par défaut doit être le même (chassis-2-roues) mettre le 3mf par defaut pour l'impression. L'export tient il compte du fait que le laser enlève de la matière (plus de jeux) ? |
 
 ## B2. Composants électroniques en 3D (`kompix_editor\components\`, tous Béta)
 
 Pour chacun : ouvrir, tourner, comparer le dessin 2D et les pattes à Kablix (case « Vue Kablix »), changer les propriétés s'il y en a, Ctrl+Z, Ctrl+S, rouvrir (valeur gardée). Paquet calculé : volume en lecture seule, panneaux « Propriétés » et « Dessin ».
 
-| #     | Paquet                                          | Propriétés et attendu                                                                                                                     | Résultat                                                                                                                                                                                                                                                                   |
+| #     | Faire | Propriétés et attendu                                                                                                                     | Résultat                                                                                                                                                                                                                                                                   |
 | ----- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| B2.1  | `led-ring`                                      | Couronne Ø 68, 16 LED, GND/VCC/DIN/DOUT. « Essai des LED » : arc-en-ciel, LED 0 rouge.                                                    | ⬜ corrigé v2026.10.0.111 (Kompix Editor), à revérifier : chaque LED porte un hublot rond Ø 3,3 ; à l'« Essai des LED », seul le hublot s'allume, le boîtier reste blanc — ton constat : ✅ faire le hublot de la led |
-| B2.2  | `neopixel-matrix`                               | Carte de 65 mm, 64 LED. Essai des LED.                                                                                                    | ⬜ corrigé v2026.10.0.111 (Kompix Editor), à revérifier : chaque LED porte un hublot rond Ø 3,3 ; à l'« Essai des LED », seul le hublot s'allume, le boîtier reste blanc — ton constat : ✅ faire le hublot de la led |
-| B2.3  | `neopixel`                                      | LED 5050, 4 pattes. Essai des LED (1 LED).                                                                                                | ⬜ corrigé v2026.10.0.111 (Kompix Editor), à revérifier : chaque LED porte un hublot rond Ø 3,3 ; à l'« Essai des LED », seul le hublot s'allume, le boîtier reste blanc — ton constat : ✅ faire le hublot de la led |
-| B2.4  | `led-strip`                                     | Nombre de LED, protocole (APA102 → 4 pattes, « Ordre des couleurs » en WS2801 seulement). Défaut connu : 12 LED au lieu de 10 (point 29). | ⬜ corrigé v2026.10.0.113 (Kompix Editor), à revérifier : en 3D, un ruban noir continu en spirale (10 mm de large, 60 LED/m), et dessus, à plat et alignée, une NeoPixel 5050 blanche par LED avec son hublot (seul allumé à l'« Essai des LED ») ; LED 0 en haut, à l'extérieur, près de la connectique. Il reste une forme calculée (nombre de LED réglable) : choix [A]/[B] dans le todo — ton constat : ❌ ne s'aouvre pas comme les autres. on ne doit pas voir des carrés tournés mais une spirale continu avec dessus les carrés des LED. faire le hublot de la led et mettre le substrat (rubant) d'une autre couleur. en clair une neopixel dupliqué sur un ruban en spirale |
-| B2.5  | `7seg`                                          | `digits` 1/2/4, `color`, `common`, `colon` (4 chiffres seulement). Segments éteints dans l'essai : normal.                                | ✅                                                                                                                                                                                                                                                                         |
-| B2.6  | `lcd`                                           | `pins` i2c/full × `lcdSize` 16x2/20x4 : quatre dessins et jeux de pattes ; PCF8574 au dos en I²C.                                         | ✅                                                                                                                                                                                                                                                                         |
-| B2.7  | `led-bar`                                       | `color` (défaut « VJR »), DIP-20.                                                                                                         | ✅                                                                                                                                                                                                                                                                         |
-| B2.8  | `oled-ssd1306`                                  | `pins` i2c/spi : les noms des 8 pattes changent ; carte bleue, dalle noire.                                                               | ✅                                                                                                                                                                                                                                                                         |
-| B2.9  | `ili9341`                                       | Carte rouge, 9 broches.                                                                                                                   | ✅                                                                                                                                                                                                                                                                         |
-| B2.10 | `dht22` / `dht11`                               | Boîtier blanc / bleu, 4 broches.                                                                                                          | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
-| B2.11 | `pir`                                           | Dôme de Fresnel en 6 disques.                                                                                                             | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
-| B2.12 | `flame`, `gas-sensor`, `sound`, `photoresistor` | `sensitivity` 0-100, défaut 50.                                                                                                           | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
-| B2.13 | `ntc-temp`, `heartbeat`, `tilt`                 | Aucune propriété.                                                                                                                         | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
-| B2.14 | `relais`                                        | `voltage` 3/5/6/9/12/24 V inscrite sur le dessin 2D (pas sur le volume).                                                                  | ❌ On le refera pluis tardnok On le refera pluis tard                                                                                                                                                                                                                     |
-| B2.15 | `pca9685`                                       | Cases `ad0`…`ad5` (cochées par défaut = 0x7F), 54 pattes ; volume simplifié.                                                              | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
-| B2.16 | Tous                                            | Cotes et simplifications à valider : points 58-163 du `todo.md` de Kompix Editor.                                                         | On referra les composants pas beau plus tard                                                                                                                                                                                                                               |
+| B2.1  | Ouvrir `kompix_editor\components\led-ring.kompix` (gestes en tête de B2). | Couronne Ø 68, 16 LED, GND/VCC/DIN/DOUT. « Essai des LED » : arc-en-ciel, LED 0 rouge.                                                    | ⬜ corrigé v2026.10.0.111 (Kompix Editor), à revérifier : chaque LED porte un hublot rond Ø 3,3 ; à l'« Essai des LED », seul le hublot s'allume, le boîtier reste blanc — ton constat : ✅ faire le hublot de la led |
+| B2.2  | Ouvrir `kompix_editor\components\neopixel-matrix.kompix` (gestes en tête de B2). | Carte de 65 mm, 64 LED. Essai des LED.                                                                                                    | ⬜ corrigé v2026.10.0.111 (Kompix Editor), à revérifier : chaque LED porte un hublot rond Ø 3,3 ; à l'« Essai des LED », seul le hublot s'allume, le boîtier reste blanc — ton constat : ✅ faire le hublot de la led |
+| B2.3  | Ouvrir `kompix_editor\components\neopixel.kompix` (gestes en tête de B2). | LED 5050, 4 pattes. Essai des LED (1 LED).                                                                                                | ⬜ corrigé v2026.10.0.111 (Kompix Editor), à revérifier : chaque LED porte un hublot rond Ø 3,3 ; à l'« Essai des LED », seul le hublot s'allume, le boîtier reste blanc — ton constat : ✅ faire le hublot de la led |
+| B2.4  | Ouvrir `kompix_editor\components\led-strip.kompix` (gestes en tête de B2). | Nombre de LED, protocole (APA102 → 4 pattes, « Ordre des couleurs » en WS2801 seulement). Défaut connu : 12 LED au lieu de 10 (point 29). | ⬜ corrigé v2026.10.0.113 (Kompix Editor), à revérifier : en 3D, un ruban noir continu en spirale (10 mm de large, 60 LED/m), et dessus, à plat et alignée, une NeoPixel 5050 blanche par LED avec son hublot (seul allumé à l'« Essai des LED ») ; LED 0 en haut, à l'extérieur, près de la connectique. Il reste une forme calculée (nombre de LED réglable) : choix [A]/[B] dans le todo — ton constat : ❌ ne s'aouvre pas comme les autres. on ne doit pas voir des carrés tournés mais une spirale continu avec dessus les carrés des LED. faire le hublot de la led et mettre le substrat (rubant) d'une autre couleur. en clair une neopixel dupliqué sur un ruban en spirale |
+| B2.5  | Ouvrir `kompix_editor\components\7seg.kompix` (gestes en tête de B2). | `digits` 1/2/4, `color`, `common`, `colon` (4 chiffres seulement). Segments éteints dans l'essai : normal.                                | ✅                                                                                                                                                                                                                                                                         |
+| B2.6  | Ouvrir `kompix_editor\components\lcd.kompix` (gestes en tête de B2). | `pins` i2c/full × `lcdSize` 16x2/20x4 : quatre dessins et jeux de pattes ; PCF8574 au dos en I²C.                                         | ✅                                                                                                                                                                                                                                                                         |
+| B2.7  | Ouvrir `kompix_editor\components\led-bar.kompix` (gestes en tête de B2). | `color` (défaut « VJR »), DIP-20.                                                                                                         | ✅                                                                                                                                                                                                                                                                         |
+| B2.8  | Ouvrir `kompix_editor\components\oled-ssd1306.kompix` (gestes en tête de B2). | `pins` i2c/spi : les noms des 8 pattes changent ; carte bleue, dalle noire.                                                               | ✅                                                                                                                                                                                                                                                                         |
+| B2.9  | Ouvrir `kompix_editor\components\ili9341.kompix` (gestes en tête de B2). | Carte rouge, 9 broches.                                                                                                                   | ✅                                                                                                                                                                                                                                                                         |
+| B2.10 | Ouvrir `kompix_editor\components\dht22.kompix`, `kompix_editor\components\dht11.kompix` (gestes en tête de B2). | Boîtier blanc / bleu, 4 broches.                                                                                                          | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
+| B2.11 | Ouvrir `kompix_editor\components\pir.kompix` (gestes en tête de B2). | Dôme de Fresnel en 6 disques.                                                                                                             | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
+| B2.12 | Ouvrir `kompix_editor\components\flame.kompix`, `kompix_editor\components\gas-sensor.kompix`, `kompix_editor\components\sound.kompix`, `kompix_editor\components\photoresistor.kompix` (gestes en tête de B2). | `sensitivity` 0-100, défaut 50.                                                                                                           | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
+| B2.13 | Ouvrir `kompix_editor\components\ntc-temp.kompix`, `kompix_editor\components\heartbeat.kompix`, `kompix_editor\components\tilt.kompix` (gestes en tête de B2). | Aucune propriété.                                                                                                                         | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
+| B2.14 | Ouvrir `kompix_editor\components\relais.kompix` (gestes en tête de B2). | `voltage` 3/5/6/9/12/24 V inscrite sur le dessin 2D (pas sur le volume).                                                                  | ❌ On le refera pluis tard |
+| B2.15 | Ouvrir `kompix_editor\components\pca9685.kompix` (gestes en tête de B2). | Cases `ad0`…`ad5` (cochées par défaut = 0x7F), 54 pattes ; volume simplifié.                                                              | ❌ On le refera pluis tard                                                                                                                                                                                                                                                |
+| B2.16 | Question : cotes et simplifications des composants 3D. | Cotes et simplifications à valider : points 58-163 du `todo.md` de Kompix Editor.                                                         | On referra les composants pas beau plus tard                                                                                                                                                                                                                               |
 
 ## B3. Fabrication (On passe ça en dernier)
 
@@ -248,10 +291,10 @@ Cartes sommaires, à retoucher par toi : aucun modèle 3D de licence libre utili
 | ---- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | B7.1 | Ouvrir un `.model3d.json`, panneau Bibliothèque.                             | Groupe « Cartes » entre Mécanique et Électronique : trois cartes avec vignette et pastille Béta. | ⬜ corrigé v2026.10.0.109 (Kompix Editor), à revérifier : Ouvrir ne montre d'office que les `.model3d.json`, Nouveau et Enregistrer sous (Ctrl+Maj+S dans la visionneuse) complètent le suffixe — ton constat : ✅ mais packages\kompix-core\test\fixtures\araignee.model3d.json Araignée et patte . json s'ouvrent mais ausun des autres de ce dossier. Il faurt le model3D devant json. Il lfaut le proposer par défuat à l'enregistrement et enregistrer sous |
 | B7.2 | Double-clic sur Uno, Mega, Pico.                                             | Cartes insérées, circuit et trous visibles.                                                      | ⬜ corrigé v2026.10.0.110 (Kompix Editor), à revérifier : boutons « Supprimer la pièce » et « Supprimer l'axe » en texte et cadre rouges du thème VS Code, fond rouge sombre au survol, en thème clair et sombre — ton constat : Supprimer le composant pas toujours visible mettre une couleur du theme vscode |
-| B7.3 | Liste des axes d'une carte.                                                  | `fixation-1…`, `usb` (vers −X), `dessous`, portés par la carte.                                  | ⬜Quand je supprime une carte les axe et sphères restent                                                                                                                                                                                          |
+| B7.3 | Liste des axes d'une carte.                                                  | `fixation-1…`, `usb` (vers −X), `dessous`, portés par la carte.                                  | ❌ Quand je supprime une carte les axe et sphères restent |
 | B7.4 | Coaxial `fixation-1` sur un trou de la plaque du châssis, puis `fixation-2`. | Trous concordants.                                                                               | ✅                                                                                                                                                                                                                                               |
 | B7.5 | Poser la carte à plat sur la plaque (« plan sur plan » = face contre face). Dans le `.model3d.json` de B7.4 (carte et châssis insérés) : clic sur la carte, flèche Z de l'outil « Déplacer » → la monter de 10 mm au-dessus de la plaque. Bouton « Contraindre » de la barre. Premier clic = pièce qui bouge : la face du DESSOUS de la carte (tourner la vue par en dessous ; bulle « face »). Second clic = pièce fixe : la face du DESSUS de la plaque du châssis. Dans le panneau d'étapes en bas de la vue : type « Face sur face », Décalage 0, « Appliquer ». | La carte redescend et se pose à plat sur la plaque : dessous de la carte collé au dessus de la plaque, sans pénétration (case « Collisions » : aucune paire carte / plaque), trous toujours concordants si B7.4 a été fait juste avant. Décalage 5 au lieu de 0 → carte à 5 mm au-dessus (entretoises). Ctrl+Z défait. | ⬜ réécrite v2026.10.0.112 (Kompix Editor), à refaire — ton constat : ❓ pas compris |
-| B7.6 | Juger l'allure des trois cartes.                                             | À retoucher par toi (blocs USB, jack, puces, connecteurs).                                       | ⬜ok                                                                                                                                                                                                                                              |
+| B7.6 | Juger l'allure des trois cartes.                                             | À retoucher par toi (blocs USB, jack, puces, connecteurs).                                       | ✅ |
 
 ---
 
@@ -261,273 +304,347 @@ Ancienne recette `kompix_editor\Tests.md`, reprise telle quelle le 06/12/2026 : 
 
 Recette à la main de toute l'extension, à dérouler avant de déclarer Kompix Editor validé. Cocher ✅ ce qui passe, noter ❌ et une ligne de constat sinon. Raccourcis de saisie, remplacés par l'icône à la relecture : `OK` → ✅, `NOK` → ❌, `??` → ❓ (pas compris), `NN` → ⬜ (pas fait). Version testée : noter le `buildNumber` de `package.json`.
 
+<!-- #region ✅ K0. Préparation : traité -->
+
 ## K0. Préparation
 
-1. ✅ Dans `kompix_editor/` : `npm install` puis `npm run typecheck` → aucune erreur.
-2. ✅ Dans `kompix_editor/` : `npm run build` → sans erreur.
-3. ✅ Dans `kompix_editor/` : `npm test` → kompix-core et éditeur tout verts (71 + 34 au 28/10/2026).
-4. ✅ Dans `kompix_editor/` : `npm run bench` → « banc visionneuse : tout est vert » (Chrome requis).
-5. ✅ VS Code en français. Ouvrir le dossier `kompix_editor`, F5 (« Kompix Editor ») → une fenêtre de test s'ouvre sur `kompix_editor\components\`.
-6. ✅ Copier `kompix_editor\packages\kompix-core\test\fixtures\araignee.model3d.json` dans un dossier jetable (jamais modifier la fixture) et préparer un `.stl`, un `.3mf` (Bambu Studio : Fichier > Exporter) et un `.step` du commerce (servo, vis…).
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Dans `kompix_editor/` : `npm install` puis `npm run typecheck` | Aucune erreur. | ✅ |
+| 2 | Dans `kompix_editor/` : `npm run build` | Sans erreur. | ✅ |
+| 3 | Dans `kompix_editor/` : `npm test` | Kompix-core et éditeur tout verts (71 + 34 au 28/10/2026). | ✅ |
+| 4 | Dans `kompix_editor/` : `npm run bench` | « banc visionneuse : tout est vert » (Chrome requis). | ✅ |
+| 5 | VS Code en français. Ouvrir le dossier `kompix_editor`, F5 (« Kompix Editor ») | Une fenêtre de test s'ouvre sur `kompix_editor\components\`. | ✅ |
+| 6 | Copier `kompix_editor\packages\kompix-core\test\fixtures\araignee.model3d.json` dans un dossier jetable (jamais modifier la fixture) et préparer un `.stl`, un `.3mf` (Bambu Studio. | Fichier > Exporter) et un `.step` du commerce (servo, vis…). | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K1. Ouverture des fichiers : traité -->
 
 ## K1. Ouverture des fichiers
 
-1. ✅ **Dans l'explorateur de VS Code**, simple clic sur `kompix_editor\components\araignee.kompix` → s'ouvre dans Kompix Editor (pas en binaire), titre et liste « Pièces » remplis, volume 3D affiché. 
-2. ✅ Dans l'explorateur de VS Code, `kompix_editor\components\patte.kompix` 
-3. ✅ Dans l'explorateur de VS Code, simple clic sur `kompix_editor\components\led-strip.kompix` (le ruban de LED, composant à forme calculée) → trois choses à voir dans l'onglet : (a) à droite, un panneau « Propriétés » avec « Nombre de LED » et « Protocole » ; (b) un panneau « Dessin » qui montre le ruban enroulé en spirale, avec ses pattes au bout ; (c) au centre, le volume 3D du ruban (la même spirale, en relief, LED comprises). Le détail des propriétés se vérifie en section 7 ; ici, seulement : le fichier s'ouvre et les trois zones sont remplies.
-4. ✅ **Dans l'explorateur de VS Code**, simple clic sur `araignee.model3d.json` (copie jetable de K0.6) → s'ouvre aussi dans Kompix Editor. 
-5. ✅ Un paquet v1 de Kablix (`Kablix-mecatronique\kablix_components\ds18b20.kompix`, ouvert par Fichier > Ouvrir) → message « Ce paquet n'a pas de volume 3D (format version 1). », aucune pièce, rien de cassé.
-6. ✅ Un fichier renommé en `.kompix` qui n'en est pas un → « Fichier illisible : … », pas de plantage.
-7. ✅ Tous les textes de l'interface sont en français (boutons, infobulles, messages).
-8. ✅ **Explorateur Windows**, avec l'extension INSTALLÉE (`.vsix`) : à la première ouverture d'un `.kompix`, VS Code propose « Associer les fichiers .kompix à VS Code… » → « Associer » (ou, plus tard : palette de commandes, « Kompix: Associer les fichiers .kompix à VS Code (Explorateur Windows) »). Puis, dans l'Explorateur Windows, double-clic sur `kompix_editor\components\araignee.kompix` → VS Code s'ouvre sur l'araignée dans Kompix Editor, sans la fenêtre « Choisir une application » ; les `.kompix` portent l'icône de Kompix Editor. Même mécanisme que les `.projix` de Kablix : écrit seulement dans le registre de l'utilisateur (HKCU), sans droits administrateur ; pour annuler : `powershell -ExecutionPolicy Bypass -File outils\associer-kompix-windows.ps1 -Remove` dans le dossier de l'extension installée (dans le dépôt : `kompix_editor\packages\kompix-editor\outils\associer-kompix-windows.ps1`).
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | **Dans l'explorateur de VS Code**, simple clic sur `kompix_editor\components\araignee.kompix` | S'ouvre dans Kompix Editor (pas en binaire), titre et liste « Pièces » remplis, volume 3D affiché. | ✅ |
+| 2 | Dans l'explorateur de VS Code, simple clic sur `kompix_editor\components\patte.kompix`. | S'ouvre dans Kompix Editor, comme l'araignée. | ✅ |
+| 3 | Dans l'explorateur de VS Code, simple clic sur `kompix_editor\components\led-strip.kompix` (le ruban de LED, composant à forme calculée) | Trois choses à voir dans l'onglet : (a) à droite, un panneau « Propriétés » avec « Nombre de LED » et « Protocole » ; (b) un panneau « Dessin » qui montre le ruban enroulé en spirale, avec ses pattes au bout ; (c) au centre, le volume 3D du ruban (la même spirale, en relief, LED comprises). Le détail des propriétés se vérifie en section 7 ; ici, seulement : le fichier s'ouvre et les trois zones sont remplies. | ✅ |
+| 4 | **Dans l'explorateur de VS Code**, simple clic sur `araignee.model3d.json` (copie jetable de K0.6) | S'ouvre aussi dans Kompix Editor. | ✅ |
+| 5 | Un paquet v1 de Kablix (`Kablix-mecatronique\kablix_components\ds18b20.kompix`, ouvert par Fichier > Ouvrir) | Message « Ce paquet n'a pas de volume 3D (format version 1). », aucune pièce, rien de cassé. | ✅ |
+| 6 | Un fichier renommé en `.kompix` qui n'en est pas un | « Fichier illisible : … », pas de plantage. | ✅ |
+| 7 | Parcourir boutons, infobulles et messages. | Tous les textes de l'interface sont en français. | ✅ |
+| 8 | **Explorateur Windows**, avec l'extension INSTALLÉE (`.vsix`) : à la première ouverture d'un `.kompix`, VS Code propose « Associer les fichiers .kompix à VS Code… » | « Associer » (ou, plus tard : palette de commandes, « Kompix: Associer les fichiers .kompix à VS Code (Explorateur Windows) »). Puis, dans l'Explorateur Windows, double-clic sur `kompix_editor\components\araignee.kompix` → VS Code s'ouvre sur l'araignée dans Kompix Editor, sans la fenêtre « Choisir une application » ; les `.kompix` portent l'icône de Kompix Editor. Même mécanisme que les `.projix` de Kablix : écrit seulement dans le registre de l'utilisateur (HKCU), sans droits administrateur ; pour annuler : `powershell -ExecutionPolicy Bypass -File outils\associer-kompix-windows.ps1 -Remove` dans le dossier de l'extension installée (dans le dépôt : `kompix_editor\packages\kompix-editor\outils\associer-kompix-windows.ps1`). | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K2. Visionneuse 3D : traité -->
 
 ## K2. Visionneuse 3D
 
-1. ✅ Glisser gauche → la vue tourne ; molette → zoom ; glisser droit → déplacement.
-2. ✅ « Recadrer » → tout le volume tient dans la vue.
-3. ✅ Case d'une pièce dans « Pièces » → la pièce disparaît / revient.
-4. ✅ « Isoler » sur une pièce → elle seule reste ; recliqué → tout revient.
-5. ✅ « Tout afficher » → toutes les pièces reviennent.
-6. ✅ Curseur « Éclaté » → les pièces s'écartent du centre, valeur en mm affichée ; retour à 0 → montage normal.
-7. ✅ Cases « Axes » et « Grille » → les pastilles d'articulation et la grille s'affichent / se cachent. La grille ✅.
-8. ✅ Clic sur une pièce dans la vue → elle est surlignée et choisie dans la liste.
-9. ✅ Couleurs plausibles : PMMA, alu, servo, carte, laiton, pile ; une couleur lue sur le dessin prime sur la matière.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Glisser gauche | La vue tourne ; molette → zoom ; glisser droit → déplacement. | ✅ |
+| 2 | « Recadrer » | Tout le volume tient dans la vue. | ✅ |
+| 3 | Case d'une pièce dans « Pièces » | La pièce disparaît / revient. | ✅ |
+| 4 | « Isoler » sur une pièce | Elle seule reste ; recliqué → tout revient. | ✅ |
+| 5 | « Tout afficher » | Toutes les pièces reviennent. | ✅ |
+| 6 | Curseur « Éclaté » | Les pièces s'écartent du centre, valeur en mm affichée ; retour à 0 → montage normal. | ✅ |
+| 7 | Cases « Axes » et « Grille » | Les pastilles d'articulation et la grille s'affichent / se cachent. La grille ✅. | ✅ |
+| 8 | Clic sur une pièce dans la vue | Elle est surlignée et choisie dans la liste. | ✅ |
+| 9 | Couleurs plausibles. | PMMA, alu, servo, carte, laiton, pile ; une couleur lue sur le dessin prime sur la matière. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K3. Éditeur de poses : traité -->
 
 ## K3. Éditeur de poses (`kompix_editor\components\araignee.kompix` ou `kompix_editor\components\patte.kompix`)
 
-1. ✅ Pièce choisie → inspecteur : nom, position (mm), rotation (°), épaisseur, miroir.
-2. ✅ Mode « Déplacer » : glisser la flèche X → la pièce bouge en X seulement, aimantée au « Pas de grille » ; Y et Z inchangés.
-3. ✅ Décocher « Aimanter » → déplacement libre.
-4. ✅ Mode « Tourner » : glisser l'anneau Z → rotation par pas de « Pas d'angle » (15° par défaut).
-5. ✅ Pièce déjà tournée → poignées alignées sur la pièce (pas sur le monde).
-6. ✅ Saisie directe position / rotation / épaisseur dans l'inspecteur → appliquée tout de suite.
-7. ✅ Miroir x / y / z → la pièce est posée deux fois, la copie en reflet.
-8. ✅ Éclaté > 0 → poignées cachées, message « Poignées cachées en vue éclatée. ».
-9. ✅ Ctrl+Z / Ctrl+Y → annule / rétablit chaque geste ; libellé « Déplacer la pièce », « Tourner la pièce »… dans Édition.
-10. ✅ Onglet marqué modifié (●) après un geste ; Ctrl+S → enregistré, ● disparaît.
-11. ✅ Fermer, rouvrir → la pose enregistrée est bien là.
-12. ✅ Modifier sans enregistrer, « Rétablir le fichier » (Fichier > Rétablir) → retour à l'enregistré.
-13. ✅ **Avec l'extension INSTALLÉE (**`.vsix`**), pas dans la fenêtre de test F5** — VS Code ne garde aucune sauvegarde de secours pour une fenêtre de développement d'extension : modifier sans enregistrer, fermer VS Code entier (croix de la dernière fenêtre), rouvrir → la sauvegarde de secours restitue les modifications et l'onglet est marqué modifié (●). .
-14. ✅ Le même fichier ouvert dans deux onglets (Diviser) → un geste dans l'un se voit dans l'autre, la sélection n'est pas perdue.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Pièce choisie | Inspecteur : nom, position (mm), rotation (°), épaisseur, miroir. | ✅ |
+| 2 | Mode « Déplacer » : glisser la flèche X | La pièce bouge en X seulement, aimantée au « Pas de grille » ; Y et Z inchangés. | ✅ |
+| 3 | Décocher « Aimanter » | Déplacement libre. | ✅ |
+| 4 | Mode « Tourner » : glisser l'anneau Z | Rotation par pas de « Pas d'angle » (15° par défaut). | ✅ |
+| 5 | Pièce déjà tournée | Poignées alignées sur la pièce (pas sur le monde). | ✅ |
+| 6 | Saisie directe position / rotation / épaisseur dans l'inspecteur | Appliquée tout de suite. | ✅ |
+| 7 | Miroir x / y / z | La pièce est posée deux fois, la copie en reflet. | ✅ |
+| 8 | Éclaté > 0 | Poignées cachées, message « Poignées cachées en vue éclatée. ». | ✅ |
+| 9 | Ctrl+Z / Ctrl+Y | Annule / rétablit chaque geste ; libellé « Déplacer la pièce », « Tourner la pièce »… dans Édition. | ✅ |
+| 10 | Onglet marqué modifié (●) après un geste ; Ctrl+S | Enregistré, ● disparaît. | ✅ |
+| 11 | Fermer, rouvrir | La pose enregistrée est bien là. | ✅ |
+| 12 | Modifier sans enregistrer, « Rétablir le fichier » (Fichier > Rétablir) | Retour à l'enregistré. | ✅ |
+| 13 | **Avec l'extension INSTALLÉE (**`.vsix`**), pas dans la fenêtre de test F5** — VS Code ne garde aucune sauvegarde de secours pour une fenêtre de développement d'extension : modifier sans enregistrer, fermer VS Code entier (croix de la dernière fenêtre), rouvrir | La sauvegarde de secours restitue les modifications et l'onglet est marqué modifié (●). | ✅ |
+| 14 | Le même fichier ouvert dans deux onglets (Diviser) | Un geste dans l'un se voit dans l'autre, la sélection n'est pas perdue. | ✅ |
+
+<!-- #endregion -->
 
 ## K4. Assemblage (pastilles et contraintes)
 
-1. ✅ Clic sur une bille d'axe → inspecteur de pastille : nom, position, direction, « Emboîter sur ».
-2. ✅ Glisser la flèche X de la pastille → elle bouge, aimantée.
-3. ✅ Renommer une pastille ; nom vide ou déjà pris → refusé.
-4. ✅ « Emboîter sur » une autre pastille → le sous-ensemble se monte dessus (un bras par socle).
-5. ✅ Contrainte : choisir une « Cible », « Plaquer » → la pièce vient au contact ; « Écart (mm) » respecté. Puis choisir une autre cible → « Plaquer » l'y emmène ; revenir à la première ou à « — » (aucune cible, boutons grisés) reste possible.
-6. ✅ « Coaxial » → les axes des deux pièces sont alignés.
-7. ✅ Chaque contrainte s'annule par Ctrl+Z.
-8. ✅ Case « Collisions » → nombre affiché, pièces en collision teintées ; deux pièces plaquées → aucune collision. **Les 22 collisions de l'araignée sont réelles : défaut du modèle, pas de l'outil.** Le calcul des collisions TIENT COMPTE des rotations ; seule la « Vue Kablix » (§ K5.4) les ignore — les deux n'ont rien à voir, ma phrase précédente prêtait à confusion. Détail (survol du nombre de collisions = liste des paires) : 8 × fémur ↔ servo du tibia, enfoncé de 1,5 mm (= la moitié d'une plaque de 3 mm : le servo est posé au milieu de la plaque au lieu de sa face) ; 4 × tibia ↔ servo, 0,1 mm (arrondi, sans gravité) ; 9 entre pattes voisines (fémur n° 1 ↔ fémur n° 3 : jusqu'à 3 mm, pièces superposées ; fémur n° 0 ↔ n° 2 : 2,5 mm) ; 1 × supports du corps ↔ fémur n° 1, 0,6 mm. À corriger dans le dessin ou les poses de l'araignée.
-9. ok Liaisons (v2026.10.0.77), sur `kompix_editor\components\araignee.kompix` : toutes ses pastilles sont orientées, donc des pivots → dans la liste, chaque pastille a un rond bleu à point blanc ; dans la vue, une bille bleue et UN pointillé bleu le long de l'axe de rotation, plus de pointillés X/Y/Z.
-10. ok Choisir une pastille, « Liaison » = « Rotule » → sphère rouge plus grosse, trois pointillés X/Y/Z, rond rouge dans la liste. « Linéaire rectiligne » → bille et pointillé verts, trait vert épais dans la liste. « Pivot glissant », « Hélicoïdale » → comme un pivot. Ctrl+Z revient au type d'avant.
-11. ok Survol d'une ligne de pastille dans la liste → bulle du type de liaison.
-12. ok Pivot choisi, « Cible » = un autre pivot, « Aligner les axes » → la pastille vient sur l'axe de rotation de la cible (même droite, sa hauteur le long de l'axe gardée). Sans cible : bouton grisé. Ctrl+Z annule.
-13. ⬜ Deux pastilles passées en rotule : sur l'une, « Cible » = l'autre, bouton « Superposer » → même point. Idem avec deux linéaires rectilignes → même point, même direction. La liste « Cible » ne propose que les liaisons de la même famille.
-14. ok Décocher la case d'une pièce → ses liaisons disparaissent de la vue, leurs cases se décochent. Cocher la case d'une de ces liaisons → elle revient, la pièce reste cachée. Cliquer la case ne choisit pas la pastille. « Tout afficher » ou « Isoler » → les liaisons suivent de nouveau leurs pièces.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Clic sur une bille d'axe | Inspecteur de pastille : nom, position, direction, « Emboîter sur ». | ✅ |
+| 2 | Glisser la flèche X de la pastille | Elle bouge, aimantée. | ✅ |
+| 3 | Renommer une pastille ; nom vide ou déjà pris | Refusé. | ✅ |
+| 4 | « Emboîter sur » une autre pastille | Le sous-ensemble se monte dessus (un bras par socle). | ✅ |
+| 5 | Contrainte : choisir une « Cible », « Plaquer » | La pièce vient au contact ; « Écart (mm) » respecté. Puis choisir une autre cible → « Plaquer » l'y emmène ; revenir à la première ou à « — » (aucune cible, boutons grisés) reste possible. | ✅ |
+| 6 | « Coaxial » | Les axes des deux pièces sont alignés. | ✅ |
+| 7 | Poser une contrainte, puis Ctrl+Z. | La contrainte est annulée. | ✅ |
+| 8 | Case « Collisions » | Nombre affiché, pièces en collision teintées ; deux pièces plaquées → aucune collision. **Les 22 collisions de l'araignée sont réelles : défaut du modèle, pas de l'outil.** Le calcul des collisions TIENT COMPTE des rotations ; seule la « Vue Kablix » (§ K5.4) les ignore — les deux n'ont rien à voir, ma phrase précédente prêtait à confusion. Détail (survol du nombre de collisions = liste des paires) : 8 × fémur ↔ servo du tibia, enfoncé de 1,5 mm (= la moitié d'une plaque de 3 mm : le servo est posé au milieu de la plaque au lieu de sa face) ; 4 × tibia ↔ servo, 0,1 mm (arrondi, sans gravité) ; 9 entre pattes voisines (fémur n° 1 ↔ fémur n° 3 : jusqu'à 3 mm, pièces superposées ; fémur n° 0 ↔ n° 2 : 2,5 mm) ; 1 × supports du corps ↔ fémur n° 1, 0,6 mm. À corriger dans le dessin ou les poses de l'araignée. | ✅ |
+| 9 | Liaisons (v2026.10.0.77), sur `kompix_editor\components\araignee.kompix` : toutes ses pastilles sont orientées, donc des pivots | Dans la liste, chaque pastille a un rond bleu à point blanc ; dans la vue, une bille bleue et UN pointillé bleu le long de l'axe de rotation, plus de pointillés X/Y/Z. | ✅ |
+| 10 | Choisir une pastille, « Liaison » = « Rotule » | Sphère rouge plus grosse, trois pointillés X/Y/Z, rond rouge dans la liste. « Linéaire rectiligne » → bille et pointillé verts, trait vert épais dans la liste. « Pivot glissant », « Hélicoïdale » → comme un pivot. Ctrl+Z revient au type d'avant. | ✅ |
+| 11 | Survol d'une ligne de pastille dans la liste | Bulle du type de liaison. | ✅ |
+| 12 | Pivot choisi, « Cible » = un autre pivot, « Aligner les axes » | La pastille vient sur l'axe de rotation de la cible (même droite, sa hauteur le long de l'axe gardée). Sans cible : bouton grisé. Ctrl+Z annule. | ✅ |
+| 13 | Deux pastilles passées en rotule : sur l'une, « Cible » = l'autre, bouton « Superposer » | Même point. Idem avec deux linéaires rectilignes → même point, même direction. La liste « Cible » ne propose que les liaisons de la même famille. | ⬜ |
+| 14 | Décocher la case d'une pièce | Ses liaisons disparaissent de la vue, leurs cases se décochent. Cocher la case d'une de ces liaisons → elle revient, la pièce reste cachée. Cliquer la case ne choisit pas la pastille. « Tout afficher » ou « Isoler » → les liaisons suivent de nouveau leurs pièces. | ✅ |
+
+<!-- #region ✅ K5. Vue Kablix : traité -->
 
 ## K5. Vue Kablix
 
-1. ✅ « Vue Kablix » → dessin plat isométrique à la place du volume, comme dans Kablix.
-2. ✅ Curseur « Lacet (°) » → le dessin tourne.
-3. ✅ Pièce cachée dans la liste → absente du dessin.
-4. ✅ Pièce tournée → avertissement « … pièce(s) tournée(s) : Kablix les montre sans rotation. ».
-5. ✅ Pièce maillée → avertissement « … pièce(s) maillée(s) : absente(s) dans Kablix. ».
-6. ✅ Recliqué → retour au volume 3D.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | « Vue Kablix » | Dessin plat isométrique à la place du volume, comme dans Kablix. | ✅ |
+| 2 | Curseur « Lacet (°) » | Le dessin tourne. | ✅ |
+| 3 | Pièce cachée dans la liste | Absente du dessin. | ✅ |
+| 4 | Pièce tournée | Avertissement « … pièce(s) tournée(s) : Kablix les montre sans rotation. ». | ✅ |
+| 5 | Pièce maillée | Avertissement « … pièce(s) maillée(s) : absente(s) dans Kablix. ». | ✅ |
+| 6 | Recliqué | Retour au volume 3D. | ✅ |
+
+<!-- #endregion -->
 
 ## K6. Import de maillages
 
-1. ✅ « Importer un maillage… » → sélecteur limité à **stl / 3mf / step / stp**. Même chose en **lâchant le fichier sur la vue en tenant Maj** depuis l'Explorateur de Windows (sans Maj, VS Code ouvre le fichier lui-même) : cadre en pointillés « Lâchez un fichier STL, 3MF ou STEP. », puis les mêmes questions. Un autre format lâché → « Fichier non pris en charge… ». Depuis l'Explorateur de VS Code : **clic droit sur le fichier → « Importer dans l'éditeur Kompix ouvert »** (entrée présente seulement quand un éditeur Kompix est actif). Les couleurs du fichier passent dans le STL rangé : STEP (couleur de chaque face), 3MF (matériaux, couleurs, filaments de Bambu Studio) ; un fichier sans couleur reste gris.
-2. ✅ STL : questions unité (mm proposé « habituel »), axe vertical (Z), « Pleine » ou « Décor », ensemble si plusieurs → pièce ajoutée, choisie, à la bonne taille.
-3. ✅ 3MF (Bambu Studio) : seule question l'axe vertical (Z proposé), puis « Pleine »/« Décor » → pièce à la bonne taille (le 3MF porte son unité), tous les objets du plateau réunis en une pièce.
-4. ✅ Inspecteur d'une pièce maillée : nombre de triangles, échelle et axe vertical réglables, épaisseur grisée, case « Décor (sans collision) ».
-5. ✅ Pièce pleine qui chevauche une plaque → collision ; même pièce en décor → aucune. **« Habillage » renommé « Décor (sans collision) » en v2026.10.0.74** : la pièce se voit dans la vue, mais le calcul des collisions l'ignore. Pour les détails qui chevauchent forcément une autre pièce sans être une faute : têtes de vis, câbles, étiquettes, détails fins d'un modèle du commerce.
-6. ✅ Fichier abîmé → « Maillage illisible : … », rien n'est ajouté.
-7. ✅ STEP : première fois, accord pour télécharger OpenCascade (comme l'import d'assemblage STEP) ; « Lecture de … » ; pièce en mm, axe Z proposé, une seule pièce maillée (toutes les formes du fichier réunies).
-8. ✅ Ctrl+S puis réouverture → la pièce maillée est toujours là (fichier rangé dans le paquet).
-9. ✅ Même import dans le `.model3d.json` jetable → le maillage est écrit à côté du JSON à l'enregistrement.
-10. ✅ Annuler l'import (Ctrl+Z) avant d'enregistrer → la pièce et son fichier disparaissent.
-11. ✅ Supprimer une pièce (maillée ou non) : la choisir, bouton « Supprimer la pièce » en bas de l'inspecteur, ou touche Suppr dans la vue → elle disparaît, l'onglet est marqué modifié ; Ctrl+Z la rend. Pièce maillée supprimée puis Ctrl+S → son fichier quitte le paquet.
-12. ✅ Même suppression dans le `.model3d.json` jetable, puis Ctrl+S → le fichier du maillage voisin part à la corbeille, et le dossier `meshes/` aussi s'il est vide. Ctrl+Z puis Ctrl+S → le fichier est réécrit.
-13. nok **v2026.10.0.79 — un seul bouton « Importer… »** (remplace « Importer un maillage… ») : le sélecteur propose **stl / 3mf / step / stp / scad** (filtre « Fichiers 3D »). Info-bulle : sans question, mm, Z en haut, pièce pleine. **Aucune question** à l'import, ni par le bouton, ni par Maj-glisser, ni par le clic droit « Importer dans l'éditeur Kompix ouvert » (qui apparaît aussi sur un `.scad`) : la pièce arrive en mm, Z en haut, « Pleine », dans l'ensemble affiché. Les questions des points 2, 3 et 7 n'existent plus. **Il faut que le clic sur le step puis importer, importe dans l'onglet qui a le focus au lie de demander de choisir un fichier**
-14. ok `kompix_editor\components\imports\engrenage\engrenage.scad` par « Importer… » : OpenSCAD le rend (« OpenSCAD : rendu de … ») → pièce d'environ 22 × 22 × 5 mm. OpenSCAD absent : message avec le bouton « Télécharger OpenSCAD », rien d'ajouté. Même résultat en lâchant le `.scad` avec Maj depuis l'Explorateur de Windows. **On ne peut changer que l'épaisseur et pas le nb de dents ou le module ?**
-15. ⬜ Assemblage STEP de plusieurs pièces (ex. `kompix_editor\packages\kompix-core\test\fixtures\robot-mini.step`) : **une pièce par pièce du STEP**, chacune avec son nom, sa couleur et sa place ; un seul Ctrl+Z retire tout l'import. `kompix_editor\components\imports\0-Réserve\servo\Servo-sg90.step` et `kompix_editor\components\imports\lcd\WC1602A.step` (un seul solide chacun) → une pièce chacun. Avertissement si des formes du fichier sont écartées (« … pièce(s) importée(s) de … »).
-16. ⬜ Propriétés d'une pièce importée : nouvelle liste **Unité** (mm, cm, m, in, autre) liée à l'**Échelle** (cm → échelle 10, la pièce grandit ; échelle tapée à la main hors liste → « autre »), **Axe vertical**, case **Décor (sans collision)** ; chaque changement s'annule par Ctrl+Z.
-17. ⬜ Changer unité, axe et Décor, Ctrl+S, fermer puis rouvrir (`.kompix` et `.model3d.json` jetable) → les trois réglages sont retrouvés.
-18. ⬜ **v2026.10.0.80 — STEP découpé par couleur**, fichiers de `kompix_editor\components\imports\` : « Importer… » `kompix_editor\components\imports\led-ring\1463 16x NeoPixel Ring.step` → 1 pièce gris clair ; `kompix_editor\components\imports\hcsr04\HC-SR04_couleurs.step` → 13 pièces, carte bleue, transducteurs gris clair ; `kompix_editor\components\imports\0-Réserve\moteur-dc\3777 TT Motor.step` → 5 pièces, carter jaune vif. Ctrl+Z retire tout l'import d'un coup.
-19. ⬜ **v2026.10.0.81 — maillages en GLB compressé** : « Importer… » `kompix_editor\components\imports\meshes\608zz_ball_bearing.stl` → pièce `.glb` sous `meshes/`, alésage lisse. « Importer… » un `.glb` de plusieurs pièces → une pièce par nœud, noms et couleurs gardés ; Ctrl+Z retire tout. Commande « Convertir les maillages en GLB » sur un composant à STL → message des tailles ; Ctrl+Z rend les STL ; enregistrer puis rouvrir. « Exporter en STL » de l'ensemble avec une pièce importée → la pièce est dans le STL, à sa place.
-20. ⬜ **v2026.10.0.82 — STEP d'origine gardé dans le paquet** : « Importer… » `kompix_editor\components\imports\roulement\608ZZ_Ball_Bearing.step` puis enregistrer → le `.kompix` (ouvert comme un zip) contient `sources/608zz-ball-bearing.stpZ`, qui s'ouvre dans FreeCAD. Ctrl+Z de l'import avant enregistrement → la source part avec les pièces. Commande « Refaire le maillage depuis le STEP… », finesse « Très fin » → message des tailles, alésage plus lisse ; Ctrl+Z rend l'ancien maillage. « Importer… » un `.scad` → `sources/<nom>.scad` dans le paquet. Ouvrir le composant dans Kablix → aucun changement.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | « Importer un maillage… » | Sélecteur limité à **stl / 3mf / step / stp**. Même chose en **lâchant le fichier sur la vue en tenant Maj** depuis l'Explorateur de Windows (sans Maj, VS Code ouvre le fichier lui-même) : cadre en pointillés « Lâchez un fichier STL, 3MF ou STEP. », puis les mêmes questions. Un autre format lâché → « Fichier non pris en charge… ». Depuis l'Explorateur de VS Code : **clic droit sur le fichier → « Importer dans l'éditeur Kompix ouvert »** (entrée présente seulement quand un éditeur Kompix est actif). Les couleurs du fichier passent dans le STL rangé : STEP (couleur de chaque face), 3MF (matériaux, couleurs, filaments de Bambu Studio) ; un fichier sans couleur reste gris. | ✅ |
+| 2 | STL : questions unité (mm proposé « habituel »), axe vertical (Z), « Pleine » ou « Décor », ensemble si plusieurs | Pièce ajoutée, choisie, à la bonne taille. | ✅ |
+| 3 | 3MF (Bambu Studio) : seule question l'axe vertical (Z proposé), puis « Pleine »/« Décor » | Pièce à la bonne taille (le 3MF porte son unité), tous les objets du plateau réunis en une pièce. | ✅ |
+| 4 | Inspecteur d'une pièce maillée. | Nombre de triangles, échelle et axe vertical réglables, épaisseur grisée, case « Décor (sans collision) ». | ✅ |
+| 5 | Pièce pleine qui chevauche une plaque | Collision ; même pièce en décor → aucune. **« Habillage » renommé « Décor (sans collision) » en v2026.10.0.74** : la pièce se voit dans la vue, mais le calcul des collisions l'ignore. Pour les détails qui chevauchent forcément une autre pièce sans être une faute : têtes de vis, câbles, étiquettes, détails fins d'un modèle du commerce. | ✅ |
+| 6 | Fichier abîmé | « Maillage illisible : … », rien n'est ajouté. | ✅ |
+| 7 | STEP. | Première fois, accord pour télécharger OpenCascade (comme l'import d'assemblage STEP) ; « Lecture de … » ; pièce en mm, axe Z proposé, une seule pièce maillée (toutes les formes du fichier réunies). | ✅ |
+| 8 | Ctrl+S puis réouverture | La pièce maillée est toujours là (fichier rangé dans le paquet). | ✅ |
+| 9 | Même import dans le `.model3d.json` jetable | Le maillage est écrit à côté du JSON à l'enregistrement. | ✅ |
+| 10 | Annuler l'import (Ctrl+Z) avant d'enregistrer | La pièce et son fichier disparaissent. | ✅ |
+| 11 | Supprimer une pièce (maillée ou non) : la choisir, bouton « Supprimer la pièce » en bas de l'inspecteur, ou touche Suppr dans la vue | Elle disparaît, l'onglet est marqué modifié ; Ctrl+Z la rend. Pièce maillée supprimée puis Ctrl+S → son fichier quitte le paquet. | ✅ |
+| 12 | Même suppression dans le `.model3d.json` jetable, puis Ctrl+S | Le fichier du maillage voisin part à la corbeille, et le dossier `meshes/` aussi s'il est vide. Ctrl+Z puis Ctrl+S → le fichier est réécrit. | ✅ |
+| 13 | **v2026.10.0.79 — un seul bouton « Importer… »** (remplace « Importer un maillage… »). | Le sélecteur propose **stl / 3mf / step / stp / scad** (filtre « Fichiers 3D »). Info-bulle : sans question, mm, Z en haut, pièce pleine. **Aucune question** à l'import, ni par le bouton, ni par Maj-glisser, ni par le clic droit « Importer dans l'éditeur Kompix ouvert » (qui apparaît aussi sur un `.scad`) : la pièce arrive en mm, Z en haut, « Pleine », dans l'ensemble affiché. Les questions des points 2, 3 et 7 n'existent plus. | ❌ Il faut que le clic sur le step puis importer, importe dans l'onglet qui a le focus au lie de demander de choisir un fichier |
+| 14 | `kompix_editor\components\imports\engrenage\engrenage.scad` par « Importer… » : OpenSCAD le rend (« OpenSCAD : rendu de … ») | Pièce d'environ 22 × 22 × 5 mm. OpenSCAD absent : message avec le bouton « Télécharger OpenSCAD », rien d'ajouté. Même résultat en lâchant le `.scad` avec Maj depuis l'Explorateur de Windows. | ✅ On ne peut changer que l'épaisseur et pas le nb de dents ou le module ? |
+| 15 | Assemblage STEP de plusieurs pièces (ex. `kompix_editor\packages\kompix-core\test\fixtures\robot-mini.step`) : **une pièce par pièce du STEP**, chacune avec son nom, sa couleur et sa place ; un seul Ctrl+Z retire tout l'import. `kompix_editor\components\imports\0-Réserve\servo\Servo-sg90.step` et `kompix_editor\components\imports\lcd\WC1602A.step` (un seul solide chacun) | Une pièce chacun. Avertissement si des formes du fichier sont écartées (« … pièce(s) importée(s) de … »). | ⬜ |
+| 16 | Propriétés d'une pièce importée. | Nouvelle liste **Unité** (mm, cm, m, in, autre) liée à l'**Échelle** (cm → échelle 10, la pièce grandit ; échelle tapée à la main hors liste → « autre »), **Axe vertical**, case **Décor (sans collision)** ; chaque changement s'annule par Ctrl+Z. | ⬜ |
+| 17 | Changer unité, axe et Décor, Ctrl+S, fermer puis rouvrir (`.kompix` et `.model3d.json` jetable) | Les trois réglages sont retrouvés. | ⬜ |
+| 18 | **v2026.10.0.80 — STEP découpé par couleur**, fichiers de `kompix_editor\components\imports\` : « Importer… » `kompix_editor\components\imports\led-ring\1463 16x NeoPixel Ring.step` | 1 pièce gris clair ; `kompix_editor\components\imports\hcsr04\HC-SR04_couleurs.step` → 13 pièces, carte bleue, transducteurs gris clair ; `kompix_editor\components\imports\0-Réserve\moteur-dc\3777 TT Motor.step` → 5 pièces, carter jaune vif. Ctrl+Z retire tout l'import d'un coup. | ⬜ |
+| 19 | **v2026.10.0.81 — maillages en GLB compressé** : « Importer… » `kompix_editor\components\imports\meshes\608zz_ball_bearing.stl` | Pièce `.glb` sous `meshes/`, alésage lisse. « Importer… » un `.glb` de plusieurs pièces → une pièce par nœud, noms et couleurs gardés ; Ctrl+Z retire tout. Commande « Convertir les maillages en GLB » sur un composant à STL → message des tailles ; Ctrl+Z rend les STL ; enregistrer puis rouvrir. « Exporter en STL » de l'ensemble avec une pièce importée → la pièce est dans le STL, à sa place. | ⬜ |
+| 20 | **v2026.10.0.82 — STEP d'origine gardé dans le paquet** : « Importer… » `kompix_editor\components\imports\roulement\608ZZ_Ball_Bearing.step` puis enregistrer | Le `.kompix` (ouvert comme un zip) contient `sources/608zz-ball-bearing.stpZ`, qui s'ouvre dans FreeCAD. Ctrl+Z de l'import avant enregistrement → la source part avec les pièces. Commande « Refaire le maillage depuis le STEP… », finesse « Très fin » → message des tailles, alésage plus lisse ; Ctrl+Z rend l'ancien maillage. « Importer… » un `.scad` → `sources/<nom>.scad` dans le paquet. Ouvrir le composant dans Kablix → aucun changement. | ⬜ |
+
+<!-- #region ✅ K7. Propriétés et dessin calculé : traité -->
 
 ## K7. Propriétés et dessin calculé (`kompix_editor\components\led-strip.kompix`)
 
-1. ✅ Panneau « Propriétés » : « Nombre de LED » (champ numérique), « Protocole » (liste : WS2811, WS2812(B) / SK6812, APA102, WS2801) ; « Ordre des couleurs » absent. 
-2. ✅ Protocole WS2801 → « Ordre des couleurs » apparaît tout de suite, choix RVB / BRV / VRB.
-3. ✅ Nombre de LED 2,7 → ramené à 3 ; 0 → ramené à 1.
-4. ✅ Nombre de LED 60 → la spirale grandit dans « Dessin », le volume suit, la légende donne la taille en px et « 3 patte(s) ».
-5. ✅ Protocole APA102 → 4 pattes GND, 5V, DI, CI ; GND marquée ancre (en bleu).
-6. ✅ Passer de 1 à 300 LED → la connectique se recentre sur la spirale ; l'ancre GND est la patte que Kablix gardera fixe.
-7. ✅ Ligne « Simulation » : « led-chain — WS2812 · 10 LED · GRB · DIN », suit protocole, nombre et ordre. 
-8. ✅ Volume calculé en lecture seule : pas de poignées, inspecteur grisé. 
-9. ✅ Chaque changement de propriété s'annule par Ctrl+Z et s'enregistre par Ctrl+S (rouvert : la valeur est gardée).
-10. ✅ Comparer à Kablix : le ruban de Kompix Editor doit être dessiné comme celui de Kablix. Dans Kablix, ouvrir `Kablix-mecatronique\testkablix\led-strip-pico.projix` (ruban de 30 LED, protocole WS2812). Dans Kompix Editor, sur `kompix_editor\components\led-strip.kompix` : « Nombre de LED » = 30, « Protocole » = WS2812(B) / SK6812. Comparer côte à côte le ruban de Kablix et le panneau « Dessin » : même spirale (même nombre de tours, LED 0 à l'extérieur), mêmes 3 pattes dans le même ordre (GND, 5V, DIN), au même endroit au bout du ruban. Refaire avec `Kablix-mecatronique\testkablix\led-strip-apa102-pico.projix` et le protocole APA102 → 4 pattes GND, 5V, DI, CI. 
-11. ✅ Taper un nombre dans « Nombre de LED » puis Entrée → la valeur est prise, le curseur reste dans le champ, rien d'autre ne bouge.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Panneau « Propriétés ». | « Nombre de LED » (champ numérique), « Protocole » (liste : WS2811, WS2812(B) / SK6812, APA102, WS2801) ; « Ordre des couleurs » absent. | ✅ |
+| 2 | Protocole WS2801 | « Ordre des couleurs » apparaît tout de suite, choix RVB / BRV / VRB. | ✅ |
+| 3 | Nombre de LED 2,7 | Ramené à 3 ; 0 → ramené à 1. | ✅ |
+| 4 | Nombre de LED 60 | La spirale grandit dans « Dessin », le volume suit, la légende donne la taille en px et « 3 patte(s) ». | ✅ |
+| 5 | Protocole APA102 | 4 pattes GND, 5V, DI, CI ; GND marquée ancre (en bleu). | ✅ |
+| 6 | Passer de 1 à 300 LED | La connectique se recentre sur la spirale ; l'ancre GND est la patte que Kablix gardera fixe. | ✅ |
+| 7 | Ligne « Simulation ». | « led-chain — WS2812 · 10 LED · GRB · DIN », suit protocole, nombre et ordre. | ✅ |
+| 8 | Volume calculé en lecture seule. | Pas de poignées, inspecteur grisé. | ✅ |
+| 9 | Changer une propriété, Ctrl+Z ; la changer de nouveau, Ctrl+S, fermer, rouvrir. | Ctrl+Z annule le changement ; rouvert, la valeur enregistrée est gardée. | ✅ |
+| 10 | Comparer à Kablix : le ruban de Kompix Editor doit être dessiné comme celui de Kablix. Dans Kablix, ouvrir `Kablix-mecatronique\testkablix\led-strip-pico.projix` (ruban de 30 LED, protocole WS2812). Dans Kompix Editor, sur `kompix_editor\components\led-strip.kompix` : « Nombre de LED » = 30, « Protocole » = WS2812(B) / SK6812. Comparer côte à côte le ruban de Kablix et le panneau « Dessin » : même spirale (même nombre de tours, LED 0 à l'extérieur), mêmes 3 pattes dans le même ordre (GND, 5V, DIN), au même endroit au bout du ruban. Refaire avec `Kablix-mecatronique\testkablix\led-strip-apa102-pico.projix` et le protocole APA102 | 4 pattes GND, 5V, DI, CI. | ✅ |
+| 11 | Taper un nombre dans « Nombre de LED » puis Entrée | La valeur est prise, le curseur reste dans le champ, rien d'autre ne bouge. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K8. Essai des LED : traité -->
 
 ## K8. Essai des LED
 
-1. ✅ « Essai des LED » → toutes les LED du dessin s'allument en arc-en-ciel, LED 0 (extérieur) rouge, avec le halo de Kablix.
-2. ✅ Dans le volume, les LED brillent de la même couleur.
-3. ✅ Bouton enfoncé, changer protocole ou nombre → l'arc-en-ciel suit.
-4. ✅ Bouton relâché → tout s'éteint (LED blanches).
-5. ✅ Paquet sans simulation (araignée) → pas de bouton.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | « Essai des LED » | Toutes les LED du dessin s'allument en arc-en-ciel, LED 0 (extérieur) rouge, avec le halo de Kablix. | ✅ |
+| 2 | « Essai des LED » enfoncé, regarder le volume 3D. | Les LED du volume brillent de la même couleur que le dessin. | ✅ |
+| 3 | Bouton enfoncé, changer protocole ou nombre | L'arc-en-ciel suit. | ✅ |
+| 4 | Bouton relâché | Tout s'éteint (LED blanches). | ✅ |
+| 5 | Paquet sans simulation (araignée) | Pas de bouton. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K9. Robustesse : traité -->
 
 ## K9. Robustesse
 
-1. ✅ Script de forme en panne : ouvrir `kompix_editor\recette\forme-en-panne.kompix` (fourni, fabriqué depuis `kompix_editor` par `node packages/kompix-core/scripts/build-recette.ts` : le ruban de LED avec une propriété de plus, « Panne »). Il s'ouvre normalement (spirale, volume). Dans « Propriétés », « Panne » = « Boucle sans fin » → en une seconde environ, le message « Erreur du script de forme : Script execution timed out… » ; VS Code reste réactif (menus, autres onglets) et les propriétés restent réglables. « Panne » = « Erreur » → « Erreur du script de forme : deliberate fault for the test plan ». « Panne » = « Aucune » (ou Ctrl+Z) → la spirale revient. **Pas compris** **Étape réécrite en v2026.10.0.69 — à refaire.**
-2. ✅ Volume invalide : ouvrir `kompix_editor\recette\volume-invalide.model3d.json` (fourni : JSON VALIDE, mais l'épaisseur de la pièce est un texte, `"ep": "trois"`) → « Volume 3D invalide : ep (thickness, mm) must be a number ≥ 0 (model3d.assemblies.recette.pieces[0].ep) », aucune pièce, rien de cassé. Un fichier au JSON lui-même cassé (guillemet ou virgule manquant) donne « Fichier illisible : … » : c'est le bon message pour ce cas-là (étape 1.6), pas celui-ci. **Fichier illisible : Expected double-quoted property name in JSON at position 111 (line 6 column 17)** **Étape réécrite en v2026.10.0.69 — à refaire avec le fichier fourni** (le constat ci-dessus venait d'un JSON invalide : message attendu pour ce cas).
-3. ✅ Gros ruban (300 LED) → affichage fluide, essai des LED sans blocage.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Script de forme en panne : ouvrir `kompix_editor\recette\forme-en-panne.kompix` (fourni, fabriqué depuis `kompix_editor` par `node packages/kompix-core/scripts/build-recette.ts` : le ruban de LED avec une propriété de plus, « Panne »). Il s'ouvre normalement (spirale, volume). Dans « Propriétés », « Panne » = « Boucle sans fin » | En une seconde environ, le message « Erreur du script de forme : Script execution timed out… » ; VS Code reste réactif (menus, autres onglets) et les propriétés restent réglables. « Panne » = « Erreur » → « Erreur du script de forme : deliberate fault for the test plan ». « Panne » = « Aucune » (ou Ctrl+Z) → la spirale revient. | ✅ — constat d'avant la réécriture de v2026.10.0.69 : Pas compris |
+| 2 | Volume invalide : ouvrir `kompix_editor\recette\volume-invalide.model3d.json` (fourni : JSON VALIDE, mais l'épaisseur de la pièce est un texte, `"ep": "trois"`) | « Volume 3D invalide : ep (thickness, mm) must be a number ≥ 0 (model3d.assemblies.recette.pieces[0].ep) », aucune pièce, rien de cassé. Un fichier au JSON lui-même cassé (guillemet ou virgule manquant) donne « Fichier illisible : … » : c'est le bon message pour ce cas-là (étape 1.6), pas celui-ci. | ✅ — constat d'avant la réécriture de v2026.10.0.69 (il venait d'un JSON invalide, message attendu pour ce cas) : Fichier illisible : Expected double-quoted property name in JSON at position 111 (line 6 column 17) |
+| 3 | Gros ruban (300 LED) | Affichage fluide, essai des LED sans blocage. | ✅ |
+
+<!-- #endregion -->
 
 ## K10. Validations réservées à Frank
 
-1. ✅ Rotation d'une pièce en miroir (§ K3.7).
-2. ✅ Les 22 collisions de l'araignée montée (§ K4.8) : réelles, mais **abandonné** (Frank, 06/12/2026) : le modèle de l'araignée n'est pas corrigé.
-3. ✅ Sens d'« habillage » (§ K6.5) : renommé « Décor (sans collision) ».
-4. ✅ Araignée et patte converties : sortie de Béta ? **NON** — restent Béta.
-5. ✅ Ruban de LED converti : sortie de Béta ? **NON** — reste Béta.
-6. ⬜ Kompix Editor entièrement validé → feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)).
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Juger la rotation d'une pièce en miroir (§ K3.7). | Ta validation. | ✅ |
+| 2 | Les 22 collisions de l'araignée montée (§ K4.8). | Réelles, mais **abandonné** (Frank, 06/12/2026) : le modèle de l'araignée n'est pas corrigé. | ✅ |
+| 3 | Sens d'« habillage » (§ K6.5). | Renommé « Décor (sans collision) ». | ✅ |
+| 4 | Araignée et patte converties. | Sortie de Béta ? **NON** — restent Béta. | ✅ |
+| 5 | Ruban de LED converti. | Sortie de Béta ? **NON** — reste Béta. | ✅ |
+| 6 | Kompix Editor entièrement validé | Feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)). | ⬜ |
 
 ## K11. Axes et points d'ancrage (v2026.10.0.83)
 
 Sur une pièce extrudée (ex. `kompix_editor\components\meca\chassis-2-roues.kompix`), puis sur deux pièces d'un `.model3d.json` jetable.
 
-1. ⬜ Choisir une pièce, bouton « Ajouter un axe » de l'inspecteur, survoler la pièce → repère jaune (point, direction, cercle ou segment) et bulle (« face », « cercle Ø 8 mm », « milieu d'arête »).
-2. ⬜ Créer un axe par un clic sur une face (axe normal au centre de la zone), par le bord d'un trou (axe au centre, Ø affiché juste), par une arête (milieu ; avec Maj, au bout le plus proche). Échap quitte le mode sans rien créer.
-3. ⬜ Renommer un axe (`pose`, suggestions proposées) ; le supprimer. Ctrl+Z / Ctrl+Y défont et refont chaque geste.
-4. ⬜ Enregistrer, rouvrir → axes présents, « Porté par … » affiché. Déplacer la pièce → l'axe suit.
-5. ⬜ Coaxial entre deux axes créés sur deux pièces → la pièce se place ; un seul Ctrl+Z annule.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Choisir une pièce, bouton « Ajouter un axe » de l'inspecteur, survoler la pièce | Repère jaune (point, direction, cercle ou segment) et bulle (« face », « cercle Ø 8 mm », « milieu d'arête »). | ⬜ |
+| 2 | Créer un axe par un clic sur une face, puis par le bord d'un trou, puis par une arête (avec et sans Maj). Échap en cours de route. | Face : axe normal au centre de la zone. Trou : axe au centre, Ø affiché juste. Arête : au milieu ; avec Maj, au bout le plus proche. Échap quitte le mode sans rien créer. | ⬜ |
+| 3 | Renommer un axe (`pose`), puis le supprimer. Ctrl+Z, Ctrl+Y. | Des suggestions de nom sont proposées. Ctrl+Z / Ctrl+Y défont et refont chaque geste. | ⬜ |
+| 4 | Enregistrer, rouvrir | Axes présents, « Porté par … » affiché. Déplacer la pièce → l'axe suit. | ⬜ |
+| 5 | Coaxial entre deux axes créés sur deux pièces | La pièce se place ; un seul Ctrl+Z annule. | ⬜ |
 
 ## K12. Bibliothèque de composants assemblables (v2026.10.0.85)
 
-1. ⬜ Ouvrir un `.model3d.json` → panneau Bibliothèque (Mécanique, Cartes, Électronique), vignettes, pastille Béta.
-2. ⬜ Taper « hcsr » dans la recherche → HC-SR04 seul.
-3. ⬜ Glisser le châssis dans la vue → posé au sol sous la souris (au mm). Lâché hors de la vue ou Échap → rien.
-4. ⬜ Double-clic deux fois sur le moteur TT → `moteur-dc` à l'origine, puis `moteur-dc-2` décalé.
-5. ⬜ Choisir une roue → partie Composant de l'inspecteur (type, version) ; changer le diamètre → la roue grandit, Ctrl+Z la remet. « Ouvrir le paquet » ouvre le `roue.kompix` de la bibliothèque.
-6. ⬜ Ctrl+Z après une insertion → la pièce disparaît en un pas.
-7. ⬜ Enregistrer, fermer, rouvrir → identique.
-8. ⬜ Renommer le type du composant dans le fichier → boîte grise et avertissement, rien de perdu.
-9. ⬜ Ajouter un dossier dans le réglage `kompixEditor.libraryFolders` → groupe « Ma bibliothèque » en tête du panneau.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir un `.model3d.json` | Panneau Bibliothèque (Mécanique, Cartes, Électronique), vignettes, pastille Béta. | ⬜ |
+| 2 | Taper « hcsr » dans la recherche | HC-SR04 seul. | ⬜ |
+| 3 | Glisser le châssis dans la vue | Posé au sol sous la souris (au mm). Lâché hors de la vue ou Échap → rien. | ⬜ |
+| 4 | Double-clic deux fois sur le moteur TT | `moteur-dc` à l'origine, puis `moteur-dc-2` décalé. | ⬜ |
+| 5 | Choisir une roue | Partie Composant de l'inspecteur (type, version) ; changer le diamètre → la roue grandit, Ctrl+Z la remet. « Ouvrir le paquet » ouvre le `roue.kompix` de la bibliothèque. | ⬜ |
+| 6 | Ctrl+Z après une insertion | La pièce disparaît en un pas. | ⬜ |
+| 7 | Enregistrer, fermer, rouvrir | Identique. | ⬜ |
+| 8 | Renommer le type du composant dans le fichier | Boîte grise et avertissement, rien de perdu. | ⬜ |
+| 9 | Ajouter un dossier dans le réglage `kompixEditor.libraryFolders` | Groupe « Ma bibliothèque » en tête du panneau. | ⬜ |
 
 ## K13. Contraintes sur les arêtes et liaisons (v2026.10.0.86)
 
 Insérer châssis, moteur TT et roue (K12). Mode « Contraindre » : premier clic = élément de la pièce qui bouge, second = élément de la pièce fixe ; panneau d'étapes en bas de la vue.
 
-1. ⬜ « Contraindre », survoler un trou du moteur → repère jaune et bulle ; clic, puis clic sur un trou de l'équerre → moteur plaqué, trous confondus. Même chose sur le second trou → rien ne bouge (déjà en place).
-2. ⬜ Face sur face avec un décalage de 2 → écart de 2 mm.
-3. ⬜ Arête sur arête : milieux confondus ; avec Maj → bouts confondus. Arête parallèle avec décalage, arête sur face : à essayer aussi.
-4. ⬜ Deux éléments de la même pièce → refusé. Pièce tournée d'un angle qui n'est pas un quart de tour → « Tourner la pièce d'abord ».
-5. ⬜ Échap au milieu → rien ne change. Ctrl+Z → tout revient.
-6. ⬜ Mode « Liaison » : axe `moyeu` de la roue, puis axe `arbre` du moteur, type Pivot → roue posée sur l'arbre, ⛓ dans la liste. Types aussi proposés : glissière, pivot glissant, rotule, encastrement. Connu : la roue arrive au centre du moteur, à faire glisser le long de l'axe pour sortir du châssis.
-7. ⬜ Déplacer le moteur → la roue suit (le porteur entraîne ses pièces).
-8. ⬜ Enregistrer, rouvrir → contraintes et liaison gardées.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | « Contraindre », survoler un trou du moteur | Repère jaune et bulle ; clic, puis clic sur un trou de l'équerre → moteur plaqué, trous confondus. Même chose sur le second trou → rien ne bouge (déjà en place). | ⬜ |
+| 2 | Face sur face avec un décalage de 2 | Écart de 2 mm. | ⬜ |
+| 3 | Arête sur arête : milieux confondus ; avec Maj | Bouts confondus. Arête parallèle avec décalage, arête sur face : à essayer aussi. | ⬜ |
+| 4 | Deux éléments de la même pièce | Refusé. Pièce tournée d'un angle qui n'est pas un quart de tour → « Tourner la pièce d'abord ». | ⬜ |
+| 5 | Échap au milieu | Rien ne change. Ctrl+Z → tout revient. | ⬜ |
+| 6 | Mode « Liaison » : axe `moyeu` de la roue, puis axe `arbre` du moteur, type Pivot | Roue posée sur l'arbre, ⛓ dans la liste. Types aussi proposés : glissière, pivot glissant, rotule, encastrement. Connu : la roue arrive au centre du moteur, à faire glisser le long de l'axe pour sortir du châssis. | ⬜ |
+| 7 | Déplacer le moteur | La roue suit (le porteur entraîne ses pièces). | ⬜ |
+| 8 | Enregistrer, rouvrir | Contraintes et liaison gardées. | ⬜ |
 
 ## K14. Arbre des pièces : suppression, ensembles, couleurs, démarrage (v2026.10.0.104 à .108)
 
-1. ⬜ Poser un moteur depuis la bibliothèque, puis une roue ; lier la roue à l'arbre (Contraindre › Liaison). Choisir le moteur, Suppr : ses billes, son trait d'axe et ses lignes `arbre`/`fixation-*` disparaissent de la vue et de l'arbre, l'icône ⛓ de la roue aussi. Ctrl+Z : tout revient d'un coup. Cacher une pièce, supprimer celle d'avant : la pièce cachée reste cachée, aucune autre ne l'est — corrigé v2026.10.0.104, à vérifier.
-2. ⬜ Ouvrir un `.model3d.json` à deux ensembles. Double-cliquer sur le titre d'un ensemble : un champ s'ouvre ; taper un nom déjà pris puis Entrée : refus dans la ligne ; Échap : rien ne change ; taper un nouveau nom puis Entrée : l'ensemble est renommé, à la même place ; Ctrl+Z rend l'ancien nom. Cliquer sur le titre, Suppr : confirmation dans la ligne ; Échap l'annule ; « Supprimer » retire l'ensemble, ses pièces et ses liaisons ; Ctrl+Z le rend. Avec un seul ensemble, ✕ est grisé. Supprimer toutes les pièces d'un ensemble : le titre reste, marqué « (vide) » ; le choisir puis « Importer… » : la pièce y va — v2026.10.0.105, à vérifier.
-3. ⬜ Ouvrir un modèle avec liaisons (`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`) : dans l'arbre, les cases des pièces sont bleues, celles des liaisons orange, en thème clair comme en thème sombre — v2026.10.0.106, à vérifier.
-4. ⬜ Barre d'activité : icône cube de Kompix Editor → vue « Démarrer » à trois boutons (Nouveau volume 3D, Ouvrir…, Importer un assemblage STEP…). « Nouveau volume 3D » : dialogue d'enregistrement ; nommer `robot` → fichier `robot.model3d.json`, ouvert avec un ensemble vide nommé `robot`. Un `.model3d.json` vide (0 octet, créé dans l'Explorateur) s'ouvre comme un volume neuf, sans erreur — v2026.10.0.108, à vérifier.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Poser un moteur depuis la bibliothèque, puis une roue ; lier la roue à l'arbre (Contraindre › Liaison). Choisir le moteur, Suppr. | Ses billes, son trait d'axe et ses lignes `arbre`/`fixation-*` disparaissent de la vue et de l'arbre, l'icône ⛓ de la roue aussi. Ctrl+Z : tout revient d'un coup. Cacher une pièce, supprimer celle d'avant : la pièce cachée reste cachée, aucune autre ne l'est — corrigé v2026.10.0.104, à vérifier. | ⬜ |
+| 2 | Ouvrir un `.model3d.json` à deux ensembles. Double-cliquer sur le titre d'un ensemble. | Un champ s'ouvre ; taper un nom déjà pris puis Entrée : refus dans la ligne ; Échap : rien ne change ; taper un nouveau nom puis Entrée : l'ensemble est renommé, à la même place ; Ctrl+Z rend l'ancien nom. Cliquer sur le titre, Suppr : confirmation dans la ligne ; Échap l'annule ; « Supprimer » retire l'ensemble, ses pièces et ses liaisons ; Ctrl+Z le rend. Avec un seul ensemble, ✕ est grisé. Supprimer toutes les pièces d'un ensemble : le titre reste, marqué « (vide) » ; le choisir puis « Importer… » : la pièce y va — v2026.10.0.105, à vérifier. | ⬜ |
+| 3 | Ouvrir un modèle avec liaisons (`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`). | Dans l'arbre, les cases des pièces sont bleues, celles des liaisons orange, en thème clair comme en thème sombre — v2026.10.0.106, à vérifier. | ⬜ |
+| 4 | Barre d'activité : icône cube de Kompix Editor | Vue « Démarrer » à trois boutons (Nouveau volume 3D, Ouvrir…, Importer un assemblage STEP…). « Nouveau volume 3D » : dialogue d'enregistrement ; nommer `robot` → fichier `robot.model3d.json`, ouvert avec un ensemble vide nommé `robot`. Un `.model3d.json` vide (0 octet, créé dans l'Explorateur) s'ouvre comme un volume neuf, sans erreur — v2026.10.0.108, à vérifier. | ⬜ |
 
 ## K15. Pièce fixe et inversion du sens (v2026.10.0.115, Kompix Editor)
 
 Ouvrir `kompix_editor\docs\exemples\araignee-assemblee.model3d.json` (ou un assemblage fait en K13 : châssis, moteur TT, roue liée).
 
-1. ⬜ Survoler une ligne de pièce dans l'arbre : une punaise 📌 grisée apparaît à droite. Sans pièce fixe, la première pièce porte une punaise estompée en permanence (pièce de base) ; sa bulle le dit.
-2. ⬜ Cliquer la punaise d'une autre pièce : elle devient pleine et reste visible, l'estompée de la première pièce disparaît. Choisir cette pièce : pas de poignées, message « Cette pièce est fixe : retirez sa punaise pour la déplacer. », case « Pièce fixe » cochée dans l'inspecteur.
-3. ⬜ Décocher la case « Pièce fixe » : la pièce est libérée, les poignées reviennent. Ctrl+Z la refixe, Ctrl+Z encore la libère. Enregistrer, rouvrir : la pièce fixe est gardée.
-4. ⬜ Contraindre face sur face (face d'une pièce sur le dessus d'une autre) : avant « Appliquer », appuyer sur F (ou cliquer ⇅ « Inverser ») : le bouton s'enfonce. Appliquer : les deux faces sont alignées du même côté, la pièce passe de l'autre côté du plan au lieu d'être posée dessus. Ligne ✓ dans « Contraintes ».
-5. ⬜ Même essai en arête sur arête (arête retournée), arête sur face (pièce de l'autre côté), trou sur trou (alignés au lieu de plaqués). F tapé dans le champ « Décalage » ne bascule rien ; un second appui sur F remet le sens normal.
-6. ⬜ Liaison : axe `moyeu` de la roue, puis axe `arbre` du moteur, type Pivot, F, Appliquer : la roue est montée retournée sur l'arbre. Type Rotule : bouton ⇅ grisé.
-7. ⬜ Déplacer la pièce porteuse, enregistrer et rouvrir : la pièce inversée garde son sens (rien de neuf dans le fichier, le sens est relu de la contrainte rangée).
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Survoler une ligne de pièce dans l'arbre. | Une punaise 📌 grisée apparaît à droite. Sans pièce fixe, la première pièce porte une punaise estompée en permanence (pièce de base) ; sa bulle le dit. | ⬜ |
+| 2 | Cliquer la punaise d'une autre pièce. | Elle devient pleine et reste visible, l'estompée de la première pièce disparaît. Choisir cette pièce : pas de poignées, message « Cette pièce est fixe : retirez sa punaise pour la déplacer. », case « Pièce fixe » cochée dans l'inspecteur. | ⬜ |
+| 3 | Décocher la case « Pièce fixe ». | La pièce est libérée, les poignées reviennent. Ctrl+Z la refixe, Ctrl+Z encore la libère. Enregistrer, rouvrir : la pièce fixe est gardée. | ⬜ |
+| 4 | Contraindre face sur face (face d'une pièce sur le dessus d'une autre). | Avant « Appliquer », appuyer sur F (ou cliquer ⇅ « Inverser ») : le bouton s'enfonce. Appliquer : les deux faces sont alignées du même côté, la pièce passe de l'autre côté du plan au lieu d'être posée dessus. Ligne ✓ dans « Contraintes ». | ⬜ |
+| 5 | Même essai en arête sur arête, arête sur face, trou sur trou. Taper F dans le champ « Décalage ». Appuyer deux fois sur F. | Arête retournée ; pièce de l'autre côté de la face ; trous alignés au lieu de plaqués. F dans « Décalage » ne bascule rien. Un second appui sur F remet le sens normal. | ⬜ |
+| 6 | Liaison. | Axe `moyeu` de la roue, puis axe `arbre` du moteur, type Pivot, F, Appliquer : la roue est montée retournée sur l'arbre. Type Rotule : bouton ⇅ grisé. | ⬜ |
+| 7 | Déplacer la pièce porteuse, enregistrer et rouvrir. | La pièce inversée garde son sens (rien de neuf dans le fichier, le sens est relu de la contrainte rangée). | ⬜ |
 
 ## K16. Aperçu de la pose et type de contrainte (v2026.10.0.116, Kompix Editor)
 
 Même assemblage qu'en K15 (châssis, moteur TT, roue avec axe `moyeu`, moteur avec axe `arbre`).
 
-1. ⬜ Contraindre face sur face : dès la seconde face choisie, la pièce mobile se montre posée, avant « Appliquer ». Le titre du document ne passe pas à « modifié ».
-2. ⬜ Pendant l'aperçu : changer le type, saisir un décalage (3), appuyer sur F : la pièce suit à chaque fois.
-3. ⬜ Échap (ou « Annuler ») : la pièce revient à sa pose d'origine, rien dans l'historique. Refaire, puis « Appliquer » : pose gardée, un seul Ctrl+Z la défait.
-4. ⬜ Contrainte impossible (ex. liaison qui ferait une boucle : axe de la pièce porteuse vers la pièce déjà portée) : pas d'aperçu, raison écrite en rouge sous la consigne, « Appliquer » grisé.
-5. ⬜ Type d'office : face sur face → Face ; trou sur trou → Cercle ; arête sur arête → Arête ; arête sur face → Arête sur face. Liaison entre deux axes neufs → Pivot ; si l'un des axes porte déjà un type (glissière…), c'est lui qui est proposé ; axe sans direction → Rotule seule.
-6. ⬜ Section « Contraintes » : chaque ligne porte une liste du type. Liaison : choisir Glissière → la pièce rejoue, ligne ✓. Ctrl+Z → retour à Pivot. Contrainte face sur face : liste grisée (un seul type possible). Arête sur arête : Arête ↔ Parallèle.
-7. ⬜ Enregistrer, rouvrir : le type changé est gardé.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Contraindre face sur face. | Dès la seconde face choisie, la pièce mobile se montre posée, avant « Appliquer ». Le titre du document ne passe pas à « modifié ». | ⬜ |
+| 2 | Pendant l'aperçu. | Changer le type, saisir un décalage (3), appuyer sur F : la pièce suit à chaque fois. | ⬜ |
+| 3 | Échap (ou « Annuler »). | La pièce revient à sa pose d'origine, rien dans l'historique. Refaire, puis « Appliquer » : pose gardée, un seul Ctrl+Z la défait. | ⬜ |
+| 4 | Contrainte impossible : liaison qui ferait une boucle (axe de la pièce porteuse vers la pièce déjà portée). | Pas d'aperçu, raison écrite en rouge sous la consigne, « Appliquer » grisé. | ⬜ |
+| 5 | Type d'office : face sur face | Face ; trou sur trou → Cercle ; arête sur arête → Arête ; arête sur face → Arête sur face. Liaison entre deux axes neufs → Pivot ; si l'un des axes porte déjà un type (glissière…), c'est lui qui est proposé ; axe sans direction → Rotule seule. | ⬜ |
+| 6 | Section « Contraintes » : chaque ligne porte une liste du type. Liaison : choisir Glissière | La pièce rejoue, ligne ✓. Ctrl+Z → retour à Pivot. Contrainte face sur face : liste grisée (un seul type possible). Arête sur arête : Arête ↔ Parallèle. | ⬜ |
+| 7 | Enregistrer, rouvrir. | Le type changé est gardé. | ⬜ |
 
 ## K17. Vue au lancement (v2026.10.0.117, Kompix Editor)
 
-1. ⬜ Créer un fichier neuf (vide) dans Kompix Editor : la grille se voit tout de suite, sans « Recadrer ».
-2. ⬜ Poser un aimant depuis la bibliothèque (glisser ou double-clic) : il apparaît cadré à l'écran, sans « Recadrer ».
-3. ⬜ Fermer VS Code avec l'éditeur ouvert sur un fichier vide en arrière-plan (autre onglet devant), rouvrir, cliquer sur l'onglet : la grille se voit.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Créer un fichier neuf (vide) dans Kompix Editor. | La grille se voit tout de suite, sans « Recadrer ». | ⬜ |
+| 2 | Poser un aimant depuis la bibliothèque (glisser ou double-clic). | Il apparaît cadré à l'écran, sans « Recadrer ». | ⬜ |
+| 3 | Fermer VS Code avec l'éditeur ouvert sur un fichier vide en arrière-plan (autre onglet devant), rouvrir, cliquer sur l'onglet. | La grille se voit. | ⬜ |
 
 ## K18. Mouvements restants (v2026.10.0.118, Kompix Editor)
 
-Même assemblage qu'en K15 (châssis, moteur TT, roue avec axe `moyeu`, moteur avec axe `arbre`).
+À quoi ça sert : une fois des pièces liées, l'éditeur dit ce qu'il reste à chaque pièce comme mouvements possibles (rotations, translations). Où : choisir une pièce ; le texte est dans l'inspecteur à droite, des flèches de couleur sont dessinées dans la vue 3D, et la pièce porte « (−) » dans l'arbre des pièces.
 
-1. ⬜ Assemblage sans aucune contrainte ni liaison : ni marque « (−) » dans la liste, ni texte de mouvements dans l'inspecteur, ni flèche.
-2. ⬜ Fixer le châssis (📌), lier `arbre` → `moyeu` en pivot. Choisir la roue : une flèche courbe magenta autour de l'axe de la roue ; l'inspecteur écrit « Libre : 1 rotation autour de … » ; la roue porte « (−) » dans la liste, le survol donne le même texte.
-3. ⬜ Châssis choisi : « Pièce fixe : aucun mouvement. », pas de « (−) », pas de flèche.
-4. ⬜ Changer la liaison en glissière (liste de la section « Contraintes ») : une flèche droite cyan le long de l'axe, « Libre : 1 translation selon … ». En encastrement : « Entièrement tenue : plus aucun mouvement. », la marque « (−) » disparaît.
-5. ⬜ Pièce sans aucun lien dans un assemblage lié : « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) », six flèches.
-6. ⬜ Face sur face entre deux pièces : 2 flèches droites dans le plan, 1 flèche courbe autour de la normale. Ajouter un trou sur trou : il ne reste que la rotation.
-7. ⬜ Les flèches disparaissent en vue éclatée, en vue Kablix et pendant « Contraindre » ; elles reviennent après Échap.
+Montage de départ, commun à K18, K19 et K20 : ouvrir `kompix_editor\components\meca\essai-chassis.model3d.json` (châssis 2 roues, deux motoréducteurs TT, deux roues ; chaque roue tourne en pivot sur l'axe `roue-droite` ou `roue-gauche` du châssis). Punaiser le châssis (📌 au survol de sa ligne, K15). Fichier › « Enregistrer sous… » (Ctrl+Maj+S) : `essai-liaison.model3d.json`, à côté. Les trois sections travaillent sur cette copie, l'original reste intact.
 
-Résultat : ⬜
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Nouveau volume 3D (K14.4), double-clic sur « Châssis 2 roues » puis « Roue de robot » dans la Bibliothèque, sans rien lier. Choisir chaque pièce. | Ni marque « (−) » dans la liste, ni texte de mouvements dans l'inspecteur, ni flèche. | ⬜ |
+| 2 | Dans `essai-liaison.model3d.json` (châssis punaisé, roue en pivot), choisir la roue `roue`. | Une flèche courbe magenta autour de l'axe de la roue ; l'inspecteur écrit « Libre : 1 rotation autour de … » ; la roue porte « (−) » dans la liste, le survol donne le même texte. | ⬜ |
+| 3 | Châssis choisi. | « Pièce fixe : aucun mouvement. », pas de « (−) », pas de flèche. | ⬜ |
+| 4 | Changer la liaison en glissière (liste de la section « Contraintes »). | Une flèche droite cyan le long de l'axe, « Libre : 1 translation selon … ». En encastrement : « Entièrement tenue : plus aucun mouvement. », la marque « (−) » disparaît. | ⬜ |
+| 5 | Pièce sans aucun lien dans un assemblage lié. | « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) », six flèches. | ⬜ |
+| 6 | Face sur face entre deux pièces. | 2 flèches droites dans le plan, 1 flèche courbe autour de la normale. Ajouter un trou sur trou : il ne reste que la rotation. | ⬜ |
+| 7 | Roue choisie : passer en vue éclatée, puis en vue Kablix, puis lancer « Contraindre » et faire Échap. | Les flèches disparaissent dans ces trois cas et reviennent après Échap. | ⬜ |
 
 ## K19. Butées des liaisons (v2026.10.0.119, Kompix Editor)
 
-Même assemblage qu'en K18 (châssis fixe, liaison pivot `arbre` → `moyeu`).
+À quoi ça sert : limiter la course d'une liaison, comme une vraie pièce qui tape contre un arrêt (un bras de servo qui ne fait qu'un quart de tour, un tiroir qui ne sort pas plus loin). Où : section « Contraintes » de l'inspecteur, sur la ligne de la liaison ; champs « Min » et « Max ».
 
-1. ⬜ Ligne du pivot dans la section « Contraintes » : champ d'angle, puis deux champs vides « Min (°) » et « Max (°) ». Le survol dit « Butée : vide = pas de butée ».
-2. ⬜ Taper min 0 et max 90. Taper un angle de 150 : la roue s'arrête à 90, le champ affiche 90. Un angle de −30 s'arrête à 0.
-3. ⬜ Angle à 60, puis max à 45 : la roue revient à 45.
-4. ⬜ Min à 120 (plus grand que max) : message « La butée min ne peut pas dépasser la butée max. », le champ revient à sa valeur. Min à 200 : message « Les butées d'un pivot doivent rester entre -180° et 180°. »
-5. ⬜ Vider le champ max : plus de butée haute, un angle de 150 passe.
-6. ⬜ Chaque changement de butée s'annule d'un seul Ctrl+Z.
-7. ⬜ Changer la liaison en pivot glissant : butées gardées (degrés). Puis en glissière : butées vidées, libellés « Min (mm) » / « Max (mm) », champ « Position (mm) » à 0.
-8. ⬜ Glissière, max 5 : position 12 → la roue s'arrête à 5 mm. Tirer la roue à la souris le long de l'axe : elle s'arrête aussi à la butée.
-9. ⬜ Enregistrer, fermer, rouvrir : butées relues. Dans Kablix, le montage simulé respecte les butées (voir le point ⬜ du `todo.md` : Kablix ne les relit pas encore).
+Ouvrir `essai-liaison.model3d.json` (montage de départ de K18 : châssis punaisé, roue `roue` en pivot sur le châssis). Choisir la roue `roue`.
 
-Résultat : ⬜
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ligne du pivot dans la section « Contraintes ». | Champ d'angle, puis deux champs vides « Min (°) » et « Max (°) ». Le survol dit « Butée : vide = pas de butée ». | ⬜ |
+| 2 | Taper min 0 et max 90. Taper un angle de 150. | La roue s'arrête à 90, le champ affiche 90. Un angle de −30 s'arrête à 0. | ⬜ |
+| 3 | Angle à 60, puis max à 45. | La roue revient à 45. | ⬜ |
+| 4 | Min à 120 (plus grand que max). | Message « La butée min ne peut pas dépasser la butée max. », le champ revient à sa valeur. Min à 200 : message « Les butées d'un pivot doivent rester entre -180° et 180°. » | ⬜ |
+| 5 | Vider le champ max. | Plus de butée haute, un angle de 150 passe. | ⬜ |
+| 6 | Changer une butée, puis Ctrl+Z. | Le changement s'annule d'un seul Ctrl+Z. | ⬜ |
+| 7 | Changer la liaison en pivot glissant. | Butées gardées (degrés). Puis en glissière : butées vidées, libellés « Min (mm) » / « Max (mm) », champ « Position (mm) » à 0. | ⬜ |
+| 8 | Glissière, max 5 : position 12 | La roue s'arrête à 5 mm. Tirer la roue à la souris le long de l'axe : elle s'arrête aussi à la butée. | ⬜ |
+| 9 | Enregistrer, fermer, rouvrir. | Butées relues dans Kompix Editor. Attention : Kablix ne relit pas encore les butées (priorité du 15/12, point 13 du `todo.md`) ; ne pas les chercher dans la simulation Kablix pour l'instant. | ⬜ |
 
 ## K20. Animer une liaison (v2026.10.0.120, Kompix Editor)
 
-Même assemblage qu'en K18 (châssis fixe, liaison pivot `arbre` → `moyeu`), plus si possible une glissière.
+À quoi ça sert : voir bouger une liaison sans lancer de simulation, pour vérifier qu'elle tourne ou glisse dans le bon sens et dans les bonnes limites. Où : section « Contraintes » de l'inspecteur, sous la ligne de la liaison ; bouton ▶ et curseur. L'animation ne modifie pas le fichier ; seul le curseur relâché garde l'angle.
 
-1. ⬜ Ligne du pivot dans la section « Contraintes » : une seconde ligne en dessous, avec un bouton ▶ et un curseur. Pas de barre de défilement horizontale dans le panneau.
-2. ⬜ Pivot sans butée : ▶ fait faire à la roue un tour complet en 4 s, en continu. Le bouton devient ■, le curseur suit.
-3. ⬜ ■ : la roue revient à sa pose d'avant, le curseur aussi. Le fichier n'est pas marqué modifié, Ctrl+Z n'annule rien de l'animation.
-4. ⬜ Butées min 0 et max 90 (K19) : ▶ fait un aller-retour entre 0 et 90, en 4 s par aller-retour.
-5. ⬜ Une seule butée (max 90, min vide) : l'aller-retour va de −180 à 90.
-6. ⬜ Pièce portée par la roue (encastrement ou autre liaison sur le moyeu) : elle suit le mouvement.
-7. ⬜ Glisser le curseur : la roue suit pendant le glissement. Le relâcher : l'angle est gardé, le fichier est marqué modifié, un seul Ctrl+Z rend l'angle d'avant.
-8. ⬜ Glissière sans butée : ▶ fait un aller-retour de ±50 mm autour de la position actuelle. Avec butées : entre les butées.
-9. ⬜ L'animation s'arrête et rend la pose : en passant sur un autre onglet, en retirant la liaison (✕), en modifiant le fichier à la main (rechargement), en commençant la pose d'une contrainte, en saisissant une poignée.
-10. ⬜ Dans un pivot glissant : même bouton et même curseur, sur l'angle.
+Ouvrir `essai-liaison.model3d.json` (montage de départ de K18), retirer les butées de K19 (champs Min et Max vides). Choisir la roue.
 
-Résultat : ⬜
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ligne du pivot dans la section « Contraintes ». | Une seconde ligne en dessous, avec un bouton ▶ et un curseur. Pas de barre de défilement horizontale dans le panneau. | ⬜ |
+| 2 | Pivot sans butée. | ▶ fait faire à la roue un tour complet en 4 s, en continu. Le bouton devient ■, le curseur suit. | ⬜ |
+| 3 | ■. | La roue revient à sa pose d'avant, le curseur aussi. Le fichier n'est pas marqué modifié, Ctrl+Z n'annule rien de l'animation. | ⬜ |
+| 4 | Butées min 0 et max 90 (K19). | ▶ fait un aller-retour entre 0 et 90, en 4 s par aller-retour. | ⬜ |
+| 5 | Une seule butée (max 90, min vide). | L'aller-retour va de −180 à 90. | ⬜ |
+| 6 | Pièce portée par la roue (encastrement ou autre liaison sur le moyeu). | Elle suit le mouvement. | ⬜ |
+| 7 | Glisser le curseur. | La roue suit pendant le glissement. Le relâcher : l'angle est gardé, le fichier est marqué modifié, un seul Ctrl+Z rend l'angle d'avant. | ⬜ |
+| 8 | Glissière sans butée. | ▶ fait un aller-retour de ±50 mm autour de la position actuelle. Avec butées : entre les butées. | ⬜ |
+| 9 | Pendant l'animation : passer sur un autre onglet ; puis retirer la liaison (✕) ; puis modifier le fichier à la main ; puis commencer une contrainte ; puis saisir une poignée. | Dans chaque cas, l'animation s'arrête et rend la pose. | ⬜ |
+| 10 | Dans un pivot glissant. | Même bouton et même curseur, sur l'angle. | ⬜ |
 
 ## K21. Relais SANYOU SRD, en plus de l'OMRON (v2026.10.0.121, Kompix Editor)
 
-Ouvrir `components/relais-srd.kompix` dans Kompix Editor, puis `components/relais.kompix` pour comparer. Le dessin 2D et les rallonges des broches ont été faits sans Frank.
+Ouvrir `components/relais-srd.kompix` dans Kompix Editor, puis `components/relais.kompix` pour comparer. Le dessin 2D et les rallonges des broches ont été faits sans Frank. Attention : le relais SRD n'est pas encore dans Kablix (priorité du 15/12, point 4 du `todo.md`) ; d'ici là, seul ce tableau se teste, dans Kompix Editor.
 
-1. ⬜ `relais.kompix` (OMRON) : rien n'a changé, ni le dessin, ni le volume, ni les six pattes.
-2. ⬜ `relais-srd` : pastille « Béta », boîtier bleu marqué « SRD » et « 5VDC » dessous, cinq pattes B1 et B2 (bobine, à gauche en haut et en bas), Com (à gauche au milieu), NF et NO (à droite). Les centres des pastilles tombent sur la grille.
-3. ⬜ Propriété « tension de bobine » à 12 : l'inscription devient « 12VDC ».
-4. ⬜ Vue 3D : boîtier bleu du relais SRD, cinq broches sous le boîtier, chacune reliée à sa pastille par une rallonge au ras du support. Taille du boîtier proche du vrai (19 × 15,5 × 15,5 mm environ).
-5. ⬜ NF au nord et NO au sud : à confirmer sur un vrai SRD (l'empreinte KiCad ne les nomme pas).
-6. ⬜ Description (EN et FR) et aide : la licence CC-BY-SA 4.0 du modèle KiCad est citée. L'aide FR donne 0,36 W et un collage à 75 % de la tension.
-7. ⬜ Le dessin sommaire convient, ou Frank le redessine dans `Composants2D.svg`.
-
-Résultat : ⬜
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | `relais.kompix` (OMRON). | Rien n'a changé, ni le dessin, ni le volume, ni les six pattes. | ⬜ |
+| 2 | `relais-srd`. | Pastille « Béta », boîtier bleu marqué « SRD » et « 5VDC » dessous, cinq pattes B1 et B2 (bobine, à gauche en haut et en bas), Com (à gauche au milieu), NF et NO (à droite). Les centres des pastilles tombent sur la grille. | ⬜ |
+| 3 | Propriété « tension de bobine » à 12. | L'inscription devient « 12VDC ». | ⬜ |
+| 4 | Vue 3D. | Boîtier bleu du relais SRD, cinq broches sous le boîtier, chacune reliée à sa pastille par une rallonge au ras du support. Taille du boîtier proche du vrai (19 × 15,5 × 15,5 mm environ). | ⬜ |
+| 5 | NF au nord et NO au sud. | À confirmer sur un vrai SRD (l'empreinte KiCad ne les nomme pas). | ⬜ |
+| 6 | Description (EN et FR) et aide. | La licence CC-BY-SA 4.0 du modèle KiCad est citée. L'aide FR donne 0,36 W et un collage à 75 % de la tension. | ⬜ |
+| 7 | Question : le dessin sommaire du SRD convient-il, ou le redessines-tu dans `Composants2D.svg` ? | Ta réponse. | ⬜ |
 
 ## K22. Ensemble tout seul, nom complété (v2026.10.0.122, Kompix Editor)
 
@@ -545,8 +662,6 @@ Points 3 et 9 de Frank (17/12/2026). Cause du point 3 : le dernier ensemble d'un
 | 8 | Recommencer en tapant `essai-nom.model3d.json`. | La boîte de Windows elle-même demande de remplacer (une seule question, pas deux). | ⬜ |
 | 9 | Dans `essai-nom.model3d.json` ouvert, Ctrl+Maj+S, taper `copie` et valider ; puis refaire Ctrl+Maj+S en tapant de nouveau `copie`. | Première fois : `copie.model3d.json` créé et ouvert. Seconde fois : question avant de remplacer `copie.model3d.json`. | ⬜ |
 | 10 | Ranger : `essai-nom.model3d.json` et `copie.model3d.json` créés pour l'essai. | Ils sont à vous : à déplacer ou supprimer à la main. | ⬜ |
-
-Résultat : ⬜
 
 ## K23. Billes qui suivent, bulles des axes, symbole des mouvements, outil de pose (v2026.10.0.123, Kompix Editor)
 
@@ -568,8 +683,6 @@ Réponse au point 4 : l'outil qui apparaît au clic sur une pièce (l'aimant par
 | 10 | Molette : zoomer puis dézoomer. Cliquer une autre pièce libre, plus grosse. | Le symbole garde la même taille à l'écran, quels que soient le zoom et la pièce. Il tourne avec la vue quand on fait tourner la caméra. | ⬜ |
 | 11 | Ctrl+K Ctrl+T : passer en thème clair, refaire 6 et 9 ; revenir au thème sombre. | Bulles et symbole lisibles dans les deux thèmes. | ⬜ |
 | 12 | Question : symbole de 96 px sous le cube, dans un carré sans cadre (choix le plus simple, fait sans vous). Le garder, ou le préférer plus grand, encadré, ou ailleurs ? | Votre réponse. | ⬜ |
-
-Résultat : ⬜
 
 ## K24. Arbre des pièces, bibliothèque et panneau repliables (v2026.10.0.124, Kompix Editor)
 
@@ -594,8 +707,6 @@ Points 2, 7 et 8 de Frank (17/12/2026). La liste des pièces devient un arbre : 
 | 15 | Question : à la première ouverture, tout est déplié. Préférez-vous les pièces repliées par défaut (seuls leurs titres visibles) ? | Votre réponse. | ⬜ |
 | 16 | Question : largeur par défaut du panneau 237 px (celle d'avant), bornes 90 et 520 px. Vous conviennent-elles ? | Votre réponse. | ⬜ |
 
-Résultat : ⬜
-
 ## K25. Barre à icônes, bascules et menu ☰ (v2026.10.0.125, Kompix Editor)
 
 Point 12 de Frank (17/12/2026) et remarque de B1.7h. Les boutons de la barre montrent vos dessins de `media/icones.svg` ; les cases à cocher deviennent des boutons enfoncés ou non ; un menu ☰ tout à droite regroupe Importer et les autres fonctions. Fichier d'essai : `C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\chassis-2-roues.kompix`. Le fermer à la fin sans enregistrer.
@@ -619,14 +730,14 @@ Point 12 de Frank (17/12/2026) et remarque de B1.7h. Les boutons de la barre mon
 | 15 | Question : le nom par défaut des exports est toujours celui du document, même pour une seule pièce choisie dans un ensemble qui en a plusieurs. Le garder, ou préférer `chassis-2-roues-plaque` dans ce cas ? | Votre réponse. | ⬜ |
 | 16 | Question : contenu du menu ☰ (Importer, Fabrication, Maillages, Fichier — « Associer les fichiers .kompix » seulement sous Windows). Une fonction à ajouter, retirer ou déplacer ? | Votre réponse. | ⬜ |
 
-Résultat : ⬜
-
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
 
-1. Validation des composants Béta : Aimant (Kablix), neuf paquets méca, vingt composants électroniques 3D.
-2. Régime 200 tr/min, rayon unique du HC-SR04, règle d'écart du Hall par boîtes, convention du miroir (plan X = 0).
-3. Où les utilisateurs trouvent les paquets mécaniques (dépôt officiel ?).
-4. Champ magnétique progressif et fin de course : simulation à préciser.
-5. Désaccord case à cocher (Kablix) / `bool` (kompix-core) du PCA9685.
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| C.1 | Question : Validation des composants Béta : Aimant (Kablix), neuf paquets méca, vingt composants électroniques 3D. À trancher. | Ta réponse. | ⬜ |
+| C.2 | Question : Régime 200 tr/min, rayon unique du HC-SR04, règle d'écart du Hall par boîtes, convention du miroir (plan X = 0). À trancher. | Ta réponse. | ⬜ |
+| C.3 | Question : Où les utilisateurs trouvent les paquets mécaniques (dépôt officiel ?). À trancher. | Ta réponse. | ⬜ |
+| C.4 | Question : Champ magnétique progressif et fin de course : simulation à préciser. À trancher. | Ta réponse. | ⬜ |
+| C.5 | Question : Désaccord case à cocher (Kablix) / `bool` (kompix-core) du PCA9685. À trancher. | Ta réponse. | ⬜ |

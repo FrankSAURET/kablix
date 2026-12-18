@@ -5,6 +5,9 @@
 ## Piste mécatronique : todo et recette COMMUNS avec Kompix Editor (Frank, 06/12/2026)
 - Branche `mecatronique` : `todo.md` et `Recette mécatronique.md` couvrent Kablix ET Kompix Editor (`C:\- VS Code\Extensions\Kablix\kompix_editor`, dépôt à part). Plus de `todo.md` ni de `Tests.md` côté Kompix Editor (anciens dans son `A Examiner/`).
 - todo : parties « Kablix » et « Kompix Editor » dans « À faire » ; journal unique, lots Kompix Editor titrés `# v2026.10.0.N (Kompix Editor) — …`. Recette : partie K = ancienne `Tests.md` (étapes « K3.13 »).
+- **Frank répond uniquement dans la recette** (16/12/2026). `todo.md` = le travail de Claude (🔧, ⏳ avec ce qui bloque) + journal, au plus un renvoi « recette K18.2 » ; aucune question ni « à vérifier par Frank ». Recette = uniquement des tableaux `# | Faire | Attendu | Résultat` (question à Frank = ligne « Question : … », sa réponse dans Résultat ; chemins complets depuis la racine du dépôt).
+- Chaque session lit d'abord les résultats remplis : `ok`/`nok`/`??`/`NN` → ✅/❌/❓/⬜ ; ❌ → point 🔧 dans le todo ; ❓ → étape réécrite et remise à ⬜ ; ✅ → rien. Tout lot livré ajoute ses lignes de tableau à la recette.
+- Section dont toutes les lignes sont ✅ : entourée de `<!-- #region ✅ K18. Titre : traité -->` (juste avant le titre) et `<!-- #endregion -->` (après le tableau), lignes vides autour, sans imbrication ; une ligne qui repasse à ⬜/❌/❓ → marqueurs retirés. Marqueurs mis à jour à chaque lecture des résultats.
 
 ## Commandes
 - Build : `npm run build` · typecheck : `npm run typecheck`
