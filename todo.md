@@ -6,6 +6,14 @@
 
 ---
 
+# v2026.12.3.357 — Publication 2026.12.3 (Frank, 18/12/2026)
+
+1. ✅ CHANGELOG daté du 18 décembre 2026 ; version publique 2026.12.3 (package.json, lock, CLAUDE.md).
+2. ✅ Traduction EN : `docs/en/USAGE.md` (icône qui rouvre le projet du dossier, ambiance commune, journal des actions, dossier de croquis fait à la main). Règle les ⏳ EN de v349, v350, v353, v355, v356. Chaînes et réglages : base EN déjà dans le code. ES/ZH figés (attendu).
+3. ✅ Publication par étiquette `v2026.12.3` (Trusted Publishing).
+
+---
+
 # v2026.12.2.356 — Signaler un problème : case « Joindre le journal des actions » cochée par défaut (Frank, 18/12/2026)
 
 1. ✅ [signaler.ts](src/signaler.ts) : case `actions` cochée par défaut (comme Arduino VsCode IDE v2026.11.1.56). Commentaire d'en-tête, aide FR (`docs/fr/USAGE.md`) et CHANGELOG ajustés.

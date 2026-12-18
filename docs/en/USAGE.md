@@ -52,7 +52,7 @@
 
 ## Getting started
 
-1. To start, click the ![Kablix](../../media/KNB.webp) icon in the activity bar on the left;
+1. To start, click the ![Kablix](../../media/KNB.webp) icon in the activity bar on the left. Kablix reopens the project of the folder; if there are several, it shows a list; if there is none, it opens an empty project;
   - Or, inside a project folder, double-click a projix file;
   - Or, if you set up the association, double-click a projix file in Windows Explorer.
 
@@ -99,6 +99,7 @@
   - **step**
   - the **speed** selector, one animal per setting: 🦅 500 %, 🐆 200 %, 🐇 100 % (real time), 🐢 10 %, 🐌 1 %, or ✎ **Custom** (type a percentage from 1 to 10,000 %, to watch a battery drain in a few minutes). Speeding up is a **wish**: the simulation runs as fast as it can, never faster.
   - **REPL**: for Pico only, starts the board without a program, at the `>>>` prompt of the traditional Python console (it only appears when the board on the canvas is a Pico)
+  - **shared environment**: toggle button, off by default, only visible when at least two parts share the same quantity. On, a temperature, light or humidity set on one part applies to all of them (see [Shared environment](#shared-environment)).
   - **serial monitor / console**
   - **Plotter**
   - **reopen the logic analyzer**: only appears when the analyzer tab has been closed while a clip is still on the diagram. A click reopens it with its last measurement.
@@ -295,6 +296,25 @@ The simulation follows **real time**: one second on screen is one second on the 
 The animal selector deliberately slows execution down — 🐢 10 %, 🐌 1 % of real time — to watch a fast phenomenon. The other way round, 🐆 200 % and 🦅 500 % **ask** for speed-up: the simulation then takes everything the machine can give, but it only goes past real time on a program that lets the core sleep. 🐇 100 % is real time.
 
 If the board still cannot keep up, a **“Slowed down: 0.45× real time”** badge appears on the right of the status bar: the page is too loaded for the simulation (large diagram, busy machine). The deliberate slow-down of the selector does not count as a fault. The badge disappears as soon as the simulation is on time again, and on stop.
+
+#### Shared environment
+
+On a real bench, all the sensors are in the same room. The **Shared environment** button of the simulation bar reproduces this: when it is on, a physical setting made on **any** part applies to **all** the parts of the project that measure the same quantity. Off, each part keeps its own setting.
+
+| Quantity | Linked parts |
+| --- | --- |
+| Temperature | NTC, PTC, NTC module, DHT11, DHT22, ultrasonic sensor (air temperature), DS18B20, LM35 |
+| Air humidity | DHT11, DHT22 |
+| Light | Photoresistor, photoresistor module, Grove light sensor, phototransistor, photodiode |
+| Soil moisture, flame, gas, sound | Sensors of the same type with each other |
+
+- The button **only appears when it is useful**: at least two parts of the diagram measure the same quantity.
+- Each part stays **within its range**: at 70 °C, a DHT11 shows 50 °C, its maximum.
+- Light is converted from one unit to another: 1 mW/cm² = 1000 lx, and 100 % of the photoresistor module = 1000 lx.
+- Turning the button on changes nothing right away: the **next setting** is the one that applies to all.
+- A part **placed** while the button is on adopts the current values.
+- On stop, the values set during the simulation are kept in the project. So is the state of the button.
+- A custom part with a slider in **°C** or **lx** follows the shared environment too.
 
 #### Faulty parts: red frame and explanation
 
@@ -799,7 +819,7 @@ What is sent: the description, the VS Code logs of the current session and of th
 
 Everything is **anonymized before sending**: user and computer names, folder names in paths, online accounts, mail, IP and MAC addresses are replaced by neutral markers (`<utilisateur>`, `<machine>`, `<dossier>`…). The text of the description and of the program is sent as is: do not write your name in it. **Save a copy…** writes the same zip to disk, to see exactly what would be sent.
 
-After sending, Kablix keeps a "Kablix — suivi" log of its own commands (name, duration, error) for **24 hours**. It stays on the computer and is only sent with another report. If sending fails (no network), **Save the report…** lets you send it another way.
+**Action log**: each time VS Code starts, Kablix records its own actions in a log (commands run, duration, errors; nothing you type). One log per session, never written beyond **24 hours**; logs older than 24 hours are deleted automatically at the next start. It stays on the computer and is only sent if the **Attach the action log** box is ticked (it is by default, you can untick it), anonymized like the rest. **View the log** opens it alongside. If sending fails (no network), **Save the report…** lets you send it another way.
 
 ## Recommended extensions
 
@@ -817,6 +837,8 @@ Kablix offers them **only once**, at its first activation. To come back to them:
 If **`electropol-fr.arduino-vscode-ide`** is installed, choosing **Uno**, **Nano** or **Mega** in the Kablix board selector chooses it **on its side too**: your `.ino` sketch is recognized at the same time (language, IntelliSense, compilation, upload), without going to pick the board again in the other extension. This also applies when a `.projix` project is opened — the board saved in it is carried over.
 
 The setting of the other extension is a file: **`.vscode/arduino.yaml`**, where Kablix writes two lines, `board` (the full board identifier, for instance `arduino:avr:mega`) and `configuration` (the processor option, `cpu=atmega2560`). Everything else in the file — sketch, port, output folder — is left untouched.
+
+**Sketch folder created by hand.** A folder named after its sketch (`Blink/Blink.ino`) becomes a complete Arduino project as soon as an Arduino board is placed in Kablix: if `.vscode/arduino.yaml` does not exist, it is created the way the **+** button (*New project*) of Arduino VS Code IDE would — `sketch: Blink.ino`, `output: build`, then the board. The sketch is found even with no program linked to the drawing: `.projix` stored next to it, or the only `.ino` of the folder. If the open folder is a parent folder (`Class/Blink/Blink.ino`), the sketch folder also gets its own `.vscode/arduino.yaml`. A sketch already written in the file is never replaced by a guessed one.
 
 Three safeguards:
 

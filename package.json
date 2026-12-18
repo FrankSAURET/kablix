@@ -2,8 +2,8 @@
   "name": "kablix",
   "displayName": "Kablix",
   "private": true,
-  "version": "2026.12.2",
-  "buildNumber": 356,
+  "version": "2026.12.3",
+  "buildNumber": 357,
   "description": "%kablix.description%",
   "publisher": "electropol-fr",
   "author": {
