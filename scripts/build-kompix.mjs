@@ -140,6 +140,20 @@ function contenu(item) {
   return (item.defs.length ? `<defs>${item.defs.join('')}</defs>` : '') + item.body;
 }
 
+/**
+ * Retire du dessin les formes désignées par leur id (`drop` de la source) : le
+ * fond blanc plein qu'un dessin importé traîne derrière lui, par exemple. La
+ * planche reste intacte et le cadre du dessin ne bouge pas.
+ */
+function retirerFormes(item, ids, type) {
+  for (const id of ids ?? []) {
+    const forme = new RegExp(`<(path|rect)\\b[^>]*\\sid="${id}"[^>]*(?:/>|></\\1>)`);
+    if (!forme.test(item.body)) console.log(`  ! ${type} : forme « ${id} » à retirer, absente du dessin.`);
+    item.body = item.body.replace(forme, '');
+    item.svg = item.svg.replace(forme, '');
+  }
+}
+
 /** Boîtiers TO-92 / TO-220… : reconnus à leur libellé « (TO-92) », « (TO-220) ». */
 const BOITIER_TO = /\(TO-?\d/i;
 
@@ -258,6 +272,7 @@ async function main() {
   for (const c of comps) {
     const ext = parItem.get(c.group);
     if (!ext) { console.error(`  ! ${c.type} : groupe « ${c.group} » absent de la planche.`); continue; }
+    retirerFormes(ext, c.drop, c.type);
     dessins.push({ comp: c, ext, int: parItem.get(`${c.group}-interne`) ?? null });
   }
   if (dessins.length === 0) process.exit(1);

@@ -6,6 +6,12 @@
 
 ---
 
+# v2026.12.3.359 — Pompe : carré blanc sous le dessin retiré (Frank, 19/12/2026)
+
+1. ✅ Fond blanc plein du dessin importé (`path138-5`) retiré à la fabrication du paquet : champ `drop` de `_sources.json`, lu par [build-kompix.mjs](scripts/build-kompix.mjs). `Composants2D.svg` intact. `pompe.kompix` v2026.12.1, tests régénérés, contrôle ajouté à `verify:pompe`.
+
+---
+
 # v2026.12.3.358 — Pompe à eau dans la bibliothèque de composants (Frank, 19/12/2026)
 
 1. ✅ `pompe.kompix` (Béta, v2026.12.0), dessin du groupe `Pompe` de `Composants2D.svg`, pattes `+` / `-`. Bâtie sur le moteur à courant continu : courant (0,5 A, réglable), transistor, diode de roue libre et PWM déjà gérés.
