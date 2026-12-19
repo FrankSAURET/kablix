@@ -10,8 +10,8 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 **Bibliothèque de composants**
 
-- Pompe à eau 12 V (Béta) : l'eau circule dans les tuyaux, de IN vers OUT, d'autant plus vite que la tension ou le rapport cyclique PWM est élevé. Elle ne démarre pas à 5 V ou moins, et explose au-dessus de 15 V.
-- Relais Grove (Béta) : module alimenté par VCC et GND. Un état haut sur SIG, en 3,3 V ou en 5 V, ferme le contact entre 1 et 2, dans les deux sens.
+- Pompe à eau 12 V : l'eau circule dans les tuyaux, de IN vers OUT, d'autant plus vite que la tension ou le rapport cyclique PWM est élevé. Elle ne démarre pas à 5 V ou moins, et explose au-dessus de 15 V. Simulation fonctionnelle à partir de la build 361.
+- Relais Grove : module alimenté par VCC et GND. Un état haut sur SIG, en 3,3 V ou en 5 V, ferme le contact entre 1 et 2, dans les deux sens. Simulation fonctionnelle à partir de la build 361.
 
 ### Correction
 

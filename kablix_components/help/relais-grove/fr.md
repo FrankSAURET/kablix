@@ -18,6 +18,8 @@ Composant de bibliothèque : il s'installe par le gestionnaire de composants, il
 
 ## En simulation
 
+Simulation fonctionnelle à partir de la **build 361**.
+
 | VCC et GND | SIG | Contact entre 1 et 2 |
 | --- | --- | --- |
 | Branchés | État haut (3,3 V ou 5 V) | **Fermé** |

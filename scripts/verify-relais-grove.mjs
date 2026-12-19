@@ -22,7 +22,7 @@ const zip = await JSZip.loadAsync(readFileSync(join(root, 'kablix_components', '
 const manifest = JSON.parse(await zip.file('manifest.json').async('string'));
 const svg = await zip.file('schema.svg').async('string');
 
-check('paquet : en Béta', manifest.experimental === true);
+check('paquet : validé, sans drapeau Béta', manifest.experimental === undefined);
 check('paquet : six pattes nommées', manifest.pins.map((p) => p.name).join() === 'GND,VCC,NC,SIG,1,2', JSON.stringify(manifest.pins));
 check('paquet : pattes sur la grille de 10 px', manifest.pins.every((p) => p.x % 10 === 0 && p.y % 10 === 0), JSON.stringify(manifest.pins));
 

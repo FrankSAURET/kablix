@@ -30,7 +30,7 @@ const manifest = JSON.parse(await zip.file('manifest.json').async('string'));
 const svg = await zip.file('schema.svg').async('string');
 const data = { ...manifest, svg };
 
-check('paquet : en Béta', manifest.experimental === true);
+check('paquet : validé, sans drapeau Béta', manifest.experimental === undefined);
 check('dessin : pas de fond blanc plein', !/M 0,0 H 2496 V 2400 H 0 Z/.test(svg));
 check('paquet : bloc pump présent', manifest.pump?.start === 5 && manifest.pump?.burn === 15, JSON.stringify(manifest.pump));
 check('paquet : pattes + et -', manifest.pins.map((p) => p.name).sort().join() === '+,-', JSON.stringify(manifest.pins));

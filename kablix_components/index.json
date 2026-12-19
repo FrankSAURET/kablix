@@ -418,9 +418,9 @@
     {
       "type": "pompe",
       "label": "Water pump",
-      "version": "2026.12.1",
+      "version": "2026.12.2",
       "author": "Frank Sauret",
-      "description": "12 V water pump: the flow follows the voltage (or the PWM duty cycle), full at 12 V. It does not start at 5 V or below and explodes above 15 V. Water runs from IN to OUT.",
+      "description": "12 V water pump: the flow follows the voltage (or the PWM duty cycle), full at 12 V. It does not start at 5 V or below and explodes above 15 V. Water runs from IN to OUT. Simulation works from build 361.",
       "category": "Actuators",
       "kind": "motor",
       "file": "pompe.kompix",
@@ -428,17 +428,16 @@
       "l10n": {
         "fr": {
           "label": "Pompe à eau",
-          "description": "Pompe à eau 12 V : le débit suit la tension (ou le rapport cyclique du PWM), maximal à 12 V. Elle ne démarre pas à 5 V ou moins et explose au-dessus de 15 V. L'eau circule de IN vers OUT."
+          "description": "Pompe à eau 12 V : le débit suit la tension (ou le rapport cyclique du PWM), maximal à 12 V. Elle ne démarre pas à 5 V ou moins et explose au-dessus de 15 V. L'eau circule de IN vers OUT. Simulation fonctionnelle à partir de la build 361."
         }
-      },
-      "experimental": true
+      }
     },
     {
       "type": "relais-grove",
       "label": "Grove relay",
-      "version": "2026.12.0",
+      "version": "2026.12.1",
       "author": "Frank Sauret",
-      "description": "Grove relay module: once VCC and GND are connected, a high level on SIG (3.3 V or 5 V) closes the contact between 1 and 2. The contact conducts both ways. Coil driver and flyback diode are on the board.",
+      "description": "Grove relay module: once VCC and GND are connected, a high level on SIG (3.3 V or 5 V) closes the contact between 1 and 2. The contact conducts both ways. Coil driver and flyback diode are on the board. Simulation works from build 361.",
       "category": "Controls",
       "kind": "passive",
       "file": "relais-grove.kompix",
@@ -446,10 +445,9 @@
       "l10n": {
         "fr": {
           "label": "Relais Grove",
-          "description": "Module relais Grove : VCC et GND branchés, un état haut sur SIG (3,3 V ou 5 V) ferme le contact entre 1 et 2. Le contact conduit dans les deux sens. La commande de la bobine et la diode de roue libre sont sur la carte."
+          "description": "Module relais Grove : VCC et GND branchés, un état haut sur SIG (3,3 V ou 5 V) ferme le contact entre 1 et 2. Le contact conduit dans les deux sens. La commande de la bobine et la diode de roue libre sont sur la carte. Simulation fonctionnelle à partir de la build 361."
         }
-      },
-      "experimental": true
+      }
     },
     {
       "type": "soil-moisture-sensor",
@@ -520,5 +518,5 @@
       }
     }
   ],
-  "generated": "2026-12-19T14:48:50.867Z"
+  "generated": "2026-12-19T15:57:13.640Z"
 }

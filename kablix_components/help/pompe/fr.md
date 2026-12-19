@@ -19,6 +19,8 @@ Composant de bibliothèque : il s'installe par le gestionnaire de composants, il
 
 ## En simulation
 
+Simulation fonctionnelle à partir de la **build 361**.
+
 Pendant la simulation, l'eau circule dans les deux tuyaux, de **IN** vers **OUT**. Elle défile d'autant plus vite que le débit est grand.
 
 | Tension aux bornes | Comportement |

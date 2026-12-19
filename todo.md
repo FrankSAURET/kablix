@@ -6,12 +6,19 @@
 
 ---
 
+# v2026.12.3.362 — Pompe à eau et Relais Grove validés (Frank, 19/12/2026)
+
+1. ✅ Béta retirée : `pompe.kompix` v2026.12.2, `relais-grove.kompix` v2026.12.1. Bancs `verify:pompe` et `verify:relais-grove` ajustés.
+2. ✅ Mention « Simulation fonctionnelle à partir de la build 361 » : description des deux composants (FR + base EN), fiches d'aide FR, CHANGELOG.
+
+---
+
 # v2026.12.3.361 — Pompe en PWM : l'eau accélère au lieu de clignoter (Frank, 19/12/2026)
 
 1. ✅ Cause : derrière un transistor, la broche de la grille n'était pas mesurée en rapport cyclique ; le débit sautait entre 0 et 100 %. `pulseMonitorPins` ([model.mts](src/webview/diagram/model.mts)) la surveille dès qu'un moteur, une pompe ou un ventilateur est au schéma.
 2. ✅ Vitesse maximale de l'eau portée de 4 à 6 pas par seconde, cadence arrondie à 0,05 ([custom-part.mts](src/webview/composants/custom-part.mts)).
 3. ✅ `verify:pompe` : vrai Timer1 de l'Uno sur le schéma de test, débit stable à 0, 29 et 63 % ; broche mesurée aussi sur Pico. Échouait avant le correctif.
-4. 🔧 **Frank** : ouvrir `testkablix/Arduino/pompe-uno/pompe-uno.projix`, démarrer → l'eau accélère avec le rapport cyclique, sans clignoter.
+4. ✅ Validé par Frank (19/12/2026) : ouvrir `testkablix/Arduino/pompe-uno/pompe-uno.projix`, démarrer → l'eau accélère avec le rapport cyclique, sans clignoter.
 5. ⏳ LED derrière un transistor en PWM : sa broche n'est pas mesurée non plus, hors de ce lot.
 
 ---
@@ -23,7 +30,7 @@
 3. ✅ [_extract-composants.mjs](scripts/_extract-composants.mjs) : nom de patte écrit SOUS la pastille reconnu en dernier recours (cas de `1` et `2`).
 4. ✅ Fiche d'aide FR, tests `relais-grove-uno`, `relais-grove-pico`, `relais-grove-pico2`, banc `verify:relais-grove`.
 5. ⏳ Fiche EN (`kablix_components/help/relais-grove/en.md`) : avant publication.
-6. 🔧 **Frank** : ouvrir `testkablix/Arduino/relais-grove-uno/relais-grove-uno.projix`, démarrer → les deux LED clignotent ensemble. Valider pour retirer la Béta.
+6. ✅ Validé par Frank (19/12/2026), Béta retirée en v362.
 
 ---
 
@@ -41,7 +48,7 @@
 4. ✅ Fiche d'aide FR, tests `pompe-uno`, `pompe-pico`, `pompe-pico2`, banc `verify:pompe`.
 5. ⏳ Fiche EN (`kablix_components/help/pompe/en.md`) : avant publication.
 6. ⏳ Défauts préexistants, hors demande : le créateur de composants perd `battery`, `regulator`, `minSupply` et `rfid` quand on réenregistre un composant de bibliothèque ; `scripts/_lire-kompix.mjs` ignore `regulator` et `minSupply`.
-7. 🔧 **Frank** : ouvrir `testkablix/Arduino/pompe-uno/pompe-uno.projix`, démarrer → l'eau accélère puis ralentit dans la pompe de gauche ; monter l'alimentation de droite : 8 V l'eau coule, 12 V débit maximal, 16 V explosion. Valider pour retirer la Béta.
+7. ✅ Validé par Frank (19/12/2026), Béta retirée en v362.
 
 ---
 

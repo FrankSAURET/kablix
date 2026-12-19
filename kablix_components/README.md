@@ -49,8 +49,8 @@ Composants de cette bibliothèque, à installer depuis Kablix (**⚙ Gérer les 
 | <img src="thumbnails/pile-4aa.webp" alt="Battery pack 4 × AA" width="64"> | `pile-4aa` | Battery pack 4 × AA | 2026.10.0 | Batteries | Holder of four AA alkaline cells in series: 6.4 V when new, down to 4.4 V when flat, 2500 mAh. It drains at… |
 | <img src="thumbnails/pile-9v.webp" alt="Battery 9 V" width="64"> | `pile-9v` | Battery 9 V | 2026.10.0 | Batteries | 9 V alkaline battery (6LR61): 9.5 V when new, down to 6.0 V when flat, 500 mAh. It drains at the pace of what… |
 | <img src="thumbnails/pile-cr2032.webp" alt="Coin cell CR2032" width="64"> | `pile-cr2032` | Coin cell CR2032 | 2026.10.0 | Batteries | CR2032 lithium coin cell: 3.0 V when new, down to 2.0 V when flat, 220 mAh. Enough for a Pico on VSYS, not… |
-| <img src="thumbnails/pompe.webp" alt="Water pump" width="64"> | `pompe` | Water pump **(expérimental)** | 2026.12.1 | Actuators | 12 V water pump: the flow follows the voltage (or the PWM duty cycle), full at 12 V. It does not start at 5 V… |
-| <img src="thumbnails/relais-grove.webp" alt="Grove relay" width="64"> | `relais-grove` | Grove relay **(expérimental)** | 2026.12.0 | Controls | Grove relay module: once VCC and GND are connected, a high level on SIG (3.3 V or 5 V) closes the contact… |
+| <img src="thumbnails/pompe.webp" alt="Water pump" width="64"> | `pompe` | Water pump | 2026.12.2 | Actuators | 12 V water pump: the flow follows the voltage (or the PWM duty cycle), full at 12 V. It does not start at 5 V… |
+| <img src="thumbnails/relais-grove.webp" alt="Grove relay" width="64"> | `relais-grove` | Grove relay | 2026.12.1 | Controls | Grove relay module: once VCC and GND are connected, a high level on SIG (3.3 V or 5 V) closes the contact… |
 | <img src="thumbnails/soil-moisture-sensor.webp" alt="Soil moisture sensor" width="64"> | `soil-moisture-sensor` | Soil moisture sensor | 2026.9.2 | Sensors | Resistive soil moisture probe (two prongs): wet soil conducts, so the analog output rises with moisture. In… |
 | <img src="thumbnails/spot.webp" alt="DMX PAR 38 spotlight" width="64"> | `spot` | DMX PAR 38 spotlight | 2026.9.3 | Systems | PAR 38 LED spotlight driven over DMX512 (Contest): the LED array takes the colour sent on its channels. |
 
@@ -178,4 +178,4 @@ Le point décisif est le dernier : tant qu'un composant de bibliothèque peut d�
 
 ---
 
-Généré le 19/12/2026 15:48:52 — Kablix v2026.12.3
+Généré le 19/12/2026 16:57:14 — Kablix v2026.12.3
