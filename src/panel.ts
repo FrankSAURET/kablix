@@ -1401,7 +1401,9 @@ ${err instanceof Error ? err.message : String(err)}`
     if (this.minuterieRechargement) clearTimeout(this.minuterieRechargement);
     this.minuterieRechargement = setTimeout(() => {
       this.minuterieRechargement = undefined;
-      void this.rechargerProjetSiChange();
+      // Panneau fermé pendant la lecture ou la question : l'échec ne doit pas
+      // remonter en rejet non géré.
+      this.rechargerProjetSiChange().catch((e) => note('projet : rechargement interrompu', e));
     }, DELAI_RECHARGEMENT_MS);
   }
 
