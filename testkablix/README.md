@@ -75,6 +75,7 @@ Le robot araignée n'a pas de jumeau : sa Pico W est **dans** le châssis, il n'
 | Capteur à effet Hall | `hall-uno` | `hall-pico` | `hall-pico2` | aimant glissé = sortie basse ; rappel externe 10 kΩ (Uno) ou interne (Pico) |
 | Servomoteur | `servo-uno` | — (retiré) | — | 0° / 90° / 180° ; côté Pico, 16 servos et leur alim sont éprouvés par `powerbank-pico` et `patte-pico` |
 | LCD 16×2 I²C | `lcd-uno` | `lcd-pico` | `lcd-pico2` | texte + compteur |
+| LCD Grove RGB 16×2 I²C | `lcd-grove-rgb-uno` | `lcd-grove-rgb-pico` | `lcd-grove-rgb-pico2` | texte + compteur ; l'écran passe du rouge au vert puis au bleu chaque seconde |
 | OLED SSD1306 I²C | `oled-ssd1306-uno` | `oled-ssd1306-pico` | `oled-ssd1306-pico2` | cadre + dessin |
 | TFT ILI9341 SPI | `ili9341-uno` | `ili9341-pico` | `ili9341-pico2` | aplats de couleur |
 | Carte microSD SPI | `microsd-uno` | `microsd-pico` | `microsd-pico2` | init OK (pas de FAT) |

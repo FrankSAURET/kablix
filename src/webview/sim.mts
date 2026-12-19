@@ -186,11 +186,13 @@ import { PicoEngine, type PicoProgram } from './engines/pico.mjs';
 import { WorkerEngine, preloadWorker, workerReady } from './engines/worker-engine.mjs';
 import { SerialConsole } from './serialbuffer.mjs';
 import {
+  backlightAt,
   createBusDevices,
   Lcd1602Device,
   Pca9685Device,
   Ssd1306Device,
   Ili9341Device,
+  type BusDevices,
   type BusDeviceSpec,
 } from './engines/i2c-devices.mjs';
 import { evalAnalogWave, gbfWaveform, type AnalogWave } from './engines/analog-waves.mjs';
@@ -388,6 +390,8 @@ let picoProgram: PicoProgram = { kind: 'ram', image: PICO_BLINK };
 let inputRemovers: Array<() => void> = [];
 // Périphériques I²C de la simulation en cours (partId → appareil décodeur).
 let i2cDevices = new Map<string, Lcd1602Device | Pca9685Device | Ssd1306Device>();
+// Rétroéclairages couleur des Grove LCD RGB (partId → seconde puce du module).
+let lcdLights: BusDevices['lcdLight'] = new Map();
 // Canaux PCA9685 → composants pilotés (calculé au câblage).
 let pcaBindings: Pca9685Binding[] = [];
 // Chaînes NeoPixel : partId → broche MCU DIN (pour lire les couleurs décodées).
@@ -3127,6 +3131,13 @@ function refreshVisualsInner(): void {
           } else {
             (el as unknown as { text?: string }).text = lines.join('\n');
           }
+          const light = lcdLights.get(part.id);
+          if (light) {
+            // Fond jamais tout à fait noir : écran non éclairé, encore visible.
+            const ms = engine.simulatedMs?.() ?? performance.now();
+            const rgb = backlightAt(light.light(), ms).map((v) => Math.round(44 + (v * 211) / 255));
+            (el as unknown as { backlight?: string }).backlight = `rgb(${rgb.join(', ')})`;
+          }
         }
         break;
       }
@@ -4574,6 +4585,17 @@ function busDeviceSpecs(): BusDeviceSpec[] {
         cols: Number(part.attrs?.cols ?? 16) || 16,
         rows: Number(part.attrs?.rows ?? 2) || 2,
       });
+    } else if (kind === 'i2c-lcd' && part.attrs?.pins === 'grove-rgb') {
+      // Grove LCD RGB : deux puces, le texte et la couleur du rétroéclairage.
+      specs.push({
+        bus: 'i2c',
+        id: part.id,
+        kind: 'lcd',
+        address: Number(part.attrs?.address ?? 0x3e) || 0x3e,
+        cols: 16,
+        rows: 2,
+        rgbAddress: Number(part.attrs?.rgbAddress ?? 0x62) || 0x62,
+      });
     } else if (kind === 'i2c-pwm' || kind === 'araignee') {
       // L'araignée embarque son PCA9685 : même périphérique I²C, adresse réglée
       // dans ses propriétés (ses canaux 0..7 vont à ses 8 articulations).
@@ -4628,6 +4650,7 @@ function buildI2cDevices(): void {
   const specs = busDeviceSpecs();
   const built = createBusDevices(specs);
   i2cDevices = built.i2cById;
+  lcdLights = built.lcdLight;
   spiOledDevices = built.spiOled;
   spiTftDevices = built.spiTft;
   if (engine?.setBusDevices) {

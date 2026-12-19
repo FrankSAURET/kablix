@@ -18,6 +18,9 @@ import {
   partCategory,
   partDef,
   pca9685AddressText,
+  parseI2cAddress,
+  LCD_I2C_ADDRESS,
+  GROVE_RGB_ADDRESS,
   pinElectricalRole,
   registerCustomPart,
   resistorDefaultPower,
@@ -6969,6 +6972,20 @@ export class Editor {
       const [cols, rows] = value === '20x4' ? ['20', '4'] : ['16', '2'];
       r.part.attrs = { ...r.part.attrs, cols, rows };
     }
+    // Le Grove LCD RGB n'existe qu'en 16×2 et ne répond pas à la même adresse que
+    // le LCD I²C classique : l'adresse suit l'interface TANT QU'ELLE est celle
+    // d'usine — une adresse saisie à la main est gardée.
+    if (attr === 'pins' && partDef(r.part.type).type === 'lcd') {
+      const usine = (pins: string): string => LCD_I2C_ADDRESS[pins] ?? LCD_I2C_ADDRESS.i2c;
+      const avant = usine(prevAttrs.pins ?? 'i2c');
+      const suivi = { ...r.part.attrs };
+      if ((parseI2cAddress(prevAttrs.address ?? avant) ?? avant) === avant) suivi.address = usine(value);
+      if (value === 'grove-rgb') {
+        Object.assign(suivi, { cols: '16', rows: '2', lcdSize: '16x2' });
+        suivi.rgbAddress ??= GROVE_RGB_ADDRESS;
+      }
+      r.part.attrs = suivi;
+    }
     // PCA9685 : l'adresse ne se choisit pas dans une liste, elle DÉCOULE des six
     // pads AD0..AD5 de la carte (cases à cocher). On la recalcule ici — c'est
     // `address` que lit la simulation — puis on redessine l'inspecteur pour que
@@ -7912,6 +7929,33 @@ export class Editor {
       }
       select.addEventListener('change', () => setAttr(prop.attr, select.value));
       host.appendChild(select);
+    } else if (prop.i2cAddress) {
+      // Adresse I²C : lue en hexadécimal même sans « 0x » (« 3F » = 0x3F). Une
+      // saisie qui n'en est pas une est refusée : le champ revient à sa valeur.
+      const input = document.createElement('input');
+      input.className = 'inspector__control inspector__compact';
+      input.type = 'text';
+      input.maxLength = 4;
+      input.spellcheck = false;
+      let valeur = current || prop.i2cAddress;
+      input.value = valeur;
+      const aide = t('Hexadecimal, 0x08 to 0x7F. Must match the address used in the program.');
+      input.title = aide;
+      input.addEventListener('change', () => {
+        const adresse = input.value.trim() === '' ? prop.i2cAddress! : parseI2cAddress(input.value);
+        if (adresse === null) {
+          input.value = valeur;
+          input.classList.remove('inspector__compact--bad');
+          void input.offsetWidth; // relance l'animation même sur deux refus de suite
+          input.classList.add('inspector__compact--bad');
+          setTimeout(() => input.classList.remove('inspector__compact--bad'), 1200);
+          return;
+        }
+        valeur = adresse;
+        input.value = adresse;
+        setAttr(prop.attr, adresse);
+      });
+      host.appendChild(input);
     } else if (prop.kind === 'text') {
       // Texte libre sur PLUSIEURS lignes (inscription d'un boîtier partagé) :
       // les sauts de ligne sont gardés tels quels dans l'attribut, le composant

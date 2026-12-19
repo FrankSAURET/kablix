@@ -202,8 +202,9 @@ La palette compte **>200 composants intégrés** (variantes comprises : condensa
 | LED, LED RGB, barre de 10 LED | Allumées selon les niveaux des nets (anode haute, cathode basse), luminosité tenant compte de la résistance série |
 | Afficheur 7 segments          | Segments A–G + point, cathode commune DIG1 (multiplexage suivi)                                                   |
 | NeoPixel, anneau, matrice     | Protocole WS2812 décodé bit à bit : couleur réelle de chaque pixel                                                |
-| LCD texte (HD44780)           | Contrôleur émulé : 4 ou 8 bits, curseur, caractères personnalisés                                                 |
-| Écran OLED SSD1306            | Mémoire d'affichage décodée et dessinée (SPI + DC + CS)                                                           |
+| LCD texte (HD44780)           | Contrôleur émulé : 4 ou 8 bits, curseur, caractères personnalisés ; adresse I²C réglable                          |
+| Grove LCD RGB 16×2 (Béta)     | Texte et couleur du fond, clignotement compris (bibliothèque `rgb_lcd`)                                           |
+| Écran OLED SSD1306            | Mémoire d'affichage décodée et dessinée (I²C, adresse réglable, ou SPI + DC + CS)                                 |
 | Écran TFT ILI9341 (SPI)       | Rendu SPI, orientation et fenêtre d'écriture suivies                                                              |
 
 **Entrées**

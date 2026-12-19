@@ -37,6 +37,7 @@ const PARTS = {
   pico2: { module: 'pico-board.mjs', tag: 'kablix-pico-board', height: 360, attrs: { variant: 'pico2' } },
   pico2w: { module: 'pico-board.mjs', tag: 'kablix-pico-board', height: 360, attrs: { variant: 'pico2w' } },
   diode: { module: 'diode-element.mjs', tag: 'kablix-diode' },
+  'lcd-grove-rgb': { module: 'lcd1602-element.mjs', tag: 'kablix-lcd1602', attrs: { pins: 'grove-rgb' } },
   // Les deux boîtiers de PUISSANCE de la résistance (attribut `rtype`) : même
   // élément que la petite résistance à anneaux, mais un dessin chacun, avec leur
   // inscription d'atelier. Valeurs choisies pour montrer les deux écritures de

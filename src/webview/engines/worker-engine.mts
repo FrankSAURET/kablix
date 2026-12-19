@@ -360,6 +360,7 @@ export class WorkerEngine implements SimEngine {
     const m = this.mirrors;
     if (!m) return;
     for (const [id, lines] of Object.entries(up.lcd)) m.lcd.get(id)?.applyText(lines);
+    for (const [id, light] of Object.entries(up.lcdLight ?? {})) m.lcdLight.get(id)?.applyLight(light);
     for (const [id, duties] of Object.entries(up.pca)) m.pca.get(id)?.applyDuties(duties);
     for (const [id, buf] of Object.entries(up.oled)) m.oled.get(id)?.applyBuffer(buf);
     for (const [id, r] of Object.entries(up.tft)) {

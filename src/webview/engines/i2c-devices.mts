@@ -156,7 +156,7 @@ export class Hd44780 {
  */
 export class Lcd1602Device implements I2cDevice {
   readonly address: number;
-  private readonly core: Hd44780;
+  protected readonly core: Hd44780;
 
   private lastByte = 0;
   private static readonly E = 0x04;
@@ -206,6 +206,135 @@ export class Lcd1602Device implements I2cDevice {
   read(): number {
     return 0xff;
   }
+}
+
+/**
+ * Grove LCD RGB 16×2, partie TEXTE (adresse 0x3E). Contrôleur I²C natif, sans
+ * PCF8574 : chaque transaction commence par un octet de contrôle — bit 7 (Co) : un
+ * seul octet suit, puis un nouveau contrôle ; bit 6 (RS) : donnée (1) ou commande
+ * (0). La bibliothèque `rgb_lcd` envoie 0x80 + commande, 0x40 + caractère(s).
+ */
+export class GroveLcdDevice extends Lcd1602Device {
+  private control = -1; // octet de contrôle en cours (-1 = attendu)
+
+  constructor(address = 0x3e) {
+    super(address, 16, 2);
+  }
+
+  onStart(): void {
+    this.control = -1;
+  }
+
+  override write(byte: number): boolean {
+    if (this.control < 0) {
+      this.control = byte;
+      return true;
+    }
+    this.core.writeByte(byte, (this.control & 0x40) !== 0);
+    if (this.control & 0x80) this.control = -1;
+    return true;
+  }
+}
+
+/**
+ * Grove LCD RGB, partie COULEUR : seconde puce du module, à sa propre adresse.
+ * Deux puces selon la version de la carte, reconnues par la bibliothèque à leur
+ * adresse : 0x62 (PCA9633, jusqu'à la v4) ou 0x30 (v5).
+ */
+export class LcdBacklightDevice implements I2cDevice {
+  readonly address: number;
+  private readonly v5: boolean;
+  private readonly regs = new Uint8Array(16);
+  private ptr = 0;
+  private autoInc = false;
+  private first = true;
+  /** État posé par `applyLight` (miroir d'un moteur déporté) : il prime sur les registres. */
+  private mirror: number[] | null = null;
+
+  constructor(address = 0x62) {
+    this.address = address;
+    this.v5 = address === 0x30;
+    this.reset();
+  }
+
+  /** Mise sous tension : rétroéclairage éteint, rapport de groupe à fond. */
+  private reset(): void {
+    this.regs.fill(0);
+    if (!this.v5) {
+      this.regs[0x00] = 0x10; // MODE1 : en sommeil
+      this.regs[0x06] = 0xff;
+    }
+  }
+
+  onStart(): void {
+    this.first = true;
+  }
+
+  write(byte: number): boolean {
+    if (this.first) {
+      this.first = false;
+      this.ptr = byte & 0x0f;
+      this.autoInc = this.v5 || (byte & 0x80) !== 0;
+      return true;
+    }
+    if (this.v5 && this.ptr === 0x00 && byte === 0x07) this.reset();
+    else this.regs[this.ptr] = byte;
+    if (this.autoInc) this.ptr = (this.ptr + 1) & 0x0f;
+    return true;
+  }
+
+  read(): number {
+    const v = this.regs[this.ptr];
+    if (this.autoInc) this.ptr = (this.ptr + 1) & 0x0f;
+    return v;
+  }
+
+  /**
+   * Lumière demandée : [rouge, vert, bleu (0..255), période de clignotement en ms
+   * (0 = fixe), part allumée de la période (0..1)]. Des nombres seuls : c'est ce
+   * qu'un moteur déporté publie, le clignotement est calculé par l'affichage.
+   */
+  light(): number[] {
+    if (this.mirror) return this.mirror;
+    const r = this.regs;
+    if (this.v5) {
+      const mode = r[0x04];
+      if (mode === 0) return [0, 0, 0, 0, 1];
+      const blink = mode === 0x2a;
+      return [r[0x06], r[0x07], r[0x08], blink ? (r[0x01] + 2) * 128 : 0, blink ? r[0x02] / 256 : 1];
+    }
+    if (r[0x00] & 0x10) return [0, 0, 0, 0, 1]; // en sommeil
+    const group = r[0x06] >= 0xff ? 1 : r[0x06] / 256;
+    const blinking = (r[0x01] & 0x20) !== 0;
+    let grouped = false;
+    // LEDOUT (0x08), 2 bits par sortie : 0 éteinte, 1 pleine, 2 PWM, 3 PWM × groupe.
+    const level = (led: number): number => {
+      const mode = (r[0x08] >> (2 * led)) & 0x03;
+      if (mode === 0) return 0;
+      if (mode === 1) return 255;
+      if (mode === 2) return r[0x02 + led];
+      grouped = true;
+      return blinking ? r[0x02 + led] : Math.round(r[0x02 + led] * group);
+    };
+    const [blue, green, red] = [level(0), level(1), level(2)];
+    const blink = blinking && grouped && group < 1;
+    return [red, green, blue, blink ? ((r[0x07] + 1) * 1000) / 24 : 0, blink ? group : 1];
+  }
+
+  /** Recopie la lumière relevée sur l'autre fil. */
+  applyLight(values: number[]): void {
+    this.mirror = values;
+  }
+}
+
+/**
+ * Couleur du rétroéclairage à l'instant `ms` (temps simulé), [r, v, b] sur 0..255 :
+ * noir pendant la partie éteinte d'un clignotement.
+ */
+export function backlightAt(light: number[], ms: number): [number, number, number] {
+  const [r, g, b, period, duty] = light;
+  if (period > 0 && (ms % period) / period >= duty) return [0, 0, 0];
+  return [r, g, b];
 }
 
 /**
@@ -877,9 +1006,12 @@ export class SdCardSpiDevice implements SpiDevice {
 // `applyDuties`, `applyBuffer`, `applyRegion`). Ainsi l'affichage lit toujours le
 // même objet, qu'il y ait un worker ou non.
 
-/** Description d'un périphérique de bus, telle que la page la publie. */
+/**
+ * Description d'un périphérique de bus, telle que la page la publie. `rgbAddress`
+ * présent = Grove LCD RGB : deux puces sur le bus, le texte et la couleur.
+ */
 export type BusDeviceSpec =
-  | { bus: 'i2c'; id: string; kind: 'lcd'; address: number; cols: number; rows: number }
+  | { bus: 'i2c'; id: string; kind: 'lcd'; address: number; cols: number; rows: number; rgbAddress?: number }
   | { bus: 'i2c'; id: string; kind: 'pca'; address: number }
   | { bus: 'i2c'; id: string; kind: 'oled'; address: number }
   | { bus: 'spi'; id: string; kind: 'oled' | 'tft' | 'sd'; dcPin?: string; csPin?: string };
@@ -898,6 +1030,8 @@ export interface BusDevices {
   spiTft: Map<string, Ili9341Device>;
   /** Afficheurs LCD, tous transports confondus — ce que le worker publie. */
   lcd: Map<string, Lcd1602Device>;
+  /** Rétroéclairages couleur des Grove LCD RGB. */
+  lcdLight: Map<string, LcdBacklightDevice>;
   /** Cartes 16 servos. */
   pca: Map<string, Pca9685Device>;
   /** Écrans OLED, I²C ET SPI : même puce, même image. */
@@ -915,6 +1049,7 @@ export function createBusDevices(specs: BusDeviceSpec[]): BusDevices {
     spiOled: new Map(),
     spiTft: new Map(),
     lcd: new Map(),
+    lcdLight: new Map(),
     pca: new Map(),
     oled: new Map(),
     tft: new Map(),
@@ -922,10 +1057,16 @@ export function createBusDevices(specs: BusDeviceSpec[]): BusDevices {
   for (const s of specs) {
     if (s.bus === 'i2c') {
       if (s.kind === 'lcd') {
-        const dev = new Lcd1602Device(s.address, s.cols, s.rows);
+        const grove = s.rgbAddress !== undefined;
+        const dev = grove ? new GroveLcdDevice(s.address) : new Lcd1602Device(s.address, s.cols, s.rows);
         out.lcd.set(s.id, dev);
         out.i2cById.set(s.id, dev);
         out.i2c.push(dev);
+        if (grove) {
+          const light = new LcdBacklightDevice(s.rgbAddress);
+          out.lcdLight.set(s.id, light);
+          out.i2c.push(light);
+        }
       } else if (s.kind === 'pca') {
         const dev = new Pca9685Device(s.address);
         out.pca.set(s.id, dev);

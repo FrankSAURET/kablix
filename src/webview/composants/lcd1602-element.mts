@@ -11,7 +11,7 @@
 // portée ici. Le rendu bitmap point-par-point d'origine (`path()`/police A00) n'était de
 // toute façon jamais visible : l'ancien overlay masquait déjà l'élément Lit et affichait ce
 // même texte simplifié.
-import { html, LitElement } from 'lit';
+import { css, html, LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { ElementPin, i2c } from './pin.mjs';
@@ -40,9 +40,19 @@ const I2C_PINS: Record<string, { x: number; y: number }> = {
   GND: { x: 20, y: 50 }, VCC: { x: 20, y: 60 }, SDA: { x: 20, y: 70 }, SCL: { x: 20, y: 80 },
 };
 
+/**
+ * Grove LCD RGB : même dessin et mêmes pattes que le LCD I²C 16×2, sur carte bleue
+ * et avec un écran blanc — sa couleur vient du programme (`backlight`).
+ */
+const GROVE_SCREEN = '#dfe8ee';
+const drawingGroveRgb = drawingLcdI2c
+  .replace('fill="#087f45"', 'fill="#0b5a9e"')
+  .replace('fill="#6cb201"', `class="lcd-backlight" fill="${GROVE_SCREEN}"`);
+
 const VARIANTS: Record<string, Variant> = {
   'lcd-i2c': { drawing: drawingLcdI2c, w: 350, h: 175, rows: 2, pins: I2C_PINS },
   'lcd-i2c-20x4': { drawing: drawingLcdI2c20x4, w: 405, h: 220, rows: 4, pins: I2C_PINS },
+  'grove-rgb': { drawing: drawingGroveRgb, w: 350, h: 175, rows: 2, pins: I2C_PINS },
   lcd: { drawing: drawingLcdParallel, w: 330, h: 150, rows: 2, pins: PARALLEL_PINS(140) },
   'lcd-parallel-20x4': { drawing: drawingLcdParallel20x4, w: 390, h: 200, rows: 4, pins: PARALLEL_PINS(190) },
 };
@@ -65,13 +75,17 @@ function lcdCharRectOf(
 }
 
 export class LCD1602Element extends LitElement {
-  declare pins: 'full' | 'i2c';
+  declare pins: 'full' | 'i2c' | 'grove-rgb';
   declare lcdSize: '16x2' | '20x4';
 
   static properties = {
     pins: {},
     lcdSize: {},
   };
+
+  static get styles() {
+    return css`:host { display: inline-block; }`;
+  }
 
   constructor() {
     super();
@@ -80,6 +94,7 @@ export class LCD1602Element extends LitElement {
   }
 
   private get variantKey(): string {
+    if (this.pins === 'grove-rgb') return 'grove-rgb'; // n'existe qu'en 16×2
     const parallel = this.pins === 'full';
     const big = this.lcdSize === '20x4';
     if (parallel) return big ? 'lcd-parallel-20x4' : 'lcd';
@@ -91,7 +106,7 @@ export class LCD1602Element extends LitElement {
   }
 
   get pinInfo(): ElementPin[] {
-    if (this.pins === 'i2c') {
+    if (this.pins === 'i2c' || this.pins === 'grove-rgb') {
       return [
         { name: 'GND', ...this.variant.pins.GND, number: 1, signals: [{ type: 'power', signal: 'GND' }] },
         { name: 'VCC', ...this.variant.pins.VCC, number: 2, signals: [{ type: 'power', signal: 'VCC' }] },
@@ -132,6 +147,25 @@ export class LCD1602Element extends LitElement {
     this.renderText();
   }
 
+  private backlightColor = '';
+
+  /** Couleur du rétroéclairage (CSS) du Grove LCD RGB ; vide = écran au repos. */
+  get backlight(): string {
+    return this.backlightColor;
+  }
+
+  set backlight(value: string) {
+    if (value === this.backlightColor) return;
+    this.backlightColor = value;
+    this.renderBacklight();
+  }
+
+  private renderBacklight(): void {
+    this.renderRoot
+      ?.querySelector?.('.lcd-backlight')
+      ?.setAttribute('fill', this.backlightColor || GROVE_SCREEN);
+  }
+
   update(changed: PropertyValues): void {
     if (changed.has('pins') || changed.has('lcdSize')) {
       this.dispatchEvent(new CustomEvent('pininfo-change'));
@@ -148,6 +182,7 @@ export class LCD1602Element extends LitElement {
       this.zone = null;
       this.overlay = null;
     }
+    this.renderBacklight();
     this.renderText();
   }
 

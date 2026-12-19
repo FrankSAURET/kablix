@@ -103,6 +103,11 @@ export interface PropDef {
   step?: number;
   /** Autorise les suffixes SI (p n µ m k M G) dans la valeur (champ texte). */
   suffixes?: boolean;
+  /**
+   * Pour kind 'text' : adresse I²C, saisie en hexadécimal. La valeur est l'adresse
+   * d'usine, affichée tant que le composant n'en porte pas (schémas d'avant).
+   */
+  i2cAddress?: string;
   /** Pour kind 'text' : nombre de lignes de la zone de saisie (défaut 2). */
   rows?: number;
   /**
@@ -755,6 +760,31 @@ const IC_CATALOG: readonly PartDef[] = IC_REFS.map((r) => ({
   props: IC_PROPS,
 }));
 
+/** Adresse I²C d'usine du LCD texte selon son interface. */
+export const LCD_I2C_ADDRESS: Readonly<Record<string, string>> = { i2c: '0x27', 'grove-rgb': '0x3E' };
+/** Adresse d'usine de la puce de couleur du Grove LCD RGB (0x30 sur la carte v5). */
+export const GROVE_RGB_ADDRESS = '0x62';
+export const OLED_I2C_ADDRESS = '0x3C';
+
+/**
+ * Adresse I²C tapée au clavier → forme `0x27`, ou null si elle n'en est pas une.
+ * Toujours lue en hexadécimal, avec ou sans `0x` : c'est ainsi qu'elle est écrite
+ * sur les cartes et dans les programmes. 0x00–0x07 sont réservées par le bus ; le
+ * haut de la plage reste ouvert, la carte 16 servos de Grove étant à 0x7F.
+ */
+export function parseI2cAddress(text: string): string | null {
+  const m = /^\s*(?:0x)?([0-9a-f]{1,2})\s*$/i.exec(text);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  if (n < 0x08 || n > 0x7f) return null;
+  return `0x${n.toString(16).toUpperCase().padStart(2, '0')}`;
+}
+
+/** Adresse d'usine des composants PERSONNALISÉS pilotés par le bus I²C. */
+const CUSTOM_I2C_ADDRESS: Partial<Record<PartKind, string>> = {
+  'i2c-lcd': LCD_I2C_ADDRESS.i2c, 'i2c-oled': OLED_I2C_ADDRESS, 'i2c-pwm': '0x40',
+};
+
 /**
  * Adresse I²C réglée COMME SUR LA CARTE : six pads soudables AD0..AD5 (cases à
  * cocher de l'inspecteur, cochée = pad HAUT = 1). Servent au PCA9685 nu comme au
@@ -1203,20 +1233,30 @@ export const CATALOG: readonly PartDef[] = [
 
   // --- Composants supplémentaires (forkés du catalogue Wokwi).
   // Afficheur LCD texte unifié (HD44780). Un seul élément `kablix-lcd1602` couvre
-  // les 4 variantes : il se dimensionne sur cols/rows et change ses broches via
+  // toutes les variantes : il se dimensionne sur cols/rows et change ses broches via
   // `pins` (i2c = 4 fils GND/VCC/SDA/SCL ; full = parallèle). Le texte n'est simulé
-  // qu'en I²C (Lcd1602Device) ; en parallèle l'afficheur reste visuel.
+  // qu'en I²C (Lcd1602Device) ; en parallèle l'afficheur reste visuel. `grove-rgb` :
+  // module Grove à deux puces, texte (0x3E) et couleur du rétroéclairage (0x62).
   {
     type: 'lcd', label: 'Text LCD', tag: 'kablix-lcd1602', kind: 'i2c-lcd',
     attrs: { pins: 'i2c', address: '0x27', cols: '16', rows: '2', lcdSize: '16x2' },
     props: [
       {
-        attr: 'pins', label: 'Interface', kind: 'select', options: ['i2c', 'full'],
-        optionLabels: { i2c: 'I²C (4 wires)', full: 'Parallel (HD44780)' },
+        attr: 'pins', label: 'Interface', kind: 'select', options: ['i2c', 'grove-rgb', 'full'],
+        optionLabels: { i2c: 'I²C (4 wires)', 'grove-rgb': 'Grove LCD RGB (16×2, I²C) — Beta', full: 'Parallel (HD44780)' },
       },
       {
         attr: 'lcdSize', label: 'Size', kind: 'select', options: ['16x2', '20x4'],
         optionLabels: { '16x2': '16 × 2', '20x4': '20 × 4' },
+        showIf: { attr: 'pins', equals: ['i2c', 'full'] },
+      },
+      {
+        attr: 'address', label: 'I²C address', kind: 'text', i2cAddress: LCD_I2C_ADDRESS.i2c,
+        showIf: { attr: 'pins', equals: ['i2c', 'grove-rgb'] },
+      },
+      {
+        attr: 'rgbAddress', label: 'I²C address (color)', kind: 'text', i2cAddress: GROVE_RGB_ADDRESS,
+        showIf: { attr: 'pins', equals: ['grove-rgb'] },
       },
     ],
   },
@@ -1225,11 +1265,15 @@ export const CATALOG: readonly PartDef[] = [
   // plus courant ; spi = DATA/CLK/DC/CS, 4 fils) — même dessin, mêmes positions.
   {
     type: 'oled-ssd1306', label: 'OLED display (SSD1306)', tag: 'kablix-ssd1306', kind: 'i2c-oled',
-    attrs: { pins: 'i2c' },
+    attrs: { pins: 'i2c', address: OLED_I2C_ADDRESS },
     props: [
       {
         attr: 'pins', label: 'Interface', kind: 'select', options: ['i2c', 'spi'],
         optionLabels: { i2c: 'I²C (SDA/SCL)', spi: 'SPI (4 wires)' },
+      },
+      {
+        attr: 'address', label: 'I²C address', kind: 'text', i2cAddress: OLED_I2C_ADDRESS,
+        showIf: { attr: 'pins', equals: ['i2c'] },
       },
     ],
   },
@@ -1882,7 +1926,12 @@ export function registerCustomPart(data: CustomPartData): PartDef {
   const pumpProps: PropDef[] = data.pump
     ? [{ attr: 'current', label: 'Current draw (A)', kind: 'number', min: 0.01, max: 5, step: 0.01 }]
     : [];
-  const props = [...baseProps, ...switchProps, ...toggleProps, ...regProps, ...pumpProps, ...paramProps];
+  // Afficheur ou carte I²C : son adresse se règle comme celle des pièces intégrées.
+  const i2cDefault = CUSTOM_I2C_ADDRESS[data.kind];
+  const i2cProps: PropDef[] = i2cDefault
+    ? [{ attr: 'address', label: 'I²C address', kind: 'text', i2cAddress: data.attrs?.address ?? i2cDefault }]
+    : [];
+  const props = [...i2cProps, ...baseProps, ...switchProps, ...toggleProps, ...regProps, ...pumpProps, ...paramProps];
   const def: PartDef = {
     type: data.type,
     label: data.label,

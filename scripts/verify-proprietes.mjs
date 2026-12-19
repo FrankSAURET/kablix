@@ -23,6 +23,8 @@ import { Editor } from '../../src/webview/diagram/editor.mjs';
 import { partDef } from '../../src/webview/diagram/catalog.mjs';
 import '../../src/webview/composants/araignee-element.mjs';
 import '../../src/webview/composants/pca9685-element.mjs';
+import '../../src/webview/composants/lcd1602-element.mjs';
+import '../../src/webview/composants/ssd1306-element.mjs';
 import '../../src/webview/composants/resistor-element.mjs';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -277,6 +279,56 @@ async function run() {
 	await wait(80);
 	ok('une section laissée OUVERTE se retrouve ouverte en revenant',
 		controlesVisibles() === 3, controlesVisibles());
+
+	// --- Adresses I2C réglables (LCD, Grove LCD RGB, OLED) -----------------------
+	const choisit = async (p) => { editor.select({ kind: 'part', id: p.id }); await wait(80); };
+	const attrsDe = (p) => editor.diagram.parts.find((x) => x.id === p.id).attrs || {};
+	const champs = () => [...inspector.querySelectorAll('input.inspector__compact')].filter(visible);
+	const tape = async (champ, texte) => { champ.value = texte; champ.dispatchEvent(new Event('change')); await wait(40); };
+	const lcd = editor.addPart('lcd', 500, 300);
+	await wait(120);
+	await choisit(lcd);
+	ok('LCD : un champ d adresse, 0x27 d usine', champs().length === 1 && champs()[0].value === '0x27', champs().map((c) => c.value));
+	await tape(champs()[0], '3f');
+	ok('« 3f » est lu en hexadécimal', attrsDe(lcd).address === '0x3F', attrsDe(lcd).address);
+	for (const faux of ['99', '0x03', 'zz']) await tape(champs()[0], faux);
+	ok('une adresse impossible est refusée', attrsDe(lcd).address === '0x3F' && champs()[0].value === '0x3F', attrsDe(lcd).address);
+	editor.updatePartAttr(lcd.id, 'pins', 'grove-rgb');
+	await wait(120);
+	ok('une adresse saisie survit au changement d interface', attrsDe(lcd).address === '0x3F', attrsDe(lcd).address);
+	await tape(champs()[0], '3E');
+	editor.updatePartAttr(lcd.id, 'pins', 'i2c');
+	ok('l adresse d usine suit l interface (retour en 0x27)', attrsDe(lcd).address === '0x27', attrsDe(lcd).address);
+	editor.updatePartAttr(lcd.id, 'lcdSize', '20x4');
+	editor.updatePartAttr(lcd.id, 'pins', 'grove-rgb');
+	await wait(120);
+	const a = attrsDe(lcd);
+	ok('Grove RGB : 0x3E et 0x62, ramené en 16x2',
+		a.address === '0x3E' && a.rgbAddress === '0x62' && a.cols === '16' && a.rows === '2' && a.lcdSize === '16x2', JSON.stringify(a));
+	ok('Grove RGB : deux adresses dans l inspecteur', champs().map((c) => c.value).join() === '0x3E,0x62', champs().map((c) => c.value));
+	const el = [...document.querySelectorAll('kablix-lcd1602')].find((e) => e.pins === 'grove-rgb');
+	const broches = el.pinInfo.map((p) => p.name).join();
+	ok('Grove RGB : mêmes pattes que le LCD I2C', broches === 'GND,VCC,SDA,SCL', broches);
+	const fond = () => el.renderRoot.querySelector('.lcd-backlight')?.getAttribute('fill');
+	const repos = fond();
+	el.backlight = 'rgb(255, 0, 0)';
+	el.text = 'Bonjour';
+	await wait(40);
+	ok('Grove RGB : le fond prend la couleur demandée', !!repos && fond() === 'rgb(255, 0, 0)', repos + ' -> ' + fond());
+	editor.updatePartAttr(lcd.id, 'pins', 'full');
+	await wait(120);
+	ok('LCD parallèle : pas d adresse', champs().length === 0, champs().length);
+
+	const oled = editor.addPart('oled-ssd1306', 800, 300);
+	await wait(120);
+	delete editor.diagram.parts.find((x) => x.id === oled.id).attrs.address; // schéma d avant
+	await choisit(oled);
+	ok('OLED d avant : 0x3C affiché', champs().length === 1 && champs()[0].value === '0x3C', champs().map((c) => c.value));
+	await tape(champs()[0], '0x3d');
+	ok('OLED : 0x3D enregistré', attrsDe(oled).address === '0x3D', attrsDe(oled).address);
+	editor.updatePartAttr(oled.id, 'pins', 'spi');
+	await wait(120);
+	ok('OLED en SPI : pas d adresse', champs().length === 0, champs().length);
 
 	const out = document.createElement('pre');
 	out.id = 'measures';

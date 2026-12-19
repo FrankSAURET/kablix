@@ -687,7 +687,7 @@ for (const t of TESTS) {
         // Les périphériques I²C sont instanciés par la présence du composant
         // (bus global) : on vérifie le composant + son adresse/attributs.
         const part = diagram.parts.find((p) => p.id === e.partId);
-        check(`${t.name} : composant I²C présent`, !!part && (part.attrs?.pins ?? 'i2c') === 'i2c');
+        check(`${t.name} : composant I²C présent`, !!part && ['i2c', 'grove-rgb'].includes(part.attrs?.pins ?? 'i2c'));
         break;
       }
       case 'pca9685': {

@@ -6,6 +6,18 @@
 
 ---
 
+# v2026.12.3.363 — Grove LCD RGB et adresses I²C réglables (Frank, 19/12/2026)
+
+1. ✅ LCD Texte : interface « Grove LCD RGB (16×2, I²C) — Béta ». Deux puces sur le bus, texte 0x3E (`GroveLcdDevice`) et couleur 0x62 (`LcdBacklightDevice`, carte v5 à 0x30 comprise), clignotement compris.
+2. ✅ Adresse I²C dans l'inspecteur : LCD (0x27), Grove LCD RGB (0x3E et 0x62), OLED (0x3C), composants personnalisés I²C. Saisie hexadécimale avec ou sans `0x`, de 0x08 à 0x7F ; une saisie impossible est refusée en rouge. L'adresse d'usine suit l'interface, une adresse saisie est gardée.
+3. ℹ️ PCA9685 et robot araignée : rien à ajouter, l'adresse s'y règle déjà par les cases AD0 à AD5.
+4. ✅ Tests `lcd-grove-rgb-uno`, `lcd-grove-rgb-pico` et `lcd-grove-rgb-pico2` ; nouveau banc `verify:lcd-grove-e2e` (vrais programmes, Uno avec `rgb_lcd`, Pico et Pico 2), bancs `i2c`, `worker` et `proprietes` complétés.
+5. ⏳ Dessin du Grove LCD RGB provisoire : celui du LCD I²C, carte bleue et écran blanc. Attend un dessin de Frank dans `Composants2D.svg`.
+6. ⏳ Validation du Grove LCD RGB par Frank, pour retirer « Béta ».
+7. ⏳ Traductions EN (fiches), ES et ZH avant publication.
+
+---
+
 # v2026.12.3.362 — Pompe à eau et Relais Grove validés (Frank, 19/12/2026)
 
 1. ✅ Béta retirée : `pompe.kompix` v2026.12.2, `relais-grove.kompix` v2026.12.1. Bancs `verify:pompe` et `verify:relais-grove` ajustés.

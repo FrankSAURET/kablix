@@ -749,6 +749,34 @@ ok(
 );
 proxy.dispose();
 
+// Grove LCD RGB : la seconde puce (couleur) voyage dans le même message.
+{
+  const specs = [{ bus: 'i2c', id: 'g1', kind: 'lcd', address: 0x3e, cols: 16, rows: 2, rgbAddress: 0x62 }];
+  toWorker({ t: 'setBusDevices', specs });
+  const [texte, couleur] = avr.i2c;
+  fromWorker.length = 0;
+  toWorker({ t: 'start' });
+  texte.onStart();
+  for (const b of [0x40, 0x4f, 0x4b]) texte.write(b);
+  for (const [reg, v] of [[0, 0], [8, 0xff], [1, 0x20], [4, 255], [3, 128], [2, 0]]) {
+    couleur.onStart();
+    couleur.write(reg);
+    couleur.write(v);
+  }
+  toWorker({ t: 'stop' });
+  const publie = [...fromWorker].reverse().find((m) => m.t === 'screens')?.screens;
+  ok('worker : texte et couleur du Grove LCD RGB remontent',
+    publie?.lcd?.g1?.[0]?.startsWith('OK') && publie?.lcdLight?.g1?.slice(0, 3).join() === '255,128,0',
+    JSON.stringify(publie?.lcdLight));
+  const jumeaux = createBusDevices(specs);
+  const moteur = WorkerEngine.create('uno', new Uint16Array(2), null);
+  const fil = workers.at(-1);
+  moteur.setBusDevices(specs, jumeaux);
+  deliver(fil, { t: 'screens', screens: publie });
+  ok('jumeau : la couleur est recopiée', jumeaux.lcdLight.get('g1').light().slice(0, 3).join() === '255,128,0');
+  moteur.dispose();
+}
+
 // Une exception du moteur ne doit pas laisser la page attendre un instantané qui
 // ne viendra plus : elle est annoncée.
 avr.setSpeed = () => {

@@ -14,7 +14,7 @@ await esbuild.build({
   entryPoints: [join(root, 'src/webview/engines/i2c-devices.mts')],
   outfile: out, bundle: true, platform: 'node', format: 'esm', logLevel: 'silent',
 });
-const { Hd44780, Lcd1602Device, Pca9685Device, Ssd1306Device, Ili9341Device, SdCardSpiDevice, selectSpiDevice } =
+const { Hd44780, Lcd1602Device, GroveLcdDevice, LcdBacklightDevice, backlightAt, createBusDevices, Pca9685Device, Ssd1306Device, Ili9341Device, SdCardSpiDevice, selectSpiDevice } =
   await import(pathToFileURL(out).href);
 const wsOut = join(tmp, 'ws2812.mjs');
 await esbuild.build({
@@ -79,6 +79,43 @@ console.log('HD44780 parallèle (cœur) :');
   check('8 bits ligne 0 = "KABLIX"', core.text[0].startsWith('KABLIX'), JSON.stringify(core.text[0]));
   check('8 bits ligne 2 (0x14) = "L2"', core.text[2].startsWith('L2'), JSON.stringify(core.text[2]));
   check('8 bits 20 colonnes', core.text[0].length === 20 && core.text.length === 4);
+}
+
+console.log('Grove LCD RGB :');
+{
+  const lcd = new GroveLcdDevice(0x3e);
+  const trame = (dev, ...octets) => { dev.onStart(); for (const b of octets) dev.write(b); };
+  trame(lcd, 0x80, 0x01);
+  for (const c of 'Grove') trame(lcd, 0x40, c.charCodeAt(0)); // rgb_lcd : un caractère par trame
+  trame(lcd, 0x80, 0xc0);
+  trame(lcd, 0x40, ...Buffer.from('RGB 16x2')); // ou toute la ligne d'un coup
+  check('ligne 0 = "Grove"', lcd.text[0].startsWith('Grove '), JSON.stringify(lcd.text[0]));
+  check('ligne 1 = "RGB 16x2"', lcd.text[1].startsWith('RGB 16x2 '), JSON.stringify(lcd.text[1]));
+  trame(lcd, 0x80, 0x80, 0xc0, 0x41, 0x40, 0x42); // Co=1 : un seul octet, puis nouvel octet de contrôle
+  check('trame mixte commande + données', lcd.text[0].startsWith('ABove'), JSON.stringify(lcd.text[0]));
+  trame(lcd, 0x80, 0x40); trame(lcd, 0x40, 1, 2, 3, 4, 5, 6, 7, 8); // createChar
+  check('un caractère perso ne s\'écrit pas à l\'écran', lcd.text[0].startsWith('ABove'));
+
+  const led = new LcdBacklightDevice(0x62);
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  check('éteint à la mise sous tension', eq(led.light().slice(0, 3), [0, 0, 0]));
+  trame(led, 0x00, 0x00); trame(led, 0x08, 0xff); trame(led, 0x01, 0x20); // begin()
+  trame(led, 0x04, 10); trame(led, 0x03, 20); trame(led, 0x02, 30); // setRGB(10, 20, 30)
+  check('setRGB : rouge, vert, bleu dans l\'ordre', eq(led.light(), [10, 20, 30, 0, 1]), led.light());
+  trame(led, 0x07, 0x17); trame(led, 0x06, 0x7f); // blinkLED()
+  const [, , , periode, part] = led.light();
+  check('blinkLED : 1 s, à moitié allumé', periode === 1000 && Math.abs(part - 0.5) < 0.01);
+  check('clignotement : allumé puis noir', eq(backlightAt(led.light(), 100), [10, 20, 30]) && eq(backlightAt(led.light(), 700), [0, 0, 0]));
+  trame(led, 0x07, 0x00); trame(led, 0x06, 0xff); // noBlinkLED()
+  check('noBlinkLED : fixe', led.light()[3] === 0);
+
+  const v5 = new LcdBacklightDevice(0x30);
+  trame(v5, 0x00, 0x07); trame(v5, 0x04, 0x15);
+  trame(v5, 0x06, 1); trame(v5, 0x07, 2); trame(v5, 0x08, 3);
+  check('carte v5 (0x30) : setRGB', eq(v5.light(), [1, 2, 3, 0, 1]), v5.light());
+
+  const bus = createBusDevices([{ bus: 'i2c', id: 'a', kind: 'lcd', address: 0x3f, cols: 16, rows: 2, rgbAddress: 0x61 }]);
+  check('deux puces sur le bus, aux adresses choisies', eq(bus.i2c.map((d) => d.address), [0x3f, 0x61]));
 }
 
 console.log('PCA9685 :');

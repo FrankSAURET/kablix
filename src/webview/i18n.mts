@@ -454,6 +454,9 @@ const FR: Record<string, string> = {
   'Rear-right patella angle at 0°': 'Angle à 0° de la patella arrière-droite',
   // PCA9685 : adresse réglée par les six pads AD0..AD5 de la carte.
   'I²C address': 'Adresse I²C',
+  'I²C address (color)': 'Adresse I²C (couleur)',
+  'Hexadecimal, 0x08 to 0x7F. Must match the address used in the program.':
+    'En hexadécimal, de 0x08 à 0x7F. Doit être celle du programme.',
   'AD0 (bit 0)': 'AD0 (bit 0)',
   'AD1 (bit 1)': 'AD1 (bit 1)',
   'AD2 (bit 2)': 'AD2 (bit 2)',
@@ -552,6 +555,7 @@ const FR: Record<string, string> = {
   'Text LCD': 'LCD Texte',
   'Interface': 'Interface',
   'I²C (4 wires)': 'I²C (4 fils)',
+  'Grove LCD RGB (16×2, I²C) — Beta': 'Grove LCD RGB (16×2, I²C) — Béta',
   'I²C (SDA/SCL)': 'I²C (SDA/SCL)',
   'SPI (4 wires)': 'SPI (4 fils)',
   'Parallel (HD44780)': 'Parallèle (HD44780)',

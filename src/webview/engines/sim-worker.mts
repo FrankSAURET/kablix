@@ -118,6 +118,7 @@ function applySevenSeg(list: SevenSegMuxSpec[]): void {
 let bus: BusDevices | null = null;
 /** Dernier état publié de chaque écran : sert à ne publier que ce qui a bougé. */
 const lastLcd = new Map<string, string>();
+const lastLight = new Map<string, string>();
 const lastPca = new Map<string, string>();
 const lastOledRev = new Map<string, number>();
 let screenTimer: ReturnType<typeof setInterval> | null = null;
@@ -142,6 +143,14 @@ function publishScreens(): void {
     if (flat === lastLcd.get(id)) continue;
     lastLcd.set(id, flat);
     up.lcd[id] = [...dev.text];
+    any = true;
+  }
+  for (const [id, dev] of bus.lcdLight) {
+    const light = dev.light();
+    const flat = light.join(',');
+    if (flat === lastLight.get(id)) continue;
+    lastLight.set(id, flat);
+    (up.lcdLight ??= {})[id] = light;
     any = true;
   }
   for (const [id, dev] of bus.pca) {

@@ -192,6 +192,8 @@ export type ToWorker =
 export interface ScreenUpdate {
   /** Lignes de texte des afficheurs LCD, par identifiant de composant. */
   lcd: Record<string, string[]>;
+  /** Rétroéclairage des Grove LCD RGB (`LcdBacklightDevice.light`). Absent = rien de neuf. */
+  lcdLight?: Record<string, number[]>;
   /** Les 16 rapports cycliques des cartes 16 servos. */
   pca: Record<string, Float32Array>;
   /** Tampon GDDRAM des OLED (pages × largeur, 8 pixels verticaux par octet). */

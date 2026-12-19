@@ -13,6 +13,14 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Pompe à eau 12 V : l'eau circule dans les tuyaux, de IN vers OUT, d'autant plus vite que la tension ou le rapport cyclique PWM est élevé. Elle ne démarre pas à 5 V ou moins, et explose au-dessus de 15 V. Simulation fonctionnelle à partir de la build 361.
 - Relais Grove : module alimenté par VCC et GND. Un état haut sur SIG, en 3,3 V ou en 5 V, ferme le contact entre 1 et 2, dans les deux sens. Simulation fonctionnelle à partir de la build 361.
 
+**Afficheurs**
+
+- Grove LCD RGB 16×2 (Béta) : nouveau choix d'interface du LCD Texte. Le programme écrit le texte et choisit la couleur du fond, avec la bibliothèque `rgb_lcd`.
+
+**Adresses I²C**
+
+- L'adresse I²C des LCD, des écrans OLED et des composants personnalisés I²C se règle dans l'inspecteur. Celle du PCA9685 se règle toujours avec ses cases AD0 à AD5.
+
 ### Correction
 
 **Moteurs et ventilateurs**
