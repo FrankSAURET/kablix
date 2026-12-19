@@ -4,6 +4,14 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 [Voir en ligne](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md) · [View online](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md)
 
+## 2026.12.4 (prochaine publication)
+
+### Nouveauté
+
+**Projet**
+
+- Un projet modifié hors de Kablix (git, agent de code, autre fenêtre) se recharge tout seul : si l'onglet n'a pas de modification non enregistrée et que la simulation est arrêtée, le schéma affiché est remplacé par celui du disque. Sinon Kablix demande s'il faut recharger ou ignorer, sans jamais écraser un travail en cours. Les enregistrements faits par Kablix lui-même ne déclenchent rien.
+
 ## 2026.12.3 (18 décembre 2026)
 
 ### Nouveauté

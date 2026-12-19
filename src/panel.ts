@@ -51,6 +51,7 @@ import { syncArduinoIdeBoard } from './arduinoIde';
 import { ensureMicroPythonMarker } from './micropythonProject';
 import { syncIntelliSense, remettreAuPoint } from './intellisense';
 import { versionPublique } from './version';
+import { DELAI_RECHARGEMENT_MS, decider, empreinte } from './projixReload';
 import { PicoNetServer, enHexa, depuisHexa } from './netserver';
 
 const ARTIFACT_EXTS = ['.hex', '.uf2', '.elf', '.bin'];
@@ -1366,8 +1367,105 @@ ${err instanceof Error ? err.message : String(err)}`
     // Rétabli (annulation, restauration depuis la corbeille, ré-enregistrement) :
     // le nom redevient normal, sinon il resterait barré pour de bon.
     watcher.onDidCreate(() => this.setGone(role, false), null, this.disposables);
+    // Réécrit par un autre outil (git, agent de code, autre fenêtre) : le projet
+    // affiché peut être périmé. Seul le .projix est concerné : le code est un
+    // document texte que VS Code recharge déjà tout seul.
+    if (role === 'project') {
+      watcher.onDidChange(() => this.programmerRechargementProjet(), null, this.disposables);
+      // Écriture atomique (git, éditeurs, agents : fichier temporaire puis
+      // renommage, ou suppression puis recréation) : l'événement est une CRÉATION,
+      // pas un changement. Une restauration depuis la corbeille passe ici aussi ;
+      // l'empreinte écarte le cas où le contenu est le même.
+      watcher.onDidCreate(() => this.programmerRechargementProjet(), null, this.disposables);
+      // La minuterie en attente ne doit pas survivre à l'onglet.
+      this.disposables.push({
+        dispose: () => this.minuterieRechargement && clearTimeout(this.minuterieRechargement),
+      });
+    }
     this.watches.set(role, { path, watcher });
     this.disposables.push(watcher);
+  }
+
+  /** Empreinte du dernier contenu du .projix écrit OU chargé par Kablix : sert à
+   *  reconnaître nos propres écritures dans l'événement du watcher. */
+  private empreinteProjet: string | undefined;
+  /** Empreinte d'une version externe déjà proposée puis refusée (« Ignorer »). */
+  private empreinteRefusee: string | undefined;
+  private minuterieRechargement: ReturnType<typeof setTimeout> | undefined;
+  private questionRechargement = false;
+
+  /** Le .projix a changé sur le disque : attend que l'écrivain ait fini (un ZIP
+   *  réécrit lève plusieurs événements), puis décide. */
+  private programmerRechargementProjet(): void {
+    note('projet : événement du watcher sur le .projix');
+    if (this.minuterieRechargement) clearTimeout(this.minuterieRechargement);
+    this.minuterieRechargement = setTimeout(() => {
+      this.minuterieRechargement = undefined;
+      void this.rechargerProjetSiChange();
+    }, DELAI_RECHARGEMENT_MS);
+  }
+
+  private async rechargerProjetSiChange(): Promise<void> {
+    const uri = this.projectUri;
+    if (!uri || uri.scheme !== 'file' || this.questionRechargement) {
+      note(`projet : rechargement écarté (${!uri ? 'pas de .projix' : uri.scheme !== 'file' ? 'hors fichier' : 'question déjà posée, sans réponse'})`);
+      return;
+    }
+    let bytes: Uint8Array;
+    try {
+      bytes = await vscode.workspace.fs.readFile(uri);
+      // Fichier encore incomplet ou illisible : on se tait, un autre événement suivra.
+      await unpackProject(bytes);
+    } catch (e) {
+      note('projet : fichier modifié illisible, rechargement écarté', e);
+      return;
+    }
+    const decision = decider({
+      disque: empreinte(bytes),
+      connue: this.empreinteProjet,
+      refusee: this.empreinteRefusee,
+      modifie: this.projectDirty,
+      simulation: this.analyseurEnCours, // vrai de `analyseurDepart` (▶) à `analyseurArret` (■)
+    });
+    note(`projet : décision ${decision} (modifié=${this.projectDirty}, simulation=${this.analyseurEnCours})`);
+    if (decision === 'ignorer') return;
+    if (decision === 'recharger') {
+      note('projet : modifié hors de Kablix, rechargé');
+      await this.loadProjixBytes(bytes, uri);
+      return;
+    }
+    // Des modifications non enregistrées ou une simulation en cours : jamais de
+    // remplacement silencieux.
+    this.questionRechargement = true;
+    try {
+      const recharger = l10n.t('Reload');
+      const choix = await vscode.window.showWarningMessage(
+        l10n.t('The project file was modified outside Kablix. Reload it from disk? Unsaved changes and the running simulation will be lost.'),
+        recharger,
+        l10n.t('Ignore')
+      );
+      if (choix === recharger) {
+        note('projet : modifié hors de Kablix, rechargé sur demande');
+        await this.loadProjixBytes(bytes, uri);
+        // Éditeur personnalisé : le ● est tenu par la pile d'éditions de VS Code,
+        // que loadProjixBytes ne touche pas. Seul le « revert » natif l'efface (il
+        // relit le même fichier : sans effet sur le contenu déjà affiché).
+        // L'URI en argument évite de dépendre de l'onglet ACTIF : juste après la
+        // réponse à la question, le focus n'est pas forcément sur cet éditeur.
+        if (this.documentUri && this.documentUri.scheme !== 'untitled') {
+          try {
+            await vscode.commands.executeCommand('workbench.action.files.revert', this.documentUri);
+          } catch (e) {
+            // Le contenu affiché est déjà le bon ; seul le ● peut rester.
+            note('projet : revert natif refusé après rechargement', e);
+          }
+        }
+      } else {
+        this.empreinteRefusee = empreinte(bytes);
+      }
+    } finally {
+      this.questionRechargement = false;
+    }
   }
 
   /** Bascule l'état « disparu » d'un rôle et rafraîchit l'affichage concerné. */
@@ -3051,6 +3149,10 @@ ${err instanceof Error ? err.message : String(err)}`
       }
 
       const bytes = await this.buildProjixBytes(diagram, board);
+      // Empreinte posée AVANT l'écriture : l'événement du watcher peut arriver
+      // avant le retour de writeFile.
+      this.empreinteProjet = empreinte(bytes);
+      this.empreinteRefusee = undefined;
       await vscode.workspace.fs.writeFile(target, bytes);
       this.projectUri = target;
       this.projectBaseName = baseNameNoExt(target.fsPath);
@@ -3170,6 +3272,8 @@ ${err instanceof Error ? err.message : String(err)}`
    */
   private async openProjectFromBytes(bytes: Uint8Array, uri: vscode.Uri): Promise<void> {
     const project = await unpackProject(bytes);
+    this.empreinteProjet = empreinte(bytes); // ce qu'on affiche : le watcher ne le rechargera pas
+    this.empreinteRefusee = undefined;
     this.projectUri = uri; // cible du bouton Enregistrer (sans dialogue)
     this.projectBaseName = baseNameNoExt(uri.fsPath);
     this.rememberLastProject(uri);

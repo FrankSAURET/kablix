@@ -399,5 +399,8 @@
   "arduino-cli path": "Chemin d’arduino-cli",
   "Extra tools folder": "Dossier d’outils supplémentaire",
   "Sync the board with Arduino VS Code IDE": "Synchroniser la carte avec Arduino VS Code IDE",
-  "Keep code analysis in sync": "Garder l’analyse de code synchronisée"
+  "Keep code analysis in sync": "Garder l’analyse de code synchronisée",
+  "Reload": "Recharger",
+  "Ignore": "Ignorer",
+  "The project file was modified outside Kablix. Reload it from disk? Unsaved changes and the running simulation will be lost.": "Le fichier du projet a été modifié en dehors de Kablix. Le recharger depuis le disque ? Les modifications non enregistrées et la simulation en cours seront perdues."
 }
