@@ -209,6 +209,9 @@ interface KompixManifest {
   /** Pompe : tensions de démarrage et de casse, tuyaux où l'eau circule. Voir
    *  CustomPump (catalog.mts). */
   pump?: { start: number; burn: number; pipes: { d: string; width: number }[] };
+  /** Module relais : pattes d'alimentation et de commande, contact. Voir
+   *  CustomRelayModule (catalog.mts). */
+  relayModule?: { vcc: string; gnd: string; sig: string; contact: [string, string] };
   /** Lecteur de badges : code envoyé au microcontrôleur quand le badge passe.
    *  Détaillé dans src/webview/diagram/catalog.mts (CustomRfid). */
   rfid?: {
@@ -275,6 +278,8 @@ interface CustomPartData {
   minSupply?: KompixManifest['minSupply'];
   /** Pompe (voir KompixManifest.pump). */
   pump?: KompixManifest['pump'];
+  /** Module relais (voir KompixManifest.relayModule). */
+  relayModule?: KompixManifest['relayModule'];
   category?: string;
   /** Le .kompix embarque une fiche d'aide : l'inspecteur montre alors son
    *  bouton « Aide du composant ». Le texte, lui, reste dans le paquet — il est
@@ -567,6 +572,7 @@ export class KompixLibrary {
         regulator: manifest.regulator,
         minSupply: manifest.minSupply,
         pump: manifest.pump,
+        relayModule: manifest.relayModule,
         category: manifest.category,
         hasHelp: langs.length > 0 || undefined,
         behaviorScript: behaviorScript,
@@ -1015,6 +1021,7 @@ export class KompixLibrary {
       regulator: data.regulator,
       minSupply: data.minSupply,
       pump: data.pump,
+      relayModule: data.relayModule,
       innerOffset: data.innerOffset ?? null,
       extAnchor: data.extAnchor ?? null,
       intAnchor: data.intAnchor ?? null,

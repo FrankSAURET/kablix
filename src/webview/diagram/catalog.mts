@@ -347,6 +347,19 @@ export interface CustomPump {
 }
 
 /**
+ * Module relais (kind `passive`) : la bobine, son transistor et sa diode sont
+ * sur la carte. Alimenté entre `vcc` et `gnd`, il ferme son contact quand `sig`
+ * est à l'état haut (3,3 V ou 5 V). Le contact conduit dans les deux sens.
+ */
+export interface CustomRelayModule {
+  vcc: string;
+  gnd: string;
+  sig: string;
+  /** Les deux pattes du contact, reliées quand le relais colle. */
+  contact: [string, string];
+}
+
+/**
  * Débit d'une pompe (0…1) sous `volts`, la tension moyenne à ses bornes :
  * 0 jusqu'à `start`, 1 à partir de la tension nominale `rated`.
  */
@@ -550,6 +563,8 @@ export interface PartDef {
     minSupply?: CustomMinSupply;
     /** Pompe : tensions de démarrage et de casse, tuyaux (voir CustomPump). */
     pump?: CustomPump;
+    /** Module relais : alimentation, commande, contact (voir CustomRelayModule). */
+    relayModule?: CustomRelayModule;
   };
   /**
    * Variante d'un composant déjà listé : le type reste parfaitement valide
@@ -617,6 +632,8 @@ export interface CustomPartData {
   minSupply?: CustomMinSupply;
   /** Pompe (voir CustomPump). */
   pump?: CustomPump;
+  /** Module relais (voir CustomRelayModule). */
+  relayModule?: CustomRelayModule;
   /** Script behavior.mjs embarqué (optionnel) : comportement de simulation. */
   behaviorScript?: string;
   /** Métadonnées provenance + confiance (kompix uniquement, Lot 2). */
@@ -1896,6 +1913,7 @@ export function registerCustomPart(data: CustomPartData): PartDef {
       regulator: data.regulator,
       minSupply: data.minSupply,
       pump: data.pump,
+      relayModule: data.relayModule,
     },
     analogPin: data.kind === 'analog-source' ? data.pinRoles?.['AO'] ?? 'AO' : undefined,
     digitalPin: data.kind === 'digital-source' ? data.pinRoles?.['OUT'] ?? 'OUT' : undefined,

@@ -346,6 +346,8 @@ async function main() {
       minSupply: comp.minSupply,
       // Pompe : tensions de démarrage et de casse, tuyaux où l'eau circule.
       pump: comp.pump,
+      // Module relais : alimentation, commande et contact (bobine embarquée).
+      relayModule: comp.relayModule,
       // Traductions des libellés du composant : le catalogue de Kablix ne
       // connaît que ses composants natifs, un composant de bibliothèque emporte
       // donc les siennes dans son paquet (voir kompix_specification.md).

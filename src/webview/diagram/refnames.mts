@@ -109,7 +109,9 @@ export function refFamily(type: string): RefFamily {
   const byType = BY_TYPE[type];
   if (byType) return byType;
   try {
-    return BY_KIND[partDef(type).kind] ?? 'module';
+    const def = partDef(type);
+    if (def.custom?.relayModule) return 'relay'; // kind « passive », mais c'est un relais
+    return BY_KIND[def.kind] ?? 'module';
   } catch {
     return 'module'; // type inconnu de ce poste (import d'un projet plus récent)
   }

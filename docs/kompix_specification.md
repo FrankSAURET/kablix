@@ -111,6 +111,21 @@ Sur un composant de type `motor`, `pump` remplace la rotation par un **débit** 
 
 `pipes` ne contient que les tuyaux visibles du dessin. L'eau n'apparaît que lorsque la pompe débite, et défile d'autant plus vite que le débit est grand. Le courant (`current`, à la tension nominale) est réglable dans l'inspecteur.
 
+### `relayModule` — un relais monté sur sa carte
+
+Un module relais porte sa bobine, son transistor de commande et sa diode de roue libre : il se commande comme une simple entrée logique. Alimenté entre `vcc` et `gnd`, il ferme son contact quand `sig` est à l'état haut (3,3 V ou 5 V), et l'ouvre sinon.
+
+```json
+"kind": "passive",
+"relayModule": { "vcc": "VCC", "gnd": "GND", "sig": "SIG", "contact": ["1", "2"] }
+```
+
+| Champ | Rôle |
+|-------|------|
+| `vcc`, `gnd` | Noms des pattes d'alimentation |
+| `sig` | Nom de la patte de commande ; en l'air, le contact reste ouvert |
+| `contact` | Les deux pattes reliées quand le relais colle ; le courant y passe dans les deux sens |
+
 ### `experimental` — le composant est encore à l'essai
 
 Un composant peut être publié avant d'être tout à fait au point : son dessin, ses pattes ou sa simulation peuvent encore bouger. Le manifeste le dit :

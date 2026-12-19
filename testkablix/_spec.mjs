@@ -29,6 +29,8 @@ export const PART_PINS = {
   'moteur-dc': ['1', '2'],
   // Pompe à eau (.kompix) : moteur vu par le modèle, pattes + et -.
   pompe: ['+', '-'],
+  // Relais Grove (.kompix) : prise Grove à gauche, contact sur le bornier.
+  'relais-grove': ['GND', 'VCC', 'NC', 'SIG', '1', '2'],
   // Transistors : la référence figée nomme ses pattes d'après les électrodes,
   // les prototypes génériques les numérotent (l'affectation e/b/c est une
   // propriété — changer d'affectation ne doit orphéliner aucun fil).
@@ -2268,6 +2270,67 @@ void loop() {
   for (int v = 0; v <= 255; v += 15) regler(v);
   delay(2000);
   for (int v = 255; v >= 0; v -= 15) regler(v);
+  delay(1000);
+}
+`,
+  }),
+
+  // Relais Grove (.kompix) : deux modules sur la même commande, leurs contacts
+  // câblés en sens opposé — le contact conduit dans les deux sens.
+  test({
+    name: 'relais-grove-uno', board: 'uno', ext: 'ino',
+    kompix: ['relais-grove'],
+    parts: [
+      MCU('uno'),
+      { id: 'Rl1', type: 'relais-grove', x: 460, y: 40 },
+      { id: 'R1', type: 'resistor', x: 740, y: 140, attrs: { value: '220' } },
+      { id: 'L1', type: 'led', x: 880, y: 80, attrs: { color: 'green' } },
+      { id: 'Rl2', type: 'relais-grove', x: 460, y: 260 },
+      { id: 'R2', type: 'resistor', x: 740, y: 360, attrs: { value: '220' } },
+      { id: 'L2', type: 'led', x: 880, y: 300, attrs: { color: 'red' } },
+    ],
+    wires: () => [
+      w('Rl1', 'GND', 'U1', 'GND.1', 'black'),
+      w('Rl1', 'VCC', 'U1', '5V', 'red'),
+      w('Rl1', 'SIG', 'U1', '7', 'yellow'),
+      w('Rl2', 'GND', 'U1', 'GND.2', 'black'),
+      w('Rl2', 'VCC', 'U1', '5V', 'red'),
+      w('Rl2', 'SIG', 'U1', '7', 'yellow'),
+      // Rl1 : le courant va de 1 vers 2.
+      w('Rl1', '1', 'U1', '5V', 'red'),
+      w('Rl1', '2', 'R1', '1', 'green'),
+      w('R1', '2', 'L1', 'A', 'green'),
+      w('L1', 'C', 'U1', 'GND.3', 'black'),
+      // Rl2 : le courant va de 2 vers 1.
+      w('Rl2', '2', 'U1', '5V', 'red'),
+      w('Rl2', '1', 'R2', '1', 'orange'),
+      w('R2', '2', 'L2', 'A', 'orange'),
+      w('L2', 'C', 'U1', 'GND.3', 'black'),
+    ],
+    expect: {
+      kind: 'relay',
+      steps: [
+        { high: ['7'], ledOn: ['L1', 'L2'] },
+        { high: [], ledOff: ['L1', 'L2'] },
+      ],
+    },
+    code: `// Test relais Grove. Deux modules sur la broche 7 :
+//   - Rl1 : le courant du contact va de 1 vers 2 (LED verte) ;
+//   - Rl2 : il va de 2 vers 1 (LED rouge).
+// Les deux LED doivent s'allumer et s'eteindre ENSEMBLE, toutes les secondes.
+const int RELAIS = 7;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(RELAIS, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(RELAIS, HIGH);
+  Serial.println("contacts fermes : LED allumees");
+  delay(1000);
+  digitalWrite(RELAIS, LOW);
+  Serial.println("contacts ouverts : LED eteintes");
   delay(1000);
 }
 `,
@@ -6160,6 +6223,63 @@ while True:
     time.sleep(2)
     for p in range(100, -1, -5):
         regler(p)
+    time.sleep(1)
+`,
+  }),
+
+  // Relais Grove (.kompix) : même montage qu'avec la Uno, en 3,3 V.
+  test({
+    name: 'relais-grove-pico', board: 'pico', ext: 'py',
+    kompix: ['relais-grove'],
+    parts: [
+      MCU('pico'),
+      { id: 'Rl1', type: 'relais-grove', x: 460, y: 40 },
+      { id: 'R1', type: 'resistor', x: 740, y: 140, attrs: { value: '220' } },
+      { id: 'L1', type: 'led', x: 880, y: 80, attrs: { color: 'green' } },
+      { id: 'Rl2', type: 'relais-grove', x: 460, y: 260 },
+      { id: 'R2', type: 'resistor', x: 740, y: 360, attrs: { value: '220' } },
+      { id: 'L2', type: 'led', x: 880, y: 300, attrs: { color: 'red' } },
+    ],
+    wires: () => [
+      w('Rl1', 'GND', 'U1', 'GND.8', 'black'),
+      w('Rl1', 'VCC', 'U1', '3V3', 'red'),
+      w('Rl1', 'SIG', 'U1', 'GP15', 'yellow'),
+      w('Rl2', 'GND', 'U1', 'GND.5', 'black'),
+      w('Rl2', 'VCC', 'U1', '3V3', 'red'),
+      w('Rl2', 'SIG', 'U1', 'GP15', 'yellow'),
+      // Rl1 : le courant va de 1 vers 2.
+      w('Rl1', '1', 'U1', '3V3', 'red'),
+      w('Rl1', '2', 'R1', '1', 'green'),
+      w('R1', '2', 'L1', 'A', 'green'),
+      w('L1', 'C', 'U1', 'GND.7', 'black'),
+      // Rl2 : le courant va de 2 vers 1.
+      w('Rl2', '2', 'U1', '3V3', 'red'),
+      w('Rl2', '1', 'R2', '1', 'orange'),
+      w('R2', '2', 'L2', 'A', 'orange'),
+      w('L2', 'C', 'U1', 'GND.4', 'black'),
+    ],
+    expect: {
+      kind: 'relay',
+      steps: [
+        { high: ['GP15'], ledOn: ['L1', 'L2'] },
+        { high: [], ledOff: ['L1', 'L2'] },
+      ],
+    },
+    code: `# Test relais Grove. Deux modules sur GP15, alimentes en 3,3 V :
+#   - Rl1 : le courant du contact va de 1 vers 2 (LED verte) ;
+#   - Rl2 : il va de 2 vers 1 (LED rouge).
+# Les deux LED doivent s'allumer et s'eteindre ENSEMBLE, toutes les secondes.
+from machine import Pin
+import time
+
+relais = Pin(15, Pin.OUT)
+
+while True:
+    relais.value(1)
+    print("contacts fermes : LED allumees")
+    time.sleep(1)
+    relais.value(0)
+    print("contacts ouverts : LED eteintes")
     time.sleep(1)
 `,
   }),

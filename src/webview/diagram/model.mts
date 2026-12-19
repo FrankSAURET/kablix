@@ -3782,6 +3782,36 @@ export function commandedBridges(
     const pins = relayPins(part);
     out.push({ partId: st.partId, a: pins.com, b: st.closed ? pins.no : pins.nf });
   }
+  out.push(...relayModuleContacts(diagram, readPin, liveOhms, pwmDuty));
+  return out;
+}
+
+/**
+ * Contacts fermés des modules relais (bloc `relayModule` d'un .kompix) : module
+ * alimenté entre VCC et GND, commande à l'état haut. Une commande en l'air ne
+ * ferme rien. Une broche qui hache est vue à son niveau MOYEN : la lame ne suit
+ * pas les impulsions, et un rapport cyclique nul n'est pas un état haut.
+ */
+function relayModuleContacts(
+  diagram: Diagram,
+  readPin: (name: string) => boolean,
+  liveOhms?: (part: Part) => number | null,
+  pwmDuty?: (pin: string) => number | null
+): ActiveBridge[] {
+  const modules = diagram.parts.filter((p) => partDef(p.type).custom?.relayModule);
+  if (modules.length === 0) return [];
+  const moyen = (name: string): boolean => {
+    const duty = pwmDuty?.(name) ?? null;
+    return duty === null ? readPin(name) : duty >= 0.5;
+  };
+  const v = pinView(diagram, moyen, undefined, liveOhms);
+  const out: ActiveBridge[] = [];
+  for (const part of modules) {
+    const m = partDef(part.type).custom!.relayModule!;
+    if (!loadDriven(v, part.id, m.vcc, m.gnd)) continue;
+    if (pulledLevel(v, v.nets.netOf({ partId: part.id, pin: m.sig })) !== 1) continue;
+    out.push({ partId: part.id, a: m.contact[0], b: m.contact[1] });
+  }
   return out;
 }
 
@@ -4526,6 +4556,11 @@ export function pulseMonitorPins(diagram: Diagram, vcc: number): string[] {
     if (kind === 'led') pins.push(ledMcuPin(diagram, part.id));
     else if (kind === 'fan') pins.push(fanCircuit(diagram, part.id, vcc)?.mcuPin);
     else if (kind === 'motor') pins.push(motorMcuPin(diagram, part.id, vcc));
+  }
+  // Module relais : sa commande hachée est jugée à sa moyenne.
+  for (const part of diagram.parts) {
+    const sig = partDef(part.type).custom?.relayModule?.sig;
+    if (sig) pins.push(drivingPin(diagram, part.id, sig));
   }
   pins.push(...meterWatchPins(diagram));
   // Broches écoutées par une sonde de l'analyseur logique. Sans elles, rien ne

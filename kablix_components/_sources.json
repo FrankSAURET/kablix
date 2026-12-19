@@ -920,6 +920,29 @@
           "description": "Pompe à eau 12 V : le débit suit la tension (ou le rapport cyclique du PWM), maximal à 12 V. Elle ne démarre pas à 5 V ou moins et explose au-dessus de 15 V. L'eau circule de IN vers OUT."
         }
       }
+    },
+    {
+      "group": "Relais-Grove",
+      "type": "relais-grove",
+      "experimental": true,
+      "label": "Grove relay",
+      "description": "Grove relay module: once VCC and GND are connected, a high level on SIG (3.3 V or 5 V) closes the contact between 1 and 2. The contact conducts both ways. Coil driver and flyback diode are on the board.",
+      "version": "2026.12.0",
+      "author": "Frank Sauret",
+      "kind": "passive",
+      "category": "Controls",
+      "relayModule": {
+        "vcc": "VCC",
+        "gnd": "GND",
+        "sig": "SIG",
+        "contact": ["1", "2"]
+      },
+      "l10n": {
+        "fr": {
+          "label": "Relais Grove",
+          "description": "Module relais Grove : VCC et GND branchés, un état haut sur SIG (3,3 V ou 5 V) ferme le contact entre 1 et 2. Le contact conduit dans les deux sens. La commande de la bobine et la diode de roue libre sont sur la carte."
+        }
+      }
     }
   ]
 }

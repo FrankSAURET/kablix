@@ -155,6 +155,18 @@ function collect(name, ids, parent, host) {
         if (d < bestD) { bestD = d; best = t; }
       }
     }
+    // Dernier recours : le nom est écrit SOUS la pastille (bornier à vis du
+    // relais Grove). Seulement si rien d'autre ne convient.
+    if (!best) {
+      for (const t of texts) {
+        if (pris.has(t)) continue;
+        const dx = Math.abs(t.cx - p.x), dy = t.cy - p.y; // texte au-dessous => dy > 0
+        if (dx > 2.5 || dy < 0.8 || dy > 3.5) continue;
+        const d = dx * 4 + dy;
+        if (d < bestD) { bestD = d; best = t; }
+      }
+      if (best) pris.add(best);
+    }
     pads.push({ x: p.x * MM2PX, y: p.y * MM2PX, name: best ? best.txt : '?', el: c, label: best });
   }
   // Clone nettoyé : pastilles, libellés et ids explicitement écartés (--drop).

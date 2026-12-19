@@ -6,6 +6,17 @@
 
 ---
 
+# v2026.12.3.360 — Relais Grove dans la bibliothèque de composants (Frank, 19/12/2026)
+
+1. ✅ `relais-grove.kompix` (Béta, v2026.12.0), dessin du groupe `Relais-Grove` de `Composants2D.svg`, pattes `GND` `VCC` `NC` `SIG` `1` `2`.
+2. ✅ Bloc `relayModule` du manifeste (`vcc`, `gnd`, `sig`, `contact`), décrit dans `docs/kompix_specification.md`. VCC et GND reliés + SIG haut (3,3 ou 5 V) → contact 1–2 fermé, sans perte, dans les deux sens ([model.mts](src/webview/diagram/model.mts)). SIG en l'air, alimentation absente ou inversée → ouvert. PWM : fermé dès 50 %.
+3. ✅ [_extract-composants.mjs](scripts/_extract-composants.mjs) : nom de patte écrit SOUS la pastille reconnu en dernier recours (cas de `1` et `2`).
+4. ✅ Fiche d'aide FR, tests `relais-grove-uno`, `relais-grove-pico`, `relais-grove-pico2`, banc `verify:relais-grove`.
+5. ⏳ Fiche EN (`kablix_components/help/relais-grove/en.md`) : avant publication.
+6. 🔧 **Frank** : ouvrir `testkablix/Arduino/relais-grove-uno/relais-grove-uno.projix`, démarrer → les deux LED clignotent ensemble. Valider pour retirer la Béta.
+
+---
+
 # v2026.12.3.359 — Pompe : carré blanc sous le dessin retiré (Frank, 19/12/2026)
 
 1. ✅ Fond blanc plein du dessin importé (`path138-5`) retiré à la fabrication du paquet : champ `drop` de `_sources.json`, lu par [build-kompix.mjs](scripts/build-kompix.mjs). `Composants2D.svg` intact. `pompe.kompix` v2026.12.1, tests régénérés, contrôle ajouté à `verify:pompe`.
