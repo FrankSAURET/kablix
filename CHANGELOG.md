@@ -8,6 +8,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 ### Nouveauté
 
+**Simulation**
+
+- Environnement programmé : un texte décrit ce que vit la carte au fil du temps, par exemple `5s-15s : lumière = 800`, et les capteurs suivent tout seuls. Un double-clic sur le nouveau bouton de la barre de simulation crée ce texte, règles comprises. Un clic l'active ou le coupe. Il est enregistré avec le projet.
+
 **Bibliothèque de composants**
 
 - Pompe à eau 12 V : l'eau circule dans les tuyaux, de IN vers OUT, d'autant plus vite que la tension ou le rapport cyclique PWM est élevé. Elle ne démarre pas à 5 V ou moins, et explose au-dessus de 15 V. Simulation fonctionnelle à partir de la build 361.

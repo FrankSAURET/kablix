@@ -956,18 +956,20 @@ textarea {
 }
 
 /* Boutons bascule — grille (media/grille.svg, dessin de Frank, v2026.7.136 —
-   auparavant le glyphe ▦), ambiance commune (media/ambiance.svg) et
-   explications de défaut (media/erreur.svg) :
+   auparavant le glyphe ▦), ambiance commune (media/ambiance.svg), environnement
+   programmé (media/environnement.svg) et explications de défaut (media/erreur.svg) :
    l'icône est grisée quand la fonction est coupée, pour lire l'état sans
    ouvrir de menu. */
 .canvas-controls__btn.canvas-controls__btn--grid,
 .canvas-controls__btn.canvas-controls__btn--ambiance,
+.canvas-controls__btn.canvas-controls__btn--environnement,
 .canvas-controls__btn.canvas-controls__btn--faults {
   opacity: 0.45;
 }
 
 .canvas-controls__btn.canvas-controls__btn--grid.is-on,
 .canvas-controls__btn.canvas-controls__btn--ambiance.is-on,
+.canvas-controls__btn.canvas-controls__btn--environnement.is-on,
 .canvas-controls__btn.canvas-controls__btn--faults.is-on {
   opacity: 1;
   border-color: var(--vscode-focusBorder, #0e639c);

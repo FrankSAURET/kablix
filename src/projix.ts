@@ -116,6 +116,18 @@ const EXCLUDED_DIRS = new Set(['node_modules', '.git', 'build', 'dist', 'out']);
 /** Taille (octets) au-delà de laquelle on avertit l'utilisateur. */
 export const PROJIX_SIZE_WARN = 20 * 1024 * 1024;
 
+/** Texte de l'environnement programmé, à la racine de l'archive. */
+export const FICHIER_ENVIRONNEMENT = 'environnement.txt';
+
+function sortirEnvironnement(diagramJson: string): { diagramJson: string; texte?: string } {
+  if (!diagramJson.includes('"environnement"')) return { diagramJson };
+  const diagram = JSON.parse(diagramJson) as { environnement?: { actif?: unknown; texte?: unknown } };
+  const texte = diagram.environnement?.texte;
+  if (typeof texte !== 'string') return { diagramJson };
+  diagram.environnement = { actif: diagram.environnement?.actif === true };
+  return { diagramJson: JSON.stringify(diagram), texte };
+}
+
 /** Construit l'archive .projix. Le code (codeRoot) est optionnel. */
 export async function packProject(opts: {
   manifest: ProjixManifest;
@@ -124,7 +136,11 @@ export async function packProject(opts: {
 }): Promise<Uint8Array> {
   const zip = new (await jszip())();
   zip.file('kablix.json', JSON.stringify(opts.manifest, null, 2));
-  zip.file('diagram.json', opts.diagramJson);
+  // Environnement programmé : son texte sort du schéma pour un fichier lisible
+  // tel quel dans l'archive ; seule la bascule reste dans diagram.json.
+  const { diagramJson, texte } = sortirEnvironnement(opts.diagramJson);
+  zip.file('diagram.json', diagramJson);
+  if (texte !== undefined) zip.file(FICHIER_ENVIRONNEMENT, texte);
 
   if (opts.codeRoot) {
     const codeFolder = zip.folder('code');
@@ -158,6 +174,11 @@ export async function unpackProject(bytes: Uint8Array): Promise<UnpackedProject>
     throw new Error('diagram.json manquant : archive .projix invalide.');
   }
   const diagram = JSON.parse(await diagramEntry.async('string')) as unknown;
+  const environnementEntry = zip.file(FICHIER_ENVIRONNEMENT);
+  if (environnementEntry && diagram && typeof diagram === 'object') {
+    const d = diagram as { environnement?: { actif?: unknown } };
+    d.environnement = { ...d.environnement, texte: await environnementEntry.async('string') } as typeof d.environnement;
+  }
 
   const codeFiles: Array<{ path: string; data: Uint8Array }> = [];
   const entries: Array<{ path: string; file: JSZip.JSZipObject }> = [];

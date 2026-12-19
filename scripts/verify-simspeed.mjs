@@ -332,7 +332,7 @@ check(
 );
 // Lu dans le CORPS de renderTick, pas par adjacence des deux appels : d'autres
 // relevés de fin de frame viennent s'intercaler (formes d'onde analogiques…).
-const renderTickBody = sim.slice(sim.indexOf('function renderTick'), sim.indexOf('function renderTick') + 500);
+const renderTickBody = sim.slice(sim.indexOf('function renderTick'), sim.indexOf('\n}', sim.indexOf('function renderTick')));
 check(
   'la boucle de rendu met à jour la vitesse affichée',
   /refreshVisuals\(\);/.test(renderTickBody) && /updateSpeedBadge\(\);/.test(renderTickBody),

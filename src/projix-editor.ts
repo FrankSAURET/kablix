@@ -8,6 +8,7 @@ import {
   settleLayoutAfterCode,
   sortTabsIntoColumns,
 } from './layout';
+import { brancherEnvironnement } from './environnement-fichier';
 import { unpackProject } from './projix';
 import { PROJIX_VIEW_TYPE, noteProjixDisposed, noteProjixResolved } from './openproject';
 import { trace } from './suivi';
@@ -38,6 +39,9 @@ function schemaVierge(diagram: unknown, board: string): boolean {
   if ((d.wires?.length ?? 0) > 0) return false;
   // Un texte libre est du travail, même sans pièce ni fil.
   if ((d.texts?.length ?? 0) > 0) return false;
+  // Un environnement décrit aussi.
+  const env = (diagram as { environnement?: { texte?: unknown } }).environnement?.texte;
+  if (typeof env === 'string' && env.trim() !== '') return false;
   return (d.parts ?? []).every((part) => part?.type === board);
 }
 
@@ -337,6 +341,7 @@ export class ProjixEditorProvider implements vscode.CustomEditorProvider<ProjixD
 
 /** Enregistre l'éditeur .projix. */
 export function registerProjixEditor(context: vscode.ExtensionContext): void {
+  brancherEnvironnement(context, (cle) => SimulatorPanel.parCleEnvironnement(cle));
   context.subscriptions.push(
     vscode.window.registerCustomEditorProvider(
       ProjixEditorProvider.viewType,

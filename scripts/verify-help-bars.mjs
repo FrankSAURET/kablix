@@ -92,6 +92,7 @@ const ATTENDU = {
   'speed-face': null, // l'animal dessiné sur le bouton `speed`
   repl: [/REPL/, /REPL/],
   'toggle-ambiance': [/ambiance commune/i, /shared environment/i],
+  'toggle-environnement': [/environnement programmé/i, /programmed environment/i],
   'toggle-serial': [/moniteur série/i, /serial monitor/i],
   'toggle-plotter': [/traceur/i, /plotter/i],
   // C'est toujours la SONDE qui ouvre l'analyseur (v2026.9.4.90) ; ce bouton,

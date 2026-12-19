@@ -46,6 +46,15 @@ import {
 } from './firmware';
 import { showPartHelp } from './partHelp';
 import { codeColumn, moveEditorToColumn, textTabColumn } from './layout';
+import {
+  enregistrerTexteOuvert,
+  oublierEnvironnement,
+  SCHEMA_ENVIRONNEMENT,
+  signalerEnvironnement,
+  soulignerErreurs,
+  uriEnvironnement,
+  type ErreurEnvironnement,
+} from './environnement-fichier';
 import { defaultAppsDirPath, detectSvgEditor, svgEditorLaunch } from './svgEditorDetect';
 import { syncArduinoIdeBoard } from './arduinoIde';
 import { ensureMicroPythonMarker } from './micropythonProject';
@@ -712,7 +721,7 @@ export class SimulatorPanel {
       this.pendingReopenAfterSave = true;
       // saveAs importe peu ici : untitled ⇒ dialogue de toute façon.
       void saveAs;
-      this.post({ type: 'requestSaveProject' });
+      void this.demanderSchema();
     } else {
       void vscode.commands.executeCommand(
         saveAs ? 'workbench.action.files.saveAs' : 'workbench.action.files.save'
@@ -734,8 +743,70 @@ export class SimulatorPanel {
         this.documentUri = target;
       }
       // La webview renvoie le schéma via le message 'saveProject' (voir onMessage).
-      this.post({ type: 'requestSaveProject' });
+      if (oneShot) this.post({ type: 'requestSaveProject' });
+      else void this.demanderSchema();
     });
+  }
+
+  /** Demande le schéma à écrire, environnement.txt compris s'il est en cours de frappe. */
+  private async demanderSchema(): Promise<void> {
+    await this.enregistrerEnvironnement();
+    this.post({ type: 'requestSaveProject' });
+  }
+
+  // --- Environnement programmé (environnement.txt, rangé dans le .projix) ------
+
+  /** Texte courant ; undefined tant qu'aucun projet n'est chargé. La page le
+   *  détient et l'écrit dans le schéma : ceci est la copie servie à VS Code. */
+  public envTexte: string | undefined;
+  /** Adresse du texte, fixée à sa première ouverture. */
+  private envUri: vscode.Uri | undefined;
+
+  private uriEnvironnement(): vscode.Uri {
+    this.envUri ??= uriEnvironnement(
+      (this.documentUri ?? this.projectUri)?.toString() ?? `panel:${this.panelId}`,
+      this.projectDisplayName() ?? 'Kablix'
+    );
+    return this.envUri;
+  }
+
+  /** L'atelier qui porte le texte rangé sous cette clé. */
+  public static parCleEnvironnement(cle: string): SimulatorPanel | undefined {
+    for (const p of SimulatorPanel.panels) {
+      if (p.uriEnvironnement().query === cle) return p;
+    }
+    return undefined;
+  }
+
+  private async enregistrerEnvironnement(): Promise<void> {
+    try {
+      await enregistrerTexteOuvert(this.uriEnvironnement());
+    } catch {
+      // Texte refusé par VS Code : il garde son ●, le projet s'enregistre sans lui.
+    }
+  }
+
+  /** L'utilisateur vient d'enregistrer environnement.txt. */
+  public recevoirEnvironnement(texte: string): void {
+    if (texte === this.envTexte) return;
+    this.envTexte = texte;
+    this.post({ type: 'environnement', texte });
+    this.markProjectDirty();
+  }
+
+  /** Double-clic sur le bouton : le texte s'ouvre du côté du code. */
+  private async ouvrirEnvironnement(texte: string, cree: boolean): Promise<void> {
+    const uri = this.uriEnvironnement();
+    if (texte !== this.envTexte) {
+      this.envTexte = texte;
+      signalerEnvironnement(uri);
+    }
+    if (cree) this.markProjectDirty();
+    try {
+      await this.revealSource(uri, false);
+    } catch (err) {
+      this.reportError(err);
+    }
   }
 
   /**
@@ -749,6 +820,8 @@ export class SimulatorPanel {
    * laissé tel quel : ouvrir une boîte de dialogue bloquerait le ▶.
    */
   private async saveProjectBeforeRun(): Promise<void> {
+    // L'environnement d'abord : son enregistrement marque le projet modifié.
+    await this.enregistrerEnvironnement();
     if (!this.projectDirty) return;
     const doc = this.documentUri;
     if (doc && doc.scheme !== 'untitled') {
@@ -861,7 +934,9 @@ export class SimulatorPanel {
       );
       return;
     }
-    doc ??= vscode.window.activeTextEditor?.document;
+    // L'environnement programmé ouvert devant n'est pas un programme.
+    const actif = vscode.window.activeTextEditor?.document;
+    if (actif?.uri.scheme !== SCHEMA_ENVIRONNEMENT) doc ??= actif;
     if (!doc) {
       // Ni fichier choisi ni éditeur actif : on simule quand même le montage
       // (alimentations, piles, instruments…), avec un microcontrôleur à vide
@@ -2294,6 +2369,9 @@ ${err instanceof Error ? err.message : String(err)}`
     /** Presse-papier système (messages `clipboardRead` / `clipboardWrite`). */
     id?: number;
     text?: string;
+    /** Environnement programmé : texte tout juste créé, lignes fausses. */
+    cree?: boolean;
+    erreurs?: unknown[];
     /** Case « nouvelle fenêtre » des sondes (message `analyseurFenetre`). */
     valeur?: unknown;
     /** Analyseur logique : voies déclarées, salves de fronts, capture à plat. */
@@ -2366,6 +2444,12 @@ ${err instanceof Error ? err.message : String(err)}`
         // réglages relus à l'ouverture arrivent sans `dirty` : projet propre.
         this.setDebugVars(msg.hidden, msg.bases);
         if (msg.dirty === true) this.markProjectDirty();
+        break;
+      case 'environnementOuvrir':
+        void this.ouvrirEnvironnement(msg.text ?? '', msg.cree === true);
+        break;
+      case 'environnementErreurs':
+        soulignerErreurs(this.uriEnvironnement(), (msg.erreurs ?? []) as ErreurEnvironnement[]);
         break;
       case 'board':
         if (msg.board) this.setCurrentBoard(msg.board);
@@ -2903,7 +2987,7 @@ ${err instanceof Error ? err.message : String(err)}`
 
   /** Demande à la webview son schéma puis enregistre un .projix (commande). */
   public requestSaveProject(): void {
-    this.post({ type: 'requestSaveProject' });
+    void this.demanderSchema();
   }
 
   /**
@@ -3200,6 +3284,14 @@ ${err instanceof Error ? err.message : String(err)}`
     // Repris AVANT l'ouverture de l'onglet, pour qu'il ait de quoi afficher dès
     // le premier rendu (consigne : jamais du vide hors simulation).
     this.chargerAnalyseur(project.manifest.analyseur);
+    // Un AUTRE projet dans cet atelier : le texte du précédent s'en va.
+    if (this.envUri && this.envUri.query !== (this.documentUri ?? uri).toString()) {
+      oublierEnvironnement(this.envUri);
+      this.envUri = undefined;
+    }
+    const env = (project.diagram as { environnement?: { texte?: unknown } } | undefined)?.environnement;
+    this.envTexte = typeof env?.texte === 'string' ? env.texte : '';
+    signalerEnvironnement(this.uriEnvironnement()); // onglet resté ouvert : il relit
     this.post({
       type: 'loadProject',
       diagram: project.diagram,
@@ -3637,6 +3729,7 @@ ${err instanceof Error ? err.message : String(err)}`
     }
 
     SimulatorPanel.panels.delete(this);
+    if (this.envUri) oublierEnvironnement(this.envUri);
     // Projet fermé : son journal de mesures n'a plus de raison d'être. C'est
     // une donnée de session — ce que l'utilisateur voulait garder, il l'a
     // exporté en CSV.

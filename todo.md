@@ -1,8 +1,24 @@
 # À faire
 
+1. 🔧 ▶ lancé par un raccourci depuis le fichier de code : le projet n'est pas écrit sur le disque avant la simulation. VS Code ignore l'adresse passée à `workbench.action.files.save` et enregistre l'onglet actif (`saveProjectBeforeRun`, [panel.ts](src/panel.ts)). Constaté dans un vrai VS Code le 19/12/2026, antérieur à la v364.
+2. 🔧 `verify:hygiene` en échec depuis la v353 : `commande()` de [suivi.ts](src/suivi.ts) rend son `Disposable` à l'appelant, le banc ne le voit pas.
+
 ℹ️ Piste mécatronique 3D (Kablix + Kompix Editor) : suivie uniquement dans le `todo.md` de la branche `mecatronique` (dossier `C:\- VS Code\Extensions\Kablix-mecatronique`), jamais sur `main`.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.12.3.364 — Environnement programmé (Frank, 19/12/2026)
+
+1. ✅ Format validé par Frank : `quand : quoi = combien`, `5s` immédiat, `5s-15s` peu à peu, `;` entre réglages, `#` commentaire, `répéter`. Mots anglais acceptés aussi. Lecture, erreurs situées et déroulé dans [environnement.mts](src/webview/diagram/environnement.mts).
+2. ✅ Paramètres réglables : température, humidité, lumière, sol, flamme, gaz, son (toute la carte ou `composant.grandeur`, qui prime), distance, proximité d'un aimant, présence, inclinaison, pouls, curseur ou interrupteur d'un composant personnalisé.
+3. ✅ Bouton de la barre de simulation ([environnement.svg](media/environnement.svg), moitié soleil, moitié roue dentée) : clic = activer ou couper, double-clic = créer ou ouvrir `environnement.txt`. Le texte créé rappelle toutes les règles et liste les réglages du projet.
+4. ✅ `environnement.txt` rangé dans le `.projix`, ouvert dans VS Code par un système de fichiers `kablix-env` ([environnement-fichier.ts](src/environnement-fichier.ts)), lignes fausses soulignées. Sans ce fichier, rien ne change.
+5. ✅ Temps simulé, compté depuis le départ du programme : pause et ralenti suivis. Un curseur pris à la main garde la main jusqu'à la prochaine ligne qui le concerne.
+6. ✅ Banc `verify:environnement` (vraie souris, contre-épreuve `--ancien`), aide FR, une ligne d'aide EN. Essai de bout en bout dans un vrai VS Code isolé : création, soulignement, enregistrement, réouverture.
+7. ⏳ Hors première version : conditions, bruit aléatoire, boutons et potentiomètres.
+8. ⏳ Section « Environnement programmé » de l'aide EN : avant publication.
 
 ---
 

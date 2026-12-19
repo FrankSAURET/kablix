@@ -43,6 +43,7 @@ export function buildWebviewHtml(webview: vscode.Webview, extensionUri: vscode.U
   const texteIconUri = asset('texte.svg');
   const erreurIconUri = asset('erreur.svg');
   const ambianceIconUri = asset('ambiance.svg');
+  const environnementIconUri = asset('environnement.svg');
   // Les cinq animaux du réglage de vitesse, dessinés par Frank dans icones.svg.
   const escargotIconUri = asset('escargot.svg');
   const tortueIconUri = asset('tortue.svg');
@@ -209,6 +210,7 @@ export function buildWebviewHtml(webview: vscode.Webview, extensionUri: vscode.U
           <input id="speed-custom" class="canvas-controls__speed-custom" type="number" min="1" max="10000" step="1" value="1000" hidden title="${l10n.t('Simulation speed in % (1 to 10000)')}" />
           <button id="repl" class="canvas-controls__btn canvas-controls__btn--repl" hidden title="${l10n.t('Start an interactive MicroPython REPL (no script)')}">REPL</button>
           <button id="toggle-ambiance" hidden class="canvas-controls__btn canvas-controls__btn--ambiance canvas-controls__btn--icon" aria-pressed="false" title="${l10n.t('Shared environment: a temperature, light or humidity set on one component applies to all of them')}"><img class="canvas-controls__icon" src="${ambianceIconUri}" alt="${l10n.t('Shared environment')}" /></button>
+          <button id="toggle-environnement" class="canvas-controls__btn canvas-controls__btn--environnement canvas-controls__btn--icon" aria-pressed="false" title="${l10n.t('Programmed environment: click to turn it on or off, double-click to describe it')}"><img class="canvas-controls__icon" src="${environnementIconUri}" alt="${l10n.t('Programmed environment')}" /></button>
           <button id="toggle-serial" class="canvas-controls__btn canvas-controls__btn--icon" title="${l10n.t('Show/hide the serial monitor')}"><img class="canvas-controls__icon" src="${serialMonitorUri}" alt="${l10n.t('Show/hide the serial monitor')}" /></button>
           <button id="toggle-plotter" class="canvas-controls__btn canvas-controls__btn--icon" title="${l10n.t('Show/hide the plotter (curves)')}"><img class="canvas-controls__icon" src="${plotterIconUri}" alt="${l10n.t('Show/hide the plotter (curves)')}" /></button>
           <!-- Analyseur logique : c'est toujours la SONDE qui l'ouvre (une pince

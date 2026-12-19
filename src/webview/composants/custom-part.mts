@@ -86,6 +86,7 @@ export class CustomPartElement extends HTMLElement {
   set switchOn(v: boolean) {
     this.switchOnRaw = v;
     this.applyMove();
+    this.syncCurseur?.();
   }
 
   private _burned = false;
@@ -398,6 +399,11 @@ export class CustomPartElement extends HTMLElement {
         val.textContent = this.switchOn ? 'ON' : 'OFF';
         this.dispatchEvent(new Event('input'));
       });
+      // Environnement programmé : l'état peut changer sans la souris.
+      this.syncCurseur = () => {
+        input.checked = this.switchOnRaw;
+        val.textContent = this.switchOnRaw ? 'ON' : 'OFF';
+      };
       box.append(input, val);
     }
     this.shadowRoot?.appendChild(box);

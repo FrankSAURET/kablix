@@ -100,6 +100,7 @@
   - le sélecteur de **vitesse**, un animal par réglage : 🦅 500 %, 🐆 200 %, 🐇 100 % (temps réel), 🐢 10 %, 🐌 1 %, ou ✎ **Personnalisé** (tape un pourcentage de 1 à 10 000 %, pour voir une pile se vider en quelques minutes). L'accéléré est un **souhait** : la simulation va aussi vite qu'elle peut, jamais plus.
   - **REPL** : pour Pico uniquement, démarre la carte sans programme, à l'invite `>>>` de la console python traditionnelle (n'apparaît que si la carte posée est un Pico)
   - **ambiance commune** : bouton à bascule, coupé par défaut, visible seulement si deux composants au moins partagent une même grandeur. Actif, une température, une lumière ou une humidité réglée sur un composant vaut pour tous (voir [Ambiance commune](#ambiance-commune)).
+  - **environnement programmé** : un texte décrit ce qui se passe autour de la carte au fil du temps. Un clic l'active ou le coupe, un double-clic crée ou ouvre le texte (voir [Environnement programmé](#environnement-programmé)).
   - **moniteur série / console**
   - **Traceur** de courbes
   - **rouvrir l'analyseur logique** : n'apparaît que si l'onglet de l'analyseur a été fermé alors qu'une pince est toujours posée sur le schéma. Un clic le rouvre avec sa dernière mesure.
@@ -315,6 +316,56 @@ Sur une vraie table, tous les capteurs sont dans la même pièce. Le bouton **Am
 - Un composant **posé** pendant que le bouton est actif adopte les valeurs en cours.
 - À l'arrêt, les valeurs réglées pendant la simulation sont conservées dans le projet. L'état du bouton l'est aussi.
 - Un composant personnalisé à curseur en **°C** ou en **lx** suit l'ambiance lui aussi.
+
+#### Environnement programmé
+
+Un texte décrit ce que vit la carte pendant la simulation : le jour se lève, la pièce se réchauffe, quelqu'un approche. Les curseurs des capteurs bougent tout seuls.
+
+- **Double-clic** sur le bouton Environnement programmé (moitié soleil, moitié roue dentée) : crée `environnement.txt` s'il n'existe pas, puis l'ouvre. Le texte créé rappelle toutes les règles, liste ce que le projet permet de régler et contient un exemple qui fonctionne.
+- **Clic** : active ou coupe l'environnement. Coupé, le bouton est grisé.
+- Le texte est rangé **dans le projet** `.projix`. Enregistrez-le (`Ctrl+S`), puis enregistrez le projet. Sans ce texte, rien ne change.
+
+Chaque ligne s'écrit `quand : quoi = combien` :
+
+```text
+# Serre : le soleil se lève, puis quelqu'un approche
+0s      : température = 18 ; humidité = 60 ; lumière = 0
+5s-15s  : lumière = 800
+5s-25s  : température = 32,5
+12s     : son = 90
+20s-23s : sonar1.distance = 15
+25s     : pir1.présence = oui
+40s     : répéter
+```
+
+| Écriture | Effet |
+| --- | --- |
+| `5s` | À 5 s, d'un coup |
+| `5s-15s` | Peu à peu de 5 s à 15 s, en partant de la valeur en cours |
+| `;` | Sépare plusieurs réglages |
+| `#` | Commentaire |
+| `répéter` | Tout recommence au début |
+| `oui`, `non` | Pour une présence, une inclinaison, un interrupteur |
+
+| Grandeur | Unité | S'écrit |
+| --- | --- | --- |
+| `température`, `humidité`, `lumière` | °C, %, lx | Seule (toute la carte) ou avec un composant |
+| `sol`, `flamme`, `gaz`, `son` | 0 à 100 % | Seule (toute la carte) ou avec un composant |
+| `distance` | cm | Capteur à ultrasons |
+| `proximité` | mm | Capteur à effet Hall (aimant) |
+| `présence` | `oui` / `non` | Détecteur de mouvement PIR |
+| `inclinaison` | `oui` / `non` | Capteur d'inclinaison |
+| `pouls` | bpm | Capteur cardiaque |
+| Nom du curseur, ou `valeur` | Celle du curseur | Composant personnalisé à curseur |
+| Nom de l'interrupteur, ou `état` | `oui` / `non` | Composant personnalisé à interrupteur |
+
+- Les durées s'écrivent en `ms`, `s` ou `min`. Sans unité, ce sont des secondes. `0s` est le départ du programme, et la pause arrête le temps.
+- `composant.grandeur` règle un seul composant, désigné par son repère. Ce réglage passe avant celui de toute la carte.
+- Accents, majuscules, espaces et ordre des lignes sont libres. La virgule et le point conviennent tous deux.
+- Une valeur hors de la plage d'un composant est ramenée à sa limite.
+- Un curseur pris à la main vous obéit jusqu'à la prochaine ligne qui le concerne.
+- Une ligne fausse est soulignée avec une explication. Les autres s'exécutent.
+- Le texte peut être modifié pendant la simulation : une fois enregistré, il reprend à l'instant en cours.
 
 #### Composants en défaut : cadre rouge et explication
 

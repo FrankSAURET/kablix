@@ -207,6 +207,7 @@ import type {
 } from './engines/types.mjs';
 import { clampAirTemp, DEFAULT_AIR_TEMP_C } from './engines/ultrasonic.mjs';
 import { grandeurPartagee, reglagesDe, valeursAAdopter, versAmbiance, versComposant, type Reglage } from './diagram/ambiance.mjs';
+import { analyser, Execution, modeleEnvironnement, type Acces, type ErreurTexte } from './diagram/environnement.mjs';
 import { UNO_DEMO } from './programs/uno-demo.mjs';
 import { AVR_VIDE, PICO_VIDE } from './programs/vide.mjs';
 import { PICO_BLINK } from './programs/pico-blink.mjs';
@@ -230,6 +231,7 @@ interface PersistedState {
     wires?: unknown[];
     camera?: { zoom?: number; panX?: number; panY?: number } | null;
     ambiance?: unknown;
+    environnement?: unknown;
   };
   board?: BoardId;
   /** Héritage (≤ v2026.7.107) : true = tous les noms, false = sélection seule. */
@@ -306,6 +308,7 @@ const plotterSection = document.getElementById('plotter-section') as HTMLElement
 const togglePlotterBtn = document.getElementById('toggle-plotter') as HTMLButtonElement;
 const openAnalyseurBtn = document.getElementById('open-analyseur') as HTMLButtonElement;
 const toggleAmbianceBtn = document.getElementById('toggle-ambiance') as HTMLButtonElement;
+const toggleEnvironnementBtn = document.getElementById('toggle-environnement') as HTMLButtonElement;
 const toggleFaultsBtn = document.getElementById('toggle-faults') as HTMLButtonElement;
 const closePlotterBtn = document.getElementById('close-plotter') as HTMLButtonElement;
 const canvas = document.getElementById('canvas') as HTMLDivElement;
@@ -1064,6 +1067,7 @@ function renderTick(): void {
     renderRaf = 0;
     return;
   }
+  avancerEnvironnement(); // avant tout : les capteurs se lisent à leur valeur du moment
   updatePulses();
   updateGbfs();
   updateMotion();
@@ -4460,7 +4464,8 @@ function relierAmbiance(): void {
           if (!Number.isFinite(valeur) || valeur === source.connue) continue;
           source.connue = valeur;
           // Bouton masqué (composant seul de son espèce) : réglage indépendant.
-          if (!editor.ambiance.actif || toggleAmbianceBtn.hidden) continue;
+          // Réglage écrit par l'environnement programmé : il a déjà choisi ses cibles.
+          if (environnementEcrit || !editor.ambiance.actif || toggleAmbianceBtn.hidden) continue;
           const { grandeur } = source.reglage;
           const commune = versAmbiance(source.reglage, valeur);
           editor.ambiance.valeurs[grandeur] = commune;
@@ -4493,6 +4498,118 @@ function reporterAmbiance(): void {
   persistState();
   vscode.postMessage({ type: 'syncDiagram', diagram: editor.serialize(), board });
 }
+
+// --- Environnement programmé --------------------------------------------------
+
+/** Déroulé en cours ; null hors simulation ou environnement coupé. */
+let execution: Execution | null = null;
+/** Vrai pendant qu'il règle un composant : l'ambiance commune ne propage pas. */
+let environnementEcrit = false;
+/** Heure du moteur au départ du programme ; null tant qu'il n'est pas parti. */
+let environnementT0: number | null = null;
+
+const accesEnvironnement: Acces = {
+  lire: (cible) => Number(editor.elementOf(cible.partId)?.[cible.prop]),
+  ecrire: (cible, valeur) => {
+    const el = editor.elementOf(cible.partId);
+    if (!el) return;
+    (el as unknown as Record<string, unknown>)[cible.prop] = cible.genre === 'ouiNon' ? valeur === 1 : valeur;
+    environnementEcrit = true;
+    try {
+      el.dispatchEvent(new Event('input')); // le même signal qu'un curseur bougé à la main
+    } finally {
+      environnementEcrit = false;
+    }
+  },
+};
+
+/**
+ * Temps écoulé depuis le départ du PROGRAMME (ms simulées). Un script MicroPython
+ * démarre plusieurs secondes après le moteur : d'ici là, il est 0s.
+ */
+function heureEnvironnement(): number {
+  if (!speedArmed) return 0;
+  const ms = engine?.simulatedMs?.() ?? performance.now();
+  environnementT0 ??= ms;
+  return ms - environnementT0;
+}
+
+function avancerEnvironnement(): void {
+  execution?.avancer(heureEnvironnement());
+}
+
+/** Lance le déroulé à l'heure donnée, si l'environnement est actif. */
+function lancerEnvironnement(heure: number): void {
+  const { actif, texte } = editor.environnement;
+  if (!actif) return;
+  execution = new Execution(analyser(texte, editor.diagram.parts), editor.diagram.parts, accesEnvironnement);
+  execution.avancer(heure);
+}
+
+/** Dernières erreurs envoyées à l'hôte, pour ne pas répéter les mêmes. */
+let erreursEnvoyees = '[]';
+
+/** Relit le texte face au schéma et fait souligner ses lignes fausses. */
+function verifierEnvironnement(): ErreurTexte[] {
+  const { texte } = editor.environnement;
+  const erreurs = texte.trim() === '' ? [] : analyser(texte, editor.diagram.parts).erreurs;
+  const signature = JSON.stringify(erreurs);
+  if (signature !== erreursEnvoyees) {
+    erreursEnvoyees = signature;
+    vscode.postMessage({ type: 'environnementErreurs', erreurs });
+  }
+  return erreurs;
+}
+
+/** Barre d'état : combien de lignes ne seront pas exécutées. */
+function annoncerErreursEnvironnement(): void {
+  const lignes = new Set(verifierEnvironnement().map((e) => e.ligne)).size;
+  if (lignes > 0) flashStatus(t('Programmed environment: {0} line(s) to fix', lignes));
+}
+
+editor.onEnvironnementChange = () => {
+  const { actif } = editor.environnement;
+  toggleEnvironnementBtn.classList.toggle('is-on', actif);
+  toggleEnvironnementBtn.setAttribute('aria-pressed', String(actif));
+  if (!engine) return;
+  // Simulation en marche : le nouveau texte reprend à l'heure où l'on en est.
+  execution?.terminer();
+  execution = null;
+  lancerEnvironnement(heureEnvironnement());
+};
+
+/** Enregistré avec le projet. Seul le TEXTE compte dans « modifié », pas la bascule. */
+function memoriserEnvironnement(): void {
+  setDirty(editor.isDirty());
+  persistState();
+  vscode.postMessage({ type: 'syncDiagram', diagram: editor.serialize(), board });
+}
+
+/** Ouvre le texte dans VS Code ; le crée, règles comprises, s'il n'existe pas. */
+function ouvrirEnvironnement(): void {
+  const cree = editor.environnement.texte.trim() === '';
+  editor.reglerEnvironnement({
+    actif: true,
+    ...(cree ? { texte: modeleEnvironnement(editor.diagram.parts) } : {}),
+  });
+  memoriserEnvironnement();
+  vscode.postMessage({ type: 'environnementOuvrir', text: editor.environnement.texte, cree });
+  annoncerErreursEnvironnement();
+}
+
+toggleEnvironnementBtn.addEventListener('click', (ev) => {
+  if (editor.environnement.texte.trim() !== '') {
+    editor.reglerEnvironnement({ actif: !editor.environnement.actif });
+    memoriserEnvironnement();
+    if (editor.environnement.actif) annoncerErreursEnvironnement();
+  } else if (ev.detail === 0) {
+    ouvrirEnvironnement(); // au clavier, pas de double-clic possible
+  } else if (ev.detail === 1) {
+    flashStatus(t('No programmed environment yet: double-click the button to create it'));
+  }
+});
+// Les deux clics du double-clic ont basculé puis rebasculé : il finit actif.
+toggleEnvironnementBtn.addEventListener('dblclick', ouvrirEnvironnement);
 
 /**
  * Phototransistor et photodiode ne se lisent QUE dans un pont diviseur : ils
@@ -4566,6 +4683,7 @@ function rebind(nouvelleMesure = false): void {
   } finally {
     endModelFrame();
   }
+  execution?.reappliquer();
   queueRefresh();
 }
 
@@ -5500,6 +5618,9 @@ function startRun(): void {
   try {
     buildI2cDevices();
     rebind(true);
+    // Les réglages de « 0s » doivent être en place dès la première instruction.
+    environnementT0 = null;
+    lancerEnvironnement(0);
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
     console.error('bindInputs', err);
@@ -5974,6 +6095,8 @@ function stopRun(): void {
   succesArret();
   refroidirResistances();
   stopPieges();
+  execution = null; // les composants sont remis à neuf plus bas
+  environnementT0 = null;
   lintNotes.clear();
   effacerMessagesDefaut();
   buzzerAudio.stopAll(); // coupe les sons de buzzer
@@ -6132,6 +6255,8 @@ editor.onChange = () => {
   // de la capture qu'il venait de restaurer. Le chargement se termine par un
   // `notify()` sur le schéma complet, qui pousse les vraies voies.
   if (!loadingProject) pousserVoiesLogiques();
+  // Composant ajouté, retiré ou renommé : des lignes du texte peuvent en dépendre.
+  if (!loadingProject) verifierEnvironnement();
 };
 
 // Changement de VUE (zoom / déplacement de la page) : on persiste la caméra sans
@@ -7090,6 +7215,15 @@ window.addEventListener('message', (event: MessageEvent) => {
       // L'hôte impose l'état « non enregistré » (restauration hot-exit).
       setDirty(msg.dirty === true);
       break;
+    case 'environnement': {
+      // Texte enregistré dans VS Code. Un texte vidé ne peut plus être actif.
+      const texte = typeof msg.texte === 'string' ? msg.texte : '';
+      const neuf = editor.environnement.texte.trim() === '';
+      editor.reglerEnvironnement({ texte, ...(neuf ? { actif: true } : {}) });
+      memoriserEnvironnement();
+      annoncerErreursEnvironnement();
+      break;
+    }
     case 'undo':
       // Ctrl+Z natif de VS Code (CustomEditor) : annulation pilotée par l'hôte.
       // Le drapeau évite de renvoyer un nouvel edit (garde la pile VS Code juste).
@@ -7164,6 +7298,7 @@ window.addEventListener('message', (event: MessageEvent) => {
       // où les sondes reliées par un fil se résolvent. `onChange` s'est tu
       // pendant tout le montage, donc on pousse ici, une fois.
       pousserVoiesLogiques();
+      verifierEnvironnement();
       // Projet fraîchement chargé = aligné sur le disque, SAUF réouverture après
       // une fermeture avec modifications non enregistrées (markDirty) : le schéma
       // restauré n'est pas encore enregistré, on garde le point « non enregistré ».

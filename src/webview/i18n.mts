@@ -1122,6 +1122,32 @@ const FR: Record<string, string> = {
     'Régulateur trop chaud : {0} W dissipés, jonction à {1} °C',
   'The regulator dissipates (Vin − Vout) × I as heat. Lower the input voltage or the current, or add a heatsink (Heatsink property).':
     'Le régulateur dissipe (Ventrée − Vsortie) × I en chaleur. Baisser la tension d\'entrée ou le courant, ou ajouter un radiateur (propriété Radiateur).',
+  // Environnement programmé
+  'A colon is missing between the time and the event: “5s : temperature = 20”.':
+    'Il manque « : » entre l\'instant et l\'événement : « 5s : température = 20 ».',
+  'Time not understood: write “5s”, “200ms”, “1min” or a range “5s-15s”.':
+    'Instant incompris : écrire « 5s », « 200ms », « 1min » ou un intervalle « 5s-15s ».',
+  'The end of the range must come after its start.': 'La fin de l\'intervalle doit venir après son début.',
+  'Nothing after the colon: write “temperature = 20”.': 'Rien après « : » : écrire « température = 20 ».',
+  '“repeat” takes a single time, after 0s: “40s : repeat”.':
+    '« répéter » demande un seul instant, après 0s : « 40s : répéter ».',
+  '“repeat” can be written only once.': '« répéter » ne s\'écrit qu\'une fois.',
+  'An equals sign is missing: write “temperature = 20”.': 'Il manque « = » : écrire « température = 20 ».',
+  '“{0}” belongs to one component: write “{1}.{0}”.': '« {0} » appartient à un seul composant : écrire « {1}.{0} ».',
+  'Unknown quantity “{0}”. For the whole board: {1}.': 'Grandeur inconnue « {0} ». Pour toute la carte : {1}.',
+  'No component “{0}” in this project.': 'Aucun composant « {0} » dans ce projet.',
+  '“{0}” has nothing to set.': '« {0} » n\'a rien à régler.',
+  '“{0}” does not have “{1}”. Possible: {2}.': '« {0} » n\'a pas de « {1} ». Possible : {2}.',
+  'Write “yes” or “no”.': 'Écrire « oui » ou « non ».',
+  '“{0}” is yes or no: give a single time, not a range.':
+    '« {0} » vaut oui ou non : donner un seul instant, pas un intervalle.',
+  'A number is expected.': 'Un nombre est attendu.',
+  'Unit expected: {0} (it can be left out).': 'Unité attendue : {0} (elle est facultative).',
+  'No unit here: a number alone.': 'Pas d\'unité ici : un nombre seul.',
+  'Never reached: everything starts again before this time.': 'Jamais atteint : tout recommence avant cet instant.',
+  'Programmed environment: {0} line(s) to fix': 'Environnement programmé : {0} ligne(s) à corriger',
+  'No programmed environment yet: double-click the button to create it':
+    'Pas encore d\'environnement programmé : double-cliquer sur le bouton pour le créer',
 };
 
 // `zh` : chinois simplifié (VS Code : zh-cn). zh-tw retombe aussi dessus.

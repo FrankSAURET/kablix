@@ -29,12 +29,15 @@ export class PIRMotionSensorElement extends LitElement {
   declare over: boolean;
   /** Mouvement verrouillé (Ctrl+clic) : reste actif même sans survol. */
   declare sticky: boolean;
+  /** Présence décrite par l'environnement programmé du projet. */
+  declare presence: boolean;
 
   static properties = {
     simulating: { type: Boolean },
     hovering: { state: true },
     over: { state: true },
     sticky: { state: true },
+    presence: { state: true },
     bubblePos: { state: true },
   };
 
@@ -44,6 +47,7 @@ export class PIRMotionSensorElement extends LitElement {
     this.hovering = false;
     this.over = false;
     this.sticky = false;
+    this.presence = false;
     this.bubblePos = null;
   }
 
@@ -66,9 +70,9 @@ export class PIRMotionSensorElement extends LitElement {
     { name: 'GND', x: 60, y: 100, number: 3, signals: [GND()] },
   ];
 
-  /** Sortie OUT : mouvement détecté (survol ou verrouillage permanent). */
+  /** Sortie OUT : mouvement détecté (survol, verrouillage permanent ou environnement). */
   get motion(): boolean {
-    return this.simulating && (this.hovering || this.sticky);
+    return this.simulating && (this.hovering || this.sticky || this.presence);
   }
 
   static get styles() {

@@ -46,7 +46,7 @@ const degrade = (svg) =>
 // Faux `vscode` : seul ce dont panel.ts a besoin pour construire l'archive.
 const STUB = `
 const uri = (p) => ({ fsPath: p, scheme: 'file', path: p, toString: () => p, with: () => uri(p) });
-export const Uri = { file: (p) => uri(p), parse: (p) => uri(p), joinPath: (b, ...r) => uri([b.fsPath, ...r].join('/')) };
+export const Uri = { file: (p) => uri(p), parse: (p) => uri(p), from: (c) => ({ ...uri(c.path), ...c }), joinPath: (b, ...r) => uri([b.fsPath, ...r].join('/')) };
 export const ViewColumn = { One: 1, Two: 2, Active: -1, Beside: -2 };
 export const l10n = { t: (s, ...a) => String(s).replace(/\\{(\\d+)\\}/g, (_m, i) => a[i]) };
 export const window = {

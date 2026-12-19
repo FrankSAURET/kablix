@@ -74,6 +74,7 @@ import {
   ambianceVide, lireAmbiance, oublierValeursAnnulees, reglagesDe, valeursAAdopter, versAmbiance, versComposant,
   type Ambiance,
 } from './ambiance.mjs';
+import { environnementVide, lireEnvironnement, type Environnement } from './environnement.mjs';
 
 interface WokwiPin {
   name: string;
@@ -443,6 +444,10 @@ export class Editor {
   ambiance: Ambiance = ambianceVide();
   /** Vrai pendant qu'un réglage se recopie sur les autres composants. */
   private ambianceEnCours = false;
+  /** Environnement programmé du projet (cf. `environnement.mts`). */
+  environnement: Environnement = environnementVide();
+  /** Texte au dernier enregistrement : il compte dans le point ●, hors historique. */
+  private environnementEnregistre = '';
   onChange: (() => void) | null = null;
   /**
    * Case « Ouvrir l'analyseur dans une nouvelle fenêtre » des sondes logiques
@@ -474,6 +479,8 @@ export class Editor {
   onPartAdded: ((part: Part) => void) | null = null;
   /** Appelé quand l'ambiance commune change d'état (bascule, projet chargé). */
   onAmbianceChange: ((actif: boolean) => void) | null = null;
+  /** Appelé quand l'environnement programmé change (bascule, texte, projet chargé). */
+  onEnvironnementChange: (() => void) | null = null;
   /** Appelé pour ouvrir un lien externe (doc Wokwi d'un composant). */
   onOpenExternal: ((url: string) => void) | null = null;
   /** Appelé pour ouvrir l'aide locale d'un composant (fiche docs/<lang>/composants/<type>.md). */
@@ -917,13 +924,15 @@ export class Editor {
 
   /** L'état courant diffère-t-il du dernier enregistrement ? (point ●) */
   isDirty(): boolean {
-    return this.historyIndex !== this.savedHistoryIndex;
+    return this.historyIndex !== this.savedHistoryIndex
+      || this.environnement.texte !== this.environnementEnregistre;
   }
 
   /** Marque l'état courant comme « enregistré » (après un save ou un chargement)
    *  — le point ● s'efface tant qu'on ne s'en écarte pas. */
   markSaved(): void {
     this.savedHistoryIndex = this.historyIndex;
+    this.environnementEnregistre = this.environnement.texte;
   }
 
   private restoreHistory(): void {
@@ -937,6 +946,12 @@ export class Editor {
       this.restoring = false;
     }
     oublierValeursAnnulees(this.ambiance, avant, this.diagram.parts);
+  }
+
+  /** Change l'environnement programmé. Un texte vide ne peut pas être actif. */
+  reglerEnvironnement(nouveau: Partial<Environnement>): void {
+    this.environnement = lireEnvironnement({ ...this.environnement, ...nouveau });
+    this.onEnvironnementChange?.();
   }
 
   // --- Ambiance commune -------------------------------------------------------
@@ -2636,6 +2651,7 @@ export class Editor {
     texts?: TextNote[];
     camera: { zoom: number; panX: number; panY: number };
     ambiance?: Ambiance;
+    environnement?: Environnement;
   } {
     const d = JSON.parse(JSON.stringify(this.diagram)) as {
       parts: Part[];
@@ -2647,11 +2663,13 @@ export class Editor {
     if (!d.texts?.length) delete d.texts;
     // Caméra (zoom + position de la page) jointe au schéma : elle est ainsi
     // enregistrée dans le .projix et restaurée à la réouverture.
-    // L'ambiance commune n'y va que si elle est active.
+    // L'ambiance commune n'y va que si elle est active, l'environnement que s'il
+    // a un texte (l'hôte le range dans `environnement.txt`).
     return {
       ...d,
       camera: this.getCamera(),
       ...(this.ambiance.actif ? { ambiance: { actif: true, valeurs: { ...this.ambiance.valeurs } } } : {}),
+      ...(this.environnement.texte.trim() ? { environnement: { ...this.environnement } } : {}),
     };
   }
 
@@ -2671,12 +2689,15 @@ export class Editor {
     texts?: TextNote[];
     camera?: { zoom?: number; panX?: number; panY?: number } | null;
     ambiance?: unknown;
+    environnement?: unknown;
   }): string[] {
     this.clear();
     // Annuler/rétablir rejoue un schéma, pas la bascule : l'ambiance reste.
     if (!this.restoring) {
       this.ambiance = lireAmbiance(data.ambiance);
       this.onAmbianceChange?.(this.ambiance.actif);
+      this.environnement = lireEnvironnement(data.environnement);
+      this.onEnvironnementChange?.();
     }
     // Réalignement doux après rendu : les schémas enregistrés AVANT le re-snap
     // de rotation (v2026.7.105) peuvent porter des composants tournés dont les

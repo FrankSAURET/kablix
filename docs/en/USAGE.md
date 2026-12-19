@@ -100,6 +100,7 @@
   - the **speed** selector, one animal per setting: 🦅 500 %, 🐆 200 %, 🐇 100 % (real time), 🐢 10 %, 🐌 1 %, or ✎ **Custom** (type a percentage from 1 to 10,000 %, to watch a battery drain in a few minutes). Speeding up is a **wish**: the simulation runs as fast as it can, never faster.
   - **REPL**: for Pico only, starts the board without a program, at the `>>>` prompt of the traditional Python console (it only appears when the board on the canvas is a Pico)
   - **shared environment**: toggle button, off by default, only visible when at least two parts share the same quantity. On, a temperature, light or humidity set on one part applies to all of them (see [Shared environment](#shared-environment)).
+  - **programmed environment**: a text describes what happens around the board over time. Click to turn it on or off, double-click to create or open the text, which recalls all the rules.
   - **serial monitor / console**
   - **Plotter**
   - **reopen the logic analyzer**: only appears when the analyzer tab has been closed while a clip is still on the diagram. A click reopens it with its last measurement.
