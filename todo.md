@@ -10,7 +10,8 @@
 
 1. ✅ [projixReload.ts](src/projixReload.ts) (décision pure : empreinte SHA-256, ignorer / recharger / demander) + `watchOnDisk` de [panel.ts](src/panel.ts) : `onDidChange` du .projix avec délai de 200 ms, lecture du ZIP illisible ignorée sans bruit, empreinte posée avant l'écriture de Kablix et au chargement. « Simulation en cours » = `analyseurEnCours` (▶ à ■), aucun message de webview ajouté.
 2. ✅ `verify:projix-reload` (décision, avec contre-épreuve). FR : 3 chaînes dans `bundle.l10n.fr.json`.
-3. ⏳ EN : rien à traduire à part le CHANGELOG (français). ES/ZH figés.
+3. ✅ Aide FR : puce « Projet modifié en dehors de Kablix » dans `docs/fr/USAGE.md` (section Enregistrer / ouvrir un projet).
+   ⏳ EN (`docs/en/USAGE.md`) : avant publication. ES/ZH figés (attendu).
 4. ✅ Essayé dans VS Code (hôte de développement, agent qui réécrit le .projix) : rechargement automatique, question avec modifications non enregistrées et avec simulation en cours, ● effacé après *Recharger* (`revert` natif avec l'URI). L'écriture atomique (suppression + création) passe aussi par `onDidCreate`. Reste à confirmer : (d) Ctrl+S dans Kablix sans aucune question.
    🔧 **Frank** : (a) projet propre, simulation arrêtée : `git checkout` d'une autre version du .projix → le schéma change seul ; (b) modifier le schéma sans enregistrer puis réécrire le fichier dehors → question Recharger / Ignorer ; *Recharger* efface aussi le ● de l'onglet (point à vérifier : `workbench.action.files.revert` après `loadProjixBytes`) ; (c) simulation en cours → même question ; (d) Ctrl+S dans Kablix → aucune question.
 5. ⏳ Pas de banc du watcher (il faut l'hôte VS Code) : seule la décision est éprouvée.
