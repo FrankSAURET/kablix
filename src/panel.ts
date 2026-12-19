@@ -1452,11 +1452,15 @@ ${err instanceof Error ? err.message : String(err)}`
         // Éditeur personnalisé : le ● est tenu par la pile d'éditions de VS Code,
         // que loadProjixBytes ne touche pas. Seul le « revert » natif l'efface (il
         // relit le même fichier : sans effet sur le contenu déjà affiché).
-        // L'URI en argument évite de dépendre de l'onglet ACTIF : juste après la
-        // réponse à la question, le focus n'est pas forcément sur cet éditeur.
+        // `workbench.action.files.revert` IGNORE ses arguments : il agit sur
+        // l'éditeur ACTIF du groupe actif (lu dans le code de VS Code 1.150). On
+        // ramène donc d'abord cet onglet au premier plan, sinon le revert tombe
+        // sur un autre éditeur.
         if (this.documentUri && this.documentUri.scheme !== 'untitled') {
           try {
-            await vscode.commands.executeCommand('workbench.action.files.revert', this.documentUri);
+            this.panel.reveal(undefined, false);
+            await vscode.commands.executeCommand('workbench.action.files.revert');
+            note('projet : revert natif exécuté');
           } catch (e) {
             // Le contenu affiché est déjà le bon ; seul le ● peut rester.
             note('projet : revert natif refusé après rechargement', e);
@@ -2610,6 +2614,7 @@ ${err instanceof Error ? err.message : String(err)}`
         break;
       case 'docEdit':
         // Édition utilisateur : empile un edit dans le CustomEditor (● + Ctrl+Z natifs).
+        note('projet : édition signalée par la webview (● natif)');
         this.pendingDiagram = msg.diagram;
         if (msg.board) this.pendingBoard = msg.board;
         this.panel.onDocEdit?.();
