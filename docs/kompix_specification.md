@@ -92,6 +92,25 @@ Une sortie à **collecteur ouvert** (ou drain ouvert) ne pousse jamais vers le h
 
 Une barrière optique en a deux, une par barillet : l'émetteur non alimenté n'éclaire rien, même parfaitement rappelé. Kablix signale alors trois pannes sur le composant : pas alimenté, sortie soudée en direct au plus (court-circuit), aucun rappel.
 
+### `pump` — une pompe et l'eau dans ses tuyaux
+
+Sur un composant de type `motor`, `pump` remplace la rotation par un **débit** : nul jusqu'à `start`, il croît en ligne droite et devient maximal à la tension nominale (attribut `voltage`). La tension prise en compte est la moyenne aux bornes, PWM compris.
+
+```json
+"kind": "motor",
+"pinRoles": { "1": "+", "2": "-" },
+"attrs": { "voltage": "12", "current": "0.5" },
+"pump": { "start": 5, "burn": 15, "pipes": [ { "d": "M110,88 L97,82.7", "width": 5 } ] }
+```
+
+| Champ | Rôle |
+|-------|------|
+| `start` | Tension (V) à laquelle la pompe ne démarre plus |
+| `burn` | Tension (V) au-delà de laquelle elle explose |
+| `pipes` | Tuyaux où l'eau circule : `d` = axe du tuyau, en pixels du dessin (repère du `viewBox`), tracé **dans le sens de l'écoulement** ; `width` = largeur du filet d'eau |
+
+`pipes` ne contient que les tuyaux visibles du dessin. L'eau n'apparaît que lorsque la pompe débite, et défile d'autant plus vite que le débit est grand. Le courant (`current`, à la tension nominale) est réglable dans l'inspecteur.
+
 ### `experimental` — le composant est encore à l'essai
 
 Un composant peut être publié avant d'être tout à fait au point : son dessin, ses pattes ou sa simulation peuvent encore bouger. Le manifeste le dit :

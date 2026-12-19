@@ -406,6 +406,7 @@ export class PartCreator {
         openDrain: this.existing?.openDrain,
         shield: this.existing?.shield,
         toggles: this.existing?.toggles,
+        pump: this.existing?.pump,
       };
       this.close();
       this.onSave(data);

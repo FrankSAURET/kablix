@@ -32,7 +32,7 @@ Deux scénarios de bout en bout, dessin compris :
 Composants de cette bibliothèque, à installer depuis Kablix (**⚙ Gérer les composants**).
 
 <details>
-<summary><strong>15 composant(s) à télécharger</strong></summary>
+<summary><strong>16 composant(s) à télécharger</strong></summary>
 
 | | Type | Label | Version | Catégorie | Description |
 |---|------|-------|---------|-----------|-------------|
@@ -49,6 +49,7 @@ Composants de cette bibliothèque, à installer depuis Kablix (**⚙ Gérer les 
 | <img src="thumbnails/pile-4aa.webp" alt="Battery pack 4 × AA" width="64"> | `pile-4aa` | Battery pack 4 × AA | 2026.10.0 | Batteries | Holder of four AA alkaline cells in series: 6.4 V when new, down to 4.4 V when flat, 2500 mAh. It drains at… |
 | <img src="thumbnails/pile-9v.webp" alt="Battery 9 V" width="64"> | `pile-9v` | Battery 9 V | 2026.10.0 | Batteries | 9 V alkaline battery (6LR61): 9.5 V when new, down to 6.0 V when flat, 500 mAh. It drains at the pace of what… |
 | <img src="thumbnails/pile-cr2032.webp" alt="Coin cell CR2032" width="64"> | `pile-cr2032` | Coin cell CR2032 | 2026.10.0 | Batteries | CR2032 lithium coin cell: 3.0 V when new, down to 2.0 V when flat, 220 mAh. Enough for a Pico on VSYS, not… |
+| <img src="thumbnails/pompe.webp" alt="Water pump" width="64"> | `pompe` | Water pump **(expérimental)** | 2026.12.0 | Actuators | 12 V water pump: the flow follows the voltage (or the PWM duty cycle), full at 12 V. It does not start at 5 V… |
 | <img src="thumbnails/soil-moisture-sensor.webp" alt="Soil moisture sensor" width="64"> | `soil-moisture-sensor` | Soil moisture sensor | 2026.9.2 | Sensors | Resistive soil moisture probe (two prongs): wet soil conducts, so the analog output rises with moisture. In… |
 | <img src="thumbnails/spot.webp" alt="DMX PAR 38 spotlight" width="64"> | `spot` | DMX PAR 38 spotlight | 2026.9.3 | Systems | PAR 38 LED spotlight driven over DMX512 (Contest): the LED array takes the colour sent on its channels. |
 
@@ -98,7 +99,7 @@ Déjà livrés avec l'extension : rien à télécharger, ils sont dans la palett
 | <img src="../docs/img/composants/joystick.webp" alt="Joystick analogique" width="64"> | `joystick` | [Joystick analogique](../docs/fr/composants/joystick.md) | Commandes | Manette 2 axes (X/Y) avec bouton poussoir intégré. |
 | <img src="../docs/img/composants/keypad.webp" alt="Clavier matriciel" width="64"> | `keypad` | [Clavier matriciel](../docs/fr/composants/keypad.md) | Commandes | Clavier à membrane ou à touche 4×3 ou 4×4 : matrice de touches lignes × colonnes. |
 | <img src="../docs/img/composants/lcd.webp" alt="LCD Texte" width="64"> | `lcd` | [LCD Texte](../docs/fr/composants/lcd.md) | Afficheurs | Afficheur LCD à caractères (HD44780). 16×2 ou 20×4, en I²C (4 fils) ou parallèle. |
-| <img src="../docs/img/composants/ldr.webp" alt="LDR (photorésistance)" width="64"> | `ldr` | [LDR (photorésistance)](../docs/fr/composants/ldr.md) | Discrets | Photorésistance nue, à deux pattes : sa résistance chute quand la lumière augmente. À ne pas confondre avec… |
+| <img src="../docs/img/composants/ldr.webp" alt="LDR (photorésistance)" width="64"> | `ldr` | [LDR (photorésistance)](../docs/fr/composants/ldr.md) | Discrets | Une photorésistance (LDR) est un composant résistif dont la valeur diminue avec son éclairement. Cette… |
 | <img src="../docs/img/composants/led.webp" alt="LED" width="64"> | `led` | [LED](../docs/fr/composants/led.md) | Discrets | Diode électroluminescente 5 mm. S'allume quand l'anode est au + et la cathode à la masse, via une résistance… |
 | <img src="../docs/img/composants/led-bar.webp" alt="Barre de LED" width="64"> | `led-bar` | [Barre de LED](../docs/fr/composants/led-bar.md) | Afficheurs | Barregraphe de 10 LED indépendantes (anodes A1–A10, cathodes C1–C10). |
 | <img src="../docs/img/composants/led-ring.webp" alt="Anneau NeoPixel" width="64"> | `led-ring` | [Anneau NeoPixel](../docs/fr/composants/led-ring.md) | Afficheurs | Anneau de LED RGB adressables (WS2812). |
@@ -161,7 +162,7 @@ Pour proposer un composant :
 
 La question se pose : un dépôt séparé ne serait-il pas plus propre ? **Non, pas au volume actuel.**
 
-Ce dossier **n'est pas livré dans l'extension** (il est écarté par `.vscodeignore`) : il est servi directement depuis GitHub, en `raw`, et l'extension le télécharge à la demande. Il ne pèse donc rien pour l'utilisateur, et ses 15 composants tiennent dans quelques centaines de kilo-octets.
+Ce dossier **n'est pas livré dans l'extension** (il est écarté par `.vscodeignore`) : il est servi directement depuis GitHub, en `raw`, et l'extension le télécharge à la demande. Il ne pèse donc rien pour l'utilisateur, et ses 16 composants tiennent dans quelques centaines de kilo-octets.
 
 | Ce qu'un dépôt dédié apporterait | Ce qu'il coûterait |
 |---|---|
@@ -176,4 +177,4 @@ Le point décisif est le dernier : tant qu'un composant de bibliothèque peut d�
 
 ---
 
-Généré le 09/11/2026 20:15:38 — Kablix v2026.11.1
+Généré le 19/12/2026 13:48:05 — Kablix v2026.12.3

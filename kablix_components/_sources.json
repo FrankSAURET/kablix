@@ -880,6 +880,45 @@
           }
         }
       }
+    },
+    {
+      "group": "Pompe",
+      "type": "pompe",
+      "experimental": true,
+      "label": "Water pump",
+      "description": "12 V water pump: the flow follows the voltage (or the PWM duty cycle), full at 12 V. It does not start at 5 V or below and explodes above 15 V. Water runs from IN to OUT.",
+      "version": "2026.12.0",
+      "author": "Frank Sauret",
+      "kind": "motor",
+      "category": "Actuators",
+      "pinRoles": {
+        "1": "+",
+        "2": "-"
+      },
+      "attrs": {
+        "voltage": "12",
+        "current": "0.5"
+      },
+      "pump": {
+        "start": 5,
+        "burn": 15,
+        "pipes": [
+          {
+            "d": "M110,88 L97,82.7",
+            "width": 5
+          },
+          {
+            "d": "M24.6,55.6 Q20,54.2 15,53.8",
+            "width": 5
+          }
+        ]
+      },
+      "l10n": {
+        "fr": {
+          "label": "Pompe à eau",
+          "description": "Pompe à eau 12 V : le débit suit la tension (ou le rapport cyclique du PWM), maximal à 12 V. Elle ne démarre pas à 5 V ou moins et explose au-dessus de 15 V. L'eau circule de IN vers OUT."
+        }
+      }
     }
   ]
 }

@@ -12,6 +12,7 @@ import {
   toggleOption,
   type CustomControl,
   type CustomParam,
+  type CustomPump,
   type CustomToggle,
   type PartDef,
   regulatorVoltCode,
@@ -27,6 +28,13 @@ const LED_CLONE = 'data-kx-led';
 const LED_SOURCE = 'data-kx-led-src';
 /** Id du dégradé des LED allumées (un par shadow root, donc sans collision). */
 const LED_GRAD_ID = 'kx-led-glow';
+/** Eau d'une pompe : longueur d'un trait clair et pas entre deux traits (px). */
+const FLOW_DASH_PX = 2.5;
+const FLOW_PERIOD_PX = 6;
+/** Pas parcourus par seconde, au démarrage et au débit maximal : lent mais
+ *  visible d'un côté, encore suivi par l'œil de l'autre. */
+const FLOW_RATE_MIN = 0.4;
+const FLOW_RATE_MAX = 4;
 
 export interface PinInfo {
   name: string;
@@ -94,6 +102,7 @@ export class CustomPartElement extends HTMLElement {
     if (on === this._burned) return;
     this._burned = on;
     this.updateBoum();
+    this.applyFlow();
   }
 
   /**
@@ -109,6 +118,85 @@ export class CustomPartElement extends HTMLElement {
       render(null, this.boumHost);
       this.boumHost.remove();
     }
+  }
+
+  private flowValue = 0;
+  /** Filets d'eau posés dans les tuyaux d'une pompe (`pump.pipes`). */
+  private flowLayer: SVGGElement | null = null;
+  private flowAnims: Animation[] = [];
+  /** Cadence déjà appliquée : le débit est recalculé à chaque image. */
+  private flowRate = 0;
+
+  /** Débit d'une pompe, 0 (arrêtée, eau cachée) à 1 — piloté par sim.mts. */
+  get flow(): number {
+    return this.flowValue;
+  }
+
+  set flow(v: number) {
+    this.flowValue = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
+    this.applyFlow();
+  }
+
+  /**
+   * Prépare l'eau dans les tuyaux : pour chacun, un filet bleu et, par-dessus,
+   * des traits clairs qui défilent dans le sens du tracé (de l'entrée vers la
+   * sortie). Caché tant que la pompe ne débite pas.
+   */
+  private setupPump(pump: CustomPump | undefined): void {
+    for (const a of this.flowAnims) a.cancel();
+    this.flowAnims = [];
+    this.flowLayer = null;
+    this.flowRate = 0;
+    const svg = pump ? this.wrapper.querySelector('svg') : null;
+    if (!pump || !svg) return;
+    const layer = document.createElementNS(SVG_NS, 'g');
+    layer.style.pointerEvents = 'none';
+    layer.style.display = 'none';
+    const trace = (d: string, width: number, color: string): SVGPathElement => {
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', color);
+      path.setAttribute('stroke-width', String(width));
+      layer.appendChild(path);
+      return path;
+    };
+    for (const pipe of pump.pipes) {
+      trace(pipe.d, pipe.width, 'rgba(30, 136, 229, 0.8)').setAttribute('stroke-linecap', 'round');
+      const flots = trace(pipe.d, pipe.width * 0.55, 'rgba(225, 245, 254, 0.95)');
+      flots.setAttribute('stroke-dasharray', `${FLOW_DASH_PX} ${FLOW_PERIOD_PX - FLOW_DASH_PX}`);
+      // Un décalage qui DÉCROÎT fait avancer les traits vers la fin du tracé.
+      const anim = flots.animate(
+        [{ strokeDashoffset: `${FLOW_PERIOD_PX}px` }, { strokeDashoffset: '0px' }],
+        { duration: 1000, iterations: Infinity, easing: 'linear' }
+      );
+      anim.pause();
+      this.flowAnims.push(anim);
+    }
+    svg.appendChild(layer);
+    this.flowLayer = layer;
+    this.applyFlow();
+  }
+
+  /** Montre l'eau et cale sa vitesse sur le débit ; une pompe explosée est à sec. */
+  private applyFlow(): void {
+    if (!this.flowLayer) return;
+    const flow = this._burned ? 0 : this.flowValue;
+    const rate = flow > 0 ? FLOW_RATE_MIN + (FLOW_RATE_MAX - FLOW_RATE_MIN) * flow : 0;
+    if (rate === this.flowRate) return;
+    this.flowLayer.style.display = rate > 0 ? '' : 'none';
+    // Cadence lisible depuis les bancs (l'API ne la rend qu'à l'image suivante).
+    this.flowLayer.dataset.flow = rate.toFixed(3);
+    for (const anim of this.flowAnims) {
+      if (rate <= 0) {
+        anim.pause();
+        continue;
+      }
+      // updatePlaybackRate garde la position en cours : l'eau ne saute pas.
+      anim.updatePlaybackRate(rate);
+      if (anim.playState !== 'running') anim.play();
+    }
+    this.flowRate = rate;
   }
 
   private controlValueRaw = 0;
@@ -188,6 +276,7 @@ export class CustomPartElement extends HTMLElement {
     this.setupToggles();
     this.setupParamWatcher();
     this.setupMarking(def.custom.regulator?.marking, def.attrs?.voltage);
+    this.setupPump(def.custom.pump);
     if (this.control?.type === 'slider') {
       const min = this.control.min ?? 0;
       this.controlValue = (min + this.sliderMax()) / 2;

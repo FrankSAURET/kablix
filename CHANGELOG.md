@@ -4,6 +4,14 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 [Voir en ligne](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md) · [View online](https://github.com/FrankSAURET/kablix/blob/main/CHANGELOG.md)
 
+## 2026.12.4 (prochaine publication)
+
+### Nouveauté
+
+**Bibliothèque de composants**
+
+- Pompe à eau 12 V (Béta) : l'eau circule dans les tuyaux, de IN vers OUT, d'autant plus vite que la tension ou le rapport cyclique PWM est élevé. Elle ne démarre pas à 5 V ou moins, et explose au-dessus de 15 V.
+
 ## 2026.12.3 (18 décembre 2026)
 
 ### Nouveauté

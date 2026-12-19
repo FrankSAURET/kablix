@@ -1,6 +1,6 @@
 // Modèle de schéma (pur, sans DOM) : composants, fils, calcul de la netlist et
 // résolution logique des composants. Entièrement testable hors navigateur.
-import { isPicoBoard, mcuInternalStrips, mcuPinRole, mcuPins, partDef, resistorPowerRating, rolePin, PARAM_ATTR_PREFIX, type BoardId, type CustomRegulator, type PartKind } from './catalog.mjs';
+import { isPicoBoard, mcuInternalStrips, mcuPinRole, mcuPins, partDef, pumpFlow, resistorPowerRating, rolePin, PARAM_ATTR_PREFIX, type BoardId, type CustomRegulator, type PartKind } from './catalog.mjs';
 import { breadboardStrips, normalizeSize } from './breadboard.mjs';
 import { groveShieldStrips, normalizePower } from './grove-shield.mjs';
 import { shieldStrips } from './shield.mjs';
@@ -2959,6 +2959,9 @@ export const MOTOR_BURN_RATIO = 1.5;
 /** Vitesse maximale affichée, en multiple du régime nominal : un moteur
  *  survolté tourne plus vite, mais pas indéfiniment (il grille avant). */
 const MOTOR_MAX_SPEED = MOTOR_BURN_RATIO;
+/** Marge d'arrondi sur les seuils d'une pompe : réglée à 15 V pile, elle ne doit
+ *  pas exploser pour un résidu de calcul. */
+const PUMP_VOLTS_EPS = 1e-6;
 
 /** Ce qui empêche un moteur à courant continu de tourner correctement.
  *  `weak` : tension trop basse pour le décoller (sous MOTOR_START_RATIO), hors
@@ -3023,9 +3026,10 @@ export function motorStates(
     };
     // Les deux fils sont interchangeables : le bon sens est celui qui trouve à
     // la fois une source en haut et une masse en bas.
+    const [b1, b2] = [rolePin(part.type, '1'), rolePin(part.type, '2')];
     const circuit =
-      dcLoadCircuit(diagram, part.id, '1', '2', vcc, psuVolts, liveOhms, true) ??
-      dcLoadCircuit(diagram, part.id, '2', '1', vcc, psuVolts, liveOhms, true);
+      dcLoadCircuit(diagram, part.id, b1, b2, vcc, psuVolts, liveOhms, true) ??
+      dcLoadCircuit(diagram, part.id, b2, b1, vcc, psuVolts, liveOhms, true);
     if (!circuit) {
       out.push(idle);
       continue;
@@ -3100,7 +3104,10 @@ export function motorStates(
       });
       continue;
     }
-    if (volts > MOTOR_BURN_RATIO * rated) {
+    // Une pompe se règle sur deux tensions FIXES (démarrage, casse) au lieu des
+    // fractions de la tension nominale ; sa « vitesse » est son débit.
+    const pump = partDef(part.type).custom?.pump;
+    if (volts > (pump ? pump.burn + PUMP_VOLTS_EPS : MOTOR_BURN_RATIO * rated)) {
       out.push({ partId: part.id, powered: true, volts, amps, speed: 0, fault: 'overvolt' });
       continue;
     }
@@ -3110,7 +3117,7 @@ export function motorStates(
     // bon, seule la consigne est basse, et il suffit d'ouvrir le rapport
     // cyclique pour que le moteur démarre. Lui coller une erreur reviendrait à
     // signaler un défaut à chaque passage par le bas d'une rampe de vitesse.
-    const cale = ratio < MOTOR_START_RATIO;
+    const cale = pump ? volts <= pump.start + PUMP_VOLTS_EPS : ratio < MOTOR_START_RATIO;
     // Un transistor qui plafonne le courant ne devient une ERREUR que s'il cale
     // vraiment le moteur. Bridé de quelques pour cent, celui-ci tourne un peu
     // moins vite et il n'y a rien à dire : c'est le fonctionnement ordinaire
@@ -3126,7 +3133,7 @@ export function motorStates(
           : 'weak';
     out.push({
       partId: part.id, powered: true, volts, amps,
-      speed: cale ? 0 : Math.min(MOTOR_MAX_SPEED, ratio),
+      speed: cale ? 0 : pump ? pumpFlow(pump, rated, volts) : Math.min(MOTOR_MAX_SPEED, ratio),
       fault,
       ...(fault === 'saturated'
         ? { faultPartId: bride, demandAmps: demand, supplyAmps: circuit.supplyAmps }
@@ -3142,9 +3149,11 @@ export function motorStates(
  * façon de faire varier la vitesse depuis un programme.
  */
 export function motorMcuPin(diagram: Diagram, motorId: string, vcc: number): string | null {
+  const type = diagram.parts.find((p) => p.id === motorId)?.type ?? 'moteur-dc';
+  const [b1, b2] = [rolePin(type, '1'), rolePin(type, '2')];
   const circuit =
-    dcLoadCircuit(diagram, motorId, '1', '2', vcc, undefined, undefined, true) ??
-    dcLoadCircuit(diagram, motorId, '2', '1', vcc, undefined, undefined, true);
+    dcLoadCircuit(diagram, motorId, b1, b2, vcc, undefined, undefined, true) ??
+    dcLoadCircuit(diagram, motorId, b2, b1, vcc, undefined, undefined, true);
   return circuit?.mcuPin ?? null;
 }
 

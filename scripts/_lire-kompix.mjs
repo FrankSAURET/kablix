@@ -111,6 +111,7 @@ export async function lireKompix(ref) {
     toggles: manifest.toggles,
     rfid: manifest.rfid,
     battery: manifest.battery,
+    pump: manifest.pump,
     category: manifest.category,
     hasHelp: helpLangs.length > 0 || undefined,
     behaviorScript,

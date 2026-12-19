@@ -329,6 +329,34 @@ export interface CustomMinSupply {
 }
 
 /**
+ * Pompe (kind `motor`) : la vitesse du moteur devient un DÉBIT, réglé par deux
+ * tensions fixes au lieu des fractions de la tension nominale d'un moteur. Le
+ * débit est nul jusqu'à `start`, croît ensuite en ligne droite, et atteint son
+ * maximum à la tension nominale (attribut `voltage`).
+ */
+export interface CustomPump {
+  /** Tension (V) à laquelle la pompe ne démarre plus. */
+  start: number;
+  /** Tension (V) au-delà de laquelle elle explose. */
+  burn: number;
+  /**
+   * Tuyaux où l'eau circule : `d` = axe du tuyau, en pixels du dessin, tracé
+   * DANS LE SENS de l'écoulement ; `width` = largeur du filet d'eau.
+   */
+  pipes: { d: string; width: number }[];
+}
+
+/**
+ * Débit d'une pompe (0…1) sous `volts`, la tension moyenne à ses bornes :
+ * 0 jusqu'à `start`, 1 à partir de la tension nominale `rated`.
+ */
+export function pumpFlow(pump: CustomPump, rated: number, volts: number): number {
+  if (!(volts > pump.start)) return 0;
+  const span = rated - pump.start;
+  return span > 0 ? Math.min(1, (volts - pump.start) / span) : 1;
+}
+
+/**
  * Régulateur de tension linéaire (kind `psu`) : la sortie suit `voltage` tant
  * que l'entrée `in` dépasse cette tension de `dropout` volts ; en dessous elle
  * suit l'entrée moins `dropout`. Au-delà du courant `maxcurrent`, la tension
@@ -520,6 +548,8 @@ export interface PartDef {
     regulator?: CustomRegulator;
     /** Alimentation minimale du capteur (voir CustomMinSupply). */
     minSupply?: CustomMinSupply;
+    /** Pompe : tensions de démarrage et de casse, tuyaux (voir CustomPump). */
+    pump?: CustomPump;
   };
   /**
    * Variante d'un composant déjà listé : le type reste parfaitement valide
@@ -585,6 +615,8 @@ export interface CustomPartData {
   regulator?: CustomRegulator;
   /** Alimentation minimale du capteur (voir CustomMinSupply). */
   minSupply?: CustomMinSupply;
+  /** Pompe (voir CustomPump). */
+  pump?: CustomPump;
   /** Script behavior.mjs embarqué (optionnel) : comportement de simulation. */
   behaviorScript?: string;
   /** Métadonnées provenance + confiance (kompix uniquement, Lot 2). */
@@ -1829,7 +1861,11 @@ export function registerCustomPart(data: CustomPartData): PartDef {
       ? [{ attr: 'heatsink', label: 'Heatsink (°C/W, 0 = none)', kind: 'number' as const, min: 0, max: 100, step: 1 }]
       : []),
   ] : [];
-  const props = [...baseProps, ...switchProps, ...toggleProps, ...regProps, ...paramProps];
+  // Pompe : ses tensions sont fixées par le manifeste, seul son courant se règle.
+  const pumpProps: PropDef[] = data.pump
+    ? [{ attr: 'current', label: 'Current draw (A)', kind: 'number', min: 0.01, max: 5, step: 0.01 }]
+    : [];
+  const props = [...baseProps, ...switchProps, ...toggleProps, ...regProps, ...pumpProps, ...paramProps];
   const def: PartDef = {
     type: data.type,
     label: data.label,
@@ -1859,6 +1895,7 @@ export function registerCustomPart(data: CustomPartData): PartDef {
       battery: data.battery,
       regulator: data.regulator,
       minSupply: data.minSupply,
+      pump: data.pump,
     },
     analogPin: data.kind === 'analog-source' ? data.pinRoles?.['AO'] ?? 'AO' : undefined,
     digitalPin: data.kind === 'digital-source' ? data.pinRoles?.['OUT'] ?? 'OUT' : undefined,

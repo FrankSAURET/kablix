@@ -27,6 +27,8 @@ export const PART_PINS = {
   // Un moteur à courant continu n'est pas polarisé : ses deux fils sont
   // simplement numérotés (les inverser inverse son sens de rotation).
   'moteur-dc': ['1', '2'],
+  // Pompe à eau (.kompix) : moteur vu par le modèle, pattes + et -.
+  pompe: ['+', '-'],
   // Transistors : la référence figée nomme ses pattes d'après les électrodes,
   // les prototypes génériques les numérotent (l'affectation e/b/c est une
   // propriété — changer d'affectation ne doit orphéliner aucun fil).
@@ -2196,6 +2198,76 @@ void loop() {
   digitalWrite(SANS_DIODE, HIGH);
   delay(1000);
   digitalWrite(SANS_DIODE, LOW);
+  delay(1000);
+}
+`,
+  }),
+
+  // Pompe à eau 12 V (.kompix) : l'une commandée en PWM par un MOSFET « niveau
+  // logique » (sa diode de structure fait office de roue libre), l'autre
+  // alimentée en direct sous 5 V, tension à laquelle elle ne démarre plus.
+  test({
+    name: 'pompe-uno', board: 'uno', ext: 'ino',
+    kompix: ['pompe'],
+    parts: [
+      MCU('uno'),
+      { id: 'Alim1', type: 'alim', x: 620, y: 460, attrs: { voltage: '12', maxcurrent: '2' } },
+      { id: 'T1', type: 'transistor', x: 440, y: 200, attrs: {
+        pkg: 'to220', symbol: 'nmos', schema: 'nmos-d',
+        text: 'IRL540N', named: '1', ref: 'IRL540N',
+        s: '3', g: '1', d: '2', gain: '0', rdson: '0.044', vgsth: '2', vcemax: '100', icmax: '30',
+      } },
+      { id: 'Act1', type: 'pompe', x: 560, y: 40, attrs: { voltage: '12', current: '0.5' } },
+      { id: 'Alim2', type: 'alim', x: 960, y: 460, attrs: { voltage: '5', maxcurrent: '2' } },
+      { id: 'Act2', type: 'pompe', x: 900, y: 40, attrs: { voltage: '12', current: '0.5' } },
+    ],
+    wires: () => [
+      w('T1', 'G', 'U1', '9', 'green'),
+      w('T1', 'S', 'U1', 'GND.1', 'black'),
+      w('T1', 'D', 'Act1', '-', 'blue'),
+      w('Act1', '+', 'Alim1', 'V+', 'red'),
+      w('Alim1', 'GND', 'U1', 'GND.2', 'black'),
+      w('Act2', '+', 'Alim2', 'V+', 'red'),
+      w('Act2', '-', 'Alim2', 'GND', 'black'),
+    ],
+    expect: {
+      kind: 'motor',
+      steps: [
+        {
+          high: ['9'],
+          motors: {
+            Act1: { fault: 'none', spins: true },
+            Act2: { fault: 'weak', spins: false },
+          },
+        },
+        { high: [], motors: { Act1: { powered: false } } },
+      ],
+    },
+    code: `// Test pompe a eau 12 V. Deux pompes :
+//   - broche 9 : commandee en PWM par un MOSFET IRL540N, alimentation 12 V.
+//     Le debit suit le rapport cyclique. Sous 42 % environ (5 V de moyenne),
+//     l'eau ne circule plus ;
+//   - l'autre est en direct sur une alimentation reglee a 5 V : elle ne demarre
+//     pas. Monter sa tension : debit maximal a 12 V, explosion au-dessus de 15 V.
+const int POMPE = 9;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(POMPE, OUTPUT);
+}
+
+void regler(int v) {
+  analogWrite(POMPE, v);
+  Serial.print("tension moyenne = ");
+  Serial.print(v * 12.0 / 255.0, 1);
+  Serial.println(" V");
+  delay(400);
+}
+
+void loop() {
+  for (int v = 0; v <= 255; v += 15) regler(v);
+  delay(2000);
+  for (int v = 255; v >= 0; v -= 15) regler(v);
   delay(1000);
 }
 `,
@@ -6019,6 +6091,75 @@ while True:
     sans_diode.value(1)
     time.sleep(1)
     sans_diode.value(0)
+    time.sleep(1)
+`,
+  }),
+
+  // Pompe à eau 12 V (.kompix) : l'une commandée en PWM par un MOSFET « niveau
+  // logique » (sa diode de structure fait office de roue libre), l'autre
+  // alimentée en direct sous 5 V, tension à laquelle elle ne démarre plus.
+  test({
+    name: 'pompe-pico', board: 'pico', ext: 'py',
+    kompix: ['pompe'],
+    parts: [
+      MCU('pico'),
+      { id: 'Alim1', type: 'alim', x: 620, y: 460, attrs: { voltage: '12', maxcurrent: '2' } },
+      { id: 'T1', type: 'transistor', x: 440, y: 200, attrs: {
+        pkg: 'to220', symbol: 'nmos', schema: 'nmos-d',
+        text: 'IRL540N', named: '1', ref: 'IRL540N',
+        s: '3', g: '1', d: '2', gain: '0', rdson: '0.044', vgsth: '2', vcemax: '100', icmax: '30',
+      } },
+      { id: 'Act1', type: 'pompe', x: 560, y: 40, attrs: { voltage: '12', current: '0.5' } },
+      { id: 'Alim2', type: 'alim', x: 960, y: 460, attrs: { voltage: '5', maxcurrent: '2' } },
+      { id: 'Act2', type: 'pompe', x: 900, y: 40, attrs: { voltage: '12', current: '0.5' } },
+    ],
+    wires: () => [
+      w('T1', 'G', 'U1', 'GP15', 'green'),
+      w('T1', 'S', 'U1', 'GND.5', 'black'),
+      w('T1', 'D', 'Act1', '-', 'blue'),
+      w('Act1', '+', 'Alim1', 'V+', 'red'),
+      w('Alim1', 'GND', 'U1', 'GND.4', 'black'),
+      w('Act2', '+', 'Alim2', 'V+', 'red'),
+      w('Act2', '-', 'Alim2', 'GND', 'black'),
+    ],
+    expect: {
+      kind: 'motor',
+      steps: [
+        {
+          high: ['GP15'],
+          motors: {
+            Act1: { fault: 'none', spins: true },
+            Act2: { fault: 'weak', spins: false },
+          },
+        },
+        { high: [], motors: { Act1: { powered: false } } },
+      ],
+    },
+    code: `# Test pompe a eau 12 V. Deux pompes :
+#   - GP15 : commandee en PWM par un MOSFET IRL540N, alimentation 12 V. Le debit
+#     suit le rapport cyclique. Sous 42 % environ (5 V de moyenne), l'eau ne
+#     circule plus ;
+#   - l'autre est en direct sur une alimentation reglee a 5 V : elle ne demarre
+#     pas. Monter sa tension : debit maximal a 12 V, explosion au-dessus de 15 V.
+from machine import Pin, PWM
+import time
+
+pompe = PWM(Pin(15))
+pompe.freq(1000)
+
+
+def regler(pourcent):
+    pompe.duty_u16(pourcent * 65535 // 100)
+    print("tension moyenne =", round(pourcent * 0.12, 1), "V")
+    time.sleep(0.4)
+
+
+while True:
+    for p in range(0, 101, 5):
+        regler(p)
+    time.sleep(2)
+    for p in range(100, -1, -5):
+        regler(p)
     time.sleep(1)
 `,
   }),

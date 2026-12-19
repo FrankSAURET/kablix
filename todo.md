@@ -6,6 +6,18 @@
 
 ---
 
+# v2026.12.3.358 — Pompe à eau dans la bibliothèque de composants (Frank, 19/12/2026)
+
+1. ✅ `pompe.kompix` (Béta, v2026.12.0), dessin du groupe `Pompe` de `Composants2D.svg`, pattes `+` / `-`. Bâtie sur le moteur à courant continu : courant (0,5 A, réglable), transistor, diode de roue libre et PWM déjà gérés.
+2. ✅ Bloc `pump` du manifeste (`start`, `burn`, `pipes`), décrit dans `docs/kompix_specification.md` : débit nul jusqu'à 5 V, linéaire, maximal de 12 à 15 V, explosion au-delà. Messages propres à la pompe (FR + base EN).
+3. ✅ Eau animée dans les deux tuyaux ([custom-part.mts](src/webview/composants/custom-part.mts)), de IN vers OUT, cadence calée sur le débit.
+4. ✅ Fiche d'aide FR, tests `pompe-uno`, `pompe-pico`, `pompe-pico2`, banc `verify:pompe`.
+5. ⏳ Fiche EN (`kablix_components/help/pompe/en.md`) : avant publication.
+6. ⏳ Défauts préexistants, hors demande : le créateur de composants perd `battery`, `regulator`, `minSupply` et `rfid` quand on réenregistre un composant de bibliothèque ; `scripts/_lire-kompix.mjs` ignore `regulator` et `minSupply`.
+7. 🔧 **Frank** : ouvrir `testkablix/Arduino/pompe-uno/pompe-uno.projix`, démarrer → l'eau accélère puis ralentit dans la pompe de gauche ; monter l'alimentation de droite : 8 V l'eau coule, 12 V débit maximal, 16 V explosion. Valider pour retirer la Béta.
+
+---
+
 # v2026.12.3.357 — Publication 2026.12.3 (Frank, 18/12/2026)
 
 1. ✅ CHANGELOG daté du 18 décembre 2026 ; version publique 2026.12.3 (package.json, lock, CLAUDE.md).

@@ -92,6 +92,12 @@ const FR: Record<string, string> = {
     'Ce condensateur a claqué : la tension à ses bornes a dépassé sa tension de service. Prenez-en un dont la tension nominale est bien supérieure à celle du montage.',
   'This board burned out: the V+ servo terminal takes 5 V, no more. Beyond 5.5 V the chip is destroyed.':
     'Cette carte a grillé : le bornier V+ des servos accepte 5 V, pas plus. Au-delà de 5,5 V la puce est détruite.',
+  'Pump voltage too low: it does not start': 'Tension de pompe trop faible : elle ne démarre pas',
+  'This pump does not start at {0} V or below: no water flows. Supply it above {0} V, up to {1} V for the full flow.':
+    "Cette pompe ne démarre pas à {0} V ou moins : l'eau ne circule pas. Alimentez-la au-dessus de {0} V, jusqu'à {1} V pour le débit maximal.",
+  'Pump overvoltage: it exploded': 'Surtension sur la pompe : elle a explosé',
+  'This pump exploded: it was fed more than {0} V. Lower the supply voltage.':
+    "Cette pompe a explosé : elle a reçu plus de {0} V. Baissez la tension d'alimentation.",
   'This motor burned out: it was fed more than 1.5 times its rated voltage. Its windings do not take that.':
     'Ce moteur a grillé : il a reçu plus de 1,5 fois sa tension nominale. Ses bobinages ne le supportent pas.',
   'This transistor was destroyed: a motor is a coil, and cutting its current sends back a surge. A flyback diode across the motor absorbs it — it is not optional.':

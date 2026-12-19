@@ -538,6 +538,7 @@ const BURN_NOTE = {
   cap: 'This capacitor broke down: the voltage across it went past its rated working voltage. Pick one rated well above the supply voltage.',
   pca: 'This board burned out: the V+ servo terminal takes 5 V, no more. Beyond 5.5 V the chip is destroyed.',
   motor: 'This motor burned out: it was fed more than 1.5 times its rated voltage. Its windings do not take that.',
+  pump: 'This pump exploded: it was fed more than {0} V. Lower the supply voltage.',
   driver: 'This transistor was destroyed: a motor is a coil, and cutting its current sends back a surge. A flyback diode across the motor absorbs it — it is not optional.',
   ic: 'This chip was destroyed: it was fed above the maximum supply voltage of its family. The family printed on the package sets that limit.',
   board: 'This board was destroyed: one of its pins was fed above {0} V. A Pico runs on 3.3 V and its GPIOs are NOT 5 V tolerant — a 5 V sensor or a generator wired straight to a pin destroys it. Use a voltage divider or a level shifter.',
@@ -2231,7 +2232,12 @@ function reportMotorFaults(): void {
     if (st.fault === 'overvolt') burnedMotors.add(st.partId);
     if (st.blownTransistorId) blownDrivers.add(st.blownTransistorId);
     const motorEl = editor.elementOf(st.partId);
-    if (motorEl) markBurned(st.partId, motorEl, burnedMotors.has(st.partId), BURN_NOTE.motor);
+    const motorType = editor.diagram.parts.find((p) => p.id === st.partId)?.type;
+    const pump = motorType ? partDef(motorType).custom?.pump : undefined;
+    if (motorEl) {
+      if (pump) markBurned(st.partId, motorEl, burnedMotors.has(st.partId), BURN_NOTE.pump, pump.burn);
+      else markBurned(st.partId, motorEl, burnedMotors.has(st.partId), BURN_NOTE.motor);
+    }
     if ((motorFaults.get(st.partId) ?? 'none') === st.fault) continue;
     // Commande simplement INACTIVE (broche qui clignote, rapport cyclique nul) :
     // le moteur alimenté ne demande rien, mais le montage n'a pas été repris.
@@ -2288,6 +2294,10 @@ function reportMotorFaults(): void {
         st.faultPartId ?? st.partId,
         t('This transistor saturates: it only passes gain × base current, **{1} mA**, while the motor draws **{0} mA**, so the motor stays stalled. Lower the base resistor to drive more base current, or use a transistor with more gain.', besoin, dispo)
       );
+    } else if (st.fault === 'weak' && pump) {
+      blame(t('Pump voltage too low: it does not start'), st.partId, t('This pump does not start at {0} V or below: no water flows. Supply it above {0} V, up to {1} V for the full flow.', pump.start, partDef(motorType!).attrs?.voltage ?? ''));
+    } else if (st.fault === 'overvolt' && pump) {
+      signalerMessage(`${t('Pump overvoltage: it exploded')} (${st.partId})`, true);
     } else if (st.fault === 'weak') {
       blame(t('Motor voltage too low: it does not turn'), st.partId, t('Too little voltage to overcome the motor friction: the rotor stays stalled and the winding heats up. Supply it at its rated voltage, or cut the losses in series with it.'));
     } else if (st.fault === 'overvolt') {
@@ -3085,7 +3095,10 @@ function refreshVisualsInner(): void {
         // reportMotorFaults : ici on ne fait que montrer le régime. Un moteur
         // grillé est figé — l'explosion a remplacé la rotation.
         const st = motorFrame.get(part.id);
-        el.speed = st && !burnedMotors.has(part.id) ? st.speed * MOTOR_NOMINAL_TURNS_PER_S : 0;
+        const speed = st && !burnedMotors.has(part.id) ? st.speed : 0;
+        // Une pompe montre son DÉBIT (l'eau dans les tuyaux), pas une rotation.
+        if (partDef(part.type).custom?.pump) el.flow = speed;
+        else el.speed = speed * MOTOR_NOMINAL_TURNS_PER_S;
         break;
       }
       case 'i2c-lcd': {

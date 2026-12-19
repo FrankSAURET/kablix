@@ -102,6 +102,7 @@ Le robot araignée n'a pas de jumeau : sa Pico W est **dans** le châssis, il n'
 | HC-SR04 (ultrason) | `hcsr04-uno` | — (AVR seulement) | — | distance en cm |
 | Ventilateur | `ventilo-uno` | `ventilo-pico` | `ventilo-pico2` | tourne sur l'alim, cale sur une broche |
 | Moteur à courant continu | `moteur-dc-uno` | `moteur-dc-pico` | `moteur-dc-pico2` | tourne avec sa diode, cale sur une broche, transistor détruit sans roue libre |
+| Pompe à eau (Béta) | `pompe-uno` | `pompe-pico` | `pompe-pico2` | composant de la bibliothèque publique (`.kompix`) ; l'une en PWM par un MOSFET IRL540N sous 12 V : l'eau accélère et ralentit, s'arrête sous 5 V de moyenne ; l'autre en direct sous 5 V ne démarre pas, à monter jusqu'à l'explosion (plus de 15 V) |
 | DHT22 (temp/humidité) | `dht22-uno` | `dht22-pico` | `dht22-pico2` | T + H toutes les 2 s |
 | DHT11 (temp/humidité) | `dht11-uno` | `dht11-pico` | `dht11-pico2` | valeurs entières, 1 lecture/s |
 | DS18B20 (température) | `ds18b20-uno` | `ds18b20-pico` | `ds18b20-pico2` | composant de la bibliothèque publique (`.kompix`) ; vrai 1-Wire Dallas : sur l'Uno, DEUX capteurs (TO-92 + sonde étanche) sur le même fil, chacun à son adresse ; rappel 4,7 kΩ obligatoire ; curseur de température de −55 à +125 °C |

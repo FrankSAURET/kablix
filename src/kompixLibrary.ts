@@ -206,6 +206,9 @@ interface KompixManifest {
   /** Alimentation minimale d'un capteur : pattes vcc/gnd et tension (V). Voir
    *  CustomMinSupply (catalog.mts). */
   minSupply?: { vcc: string; gnd: string; volts: number };
+  /** Pompe : tensions de démarrage et de casse, tuyaux où l'eau circule. Voir
+   *  CustomPump (catalog.mts). */
+  pump?: { start: number; burn: number; pipes: { d: string; width: number }[] };
   /** Lecteur de badges : code envoyé au microcontrôleur quand le badge passe.
    *  Détaillé dans src/webview/diagram/catalog.mts (CustomRfid). */
   rfid?: {
@@ -270,6 +273,8 @@ interface CustomPartData {
   regulator?: KompixManifest['regulator'];
   /** Alimentation minimale (voir KompixManifest.minSupply). */
   minSupply?: KompixManifest['minSupply'];
+  /** Pompe (voir KompixManifest.pump). */
+  pump?: KompixManifest['pump'];
   category?: string;
   /** Le .kompix embarque une fiche d'aide : l'inspecteur montre alors son
    *  bouton « Aide du composant ». Le texte, lui, reste dans le paquet — il est
@@ -561,6 +566,7 @@ export class KompixLibrary {
         battery: manifest.battery,
         regulator: manifest.regulator,
         minSupply: manifest.minSupply,
+        pump: manifest.pump,
         category: manifest.category,
         hasHelp: langs.length > 0 || undefined,
         behaviorScript: behaviorScript,
@@ -1008,6 +1014,7 @@ export class KompixLibrary {
       battery: data.battery,
       regulator: data.regulator,
       minSupply: data.minSupply,
+      pump: data.pump,
       innerOffset: data.innerOffset ?? null,
       extAnchor: data.extAnchor ?? null,
       intAnchor: data.intAnchor ?? null,
