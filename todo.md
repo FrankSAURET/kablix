@@ -6,6 +6,16 @@
 
 ---
 
+# v2026.12.3.361 — Pompe en PWM : l'eau accélère au lieu de clignoter (Frank, 19/12/2026)
+
+1. ✅ Cause : derrière un transistor, la broche de la grille n'était pas mesurée en rapport cyclique ; le débit sautait entre 0 et 100 %. `pulseMonitorPins` ([model.mts](src/webview/diagram/model.mts)) la surveille dès qu'un moteur, une pompe ou un ventilateur est au schéma.
+2. ✅ Vitesse maximale de l'eau portée de 4 à 6 pas par seconde, cadence arrondie à 0,05 ([custom-part.mts](src/webview/composants/custom-part.mts)).
+3. ✅ `verify:pompe` : vrai Timer1 de l'Uno sur le schéma de test, débit stable à 0, 29 et 63 % ; broche mesurée aussi sur Pico. Échouait avant le correctif.
+4. 🔧 **Frank** : ouvrir `testkablix/Arduino/pompe-uno/pompe-uno.projix`, démarrer → l'eau accélère avec le rapport cyclique, sans clignoter.
+5. ⏳ LED derrière un transistor en PWM : sa broche n'est pas mesurée non plus, hors de ce lot.
+
+---
+
 # v2026.12.3.360 — Relais Grove dans la bibliothèque de composants (Frank, 19/12/2026)
 
 1. ✅ `relais-grove.kompix` (Béta, v2026.12.0), dessin du groupe `Relais-Grove` de `Composants2D.svg`, pattes `GND` `VCC` `NC` `SIG` `1` `2`.

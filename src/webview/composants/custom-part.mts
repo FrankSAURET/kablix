@@ -34,7 +34,7 @@ const FLOW_PERIOD_PX = 6;
 /** Pas parcourus par seconde, au démarrage et au débit maximal : lent mais
  *  visible d'un côté, encore suivi par l'œil de l'autre. */
 const FLOW_RATE_MIN = 0.4;
-const FLOW_RATE_MAX = 4;
+const FLOW_RATE_MAX = 6;
 
 export interface PinInfo {
   name: string;
@@ -182,7 +182,10 @@ export class CustomPartElement extends HTMLElement {
   private applyFlow(): void {
     if (!this.flowLayer) return;
     const flow = this._burned ? 0 : this.flowValue;
-    const rate = flow > 0 ? FLOW_RATE_MIN + (FLOW_RATE_MAX - FLOW_RATE_MIN) * flow : 0;
+    // Par pas de 0,05 : le rapport cyclique mesuré tremble un peu d'une image à
+    // l'autre, inutile de recaler l'animation pour un écart invisible.
+    const rate =
+      flow > 0 ? Math.round((FLOW_RATE_MIN + (FLOW_RATE_MAX - FLOW_RATE_MIN) * flow) * 20) / 20 : 0;
     if (rate === this.flowRate) return;
     this.flowLayer.style.display = rate > 0 ? '' : 'none';
     // Cadence lisible depuis les bancs (l'API ne la rend qu'à l'image suivante).

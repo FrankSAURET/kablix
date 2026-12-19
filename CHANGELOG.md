@@ -13,6 +13,12 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Pompe à eau 12 V (Béta) : l'eau circule dans les tuyaux, de IN vers OUT, d'autant plus vite que la tension ou le rapport cyclique PWM est élevé. Elle ne démarre pas à 5 V ou moins, et explose au-dessus de 15 V.
 - Relais Grove (Béta) : module alimenté par VCC et GND. Un état haut sur SIG, en 3,3 V ou en 5 V, ferme le contact entre 1 et 2, dans les deux sens.
 
+### Correction
+
+**Moteurs et ventilateurs**
+
+- Un moteur ou un ventilateur commandé en PWM à travers un transistor tourne à une vitesse régulière, proportionnée au rapport cyclique, au lieu de clignoter entre arrêt et pleine vitesse.
+
 ## 2026.12.3 (18 décembre 2026)
 
 ### Nouveauté

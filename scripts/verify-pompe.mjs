@@ -7,6 +7,7 @@
 // Le manifeste et le dessin viennent du VRAI paquet, pas d'une copie.
 import esbuild from 'esbuild';
 import JSZip from 'jszip';
+import { avrInstruction } from 'avr8js';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -72,6 +73,49 @@ for (const [duty, debit] of [[0, 0], [0.4, 0], [0.5, 1 / 7], [0.75, 4 / 7], [1, 
   const st = etat(direct(12), () => duty);
   check(`PWM ${duty * 100} % sous 12 V : débit ${Math.round(debit * 100)} %, sans erreur`,
     near(st.speed, debit) && st.fault === 'none', JSON.stringify(st));
+}
+
+// --- PWM à travers un transistor : la chaîne complète des schémas de test -----
+// La broche n'alimente pas la pompe, elle commande la grille. Sans mesure du
+// rapport cyclique, le modèle lit 0 ou 1 selon la phase : l'eau clignote.
+const projet = async (chemin) =>
+  JSON.parse(await (await JSZip.loadAsync(readFileSync(join(root, 'testkablix', chemin)))).file('diagram.json').async('string'));
+const schemaUno = await projet('Arduino/pompe-uno/pompe-uno.projix');
+check('Uno : broche de grille mesurée en rapport cyclique', model.pulseMonitorPins(schemaUno, 5).includes('9'),
+  JSON.stringify(model.pulseMonitorPins(schemaUno, 5)));
+const surPico = model.pulseMonitorPins(await projet('pompe-pico.projix'), 3.3);
+check('Pico : broche de grille mesurée en rapport cyclique', surPico.includes('GP15'), JSON.stringify(surPico));
+
+await esbuild.build({
+  entryPoints: [join(root, 'src/webview/engines/avr.mts')], outfile: join(tmp, 'avr.mjs'),
+  bundle: true, platform: 'node', format: 'esm', logLevel: 'silent',
+});
+const { AvrEngine } = await import(pathToFileURL(join(tmp, 'avr.mjs')).href);
+for (const [valeur, debit] of [[100, 0], [150, (12 * 150 / 255 - 5) / 7], [200, (12 * 200 / 255 - 5) / 7]]) {
+  // Vrai Timer1 : PWM 8 bits à correction de phase sur OC1A = D9, 490 Hz.
+  const eng = new AvrEngine(Uint16Array.from([0xcfff]), null, 'avr328');
+  eng.setPulseMonitors(model.pulseMonitorPins(schemaUno, 5));
+  eng.cpu.writeData(0x24, 0x02); // DDRB : D9 en sortie
+  eng.cpu.writeData(0x80, 0x81); // TCCR1A : COM1A1 + WGM10
+  eng.cpu.writeData(0x81, 0x03); // TCCR1B : prédiviseur 64
+  eng.cpu.writeData(0x89, 0);
+  eng.cpu.writeData(0x88, valeur); // OCR1A
+  const duty = (pin) => (eng.pulseActive(pin) ? eng.readPwmDuty(pin) : null);
+  const debits = [];
+  for (let image = 0; image < 40; image++) {
+    const fin = eng.cpu.cycles + (13 + (image % 7)) * 16_000; // images irrégulières
+    while (eng.cpu.cycles < fin) { avrInstruction(eng.cpu); eng.cpu.tick(); }
+    // Même enchaînement que sim.mts : ponts commandés, puis état des moteurs.
+    model.setActiveBridges([]);
+    model.setActiveBridges(model.commandedBridges(schemaUno, (p) => eng.readDigital(p), 5, undefined, undefined, duty));
+    const st = model.motorStates(schemaUno, 5, (p) => (p ? duty(p) ?? (eng.readDigital(p) ? 1 : 0) : 1)).find((s) => s.partId === 'Act1');
+    if (image > 3) debits.push(st.speed);
+  }
+  model.setActiveBridges([]);
+  eng.dispose?.();
+  const [min, max] = [Math.min(...debits), Math.max(...debits)];
+  check(`Uno, analogWrite(9, ${valeur}) : débit stable à ${Math.round(debit * 100)} %`,
+    max - min < 0.01 && near(min, debit, 0.02), `min ${min.toFixed(3)} max ${max.toFixed(3)}`);
 }
 
 // --- 2. Affichage ------------------------------------------------------------

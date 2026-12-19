@@ -4550,8 +4550,12 @@ export function pulseMonitorPins(diagram: Diagram, vcc: number): string[] {
   for (const b of buzzerBindings(diagram)) pins.push(b.mcuPin);
   for (const b of rgbLedBindings(diagram)) pins.push(b.r, b.g, b.b);
   for (const b of sevenSegmentBindings(diagram)) pins.push(...Object.values(b.segments));
+  // Moteur, pompe ou ventilateur derrière un transistor : la broche n'est pas sur
+  // la maille de la charge, elle est sur la base (ou la grille).
+  const rotatif = diagram.parts.some((p) => ['motor', 'fan'].includes(partDef(p.type).kind));
   for (const part of diagram.parts) {
     const kind = partDef(part.type).kind;
+    if (kind === 'transistor' && rotatif) pins.push(drivingPin(diagram, part.id, transistorPins(part).b));
     // LED simple : c'est le montage du variateur de luminosité le plus courant.
     if (kind === 'led') pins.push(ledMcuPin(diagram, part.id));
     else if (kind === 'fan') pins.push(fanCircuit(diagram, part.id, vcc)?.mcuPin);
