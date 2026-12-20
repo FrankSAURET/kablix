@@ -9,7 +9,7 @@ Ne rien modifier ici à la main : ce dossier est **régénéré** par `node scri
 | Commit | `757566f36ab3ae4d4286484af269ac70943099e5` |
 | Daté du | 2026-08-13T22:43:52+02:00 |
 | Sujet | Easier running of RP2040 NO_FLASH firmwares |
-| Vendorisé le | 2026-08-22 |
+| Vendorisé le | 2026-12-20 |
 
 ## Patchs appliqués
 
@@ -23,6 +23,9 @@ Ne rien modifier ici à la main : ce dossier est **régénéré** par `node scri
 - `patches/rp2350js/08-time-sans-eval.patch`
 - `patches/rp2350js/09-adr-pc-aligne.patch`
 - `patches/rp2350js/10-psm-proc1.patch`
+- `patches/rp2350js/11-pio-in-bloque.patch`
+- `patches/rp2350js/12-uart-fronts-tx.patch`
+- `patches/rp2350js/13-retour-exception-ipsr.patch`
 
 ## Écarté de la copie
 

@@ -9,6 +9,16 @@
 
 ---
 
+# v2026.12.3.365 — rp2040js 1.4.4 : lecture PIO bloquée (Frank, 20/12/2026)
+
+1. ✅ rp2040js 1.4.3 → **1.4.4** (16/12, seul `pio.js` change, [#165](https://github.com/wokwi/rp2040js/issues/165)). Un `IN` PIO avec envoi automatique, bloqué par une file RX pleine, relit la broche quand la file se libère au lieu d'envoyer l'échantillon d'avant l'attente. Correctif local renommé `patches/rp2040js+1.4.4.patch`, sans retouche ; référence `verify:decode` rejouée sur la 1.4.4 vierge.
+2. ✅ Même défaut corrigé sur Pico 2 : `patches/rp2350js/11-pio-in-bloque.patch`.
+3. ✅ Nouveau banc `verify:pio-in` ([verify-pio-in.mjs](scripts/verify-pio-in.mjs)), 8 contrôles par puce. Contre-épreuve : 5 échecs par puce sur l'ancien code.
+4. ✅ Deux retouches faites à la main dans `vendor/rp2350js`, absentes des correctifs, auraient disparu à la régénération : fronts de la ligne série pour l'analyseur (`12-uart-fronts-tx.patch`) et IRQ restée active au retour d'exception (`13-retour-exception-ipsr.patch`). Régénérer redonne maintenant le même code.
+5. ✅ [_vendor-rp2350js.mjs](scripts/_vendor-rp2350js.mjs) : le modèle d'`ORIGINE.md` n'a plus de retours à la ligne dans ses paragraphes.
+
+---
+
 # v2026.12.3.364 — Environnement programmé (Frank, 19/12/2026)
 
 1. ✅ Format validé par Frank : `quand : quoi = combien`, `5s` immédiat, `5s-15s` peu à peu, `;` entre réglages, `#` commentaire, `répéter`. Mots anglais acceptés aussi. Lecture, erreurs situées et déroulé dans [environnement.mts](src/webview/diagram/environnement.mts).

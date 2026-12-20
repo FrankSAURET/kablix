@@ -31,6 +31,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - Un moteur ou un ventilateur commandé en PWM à travers un transistor tourne à une vitesse régulière, proportionnée au rapport cyclique, au lieu de clignoter entre arrêt et pleine vitesse.
 
+**Pico et Pico 2**
+
+- Un programme PIO qui lit des broches plus vite que ses données ne sont récupérées reçoit l'état actuel de la broche, comme sur la vraie carte, et non plus une valeur périmée.
+
 ## 2026.12.3 (18 décembre 2026)
 
 ### Nouveauté
