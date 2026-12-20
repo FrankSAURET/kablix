@@ -1126,8 +1126,8 @@ const FR: Record<string, string> = {
   // Environnement programmé
   'A colon is missing between the time and the event: “5s : temperature = 20”.':
     'Il manque « : » entre l\'instant et l\'événement : « 5s : température = 20 ».',
-  'Time not understood: write “5s”, “200ms”, “1min” or a range “5s-15s”.':
-    'Instant incompris : écrire « 5s », « 200ms », « 1min » ou un intervalle « 5s-15s ».',
+  'Time not understood: write “5s”, “200ms”, “1min30” or a range “5s-15s”.':
+    'Instant incompris : écrire « 5s », « 200ms », « 1min30 » ou un intervalle « 5s-15s ».',
   'The end of the range must come after its start.': 'La fin de l\'intervalle doit venir après son début.',
   'Nothing after the colon: write “temperature = 20”.': 'Rien après « : » : écrire « température = 20 ».',
   '“repeat” takes a single time, after 0s: “40s : repeat”.':

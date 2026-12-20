@@ -8,6 +8,13 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.369 — Environnement programmé : 1min30 (Frank, 20/12/2026)
+
+1. ✅ `1min30` et `1min30s` acceptés, seuls ou dans un intervalle : lecture ([environnement.mts](src/webview/diagram/environnement.mts)), complétion ([environnement-saisie.ts](src/environnement-saisie.ts)) et couleurs. `1min90` reste une erreur.
+2. ✅ Écriture ajoutée au texte d'explication créé par le bouton et à l'aide FR.
+
+---
+
 # v2026.12.3.368 — Environnement programmé : saisie (Frank, 20/12/2026)
 
 1. ✅ `capt` tapé sans instant propose Capt1, Capt2, Capt3, et `Capt3.` propose température et humidité. La complétion restait vide tant que la ligne n'avait pas son instant ; elle ajoute maintenant `0s : ` devant le choix ([environnement-saisie.ts](src/environnement-saisie.ts)).

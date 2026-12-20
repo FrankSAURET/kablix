@@ -116,6 +116,8 @@ egal(forme('200ms : son = 1\n1min : son = 2\n1,5s : son = 3').map((e) => e[0]), 
 egal(forme('5-15s : son = 1')[0].slice(0, 2), [5000, 15000], '« 5-15s » vaut « 5s-15s »');
 egal(forme('30-1min : son = 1')[0]?.slice(0, 2), [30000, 60000], '« 30-1min » vaut « 30s-1min » : sans unité, des secondes');
 egal(forme('200-800ms : son = 1')[0]?.slice(0, 2), [200, 800], '« 200-800ms » : des secondes tomberaient après la fin, donc des ms');
+egal(forme('1min30 : son = 1\n2 MIN 5 s : son = 2\n1min30-2min : son = 3\n30-1min30s : son = 4').map((e) => e.slice(0, 2)), [[30000, 90000], [90000, 90000], [90000, 120000], [125000, 125000]], '« 1min30 », « 2 min 5 s », seuls ou dans un intervalle');
+for (const l of ['1min90', '1min500ms', '1,5min30']) egal(M.analyser(`${l} : son = 1`, PARTS).erreurs.length, 1, `« ${l} » : refusé`);
 egal(forme('0s : CAPT1.Température = 25')[0][2], 'capt1', 'le repère du composant se lit sans égard aux majuscules');
 egal(forme('# rien\n\n   \n5s : son = 3 # bruit : fort = oui').length, 1, 'commentaires et lignes vides ignorés');
 
@@ -263,6 +265,11 @@ console.log('Complétion');
 	egal(acceptees('  lum|'), ['  0s : lumière = '], 'une grandeur aussi, retrait conservé');
 	egal(acceptees('5s capt|'), ['5s : Capt1.', '5s : Capt2.'], '« 5s capt » : le « : » oublié est ajouté');
 	egal(acceptees('5-15s lum|'), ['5-15s : lumière = '], 'derrière un intervalle aussi');
+	egal(acceptees('1min30|'), ['1min30 : ', '1min30-'], '« 1min30 » : un instant, ou un départ');
+	egal(acceptees('1min30-|'), ['1min30-2min : '], '« 1min30- » : la minute suivante');
+	egal(acceptees('1min30-2|'), ['1min30-2min : '], '« 1min30-2 » : 2 s tomberait avant');
+	egal(acceptees('30-1min30|'), ['30s-1min30 : '], '« 30-1min30 » : l’unité du départ s’écrit');
+	egal(acceptees('1min30 lum|'), ['1min30 : lumière = '], '« 1min30 lum » : « : » ajouté');
 	egal(acceptees('40s rép|'), ['40s : répéter'], '« 40s rép » : répéter');
 	egal(acceptees('rép|'), [], '« rép » sans instant : rien, répéter à 0s serait faux');
 	egal(acceptees('5| : son = 2')[0], '5s : son = 2', '« : » déjà là : pas doublé');

@@ -207,9 +207,11 @@ export interface Programme {
 
 const MS: Record<string, number> = { ms: 1, s: 1000, min: 60_000 };
 
-/** « 5s », « 1,5 min », « 200ms », « 5 » → ms. null si ce n'est pas une durée. */
+/** « 5s », « 1,5 min », « 1min30 », « 200ms », « 5 » → ms. null si ce n'est pas une durée. */
 function lireDuree(texte: string, uniteParDefaut = 's'): number | null {
   const m = /^(\d+(?:[.,]\d+)?)\s*(ms|s|min)?$/i.exec(texte.trim());
+  const compose = /^(\d+)\s*min\s*([0-5]?\d(?:[.,]\d+)?)\s*s?$/i.exec(texte.trim());
+  if (compose) return Number(compose[1]) * MS.min + Math.round(Number(compose[2].replace(',', '.')) * MS.s);
   if (!m) return null;
   return Number(m[1].replace(',', '.')) * MS[(m[2] ?? uniteParDefaut).toLowerCase()];
 }
@@ -271,7 +273,7 @@ export function analyser(texte: string, parts: readonly Part[]): Programme {
     }
     const instant = lireInstant(utile.slice(0, deux));
     if (!instant) {
-      signaler(0, deux, t('Time not understood: write “5s”, “200ms”, “1min” or a range “5s-15s”.'));
+      signaler(0, deux, t('Time not understood: write “5s”, “200ms”, “1min30” or a range “5s-15s”.'));
       return;
     }
     if (instant.intervalle && instant.fin <= instant.debut) {
@@ -555,6 +557,7 @@ export function modeleEnvironnement(parts: readonly Part[]): string {
       '#   Ctrl+Espace propose ce qui peut s\'écrire à l\'endroit du curseur.',
       '#',
       '# QUAND            ms, s ou min ; sans unité, ce sont des secondes : 30-1min = 30s-1min',
+      '#                  Une minute et demie s\'écrit 1min30 (ou 90s, ou 1,5min).',
       '#                  C\'est le temps de la simulation : la pause l\'arrête.',
       '# COMBIEN          un nombre (32,5 ou 32.5), ou bien oui / non',
       '#                  Hors de la plage du composant, la valeur est ramenée à la limite.',
@@ -585,6 +588,7 @@ export function modeleEnvironnement(parts: readonly Part[]): string {
       '#   Ctrl+Space suggests what can be written at the cursor.',
       '#',
       '# WHEN             ms, s or min; without a unit, seconds: 30-1min = 30s-1min',
+      '#                  A minute and a half is written 1min30 (or 90s, or 1.5min).',
       '#                  This is simulation time: pausing stops it.',
       '# HOW MUCH         a number (32.5 or 32,5), or yes / no',
       '#                  Outside the range of the component, the value is brought back to the limit.',

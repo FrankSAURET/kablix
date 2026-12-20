@@ -132,7 +132,7 @@ function rangDe(noms: readonly string[], cherche: string): number {
 const trier = (liste: Array<{ rang: number; p: Proposition }>): Proposition[] =>
   liste.sort((x, y) => x.rang - y.rang).map((x) => x.p);
 
-const DUREE = '\\d+(?:[.,]\\d+)?\\s*(?:ms|s|min)?';
+const DUREE = '(?:\\d+\\s*min\\s*[0-5]?\\d(?:[.,]\\d+)?\\s*s?|\\d+(?:[.,]\\d+)?\\s*(?:ms|s|min)?)';
 const INSTANT_OUBLIE = new RegExp(`^(${DUREE}(?:\\s*[-–—]\\s*${DUREE})?)\\s+(?=\\p{L})`, 'iu');
 
 /**
@@ -155,6 +155,34 @@ function sansInstant(
     .map((p) => ({ ...p, insertion: ligne.slice(0, p.debut) + p.insertion, debut }));
 }
 
+/** « 1min30 » → son écriture et sa durée en ms ; null pour toute autre écriture. */
+function minutesEtSecondes(texte: string): { texte: string; ms: number; minutes: number } | null {
+  const m = /^(\d+)\s*min\s*([0-5]?\d(?:[.,]\d+)?)\s*(s?)$/i.exec(texte.trim());
+  if (!m) return null;
+  const minutes = Number(m[1]);
+  return { texte: `${m[1]}min${m[2]}${m[3]}`, ms: minutes * 60_000 + Number(m[2].replace(',', '.')) * 1000, minutes };
+}
+
+/** Instant ou intervalle dont un bout au moins s'écrit « 1min30 » ; null sinon. */
+function avecMinutesEtSecondes(tape: string): Array<{ texte: string; ouvert: boolean }> | null {
+  const bouts = tape.split(/[-–—]/);
+  const depart = minutesEtSecondes(bouts[0]);
+  const arrivee = minutesEtSecondes(bouts[1] ?? '');
+  if (bouts.length > 2 || (!depart && !arrivee)) return null;
+  if (depart && bouts.length === 1) return [{ texte: depart.texte, ouvert: false }, { texte: `${depart.texte}-`, ouvert: true }];
+  if (depart && bouts[1].trim() === '') return [{ texte: `${depart.texte}-${depart.minutes + 1}min`, ouvert: false }];
+  // L'autre bout : un nombre, dont l'unité peut manquer ou être commencée.
+  const simples = (bout: string): Array<{ texte: string; ms: number }> => {
+    const m = /^(\d+(?:[.,]\d+)?)\s*(ms|s|min|m|mi)?$/i.exec(bout.trim());
+    if (!m) return [];
+    return ([['s', 1000], ['min', 60_000], ['ms', 1]] as const).filter(([u]) => u.startsWith((m[2] ?? '').toLowerCase()))
+      .map(([u, f]) => ({ texte: m[1] + u, ms: Number(m[1].replace(',', '.')) * f }));
+  };
+  const departs = depart ? [depart] : simples(bouts[0]).slice(0, 1);
+  const arrivees = arrivee ? [arrivee] : simples(bouts[1]);
+  return departs.flatMap((d) => arrivees.filter((a) => a.ms > d.ms).map((a) => ({ texte: `${d.texte}-${a.texte}`, ouvert: false })));
+}
+
 /** Avant « : » : l'instant, ou l'intervalle. */
 function instants(avant: string, apres: string, textes: TextesSaisie): Proposition[] {
   const debut = avant.length - avant.trimStart().length;
@@ -167,6 +195,8 @@ function instants(avant: string, apres: string, textes: TextesSaisie): Propositi
   if (tape === '') {
     return [faire('0s', textes.immediat), faire('5s', textes.immediat), faire('5s-15s', textes.intervalle)];
   }
+  const composes = avecMinutesEtSecondes(tape);
+  if (composes) return composes.map((c) => faire(c.texte, /[-–—]/.test(c.texte) ? textes.intervalle : textes.immediat, c.ouvert));
   const m = /^(\d+(?:[.,]\d+)?)\s*(ms|s|min|m|mi)?\s*(?:([-–—])\s*(?:(\d+(?:[.,]\d+)?)\s*(ms|s|min|m|mi)?)?)?\s*$/i.exec(tape);
   if (!m) return [];
   const [, n1, u1, tiret, n2, u2] = m;

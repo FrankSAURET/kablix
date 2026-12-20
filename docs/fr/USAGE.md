@@ -343,6 +343,7 @@ Chaque ligne s'écrit `quand : quoi = combien` :
 | --- | --- |
 | `5s` | À 5 s, d'un coup |
 | `5s-15s` | Peu à peu de 5 s à 15 s, en partant de la valeur en cours |
+| `1min30` | Une minute et trente secondes : comme `90s` ou `1,5min` |
 | `30-1min` | Sans unité, le début compte en secondes : `30s-1min` |
 | `;` | Sépare plusieurs réglages |
 | `#` | Commentaire |

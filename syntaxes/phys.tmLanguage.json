@@ -29,6 +29,15 @@
     "instant": {
       "patterns": [
         {
+          "match": "(?i)(\\d+)\\s*(min)\\s*([0-5]?\\d(?:[.,]\\d+)?)\\s*(s)?(?![\\p{L}\\d])",
+          "captures": {
+            "1": { "name": "constant.numeric.time.phys" },
+            "2": { "name": "keyword.other.unit.phys" },
+            "3": { "name": "constant.numeric.time.phys" },
+            "4": { "name": "keyword.other.unit.phys" }
+          }
+        },
+        {
           "match": "(?i)(\\d+(?:[.,]\\d+)?)\\s*(ms|min|s)?(?![\\p{L}\\d])",
           "captures": {
             "1": { "name": "constant.numeric.time.phys" },
