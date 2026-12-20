@@ -29,6 +29,8 @@ export const PART_PINS = {
   'moteur-dc': ['1', '2'],
   // Pompe à eau (.kompix) : moteur vu par le modèle, pattes + et -.
   pompe: ['+', '-'],
+  // Ruban LED horticole (.kompix) : deux fils, tout ou rien.
+  'ruban-horticole': ['-', '+'],
   // Relais Grove (.kompix) : prise Grove à gauche, contact sur le bornier.
   'relais-grove': ['GND', 'VCC', 'NC', 'SIG', '1', '2'],
   // Transistors : la référence figée nomme ses pattes d'après les électrodes,
@@ -2239,6 +2241,68 @@ void loop() {
   delay(1000);
   digitalWrite(SANS_DIODE, LOW);
   delay(1000);
+}
+`,
+  }),
+
+  // Ruban LED horticole 12 V (.kompix) : l'un en tout ou rien par un MOSFET
+  // « niveau logique », l'autre de 3 m sur une alimentation limitée à 2 A, qui
+  // ne peut pas fournir ses 3 A : il reste éteint.
+  test({
+    name: 'ruban-horticole-uno', board: 'uno', ext: 'ino',
+    kompix: ['ruban-horticole'],
+    parts: [
+      MCU('uno'),
+      { id: 'Alim1', type: 'alim', x: 620, y: 460, attrs: { voltage: '12', maxcurrent: '2' } },
+      { id: 'T1', type: 'transistor', x: 440, y: 200, attrs: {
+        pkg: 'to220', symbol: 'nmos', schema: 'nmos-d',
+        text: 'IRL540N', named: '1', ref: 'IRL540N',
+        s: '3', g: '1', d: '2', gain: '0', rdson: '0.044', vgsth: '2', vcemax: '100', icmax: '30',
+      } },
+      { id: 'L1', type: 'ruban-horticole', x: 600, y: 40, attrs: { voltage: '12', length: '1' } },
+      { id: 'Alim2', type: 'alim', x: 960, y: 460, attrs: { voltage: '12', maxcurrent: '2' } },
+      { id: 'L2', type: 'ruban-horticole', x: 940, y: 40, attrs: { voltage: '12', length: '3' } },
+    ],
+    wires: () => [
+      w('T1', 'G', 'U1', '9', 'green'),
+      w('T1', 'S', 'U1', 'GND.1', 'black'),
+      w('T1', 'D', 'L1', '-', 'blue'),
+      w('L1', '+', 'Alim1', 'V+', 'red'),
+      w('Alim1', 'GND', 'U1', 'GND.2', 'black'),
+      w('L2', '+', 'Alim2', 'V+', 'red'),
+      w('L2', '-', 'Alim2', 'GND', 'black'),
+    ],
+    expect: {
+      kind: 'motor',
+      steps: [
+        {
+          high: ['9'],
+          motors: {
+            L1: { fault: 'none', spins: true },
+            L2: { fault: 'starved', spins: false },
+          },
+        },
+        { high: [], motors: { L1: { powered: false } } },
+      ],
+    },
+    code: `// Test ruban LED horticole 12 V, en tout ou rien. Deux rubans :
+//   - broche 9 : 1 m, commande par un MOSFET IRL540N. Allume 2 s, eteint 2 s ;
+//   - l'autre fait 3 m et demande 3 A a une alimentation limitee a 2 A : il reste
+//     eteint. Le regler a 2 m ou moins, ou monter le courant de l'alimentation.
+const int RUBAN = 9;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(RUBAN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(RUBAN, HIGH);
+  Serial.println("ruban allume");
+  delay(2000);
+  digitalWrite(RUBAN, LOW);
+  Serial.println("ruban eteint");
+  delay(2000);
 }
 `,
   }),
@@ -6246,6 +6310,65 @@ while True:
     time.sleep(1)
     sans_diode.value(0)
     time.sleep(1)
+`,
+  }),
+
+  // Ruban LED horticole 12 V (.kompix) : l'un en tout ou rien par un MOSFET
+  // « niveau logique », l'autre de 3 m sur une alimentation limitée à 2 A, qui
+  // ne peut pas fournir ses 3 A : il reste éteint.
+  test({
+    name: 'ruban-horticole-pico', board: 'pico', ext: 'py',
+    kompix: ['ruban-horticole'],
+    parts: [
+      MCU('pico'),
+      { id: 'Alim1', type: 'alim', x: 620, y: 460, attrs: { voltage: '12', maxcurrent: '2' } },
+      { id: 'T1', type: 'transistor', x: 440, y: 200, attrs: {
+        pkg: 'to220', symbol: 'nmos', schema: 'nmos-d',
+        text: 'IRL540N', named: '1', ref: 'IRL540N',
+        s: '3', g: '1', d: '2', gain: '0', rdson: '0.044', vgsth: '2', vcemax: '100', icmax: '30',
+      } },
+      { id: 'L1', type: 'ruban-horticole', x: 600, y: 40, attrs: { voltage: '12', length: '1' } },
+      { id: 'Alim2', type: 'alim', x: 960, y: 460, attrs: { voltage: '12', maxcurrent: '2' } },
+      { id: 'L2', type: 'ruban-horticole', x: 940, y: 40, attrs: { voltage: '12', length: '3' } },
+    ],
+    wires: () => [
+      w('T1', 'G', 'U1', 'GP15', 'green'),
+      w('T1', 'S', 'U1', 'GND.5', 'black'),
+      w('T1', 'D', 'L1', '-', 'blue'),
+      w('L1', '+', 'Alim1', 'V+', 'red'),
+      w('Alim1', 'GND', 'U1', 'GND.4', 'black'),
+      w('L2', '+', 'Alim2', 'V+', 'red'),
+      w('L2', '-', 'Alim2', 'GND', 'black'),
+    ],
+    expect: {
+      kind: 'motor',
+      steps: [
+        {
+          high: ['GP15'],
+          motors: {
+            L1: { fault: 'none', spins: true },
+            L2: { fault: 'starved', spins: false },
+          },
+        },
+        { high: [], motors: { L1: { powered: false } } },
+      ],
+    },
+    code: `# Test ruban LED horticole 12 V, en tout ou rien. Deux rubans :
+#   - GP15 : 1 m, commande par un MOSFET IRL540N. Allume 2 s, eteint 2 s ;
+#   - l'autre fait 3 m et demande 3 A a une alimentation limitee a 2 A : il reste
+#     eteint. Le regler a 2 m ou moins, ou monter le courant de l'alimentation.
+from machine import Pin
+import time
+
+ruban = Pin(15, Pin.OUT)
+
+while True:
+    ruban.value(1)
+    print("ruban allume")
+    time.sleep(2)
+    ruban.value(0)
+    print("ruban eteint")
+    time.sleep(2)
 `,
   }),
 

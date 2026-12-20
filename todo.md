@@ -8,6 +8,15 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.371 — Ruban LED horticole (Frank, 20/12/2026)
+
+1. ✅ Composant de bibliothèque `ruban-horticole` (Béta) : deux pattes, tout ou rien, 10 LED rouges et bleues dessinées comme le ruban natif ([_dessin-ruban.mjs](scripts/_dessin-ruban.mjs)), fiche FR.
+2. ✅ Simulation : nouveau bloc `lightStrip` du format `.kompix` ([model.mts](src/webview/diagram/model.mts), [spécification](docs/kompix_specification.md)). Éteint sous 9 V ou à l'envers, grillé au-dessus de 15 V, 1 A par mètre, longueur réglable de 1 à 5 m. En PWM : allumé dès que le rapport cyclique n'est pas nul.
+3. ✅ Tests `ruban-horticole-uno`, `-pico` et `-pico2`, banc `verify:ruban-horticole` (paquet réel, modèle, dessin comparé au ruban natif dans Chrome).
+4. ⏳ Fiche EN : avant publication.
+
+---
+
 # v2026.12.3.370 — Environnement programmé : il reste devant (Frank, 20/12/2026)
 
 1. ✅ Un clic dans Kablix ne recouvre plus l'environnement du projet par son programme ([panel.ts](src/panel.ts), `revealCodeOnActivate`). Tout autre fichier cède la place au programme, environnement d'un autre projet compris.

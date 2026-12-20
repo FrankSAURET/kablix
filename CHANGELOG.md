@@ -15,6 +15,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 **Bibliothèque de composants**
 
 - Pompe à eau 12 V : l'eau circule dans les tuyaux, de IN vers OUT, d'autant plus vite que la tension ou le rapport cyclique PWM est élevé. Elle ne démarre pas à 5 V ou moins, et explose au-dessus de 15 V. Simulation fonctionnelle à partir de la build 361.
+- Ruban LED horticole 12 V (Béta) : ses LED rouges et bleues s'allument et s'éteignent ensemble. Longueur réglable de 1 à 5 m, 1 A par mètre. Il grille au-dessus de 15 V. Simulation fonctionnelle à partir de la build 371.
 - Relais Grove : module alimenté par VCC et GND. Un état haut sur SIG, en 3,3 V ou en 5 V, ferme le contact entre 1 et 2, dans les deux sens. Simulation fonctionnelle à partir de la build 361.
 
 **Afficheurs**

@@ -114,6 +114,7 @@ export async function lireKompix(ref) {
     regulator: manifest.regulator,
     minSupply: manifest.minSupply,
     pump: manifest.pump,
+    lightStrip: manifest.lightStrip,
     relayModule: manifest.relayModule,
     category: manifest.category,
     hasHelp: helpLangs.length > 0 || undefined,

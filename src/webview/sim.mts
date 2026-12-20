@@ -547,6 +547,7 @@ const BURN_NOTE = {
   pca: 'This board burned out: the V+ servo terminal takes 5 V, no more. Beyond 5.5 V the chip is destroyed.',
   motor: 'This motor burned out: it was fed more than 1.5 times its rated voltage. Its windings do not take that.',
   pump: 'This pump exploded: it was fed more than {0} V. Lower the supply voltage.',
+  lightStrip: 'This LED strip burned out: it was fed more than {0} V. Lower the supply voltage.',
   driver: 'This transistor was destroyed: a motor is a coil, and cutting its current sends back a surge. A flyback diode across the motor absorbs it — it is not optional.',
   ic: 'This chip was destroyed: it was fed above the maximum supply voltage of its family. The family printed on the package sets that limit.',
   board: 'This board was destroyed: one of its pins was fed above {0} V. A Pico runs on 3.3 V and its GPIOs are NOT 5 V tolerant — a 5 V sensor or a generator wired straight to a pin destroys it. Use a voltage divider or a level shifter.',
@@ -2246,8 +2247,10 @@ function reportMotorFaults(): void {
     const motorEl = editor.elementOf(st.partId);
     const motorType = editor.diagram.parts.find((p) => p.id === st.partId)?.type;
     const pump = motorType ? partDef(motorType).custom?.pump : undefined;
+    const ruban = motorType ? partDef(motorType).custom?.lightStrip : undefined;
     if (motorEl) {
-      if (pump) markBurned(st.partId, motorEl, burnedMotors.has(st.partId), BURN_NOTE.pump, pump.burn);
+      if (ruban) markBurned(st.partId, motorEl, burnedMotors.has(st.partId), BURN_NOTE.lightStrip, ruban.burn);
+      else if (pump) markBurned(st.partId, motorEl, burnedMotors.has(st.partId), BURN_NOTE.pump, pump.burn);
       else markBurned(st.partId, motorEl, burnedMotors.has(st.partId), BURN_NOTE.motor);
     }
     if ((motorFaults.get(st.partId) ?? 'none') === st.fault) continue;
@@ -2288,8 +2291,16 @@ function reportMotorFaults(): void {
       // Même message que le ventilateur : courant demandé et fourni, en gras.
       const besoin = mA(st.demandAmps ?? st.amps);
       const dispo = mA(st.supplyAmps ?? 0);
-      blame(
-        t(st.byPin ? 'A board pin cannot power a motor' : 'The supply cannot deliver the motor current') + t(': **{0} mA** drawn, **{1} mA** available', besoin, dispo),
+      const chiffres = t(': **{0} mA** drawn, **{1} mA** available', besoin, dispo);
+      if (ruban) blame(
+        t(st.byPin ? 'A board pin cannot power a LED strip' : 'The supply cannot deliver the LED strip current') + chiffres,
+        st.partId,
+        st.byPin
+          ? t('A board pin delivers **{1} mA** at most, far too little for this LED strip, which draws **{0} mA**: it stays off. Power it from a power supply, switched by a transistor.', besoin, dispo)
+          : t('The supply delivers **{1} mA** at most, but this LED strip draws **{0} mA**: it stays off. Use a power supply able to deliver it, or a shorter strip.', besoin, dispo)
+      );
+      else blame(
+        t(st.byPin ? 'A board pin cannot power a motor' : 'The supply cannot deliver the motor current') + chiffres,
         st.partId,
         st.byPin
           ? t('A board pin delivers **{1} mA** at most, far too little for this motor, which draws **{0} mA**: it does not turn. Power it from a power supply, switched by a transistor.', besoin, dispo)
@@ -2304,8 +2315,14 @@ function reportMotorFaults(): void {
       blame(
         t('The driving transistor cannot pass enough current') + t(': **{0} mA** drawn, **{1} mA** available', besoin, dispo),
         st.faultPartId ?? st.partId,
-        t('This transistor saturates: it only passes gain × base current, **{1} mA**, while the motor draws **{0} mA**, so the motor stays stalled. Lower the base resistor to drive more base current, or use a transistor with more gain.', besoin, dispo)
+        ruban
+          ? t('This transistor saturates: it only passes gain × base current, **{1} mA**, while the LED strip draws **{0} mA**, so it stays off. Lower the base resistor to drive more base current, or use a transistor with more gain.', besoin, dispo)
+          : t('This transistor saturates: it only passes gain × base current, **{1} mA**, while the motor draws **{0} mA**, so the motor stays stalled. Lower the base resistor to drive more base current, or use a transistor with more gain.', besoin, dispo)
       );
+    } else if (st.fault === 'weak' && ruban) {
+      blame(t('LED strip voltage too low: it stays off'), st.partId, t('This LED strip stays off below {0} V. Supply it with {1} V.', ruban.on, partDef(motorType!).attrs?.voltage ?? ''));
+    } else if (st.fault === 'overvolt' && ruban) {
+      signalerMessage(`${t('LED strip overvoltage: it burned out')} (${st.partId})`, true);
     } else if (st.fault === 'weak' && pump) {
       blame(t('Pump voltage too low: it does not start'), st.partId, t('This pump does not start at {0} V or below: no water flows. Supply it above {0} V, up to {1} V for the full flow.', pump.start, partDef(motorType!).attrs?.voltage ?? ''));
     } else if (st.fault === 'overvolt' && pump) {
@@ -3115,6 +3132,7 @@ function refreshVisualsInner(): void {
         const speed = st && !burnedMotors.has(part.id) ? st.speed : 0;
         // Une pompe montre son DÉBIT (l'eau dans les tuyaux), pas une rotation.
         if (partDef(part.type).custom?.pump) el.flow = speed;
+        else if (partDef(part.type).custom?.lightStrip) el.lit = speed > 0;
         else el.speed = speed * MOTOR_NOMINAL_TURNS_PER_S;
         break;
       }

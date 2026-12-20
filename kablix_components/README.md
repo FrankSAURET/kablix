@@ -32,7 +32,7 @@ Deux scénarios de bout en bout, dessin compris :
 Composants de cette bibliothèque, à installer depuis Kablix (**⚙ Gérer les composants**).
 
 <details>
-<summary><strong>17 composant(s) à télécharger</strong></summary>
+<summary><strong>18 composant(s) à télécharger</strong></summary>
 
 | | Type | Label | Version | Catégorie | Description |
 |---|------|-------|---------|-----------|-------------|
@@ -51,6 +51,7 @@ Composants de cette bibliothèque, à installer depuis Kablix (**⚙ Gérer les 
 | <img src="thumbnails/pile-cr2032.webp" alt="Coin cell CR2032" width="64"> | `pile-cr2032` | Coin cell CR2032 | 2026.10.0 | Batteries | CR2032 lithium coin cell: 3.0 V when new, down to 2.0 V when flat, 220 mAh. Enough for a Pico on VSYS, not… |
 | <img src="thumbnails/pompe.webp" alt="Water pump" width="64"> | `pompe` | Water pump | 2026.12.2 | Actuators | 12 V water pump: the flow follows the voltage (or the PWM duty cycle), full at 12 V. It does not start at 5 V… |
 | <img src="thumbnails/relais-grove.webp" alt="Grove relay" width="64"> | `relais-grove` | Grove relay | 2026.12.1 | Controls | Grove relay module: once VCC and GND are connected, a high level on SIG (3.3 V or 5 V) closes the contact… |
+| <img src="thumbnails/ruban-horticole.webp" alt="Grow light LED strip" width="64"> | `ruban-horticole` | Grow light LED strip **(expérimental)** | 2026.12.0 | Displays & LEDs | 12 V red and blue LED strip for growing plants, 60 LEDs per metre. On/off only: all the LEDs light together… |
 | <img src="thumbnails/soil-moisture-sensor.webp" alt="Soil moisture sensor" width="64"> | `soil-moisture-sensor` | Soil moisture sensor | 2026.9.2 | Sensors | Resistive soil moisture probe (two prongs): wet soil conducts, so the analog output rises with moisture. In… |
 | <img src="thumbnails/spot.webp" alt="DMX PAR 38 spotlight" width="64"> | `spot` | DMX PAR 38 spotlight | 2026.9.3 | Systems | PAR 38 LED spotlight driven over DMX512 (Contest): the LED array takes the colour sent on its channels. |
 
@@ -99,7 +100,7 @@ Déjà livrés avec l'extension : rien à télécharger, ils sont dans la palett
 | <img src="../docs/img/composants/ili9341.webp" alt="Écran TFT (ILI9341)" width="64"> | `ili9341` | [Écran TFT (ILI9341)](../docs/fr/composants/ili9341.md) | Afficheurs | Écran TFT couleur 240×320 (SPI). Affiche textes, images et graphiques. |
 | <img src="../docs/img/composants/joystick.webp" alt="Joystick analogique" width="64"> | `joystick` | [Joystick analogique](../docs/fr/composants/joystick.md) | Commandes | Manette 2 axes (X/Y) avec bouton poussoir intégré. |
 | <img src="../docs/img/composants/keypad.webp" alt="Clavier matriciel" width="64"> | `keypad` | [Clavier matriciel](../docs/fr/composants/keypad.md) | Commandes | Clavier à membrane ou à touche 4×3 ou 4×4 : matrice de touches lignes × colonnes. |
-| <img src="../docs/img/composants/lcd.webp" alt="LCD Texte" width="64"> | `lcd` | [LCD Texte](../docs/fr/composants/lcd.md) | Afficheurs | Afficheur LCD à caractères (HD44780). 16×2 ou 20×4, en I²C (4 fils) ou parallèle. |
+| <img src="../docs/img/composants/lcd.webp" alt="LCD Texte" width="64"> | `lcd` | [LCD Texte](../docs/fr/composants/lcd.md) | Afficheurs | Afficheur LCD à caractères (HD44780). 16×2 ou 20×4, en I²C (4 fils) ou parallèle. Existe aussi en Grove LCD… |
 | <img src="../docs/img/composants/ldr.webp" alt="LDR (photorésistance)" width="64"> | `ldr` | [LDR (photorésistance)](../docs/fr/composants/ldr.md) | Discrets | Une photorésistance (LDR) est un composant résistif dont la valeur diminue avec son éclairement. Cette… |
 | <img src="../docs/img/composants/led.webp" alt="LED" width="64"> | `led` | [LED](../docs/fr/composants/led.md) | Discrets | Diode électroluminescente 5 mm. S'allume quand l'anode est au + et la cathode à la masse, via une résistance… |
 | <img src="../docs/img/composants/led-bar.webp" alt="Barre de LED" width="64"> | `led-bar` | [Barre de LED](../docs/fr/composants/led-bar.md) | Afficheurs | Barregraphe de 10 LED indépendantes (anodes A1–A10, cathodes C1–C10). |
@@ -114,7 +115,7 @@ Déjà livrés avec l'extension : rien à télécharger, ils sont dans la palett
 | <img src="../docs/img/composants/neopixel-matrix.webp" alt="Matrice NeoPixel" width="64"> | `neopixel-matrix` | [Matrice NeoPixel](../docs/fr/composants/neopixel-matrix.md) | Afficheurs | Matrice de LED RGB adressables (WS2812), pilotée par une seule broche de données. |
 | <img src="../docs/img/composants/ntc.webp" alt="Thermistance NTC" width="64"> | `ntc` | [Thermistance NTC](../docs/fr/composants/ntc.md) | Discrets | Thermistance à coefficient négatif : sa résistance baisse quand la température monte. Composant nu à deux… |
 | <img src="../docs/img/composants/ntc-temp.webp" alt="Capteur de température NTC" width="64"> | `ntc-temp` | [Capteur de température NTC](../docs/fr/composants/ntc-temp.md) | Capteurs | Thermistance NTC : résistance fonction de la température. Sortie analogique. |
-| <img src="../docs/img/composants/oled-ssd1306.webp" alt="Écran OLED (SSD1306)" width="64"> | `oled-ssd1306` | [Écran OLED (SSD1306)](../docs/fr/composants/oled-ssd1306.md) | Afficheurs | Petit écran OLED monochrome 128×64 (SPI). Idéal pour textes et graphiques. |
+| <img src="../docs/img/composants/oled-ssd1306.webp" alt="Écran OLED (SSD1306)" width="64"> | `oled-ssd1306` | [Écran OLED (SSD1306)](../docs/fr/composants/oled-ssd1306.md) | Afficheurs | Petit écran OLED monochrome 128×64, en I²C ou en SPI. Idéal pour textes et graphiques. |
 | <img src="../docs/img/composants/oscillo.webp" alt="Oscilloscope" width="64"> | `oscillo` | [Oscilloscope](../docs/fr/composants/oscillo.md) | Appareils de mesure | Appareil de mesure à deux prises banane, comme le multimètre — mais au lieu d'un chiffre, il dessine la… |
 | <img src="../docs/img/composants/patte.webp" alt="Patte de robot araignée" width="64"> | `patte` | [Patte de robot araignée](../docs/fr/composants/patte.md) | Systèmes | Patte de robot articulée à 2 servomoteurs internes indépendants : la coxa, qui balaie la patte au sol… |
 | <img src="../docs/img/composants/pca9685.webp" alt="Pilote PWM 16 canaux (PCA9685)" width="64"> | `pca9685` | [Pilote PWM 16 canaux (PCA9685)](../docs/fr/composants/pca9685.md) | Divers | Module Grove 16-Channel PWM Driver de Seeed (réf. 108020102), basé sur le NXP PCA9685 : 16 sorties PWM 12… |
@@ -163,7 +164,7 @@ Pour proposer un composant :
 
 La question se pose : un dépôt séparé ne serait-il pas plus propre ? **Non, pas au volume actuel.**
 
-Ce dossier **n'est pas livré dans l'extension** (il est écarté par `.vscodeignore`) : il est servi directement depuis GitHub, en `raw`, et l'extension le télécharge à la demande. Il ne pèse donc rien pour l'utilisateur, et ses 17 composants tiennent dans quelques centaines de kilo-octets.
+Ce dossier **n'est pas livré dans l'extension** (il est écarté par `.vscodeignore`) : il est servi directement depuis GitHub, en `raw`, et l'extension le télécharge à la demande. Il ne pèse donc rien pour l'utilisateur, et ses 18 composants tiennent dans quelques centaines de kilo-octets.
 
 | Ce qu'un dépôt dédié apporterait | Ce qu'il coûterait |
 |---|---|
@@ -178,4 +179,4 @@ Le point décisif est le dernier : tant qu'un composant de bibliothèque peut d�
 
 ---
 
-Généré le 19/12/2026 16:57:14 — Kablix v2026.12.3
+Généré le 20/12/2026 13:01:33 — Kablix v2026.12.3

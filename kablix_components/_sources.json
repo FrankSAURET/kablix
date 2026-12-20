@@ -941,6 +941,41 @@
           "description": "Module relais Grove : VCC et GND branchés, un état haut sur SIG (3,3 V ou 5 V) ferme le contact entre 1 et 2. Le contact conduit dans les deux sens. La commande de la bobine et la diode de roue libre sont sur la carte. Simulation fonctionnelle à partir de la build 361."
         }
       }
+    },
+    {
+      "drawing": {
+        "model": "ruban",
+        "leds": 10,
+        "pins": ["-", "+"]
+      },
+      "type": "ruban-horticole",
+      "experimental": true,
+      "label": "Grow light LED strip",
+      "description": "12 V red and blue LED strip for growing plants, 60 LEDs per metre. On/off only: all the LEDs light together. Draws 1 A per metre, so it needs a power supply switched by a transistor or a relay. Simulation works from build 371.",
+      "version": "2026.12.0",
+      "author": "Frank Sauret",
+      "kind": "motor",
+      "category": "Displays & LEDs",
+      "pinRoles": {
+        "1": "+",
+        "2": "-"
+      },
+      "attrs": {
+        "voltage": "12",
+        "length": "1"
+      },
+      "lightStrip": {
+        "on": 9,
+        "burn": 15,
+        "ampsPerMeter": 1,
+        "colors": ["#ff1a1a", "#2040ff"]
+      },
+      "l10n": {
+        "fr": {
+          "label": "Ruban LED horticole",
+          "description": "Ruban de LED rouges et bleues 12 V pour la croissance des plantes, 60 LED par mètre. Commande en tout ou rien : toutes les LED s'allument ensemble. Il consomme 1 A par mètre : il faut une alimentation, commandée par un transistor ou un relais. Simulation fonctionnelle à partir de la build 371."
+        }
+      }
     }
   ]
 }

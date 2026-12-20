@@ -11,6 +11,7 @@ import {
   controlMax,
   toggleOption,
   type CustomControl,
+  type CustomLightStrip,
   type CustomParam,
   type CustomPump,
   type CustomToggle,
@@ -19,6 +20,7 @@ import {
 } from '../diagram/catalog.mjs';
 import { shieldOption, type ShieldSwitch } from '../diagram/shield.mjs';
 import { render } from 'lit';
+import { hexToRgb, pixelStyle } from './utils/pixel-style.mjs';
 import { boumOverlay } from './utils/boum.mjs';
 import { simControlStyles } from './utils/sim-control-styles.mjs';
 
@@ -104,6 +106,7 @@ export class CustomPartElement extends HTMLElement {
     this._burned = on;
     this.updateBoum();
     this.applyFlow();
+    this.applyLit();
   }
 
   /**
@@ -203,6 +206,40 @@ export class CustomPartElement extends HTMLElement {
     this.flowRate = rate;
   }
 
+  private litValue = false;
+  /** LED d'un ruban (`lightStrip`) : formes de classe `pixel`, dans l'ordre du dessin. */
+  private stripPixels: SVGElement[] = [];
+  private stripColors: string[] = [];
+
+  /** Ruban de LED allumé ou éteint — piloté par sim.mts. */
+  get lit(): boolean {
+    return this.litValue;
+  }
+
+  set lit(v: boolean) {
+    if (!!v === this.litValue) return; // réécrit à chaque image
+    this.litValue = !!v;
+    this.applyLit();
+  }
+
+  private setupLightStrip(strip: CustomLightStrip | undefined): void {
+    this.stripPixels = strip ? Array.from(this.wrapper.querySelectorAll<SVGElement>('.pixel')) : [];
+    this.stripColors = strip?.colors ?? [];
+    this.applyLit();
+  }
+
+  /** Colore les LED en alternance ; un ruban grillé reste éteint. */
+  private applyLit(): void {
+    const on = this.litValue && !this._burned && this.stripColors.length > 0;
+    this.stripPixels.forEach((el, i) => {
+      const { fill, filter } = on
+        ? pixelStyle(hexToRgb(this.stripColors[i % this.stripColors.length]))
+        : { fill: '', filter: '' };
+      el.style.fill = fill;
+      el.style.filter = filter;
+    });
+  }
+
   private controlValueRaw = 0;
   private switchOnRaw = false;
 
@@ -281,6 +318,7 @@ export class CustomPartElement extends HTMLElement {
     this.setupParamWatcher();
     this.setupMarking(def.custom.regulator?.marking, def.attrs?.voltage);
     this.setupPump(def.custom.pump);
+    this.setupLightStrip(def.custom.lightStrip);
     if (this.control?.type === 'slider') {
       const min = this.control.min ?? 0;
       this.controlValue = (min + this.sliderMax()) / 2;

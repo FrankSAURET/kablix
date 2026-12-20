@@ -1,6 +1,6 @@
 // Modèle de schéma (pur, sans DOM) : composants, fils, calcul de la netlist et
 // résolution logique des composants. Entièrement testable hors navigateur.
-import { isPicoBoard, mcuInternalStrips, mcuPinRole, mcuPins, partDef, pumpFlow, resistorPowerRating, rolePin, PARAM_ATTR_PREFIX, type BoardId, type CustomRegulator, type PartKind } from './catalog.mjs';
+import { isPicoBoard, mcuInternalStrips, mcuPinRole, mcuPins, partDef, pumpFlow, resistorPowerRating, rolePin, PARAM_ATTR_PREFIX, type BoardId, type CustomLightStrip, type CustomRegulator, type PartKind } from './catalog.mjs';
 import { breadboardStrips, normalizeSize } from './breadboard.mjs';
 import { groveShieldStrips, normalizePower } from './grove-shield.mjs';
 import { shieldStrips } from './shield.mjs';
@@ -1393,8 +1393,10 @@ function computeResistiveGraph(
       const a = nets.netOf({ partId: part.id, pin: rolePin(part.type, pins[0]) });
       const b = nets.netOf({ partId: part.id, pin: rolePin(part.type, pins[1]) });
       const ohms = dcLoadOhms(part);
-      link(a, b, { ohms, partId: part.id });
-      link(b, a, { ohms, partId: part.id });
+      // Ruban de LED : des diodes, donc un seul sens de passage (du + vers le −).
+      const sens = partDef(part.type).custom?.lightStrip ? { oneWay: true } : {};
+      link(a, b, { ohms, partId: part.id, ...sens, ...(sens.oneWay ? { forward: true } : {}) });
+      link(b, a, { ohms, partId: part.id, ...sens, ...(sens.oneWay ? { forward: false } : {}) });
     } else if (kind === 'potentiometer') {
       // Un potentiomètre EST une résistance à prise médiane : la piste entière
       // relie VCC à GND, et le curseur la coupe en deux. Sans ces deux arêtes
@@ -2833,6 +2835,9 @@ export interface FanCircuit {
    *  la maille : l'appelant ne doit pas appliquer de rapport cyclique en plus,
    *  il le compterait au carré. */
   chopped?: boolean;
+  /** Fraction du temps où la maille est fermée, quand `chopped` : la tension de
+   *  crête vaut `supplyVolts / chop`. */
+  chop?: number;
   /** La source est la CARTE (rail ou broche), pas une alimentation : le courant
    *  de la charge compte dans celui de la carte. */
   byBoard?: boolean;
@@ -2931,7 +2936,7 @@ function dcLoadCircuit(
     supplyVolts, supplyAmps, ohms: up + down, mcuPin: src.mcuPin ?? sinkPin,
     ...(src.mcuPin === null && sinkPin !== null ? { mcuSink: true } : {}),
     ...(limitPartId !== undefined ? { limitPartId } : {}),
-    ...(chop < 1 ? { chopped: true } : {}),
+    ...(chop < 1 ? { chopped: true, chop } : {}),
     ...(src.byBoard ? { byBoard: true } : {}),
     hiNet, loNet, nets,
   };
@@ -3087,14 +3092,20 @@ export function motorStates(
     // Les deux fils sont interchangeables : le bon sens est celui qui trouve à
     // la fois une source en haut et une masse en bas.
     const [b1, b2] = [rolePin(part.type, '1'), rolePin(part.type, '2')];
+    const ruban = partDef(part.type).custom?.lightStrip;
     const circuit =
       dcLoadCircuit(diagram, part.id, b1, b2, vcc, psuVolts, liveOhms, true) ??
-      dcLoadCircuit(diagram, part.id, b2, b1, vcc, psuVolts, liveOhms, true);
+      // Un ruban de LED est polarisé : à l'envers, il reste éteint.
+      (ruban ? null : dcLoadCircuit(diagram, part.id, b2, b1, vcc, psuVolts, liveOhms, true));
     if (!circuit) {
       out.push(idle);
       continue;
     }
     if (circuit.byBoard) charges.set(part.id, circuit.supplyAmps);
+    if (ruban) {
+      out.push(lightStripState(part, ruban, circuit, duty));
+      continue;
+    }
     const rated = numAttr(part, 'voltage', 5);
     const noLoad = numAttr(part, 'current', 0.2);
     if (rated <= 0 || noLoad <= 0) {
@@ -3207,6 +3218,51 @@ export function motorStates(
     if (max !== undefined) st.boardAmps = Math.min(st.amps, max);
   }
   return out;
+}
+
+/**
+ * État d'un ruban de LED (bloc `lightStrip`) : allumé (`speed` 1) ou éteint (0).
+ * Les LED s'allument à chaque impulsion : en commande hachée, c'est la tension
+ * de CRÊTE qui compte, pas la moyenne dont vit un moteur. Ni inertie ni
+ * bobinage : pas de diode de roue libre à exiger.
+ */
+function lightStripState(
+  part: Part,
+  strip: CustomLightStrip,
+  circuit: FanCircuit,
+  duty?: (mcuPin: string | null) => number
+): MotorState {
+  const st: MotorState = {
+    partId: part.id, powered: true, volts: 0, amps: 0, speed: 0, fault: 'none',
+  };
+  // Fraction du temps où le ruban est alimenté : portée par le transistor de
+  // commande, sinon par la broche qui l'alimente (basse si elle l'absorbe).
+  const lu = duty?.(circuit.mcuPin) ?? 1;
+  const fraction = circuit.chopped
+    ? circuit.chop ?? 0
+    : Math.max(0, Math.min(1, circuit.mcuSink ? 1 - lu : lu));
+  if (fraction <= 0) return st;
+  const crete = circuit.chopped ? circuit.supplyVolts / fraction : circuit.supplyVolts;
+  if (crete <= 0) return st;
+  const rStrip = dcLoadOhms(part);
+  const demand = crete / (rStrip + circuit.ohms);
+  const bride = demand > circuit.supplyAmps ? circuit.limitPartId : undefined;
+  // `volts` et `amps` rendus en MOYENNE, comme pour un moteur.
+  if (demand > circuit.supplyAmps && bride === undefined) {
+    return {
+      ...st, volts: demand * rStrip * fraction, amps: demand * fraction, fault: 'starved',
+      demandAmps: demand, supplyAmps: circuit.supplyAmps, byPin: circuit.mcuPin !== null,
+    };
+  }
+  const amps = Math.min(demand, circuit.supplyAmps);
+  const volts = amps * rStrip;
+  st.volts = volts * fraction;
+  st.amps = amps * fraction;
+  if (volts > strip.burn + PUMP_VOLTS_EPS) return { ...st, fault: 'overvolt' };
+  if (volts >= strip.on - PUMP_VOLTS_EPS) return { ...st, speed: 1 };
+  return bride !== undefined
+    ? { ...st, fault: 'saturated', faultPartId: bride, demandAmps: demand, supplyAmps: circuit.supplyAmps }
+    : { ...st, fault: 'weak' };
 }
 
 /**
@@ -3387,7 +3443,11 @@ function relayPins(part: Part): { b1: string; b2: string; com: string; nf: strin
  */
 function dcLoadOhms(part: Part): number {
   const volts = numAttr(part, 'voltage', 5);
-  const amps = numAttr(part, 'current', part.type === 'ventilo' ? 0.85 : 0.2);
+  // Ruban de LED : son courant découle de sa longueur.
+  const ruban = partDef(part.type).custom?.lightStrip;
+  const amps = ruban
+    ? ruban.ampsPerMeter * numAttr(part, 'length', 1)
+    : numAttr(part, 'current', part.type === 'ventilo' ? 0.85 : 0.2);
   return Math.max(0.1, volts / amps);
 }
 

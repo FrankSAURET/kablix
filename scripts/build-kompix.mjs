@@ -30,6 +30,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extraireDessins, findChrome } from './_extract-composants.mjs';
+import { dessinRuban } from './_dessin-ruban.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'kablix_components');
@@ -251,6 +252,19 @@ function aide(type) {
   return { langs: langs.sort(), files };
 }
 
+/**
+ * Dessin CALCULÉ, pour un composant qui reprend le visuel d'un composant natif
+ * lui-même dessiné par le code. `ruban` : la spirale de `kablix-led-strip`.
+ * `vitrine` = le même, allumé, pour la vignette et la tête de fiche.
+ */
+async function dessinCalcule(comp) {
+  const { model, leds, pins } = comp.drawing;
+  if (model !== 'ruban') throw new Error(`${comp.type} : dessin calculé « ${model} » inconnu.`);
+  const eteint = await dessinRuban({ leds, pins });
+  const allume = await dessinRuban({ leds, pins, colors: comp.lightStrip?.colors });
+  return { ext: eteint, vitrine: allume.svg };
+}
+
 async function main() {
   if (!existsSync(SOURCES)) {
     console.error(`Rien à faire : ${SOURCES} est absent.`);
@@ -265,11 +279,19 @@ async function main() {
   }
 
   // Une seule lecture de planche pour tout le lot (Chrome démarre lentement).
-  const items = extraireDessins({ names: comps.map((c) => ({ id: c.group, host: null })) });
+  // Les composants à dessin CALCULÉ (`drawing`) ne sont pas sur la planche.
+  const surPlanche = comps.filter((c) => !c.drawing);
+  const items = surPlanche.length
+    ? extraireDessins({ names: surPlanche.map((c) => ({ id: c.group, host: null })) })
+    : [];
   const parItem = new Map(items.filter((i) => !i.missing && !i.deja).map((i) => [i.name, i]));
 
   const dessins = [];
   for (const c of comps) {
+    if (c.drawing) {
+      dessins.push({ comp: c, ...(await dessinCalcule(c)), int: null });
+      continue;
+    }
     const ext = parItem.get(c.group);
     if (!ext) { console.error(`  ! ${c.type} : groupe « ${c.group} » absent de la planche.`); continue; }
     retirerFormes(ext, c.drop, c.type);
@@ -278,8 +300,8 @@ async function main() {
   if (dessins.length === 0) process.exit(1);
 
   const thumbs = vignettes(dessins.map((d) => ({
-    thumb: d.ext.svg,
-    illu: BOITIER_TO.test(d.comp.label ?? '') ? illustrationAvecNoms(d.ext) : d.ext.svg,
+    thumb: d.vitrine ?? d.ext.svg,
+    illu: d.vitrine ? d.vitrine : BOITIER_TO.test(d.comp.label ?? '') ? illustrationAvecNoms(d.ext) : d.ext.svg,
   })));
 
   mkdirSync(OUT_DIR, { recursive: true });
@@ -346,6 +368,8 @@ async function main() {
       minSupply: comp.minSupply,
       // Pompe : tensions de démarrage et de casse, tuyaux où l'eau circule.
       pump: comp.pump,
+      // Ruban de LED : seuils, courant au mètre, couleurs.
+      lightStrip: comp.lightStrip,
       // Module relais : alimentation, commande et contact (bobine embarquée).
       relayModule: comp.relayModule,
       // Traductions des libellés du composant : le catalogue de Kablix ne

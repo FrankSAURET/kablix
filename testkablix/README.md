@@ -104,6 +104,7 @@ Le robot araignée n'a pas de jumeau : sa Pico W est **dans** le châssis, il n'
 | Ventilateur | `ventilo-uno` | `ventilo-pico` | `ventilo-pico2` | tourne sur l'alim, cale sur une broche |
 | Moteur à courant continu | `moteur-dc-uno` | `moteur-dc-pico` | `moteur-dc-pico2` | tourne avec sa diode, cale sur une broche, transistor détruit sans roue libre |
 | Pompe à eau | `pompe-uno` | `pompe-pico` | `pompe-pico2` | composant de la bibliothèque publique (`.kompix`) ; l'une en PWM par un MOSFET IRL540N sous 12 V : l'eau accélère et ralentit, s'arrête sous 5 V de moyenne ; l'autre en direct sous 5 V ne démarre pas, à monter jusqu'à l'explosion (plus de 15 V) |
+| Ruban LED horticole | `ruban-horticole-uno` | `ruban-horticole-pico` | `ruban-horticole-pico2` | composant de la bibliothèque publique (`.kompix`) ; l'un, de 1 m, en tout ou rien par un MOSFET IRL540N sous 12 V : allumé 2 s, éteint 2 s ; l'autre, de 3 m, demande 3 A à une alimentation limitée à 2 A et reste éteint |
 | Relais Grove | `relais-grove-uno` | `relais-grove-pico` | `relais-grove-pico2` | composant de la bibliothèque publique (`.kompix`) ; deux relais commandés ensemble, l'un câblé de 1 vers 2, l'autre de 2 vers 1 : les deux LED s'allument et s'éteignent en même temps, toutes les secondes |
 | DHT22 (temp/humidité) | `dht22-uno` | `dht22-pico` | `dht22-pico2` | T + H toutes les 2 s |
 | DHT11 (temp/humidité) | `dht11-uno` | `dht11-pico` | `dht11-pico2` | valeurs entières, 1 lecture/s |

@@ -111,6 +111,26 @@ Sur un composant de type `motor`, `pump` remplace la rotation par un **débit** 
 
 `pipes` ne contient que les tuyaux visibles du dessin. L'eau n'apparaît que lorsque la pompe débite, et défile d'autant plus vite que le débit est grand. Le courant (`current`, à la tension nominale) est réglable dans l'inspecteur.
 
+### `lightStrip` — un ruban de LED en tout ou rien
+
+Un ruban de LED à deux fils s'allume ou s'éteint d'un bloc. Il se décrit comme un moteur (`kind: "motor"`, broche de rôle `1` = **+**, `2` = **−**) auquel ce bloc donne ses seuils et ses couleurs. Il est polarisé : branché à l'envers, il reste éteint. Aucune diode de roue libre n'est demandée.
+
+```json
+"kind": "motor",
+"pinRoles": { "1": "+", "2": "-" },
+"attrs": { "voltage": "12", "length": "1" },
+"lightStrip": { "on": 9, "burn": 15, "ampsPerMeter": 1, "colors": ["#ff1a1a", "#2040ff"] }
+```
+
+| Champ | Rôle |
+|-------|------|
+| `on` | Tension (V) sous laquelle le ruban reste éteint |
+| `burn` | Tension (V) au-delà de laquelle il grille |
+| `ampsPerMeter` | Courant (A) par mètre de ruban, à la tension nominale `voltage` |
+| `colors` | Couleurs `#rrggbb` des LED allumées, distribuées en alternance |
+
+Les LED sont les formes du dessin qui portent la classe `pixel`, dans l'ordre du SVG. La longueur (`length`, de 1 à 5 m) est réglable dans l'inspecteur ; elle change le courant, pas le dessin. En PWM, les LED sont allumées dès que le rapport cyclique n'est pas nul.
+
 ### `relayModule` — un relais monté sur sa carte
 
 Un module relais porte sa bobine, son transistor de commande et sa diode de roue libre : il se commande comme une simple entrée logique. Alimenté entre `vcc` et `gnd`, il ferme son contact quand `sig` est à l'état haut (3,3 V ou 5 V), et l'ouvre sinon.

@@ -209,6 +209,9 @@ interface KompixManifest {
   /** Pompe : tensions de démarrage et de casse, tuyaux où l'eau circule. Voir
    *  CustomPump (catalog.mts). */
   pump?: { start: number; burn: number; pipes: { d: string; width: number }[] };
+  /** Ruban de LED : seuils d'allumage et de casse, courant au mètre, couleurs.
+   *  Voir CustomLightStrip (catalog.mts). */
+  lightStrip?: { on: number; burn: number; ampsPerMeter: number; colors: string[] };
   /** Module relais : pattes d'alimentation et de commande, contact. Voir
    *  CustomRelayModule (catalog.mts). */
   relayModule?: { vcc: string; gnd: string; sig: string; contact: [string, string] };
@@ -278,6 +281,8 @@ interface CustomPartData {
   minSupply?: KompixManifest['minSupply'];
   /** Pompe (voir KompixManifest.pump). */
   pump?: KompixManifest['pump'];
+  /** Ruban de LED (voir KompixManifest.lightStrip). */
+  lightStrip?: KompixManifest['lightStrip'];
   /** Module relais (voir KompixManifest.relayModule). */
   relayModule?: KompixManifest['relayModule'];
   category?: string;
@@ -572,6 +577,7 @@ export class KompixLibrary {
         regulator: manifest.regulator,
         minSupply: manifest.minSupply,
         pump: manifest.pump,
+        lightStrip: manifest.lightStrip,
         relayModule: manifest.relayModule,
         category: manifest.category,
         hasHelp: langs.length > 0 || undefined,
@@ -1021,6 +1027,7 @@ export class KompixLibrary {
       regulator: data.regulator,
       minSupply: data.minSupply,
       pump: data.pump,
+      lightStrip: data.lightStrip,
       relayModule: data.relayModule,
       innerOffset: data.innerOffset ?? null,
       extAnchor: data.extAnchor ?? null,

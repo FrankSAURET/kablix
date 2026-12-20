@@ -352,6 +352,26 @@ export interface CustomPump {
 }
 
 /**
+ * Ruban de LED alimenté en direct (kind `motor`, deux fils) : allumé ou éteint,
+ * toutes les LED ensemble. Ce sont des diodes : branché à l'envers, rien ne
+ * s'allume. Les formes de classe `pixel` du dessin prennent leur couleur quand
+ * il est allumé. Longueur réglable (attribut `length`, en mètres).
+ */
+export interface CustomLightStrip {
+  /** Tension (V) sous laquelle le ruban reste éteint. */
+  on: number;
+  /** Tension (V) au-delà de laquelle il grille. */
+  burn: number;
+  /** Courant appelé par mètre à la tension nominale (attribut `voltage`). */
+  ampsPerMeter: number;
+  /** Couleurs `#rrggbb` des LED allumées, distribuées en alternance. */
+  colors: string[];
+}
+
+/** Longueurs proposées pour un ruban de LED (m). */
+export const LIGHT_STRIP_LENGTHS = ['1', '2', '3', '4', '5'];
+
+/**
  * Module relais (kind `passive`) : la bobine, son transistor et sa diode sont
  * sur la carte. Alimenté entre `vcc` et `gnd`, il ferme son contact quand `sig`
  * est à l'état haut (3,3 V ou 5 V). Le contact conduit dans les deux sens.
@@ -568,6 +588,8 @@ export interface PartDef {
     minSupply?: CustomMinSupply;
     /** Pompe : tensions de démarrage et de casse, tuyaux (voir CustomPump). */
     pump?: CustomPump;
+    /** Ruban de LED : seuils, courant au mètre, couleurs (voir CustomLightStrip). */
+    lightStrip?: CustomLightStrip;
     /** Module relais : alimentation, commande, contact (voir CustomRelayModule). */
     relayModule?: CustomRelayModule;
   };
@@ -637,6 +659,8 @@ export interface CustomPartData {
   minSupply?: CustomMinSupply;
   /** Pompe (voir CustomPump). */
   pump?: CustomPump;
+  /** Ruban de LED (voir CustomLightStrip). */
+  lightStrip?: CustomLightStrip;
   /** Module relais (voir CustomRelayModule). */
   relayModule?: CustomRelayModule;
   /** Script behavior.mjs embarqué (optionnel) : comportement de simulation. */
@@ -1926,12 +1950,16 @@ export function registerCustomPart(data: CustomPartData): PartDef {
   const pumpProps: PropDef[] = data.pump
     ? [{ attr: 'current', label: 'Current draw (A)', kind: 'number', min: 0.01, max: 5, step: 0.01 }]
     : [];
+  // Ruban de LED : le courant découle de la longueur, seule à se régler.
+  const stripProps: PropDef[] = data.lightStrip
+    ? [{ attr: 'length', label: 'Length (m)', kind: 'select', options: LIGHT_STRIP_LENGTHS }]
+    : [];
   // Afficheur ou carte I²C : son adresse se règle comme celle des pièces intégrées.
   const i2cDefault = CUSTOM_I2C_ADDRESS[data.kind];
   const i2cProps: PropDef[] = i2cDefault
     ? [{ attr: 'address', label: 'I²C address', kind: 'text', i2cAddress: data.attrs?.address ?? i2cDefault }]
     : [];
-  const props = [...i2cProps, ...baseProps, ...switchProps, ...toggleProps, ...regProps, ...pumpProps, ...paramProps];
+  const props = [...i2cProps, ...baseProps, ...switchProps, ...toggleProps, ...regProps, ...pumpProps, ...stripProps, ...paramProps];
   const def: PartDef = {
     type: data.type,
     label: data.label,
@@ -1962,6 +1990,7 @@ export function registerCustomPart(data: CustomPartData): PartDef {
       regulator: data.regulator,
       minSupply: data.minSupply,
       pump: data.pump,
+      lightStrip: data.lightStrip,
       relayModule: data.relayModule,
     },
     analogPin: data.kind === 'analog-source' ? data.pinRoles?.['AO'] ?? 'AO' : undefined,

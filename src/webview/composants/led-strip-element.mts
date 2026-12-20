@@ -11,6 +11,7 @@
 import { css, html, LitElement, svg } from 'lit';
 import { ElementPin, VCC } from './pin.mjs';
 import type { RGB } from './types/rgb.mjs';
+import { pixelStyle } from './utils/pixel-style.mjs';
 
 export type LedStripProtocol = 'ws2811' | 'ws2812' | 'apa102' | 'ws2801';
 
@@ -139,9 +140,6 @@ const WIRE_COLOR: Record<string, string> = {
   CI: '#e0b420',
 };
 
-/** Seuil de « LED allumée » (sous ce niveau : éteinte, donc blanche et sans halo). */
-const PIXEL_LIT = 0.004;
-
 export class LEDStripElement extends LitElement {
   declare leds: number;
   declare protocol: LedStripProtocol;
@@ -189,20 +187,7 @@ export class LEDStripElement extends LitElement {
   }
 
   setPixel(pixel: number, { r, g, b }: RGB) {
-    const lum = Math.max(r, g, b);
-    if (lum <= PIXEL_LIT) {
-      this.applyStyle(pixel, '', '');
-      return;
-    }
-    // Même rendu que l'anneau NeoPixel : boîtier blanc teinté + halo de la couleur pure.
-    const hue = { r: (r / lum) * 255, g: (g / lum) * 255, b: (b / lum) * 255 };
-    const tint = Math.sqrt(lum);
-    const mix = (c: number) => Math.round(255 + (c - 255) * tint);
-    const fill = `rgb(${mix(hue.r)},${mix(hue.g)},${mix(hue.b)})`;
-    const glow = `rgba(${Math.round(hue.r)},${Math.round(hue.g)},${Math.round(hue.b)},${lum.toFixed(2)})`;
-    const filter =
-      `drop-shadow(0 0 ${(0.8 + lum * 0.7).toFixed(2)}px ${glow})` +
-      ` drop-shadow(0 0 ${(2 + lum * 2).toFixed(2)}px ${glow})`;
+    const { fill, filter } = pixelStyle({ r, g, b });
     this.applyStyle(pixel, fill, filter);
   }
 

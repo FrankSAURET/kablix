@@ -98,6 +98,21 @@ const FR: Record<string, string> = {
   'Pump overvoltage: it exploded': 'Surtension sur la pompe : elle a explosé',
   'This pump exploded: it was fed more than {0} V. Lower the supply voltage.':
     "Cette pompe a explosé : elle a reçu plus de {0} V. Baissez la tension d'alimentation.",
+  'Length (m)': 'Longueur (m)',
+  'LED strip voltage too low: it stays off': 'Tension du ruban LED trop faible : il reste éteint',
+  'This LED strip stays off below {0} V. Supply it with {1} V.':
+    'Ce ruban LED reste éteint sous {0} V. Alimentez-le en {1} V.',
+  'LED strip overvoltage: it burned out': 'Surtension sur le ruban LED : il a grillé',
+  'This LED strip burned out: it was fed more than {0} V. Lower the supply voltage.':
+    "Ce ruban LED a grillé : il a reçu plus de {0} V. Baissez la tension d'alimentation.",
+  'A board pin cannot power a LED strip': 'Une broche de carte ne peut pas alimenter un ruban LED',
+  'The supply cannot deliver the LED strip current': "L'alimentation ne peut pas fournir le courant du ruban LED",
+  'A board pin delivers **{1} mA** at most, far too little for this LED strip, which draws **{0} mA**: it stays off. Power it from a power supply, switched by a transistor.':
+    'Une broche de carte fournit **{1} mA** au maximum, bien trop peu pour ce ruban LED qui demande **{0} mA** : il reste éteint. Alimentez-le par une alimentation, commandée par un transistor.',
+  'The supply delivers **{1} mA** at most, but this LED strip draws **{0} mA**: it stays off. Use a power supply able to deliver it, or a shorter strip.':
+    "L'alimentation fournit **{1} mA** au maximum, mais ce ruban LED demande **{0} mA** : il reste éteint. Prenez une alimentation capable de les fournir, ou un ruban plus court.",
+  'This transistor saturates: it only passes gain × base current, **{1} mA**, while the LED strip draws **{0} mA**, so it stays off. Lower the base resistor to drive more base current, or use a transistor with more gain.':
+    'Ce transistor plafonne : il ne laisse passer que gain × courant de base, **{1} mA**, alors que le ruban LED demande **{0} mA** : il reste éteint. Diminuez la résistance de base pour augmenter son courant, ou prenez un transistor de plus grand gain.',
   'This motor burned out: it was fed more than 1.5 times its rated voltage. Its windings do not take that.':
     'Ce moteur a grillé : il a reçu plus de 1,5 fois sa tension nominale. Ses bobinages ne le supportent pas.',
   'This transistor was destroyed: a motor is a coil, and cutting its current sends back a surge. A flyback diode across the motor absorbs it — it is not optional.':
