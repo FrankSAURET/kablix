@@ -44,6 +44,7 @@ export function buildWebviewHtml(webview: vscode.Webview, extensionUri: vscode.U
   const erreurIconUri = asset('erreur.svg');
   const ambianceIconUri = asset('ambiance.svg');
   const environnementIconUri = asset('environnement.svg');
+  const grandeursIconUri = asset('grandeurs.svg');
   // Les cinq animaux du réglage de vitesse, dessinés par Frank dans icones.svg.
   const escargotIconUri = asset('escargot.svg');
   const tortueIconUri = asset('tortue.svg');
@@ -213,6 +214,9 @@ export function buildWebviewHtml(webview: vscode.Webview, extensionUri: vscode.U
           <button id="toggle-environnement" class="canvas-controls__btn canvas-controls__btn--environnement canvas-controls__btn--icon" aria-pressed="false" title="${l10n.t('Programmed environment: click to turn it on or off, double-click to describe it')}"><img class="canvas-controls__icon" src="${environnementIconUri}" alt="${l10n.t('Programmed environment')}" /></button>
           <button id="toggle-serial" class="canvas-controls__btn canvas-controls__btn--icon" title="${l10n.t('Show/hide the serial monitor')}"><img class="canvas-controls__icon" src="${serialMonitorUri}" alt="${l10n.t('Show/hide the serial monitor')}" /></button>
           <button id="toggle-plotter" class="canvas-controls__btn canvas-controls__btn--icon" title="${l10n.t('Show/hide the plotter (curves)')}"><img class="canvas-controls__icon" src="${plotterIconUri}" alt="${l10n.t('Show/hide the plotter (curves)')}" /></button>
+          <!-- Grandeurs physiques : en simulation seulement, et si le schéma a de
+               quoi régler (cf. majGrandeurs). -->
+          <button id="toggle-grandeurs" class="canvas-controls__btn canvas-controls__btn--icon" hidden title="${l10n.t('Show/hide the physical quantities')}"><img class="canvas-controls__icon" src="${grandeursIconUri}" alt="${l10n.t('Show/hide the physical quantities')}" /></button>
           <!-- Analyseur logique : c'est toujours la SONDE qui l'ouvre (une pince
                posée + lancement, Frank v2026.9.4.90). Ce bouton ne sert qu'à
                ROUVRIR un onglet fermé (Frank, 26/09) : caché tant que l'onglet
@@ -307,6 +311,20 @@ export function buildWebviewHtml(webview: vscode.Webview, extensionUri: vscode.U
       </div>
       <div id="debug-hidden" class="debug__menu" hidden></div>
       <table id="debug-vars" class="debug__vars"></table>
+    </section>
+
+    <!-- Grandeurs physiques : une carte par grandeur, un curseur par composant.
+         Rempli par grandeurs.mts ; s'ouvre avec l'environnement programmé ou
+         l'ambiance commune (Frank, 20/12/2026). -->
+    <section class="grandeurs" id="grandeurs-section" hidden>
+      <div class="vsplit" data-target="grandeurs" role="separator" aria-orientation="horizontal" title="${l10n.t('Drag to resize')}"></div>
+      <div class="serial__head">
+        <span><img class="plotter__head-icon" src="${grandeursIconUri}" alt="" /> ${l10n.t('Physical quantities')}</span>
+        <span class="serial__head-actions">
+          <button id="close-grandeurs" title="${l10n.t('Close the physical quantities')}">✕</button>
+        </span>
+      </div>
+      <div id="grandeurs-liste" class="grandeurs__liste"></div>
     </section>
 
     <section class="serial" id="serial-section">

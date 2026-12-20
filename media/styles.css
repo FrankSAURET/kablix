@@ -3046,7 +3046,8 @@ body.vscode-light .inspector__ref--nouveau {
    préhension élargie de ±4 px par le ::after. Survol (après 300 ms, comme VS
    Code) et glissement : barre pleine couleur sash.hoverBorder, repli focusBorder. */
 .serial,
-.plotter {
+.plotter,
+.grandeurs {
   position: relative;
 }
 
@@ -3118,7 +3119,8 @@ body.vscode-light .inspector__ref--nouveau {
 
 /* Croix de fermeture du moniteur série (l'icône écran de la barre le rouvre). */
 #close-serial,
-#close-plotter {
+#close-plotter,
+#close-grandeurs {
   padding: 0.15rem 0.45rem;
   font-weight: 700;
   line-height: 1;
@@ -3358,6 +3360,91 @@ body.vscode-light .inspector__ref--nouveau {
 .plotter__tooltip-time {
   opacity: 0.7;
   margin-bottom: 0.15rem;
+}
+
+/* --- Grandeurs physiques ----------------------------------------------------- */
+/* Une carte par grandeur (picto + nom), une ligne par composant. */
+.grandeurs__liste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 4px;
+  overflow: auto;
+}
+
+/* Hauteur du contenu, bornée, tant que la poignée n'en a pas fixé une. */
+.grandeurs__liste:not([style*='height']) {
+  max-height: 230px;
+}
+
+.grandeurs__carte {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: 1 1 340px;
+  max-width: 560px;
+  box-sizing: border-box;
+  padding: 0.3rem 0.8rem;
+  /* Même fond que la console et que les panneaux (voir .serial__out). */
+  background: var(--vscode-editorWidget-background, #f7f9f9);
+  border-radius: 6px;
+}
+
+.grandeurs__titre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 84px;
+  gap: 0.15rem;
+  font-size: 0.75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.grandeurs__picto {
+  width: 32px;
+  height: 32px;
+}
+
+.grandeurs__lignes {
+  flex: 1;
+  min-width: 0;
+}
+
+.grandeurs__ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.grandeurs__repere {
+  flex: 0 0 4.5em;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grandeurs__ligne input[type='range'] {
+  flex: 1;
+  min-width: 60px;
+  accent-color: var(--vscode-focusBorder, #007acc);
+}
+
+/* Case à cocher à gauche, valeur alignée à droite comme celle des curseurs. */
+.grandeurs__ligne input[type='checkbox'] {
+  margin-right: auto;
+}
+
+.grandeurs__valeur {
+  flex: none;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- Panneau de débogage (variables, ligne courante) ------------------------ */

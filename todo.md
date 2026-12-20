@@ -8,6 +8,16 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.372 — Panneau « Grandeurs physiques » (Frank, 20/12/2026)
+
+1. ✅ Nouveau panneau à côté du moniteur série et du traceur ([grandeurs.mts](src/webview/grandeurs.mts)) : un picto par grandeur présente dans le schéma ([grandeurs-pictos.mts](src/webview/grandeurs-pictos.mts)), un curseur (ou une case) par composant, la valeur actuelle en gros.
+2. ✅ Ouverture seule au lancement si l'environnement programmé ou l'ambiance commune est actif, ou quand l'un des deux est activé en simulation. Fermeture à l'arrêt.
+3. ✅ Ajout hors demande : bouton « Grandeurs physiques » dans la barre de simulation, visible en simulation si le schéma a de quoi régler. Il rouvre le panneau fermé, ou l'ouvre sans environnement ni ambiance.
+4. ✅ Banc à vraie souris `verify:grandeurs` (29 contrôles), contre-épreuve `--ancien` en échec comme prévu. Aide FR.
+5. ⏳ Aide EN : une ligne dans la liste des boutons ; la section complète attend la publication.
+
+---
+
 # v2026.12.3.371 — Ruban LED horticole (Frank, 20/12/2026)
 
 1. ✅ Composant de bibliothèque `ruban-horticole` (Béta) : deux pattes, tout ou rien, 10 LED rouges et bleues dessinées comme le ruban natif ([_dessin-ruban.mjs](scripts/_dessin-ruban.mjs)), fiche FR.

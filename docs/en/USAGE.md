@@ -103,6 +103,7 @@
   - **programmed environment**: a text describes what happens around the board over time. Click to turn it on or off, double-click to create or open the text, which recalls all the rules.
   - **serial monitor / console**
   - **Plotter**
+  - **physical quantities**: only appears during simulation, when the diagram contains a part to adjust. Shows or hides their current values and sliders.
   - **reopen the logic analyzer**: only appears when the analyzer tab has been closed while a clip is still on the diagram. A click reopens it with its last measurement.
   - **🏅 achievements**: the list of badges ([Achievements](#achievements-badges)).
   - **fault explanations**: the red frame and the yellow label put on a faulty part. On by default; the button hides them when they get in the way of reading the diagram.

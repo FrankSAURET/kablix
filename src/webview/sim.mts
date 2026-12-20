@@ -209,6 +209,7 @@ import type {
 import { clampAirTemp, DEFAULT_AIR_TEMP_C } from './engines/ultrasonic.mjs';
 import { grandeurPartagee, reglagesDe, valeursAAdopter, versAmbiance, versComposant, type Reglage } from './diagram/ambiance.mjs';
 import { analyser, Execution, modeleEnvironnement, vocabulaire, type Acces, type ErreurTexte } from './diagram/environnement.mjs';
+import { PanneauGrandeurs } from './grandeurs.mjs';
 import { UNO_DEMO } from './programs/uno-demo.mjs';
 import { AVR_VIDE, PICO_VIDE } from './programs/vide.mjs';
 import { PICO_BLINK } from './programs/pico-blink.mjs';
@@ -310,6 +311,10 @@ const togglePlotterBtn = document.getElementById('toggle-plotter') as HTMLButton
 const openAnalyseurBtn = document.getElementById('open-analyseur') as HTMLButtonElement;
 const toggleAmbianceBtn = document.getElementById('toggle-ambiance') as HTMLButtonElement;
 const toggleEnvironnementBtn = document.getElementById('toggle-environnement') as HTMLButtonElement;
+const grandeursSection = document.getElementById('grandeurs-section') as HTMLElement;
+const grandeursListe = document.getElementById('grandeurs-liste') as HTMLDivElement;
+const toggleGrandeursBtn = document.getElementById('toggle-grandeurs') as HTMLButtonElement;
+const closeGrandeursBtn = document.getElementById('close-grandeurs') as HTMLButtonElement;
 const toggleFaultsBtn = document.getElementById('toggle-faults') as HTMLButtonElement;
 const closePlotterBtn = document.getElementById('close-plotter') as HTMLButtonElement;
 const canvas = document.getElementById('canvas') as HTMLDivElement;
@@ -1070,6 +1075,7 @@ function renderTick(): void {
     return;
   }
   avancerEnvironnement(); // avant tout : les capteurs se lisent à leur valeur du moment
+  if (!grandeursSection.hidden) panneauGrandeurs.rafraichir();
   updatePulses();
   updateGbfs();
   updateMotion();
@@ -4607,6 +4613,7 @@ function verifierEnvironnement(force = false): void {
 
 editor.onEnvironnementChange = () => {
   const { actif } = editor.environnement;
+  const allume = actif && !toggleEnvironnementBtn.classList.contains('is-on');
   toggleEnvironnementBtn.classList.toggle('is-on', actif);
   toggleEnvironnementBtn.setAttribute('aria-pressed', String(actif));
   if (!engine) return;
@@ -4614,7 +4621,49 @@ editor.onEnvironnementChange = () => {
   execution?.terminer();
   execution = null;
   lancerEnvironnement(heureEnvironnement());
+  // Allumé, pas seulement réécrit : un panneau fermé d'un ✕ le reste sinon.
+  if (allume) setGrandeursVisible(true);
 };
+
+// --- Grandeurs physiques (panneau à côté du moniteur série et du traceur) -----
+
+const panneauGrandeurs = new PanneauGrandeurs(grandeursListe, {
+  lire: accesEnvironnement.lire,
+  // Sans `environnementEcrit`, contrairement à `accesEnvironnement.ecrire` : c'est
+  // un geste, l'ambiance commune le propage et l'environnement programmé s'efface.
+  regler: (cible, valeur) => {
+    const el = editor.elementOf(cible.partId);
+    if (!el) return;
+    (el as unknown as Record<string, unknown>)[cible.prop] = cible.genre === 'ouiNon' ? valeur === 1 : valeur;
+    el.dispatchEvent(new Event('input'));
+  },
+});
+
+/** Remet les cartes d'accord avec le schéma ; sans rien à régler, ni bouton ni panneau. */
+function majGrandeurs(): void {
+  const utile = engine !== null && panneauGrandeurs.construire(editor.diagram.parts);
+  toggleGrandeursBtn.hidden = !utile;
+  if (!utile) setGrandeursVisible(false);
+}
+
+/** Pas mémorisé : chaque lancement décide de nouveau s'il faut l'ouvrir. */
+function setGrandeursVisible(visible: boolean): void {
+  const montre = visible && !toggleGrandeursBtn.hidden;
+  grandeursSection.hidden = !montre;
+  toggleGrandeursBtn.classList.toggle('primary', montre);
+  if (montre) panneauGrandeurs.rafraichir();
+}
+
+/** Lancement : ouvert si l'environnement est programmé ou l'ambiance commune. */
+function ouvrirGrandeursAuLancement(): void {
+  majGrandeurs();
+  const programme = execution !== null && editor.environnement.texte.trim() !== '';
+  const commune = editor.ambiance.actif && !toggleAmbianceBtn.hidden;
+  setGrandeursVisible(programme || commune);
+}
+
+toggleGrandeursBtn.addEventListener('click', () => setGrandeursVisible(!!grandeursSection.hidden));
+closeGrandeursBtn.addEventListener('click', () => setGrandeursVisible(false));
 
 /** Enregistré avec le projet. Seul le TEXTE compte dans « modifié », pas la bascule. */
 function memoriserEnvironnement(): void {
@@ -5674,6 +5723,7 @@ ${detail}
   speedArmed = !(
     isPicoBoard(board) && picoProgram.kind === 'flash' && !!picoProgram.script
   );
+  ouvrirGrandeursAuLancement();
   startRenderLoop(); // rendu continu tant que le moteur tourne
   editor.setLocked(true); // schéma figé pendant la simulation
   showSimBanner(true); // bandeau permanent « Simulation en cours »
@@ -6138,6 +6188,7 @@ function stopRun(): void {
   retirerEntrees();
   engine?.dispose();
   engine = null;
+  majGrandeurs(); // plus de moteur : panneau et bouton disparaissent
   clearCapSamplers(); // plus de moteur : les échantillonneurs RC n'ont plus de sens
   setReplMode(false);
   plotter.stop(); // courbes figées mais conservées pour analyse
@@ -6277,8 +6328,10 @@ editor.onChange = () => {
       vscode.postMessage({ type: 'docEdit', diagram: editor.serialize(), board });
     }
   }
-  if (engine) rebind();
-  else if (pilesExplosees.size > 0 && signatureFils() !== filsALExplosion) effacerPilesExplosees();
+  if (engine) {
+    rebind();
+    majGrandeurs();
+  } else if (pilesExplosees.size > 0 && signatureFils() !== filsALExplosion) effacerPilesExplosees();
   // Sondes de l'analyseur : une pince posée, déplacée ou étiquetée doit
   // apparaître dans l'onglet TOUT DE SUITE, simulation ou non. Sans cela
   // l'élève poserait sa pince et ne verrait rien avant le lancement suivant.
@@ -6308,6 +6361,7 @@ editor.onCameraChange = () => {
 editor.onAmbianceChange = (actif) => {
   toggleAmbianceBtn.classList.toggle('is-on', actif);
   toggleAmbianceBtn.setAttribute('aria-pressed', String(actif));
+  if (engine && actif) setGrandeursVisible(true);
 };
 
 /**
@@ -6498,9 +6552,9 @@ clearBtn.addEventListener('click', clearSerial);
 // Fermer le moniteur série (croix) / le rouvrir (icône écran de la barre).
 closeSerialBtn.addEventListener('click', () => setSerialVisible(false));
 toggleSerialBtn.addEventListener('click', () => setSerialVisible(!serialVisible));
-// Poignées à 3 points au-dessus de la console et du traceur (poignee-hauteur.mts).
+// Poignées à 3 points au-dessus de la console, du traceur et des grandeurs (poignee-hauteur.mts).
 brancherPoignees(document, stageEl, (c) =>
-  c === 'plotter' ? document.querySelector<HTMLElement>('.plotter__wrap') : serialEl
+  c === 'plotter' ? document.querySelector<HTMLElement>('.plotter__wrap') : c === 'grandeurs' ? grandeursListe : serialEl
 );
 loadBtn.addEventListener('click', () => {
   vscode.postMessage({ type: 'loadWorkspace', board });

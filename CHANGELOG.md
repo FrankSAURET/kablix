@@ -11,6 +11,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 **Simulation**
 
 - Environnement programmé : un texte décrit ce que vit la carte au fil du temps, par exemple `5s-15s : lumière = 800`, et les capteurs suivent tout seuls. Un double-clic sur le nouveau bouton de la barre de simulation crée ce texte, règles comprises. Un clic l'active ou le coupe. Il est enregistré avec le projet, sous le nom `environnement.phys`. Le texte est en couleurs et propose quoi écrire au fil de la frappe.
+- Grandeurs physiques : un nouveau panneau montre en gros la valeur actuelle de chaque grandeur mesurée, avec un curseur par composant. Il s'ouvre tout seul avec l'environnement programmé ou l'ambiance commune, et un bouton de la barre de simulation l'affiche à tout moment.
 
 **Bibliothèque de composants**
 

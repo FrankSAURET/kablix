@@ -95,6 +95,7 @@ const ATTENDU = {
   'toggle-environnement': [/environnement programmé/i, /programmed environment/i],
   'toggle-serial': [/moniteur série/i, /serial monitor/i],
   'toggle-plotter': [/traceur/i, /plotter/i],
+  'toggle-grandeurs': [/\*\*grandeurs physiques\*\*/i, /\*\*physical quantities\*\*/i],
   // C'est toujours la SONDE qui ouvre l'analyseur (v2026.9.4.90) ; ce bouton,
   // revenu le 26/09, ne fait que ROUVRIR un onglet fermé.
   'open-analyseur': [/rouvrir l'analyseur logique/i, /reopen the logic analy[sz]er/i],

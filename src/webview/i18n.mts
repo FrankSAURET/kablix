@@ -260,6 +260,7 @@ const FR: Record<string, string> = {
   'No editable property for this part.': 'Aucune propriété modifiable pour ce composant.',
   'Suffixes allowed: p n µ m k M G (e.g. 2.2k)': 'Suffixes autorisés : p n µ m k M G (ex. 2.2k)',
   'no': 'non',
+  'yes': 'oui',
   'Wokwi help': 'Aide Wokwi',
   'Open the online Wokwi documentation for this part':
     'Ouvrir la documentation Wokwi en ligne de ce composant',

@@ -103,6 +103,7 @@
   - **environnement programmé** : un texte décrit ce qui se passe autour de la carte au fil du temps. Un clic l'active ou le coupe, un double-clic crée ou ouvre le texte (voir [Environnement programmé](#environnement-programmé)).
   - **moniteur série / console**
   - **Traceur** de courbes
+  - **grandeurs physiques** : n'apparaît qu'en simulation, si le schéma contient un composant à régler. Affiche ou masque leurs valeurs et leurs curseurs (voir [Grandeurs physiques](#grandeurs-physiques)).
   - **rouvrir l'analyseur logique** : n'apparaît que si l'onglet de l'analyseur a été fermé alors qu'une pince est toujours posée sur le schéma. Un clic le rouvre avec sa dernière mesure.
   - **explications de défaut** : le cadre rouge et l'étiquette jaune posés sur un composant en défaut. Actif par défaut ; le bouton les masque quand ils gênent la lecture du schéma.
 
@@ -370,6 +371,15 @@ Chaque ligne s'écrit `quand : quoi = combien` :
 - Un curseur pris à la main vous obéit jusqu'à la prochaine ligne qui le concerne.
 - Une ligne fausse est soulignée avec une explication. Les autres s'exécutent.
 - Le texte peut être modifié pendant la simulation : une fois enregistré, il reprend à l'instant en cours.
+
+#### Grandeurs physiques
+
+Ce panneau montre, sous le schéma, tout ce que les composants mesurent : un dessin par grandeur présente dans le schéma, puis pour chaque composant un **curseur** et sa **valeur actuelle**, en gros. Une présence, une inclinaison ou un interrupteur se règle avec une case à cocher.
+
+- Il **s'ouvre tout seul** au lancement de la simulation si l'[environnement programmé](#environnement-programmé) ou l'[ambiance commune](#ambiance-commune) est actif, ou quand vous activez l'un des deux pendant la simulation.
+- Le bouton **Grandeurs physiques** de la barre de simulation l'affiche ou le masque à tout moment. Il se ferme à l'arrêt.
+- Son curseur vaut celui du composant : l'ambiance commune le reporte sur les autres composants, et l'environnement programmé vous laisse la main jusqu'à la prochaine ligne qui le concerne.
+- La poignée au-dessus du panneau règle sa hauteur.
 
 #### Composants en défaut : cadre rouge et explication
 
