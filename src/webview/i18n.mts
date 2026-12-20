@@ -1145,9 +1145,6 @@ const FR: Record<string, string> = {
   'Unit expected: {0} (it can be left out).': 'Unité attendue : {0} (elle est facultative).',
   'No unit here: a number alone.': 'Pas d\'unité ici : un nombre seul.',
   'Never reached: everything starts again before this time.': 'Jamais atteint : tout recommence avant cet instant.',
-  'Programmed environment: {0} line(s) to fix': 'Environnement programmé : {0} ligne(s) à corriger',
-  'No programmed environment yet: double-click the button to create it':
-    'Pas encore d\'environnement programmé : double-cliquer sur le bouton pour le créer',
 };
 
 // `zh` : chinois simplifié (VS Code : zh-cn). zh-tw retombe aussi dessus.

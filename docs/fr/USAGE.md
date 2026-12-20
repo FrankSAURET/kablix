@@ -321,7 +321,8 @@ Sur une vraie table, tous les capteurs sont dans la même pièce. Le bouton **Am
 
 Un texte décrit ce que vit la carte pendant la simulation : le jour se lève, la pièce se réchauffe, quelqu'un approche. Les curseurs des capteurs bougent tout seuls.
 
-- **Double-clic** sur le bouton Environnement programmé (moitié soleil, moitié roue dentée) : crée `environnement.txt` s'il n'existe pas, puis l'ouvre. Le texte créé rappelle toutes les règles, liste ce que le projet permet de régler et contient un exemple qui fonctionne.
+- **Double-clic** sur le bouton Environnement programmé (moitié soleil, moitié roue dentée) : crée `environnement.phys` s'il n'existe pas, puis l'ouvre. Le texte créé rappelle toutes les règles, liste ce que le projet permet de régler et contient un exemple qui fonctionne.
+- Le texte est **en couleurs** et se **complète tout seul** pendant la frappe : instants, grandeurs, composants du projet, valeurs minimale et maximale. `Ctrl+Espace` rouvre la liste. Une ligne fausse est soulignée.
 - **Clic** : active ou coupe l'environnement. Coupé, le bouton est grisé.
 - Le texte est rangé **dans le projet** `.projix`. Enregistrez-le (`Ctrl+S`), puis enregistrez le projet. Sans ce texte, rien ne change.
 

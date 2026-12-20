@@ -3,7 +3,7 @@
   "displayName": "Kablix",
   "private": true,
   "version": "2026.12.3",
-  "buildNumber": 365,
+  "buildNumber": 366,
   "description": "%kablix.description%",
   "publisher": "electropol-fr",
   "author": {
@@ -256,6 +256,34 @@
         "contents": "%kablix.welcome%"
       }
     ],
+    "languages": [
+      {
+        "id": "kablix-phys",
+        "aliases": [
+          "%kablix.language.phys%"
+        ],
+        "extensions": [
+          ".phys"
+        ],
+        "configuration": "./syntaxes/phys.language-configuration.json",
+        "icon": {
+          "light": "./media/environnement.svg",
+          "dark": "./media/environnement.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "kablix-phys",
+        "scopeName": "source.kablix-phys",
+        "path": "./syntaxes/phys.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[kablix-phys]": {
+        "editor.wordBasedSuggestions": "off"
+      }
+    },
     "customEditors": [
       {
         "viewType": "kablix.projix",

@@ -55,6 +55,7 @@ import {
   uriEnvironnement,
   type ErreurEnvironnement,
 } from './environnement-fichier';
+import type { Vocabulaire } from './environnement-saisie';
 import { defaultAppsDirPath, detectSvgEditor, svgEditorLaunch } from './svgEditorDetect';
 import { syncArduinoIdeBoard } from './arduinoIde';
 import { ensureMicroPythonMarker } from './micropythonProject';
@@ -748,17 +749,19 @@ export class SimulatorPanel {
     });
   }
 
-  /** Demande le schéma à écrire, environnement.txt compris s'il est en cours de frappe. */
+  /** Demande le schéma à écrire, environnement.phys compris s'il est en cours de frappe. */
   private async demanderSchema(): Promise<void> {
     await this.enregistrerEnvironnement();
     this.post({ type: 'requestSaveProject' });
   }
 
-  // --- Environnement programmé (environnement.txt, rangé dans le .projix) ------
+  // --- Environnement programmé (environnement.phys, rangé dans le .projix) ------
 
   /** Texte courant ; undefined tant qu'aucun projet n'est chargé. La page le
    *  détient et l'écrit dans le schéma : ceci est la copie servie à VS Code. */
   public envTexte: string | undefined;
+  /** Mots et plages du schéma, pour la complétion de ce texte. */
+  public envVocabulaire: Vocabulaire | undefined;
   /** Adresse du texte, fixée à sa première ouverture. */
   private envUri: vscode.Uri | undefined;
 
@@ -786,7 +789,7 @@ export class SimulatorPanel {
     }
   }
 
-  /** L'utilisateur vient d'enregistrer environnement.txt. */
+  /** L'utilisateur vient d'enregistrer environnement.phys. */
   public recevoirEnvironnement(texte: string): void {
     if (texte === this.envTexte) return;
     this.envTexte = texte;
@@ -2369,9 +2372,10 @@ ${err instanceof Error ? err.message : String(err)}`
     /** Presse-papier système (messages `clipboardRead` / `clipboardWrite`). */
     id?: number;
     text?: string;
-    /** Environnement programmé : texte tout juste créé, lignes fausses. */
+    /** Environnement programmé : texte tout juste créé, lignes fausses, mots du schéma. */
     cree?: boolean;
     erreurs?: unknown[];
+    vocabulaire?: unknown;
     /** Case « nouvelle fenêtre » des sondes (message `analyseurFenetre`). */
     valeur?: unknown;
     /** Analyseur logique : voies déclarées, salves de fronts, capture à plat. */
@@ -2395,6 +2399,7 @@ ${err instanceof Error ? err.message : String(err)}`
       case 'ready':
         // La webview écoute enfin : tout ce qui a été émis pendant son chargement
         // (le schéma du projet en tête) part maintenant, dans l'ordre.
+        this.pageEcoute = true;
         this.flushPostQueue();
         // Renvoie les composants personnalisés et les préférences d'interface.
         this.post({
@@ -2447,6 +2452,9 @@ ${err instanceof Error ? err.message : String(err)}`
         break;
       case 'environnementOuvrir':
         void this.ouvrirEnvironnement(msg.text ?? '', msg.cree === true);
+        break;
+      case 'environnementVocabulaire':
+        this.envVocabulaire = msg.vocabulaire as Vocabulaire | undefined;
         break;
       case 'environnementErreurs':
         soulignerErreurs(this.uriEnvironnement(), (msg.erreurs ?? []) as ErreurEnvironnement[]);
@@ -3585,6 +3593,10 @@ ${err instanceof Error ? err.message : String(err)}`
   private webviewReady = false;
   /** Messages émis avant ce « ready », rejoués dans l'ordre à son arrivée. */
   private readonly postQueue: unknown[] = [];
+  /** « ready » reçu POUR DE BON, et non supposé par le filet de 20 s. */
+  private pageEcoute = false;
+  /** Envois partis par le filet, à refaire si la page se réveille après lui. */
+  private aRefaire: unknown[] = [];
 
   /**
    * Envoi vers la webview, MIS EN FILE tant qu'elle n'a pas dit « ready ».
@@ -3607,6 +3619,7 @@ ${err instanceof Error ? err.message : String(err)}`
       if (this.readyTimer === undefined) this.armReadyTimer();
       return;
     }
+    if (!this.pageEcoute) this.aRefaire.push(message);
     void this.panel.webview.postMessage(message);
   }
 
@@ -3643,14 +3656,22 @@ ${err instanceof Error ? err.message : String(err)}`
     }
   }
 
-  /** « ready » reçu : la webview écoute, on vide la file dans l'ordre d'émission. */
+  /**
+   * « ready » reçu : la webview écoute, on vide la file dans l'ordre d'émission.
+   *
+   * Appelée par le filet, rien ne dit que la page écoute : sur une machine
+   * chargée elle peut mettre PLUS de 20 s. Le schéma partait alors dans le vide,
+   * l'atelier s'ouvrait vierge, et Ctrl+S écrasait le vrai projet par ce vide
+   * (20/12/2026). Ces envois sont donc gardés et refaits au « ready ».
+   */
   private flushPostQueue(): void {
     if (this.readyTimer !== undefined) {
       clearTimeout(this.readyTimer);
       this.readyTimer = undefined;
     }
     this.webviewReady = true;
-    const attente = this.postQueue.splice(0);
+    const attente = [...this.aRefaire.splice(0), ...this.postQueue.splice(0)];
+    if (!this.pageEcoute) this.aRefaire = [...attente];
     for (const m of attente) void this.panel.webview.postMessage(m);
   }
 

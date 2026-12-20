@@ -6,7 +6,8 @@
 // clic sur le bouton environnement. »
 //
 // 1. La lecture du texte et le déroulé, en Node, à l'heure qu'on veut.
-// 2. L'aller-retour de `environnement.txt` dans le .projix.
+// 2. L'aller-retour de `environnement.phys` dans le .projix, la complétion et
+//    la déclaration du langage (les couleurs elles-mêmes se regardent dans VS Code).
 // 3. Vrais HTML, CSS et sim.mts dans Chrome, VRAIE souris (CDP) : clic,
 //    double-clic, simulation, curseur pris à la main, pause, arrêt.
 //
@@ -206,13 +207,77 @@ try {
 	const manifest = { format: 'projix', version: 1, app: 'test', board: 'uno', createdAt: '' };
 	const octets = await P.packProject({ manifest, diagramJson: JSON.stringify(diagram) });
 	const zip = await P.JSZip.loadAsync(octets);
-	check((await zip.file('environnement.txt')?.async('string')) === EXEMPLE, 'environnement.txt est un vrai fichier de l’archive');
+	check((await zip.file('environnement.phys')?.async('string')) === EXEMPLE, 'environnement.phys est un vrai fichier de l’archive');
 	const relu = await P.unpackProject(octets);
 	egal(relu.diagram.environnement, { actif: true, texte: EXEMPLE }, 'il revient à l’identique à l’ouverture');
 	const sans = await P.JSZip.loadAsync(await P.packProject({ manifest, diagramJson: JSON.stringify({ parts: PARTS, wires: [] }) }));
-	check(!sans.file('environnement.txt'), 'un projet sans environnement n’a pas ce fichier');
+	check(!sans.file('environnement.phys'), 'un projet sans environnement n’a pas ce fichier');
+	// Projet de la v364 : même texte, sous l'ancien nom.
+	zip.remove('environnement.phys');
+	zip.file('environnement.txt', EXEMPLE);
+	const vieux = await P.unpackProject(await zip.generateAsync({ type: 'uint8array' }));
+	egal(vieux.diagram.environnement, { actif: true, texte: EXEMPLE }, 'un projet de la v364 (environnement.txt) se relit');
 } catch (err) {
 	check(false, 'aller-retour du projet', err?.stack ?? String(err));
+}
+
+// --- Langage -----------------------------------------------------------------------
+console.log('Langage');
+{
+	const { languages, grammars } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).contributes;
+	const langue = languages.find((l) => l.id === 'kablix-phys');
+	const couleurs = grammars.find((g) => g.language === 'kablix-phys');
+	check(langue?.extensions.includes('.phys'), 'les fichiers .phys ont leur langage');
+	const grammaire = JSON.parse(readFileSync(join(ROOT, couleurs.path), 'utf8'));
+	egal(grammaire.scopeName, couleurs.scopeName, 'sa grammaire est lisible et porte le nom déclaré');
+	egal(JSON.parse(readFileSync(join(ROOT, langue.configuration), 'utf8')).comments.lineComment, '#', 'Ctrl+/ commente avec #');
+}
+
+// --- Complétion --------------------------------------------------------------------
+console.log('Complétion');
+{
+	const C = await importer('saisie', `export * from './src/environnement-saisie.ts';`);
+	const textes = { immediat: 'd’un coup', intervalle: 'peu à peu', repeter: 'reprise', aucun: 'aucun', minimum: 'minimum', maximum: 'maximum' };
+	M.initLocale('fr');
+	const voc = M.vocabulaire(PARTS);
+	/** `|` marque le curseur. Rend les lignes obtenues en acceptant chaque proposition. */
+	const acceptees = (texte, v = voc) => {
+		const col = texte.indexOf('|');
+		const ligne = texte.replace('|', '');
+		return C.proposer(ligne, col, v, textes).map((x) => ligne.slice(0, x.debut) + x.insertion + ligne.slice(col));
+	};
+	egal(acceptees('|'), ['0s : ', '5s : ', '5s-15s : '], 'ligne vide : des instants');
+	egal(acceptees('5|'), ['5s : ', '5s-', '5min : ', '5min-', '5ms : ', '5ms-'], 'un nombre : ses unités');
+	egal(acceptees('5s-|'), ['5s-15s : '], '« 5s- » : une fin d’intervalle');
+	egal(acceptees('5s-20|'), ['5s-20s : ', '5s-20min : ', '5s-20ms : '], '« 5s-20 » : ses unités');
+	egal(acceptees('5| : son = 2')[0], '5s : son = 2', '« : » déjà là : pas doublé');
+	egal(acceptees('5s : TEMP|'), ['5s : température = '], 'sans accents ni égard aux majuscules');
+	egal(acceptees('5s :lum|'), ['5s : lumière = '], 'espace ajouté après « : »');
+	egal(acceptees('5s : light|'), ['5s : lumière = '], 'le mot anglais mène au français');
+	const tout = acceptees('5s : |');
+	for (const l of ['5s : température = ', '5s : Capt1.', '5s : sonar1.', '5s : pir1.', '5s : répéter']) check(tout.includes(l), `après « : » : « ${l} »`, JSON.stringify(tout));
+	check(!tout.some((l) => l.includes('R1') || l.includes('U1')), 'pas un composant sans réglage');
+	check(tout.indexOf('5s : gaz = ') > tout.indexOf('5s : lumière = '), 'les grandeurs que rien ne mesure viennent après');
+	check(acceptees('5s : son = 2 ; |').includes('5s : son = 2 ; lumière = ') && !acceptees('5s : son = 2 ; |').some((l) => l.includes('répéter')), 'après « ; » : les grandeurs, pas « répéter »');
+	check(!acceptees('5s-9s : |').some((l) => l.includes('répéter')), 'ni dans un intervalle');
+	egal(acceptees('5s : capt1.|'), ['5s : capt1.température = ', '5s : capt1.humidité = '], 'après « Capt1. » : ses deux grandeurs');
+	egal(acceptees('5s : pir1.|'), ['5s : pir1.présence = '], 'après « pir1. » : la sienne');
+	egal(acceptees('5s : pir1.présence = |'), ['5s : pir1.présence = oui', '5s : pir1.présence = non'], 'oui ou non');
+	egal(acceptees('5s : pir1.présence = o|'), ['5s : pir1.présence = oui'], '« o » : oui');
+	egal(acceptees('5s : sonar1.distance =|'), ['5s : sonar1.distance = 2 cm', '5s : sonar1.distance = 400 cm'], 'les deux bornes, avec l’unité');
+	for (const l of ['5s : son = 20|', '5s : répéter|', '5s : pir1.présence = oui|', '5s : R1.|', '# 5|', '5s : son = 2 # |', 'bientôt|']) egal(acceptees(l), [], `« ${l} » : rien à proposer, Entrée passe à la ligne`);
+	egal([C.proposer('5', 1, undefined, textes).length, C.proposer('5s : ', 5, undefined, textes).length], [6, 0], 'sans atelier ouvert : les instants seulement');
+	// Tout ce qui est proposé doit se lire sans erreur.
+	const finir = (l, n = 0) => (n > 6 ? [l] : C.proposer(l, l.length, voc, textes).flatMap((x) => {
+		const suivante = l.slice(0, x.debut) + x.insertion;
+		return x.suite ? finir(suivante, n + 1) : [suivante];
+	}));
+	const lignes = finir('7s : ');
+	const ratees = lignes.filter((l) => M.analyser(l, PARTS).erreurs.length > 0 && !/= $/.test(l));
+	check(lignes.length > 15 && ratees.length === 0, `les ${lignes.length} lignes bâties de proposition en proposition se lisent sans erreur`, JSON.stringify(ratees));
+	M.initLocale('en');
+	egal(C.proposer('5s : pir1.', 10, M.vocabulaire(PARTS), textes)[0].insertion, 'presence = ', 'en anglais, des mots anglais');
+	M.initLocale('fr');
 }
 
 // --- 5. Dans la page --------------------------------------------------------------------
@@ -321,6 +386,8 @@ try {
 	await charger();
 	check((await ev('window.__editor.diagram.parts.length')) === SCHEMA.length, 'le schéma d’essai est complet', await ev('window.__editor.diagram.parts.length'));
 
+	const mots = (await messages('environnementVocabulaire')).at(-1)?.vocabulaire;
+	check(mots?.composants?.some((c) => c.id === 'S1') && mots.composants.some((c) => c.id === 'K1' && c.grandeurs[0].noms.includes('porte')), 'les mots du schéma partent vers VS Code', JSON.stringify(mots)?.slice(0, 200));
 	const b = await ev(`(() => {
 		const b = document.getElementById('toggle-environnement'); if (!b) return null;
 		const r = b.getBoundingClientRect(), img = b.querySelector('img');
@@ -337,7 +404,13 @@ try {
 	await clic(await bouton());
 	egal(await env(), { actif: false, texte: '' }, 'un clic sans texte ne crée rien');
 	egal((await messages('environnementOuvrir')).length, 0, 'et n’ouvre rien');
-	check(/double-cli(ck|qu)/.test(await ev(`document.getElementById('status').textContent`)), 'la barre d’état dit quoi faire', await ev(`document.getElementById('status').textContent`));
+	// Un message dans la barre d'état décalait les boutons entre les deux clics.
+	const etat = () => ev(`document.getElementById('status').textContent`);
+	const etatAvant = await etat();
+	const placeAvant = await bouton();
+	await clic(placeAvant);
+	egal([await etat(), await bouton()], [etatAvant, placeAvant], 'ni message, ni barre qui bouge');
+	check(!/programm/i.test(etatAvant), 'la barre d’état n’en parle pas', etatAvant);
 	await attendre(700); // au-delà du délai de double-clic
 
 	// Double-clic : création.
@@ -368,6 +441,17 @@ try {
 	await hote({ type: 'environnement', texte: '0s : température = 30\n2s : sonar9.distance = 5' });
 	const err = (await messages('environnementErreurs')).at(-1)?.erreurs;
 	check(err?.length === 1 && err[0].ligne === 1 && err[0].debut === 5 && err[0].fin === 11, 'la faute est située pour être soulignée', JSON.stringify(err));
+	// Double-clic sur un texte FAUX : la barre ne bouge pas entre les deux clics.
+	await oublier();
+	const place = await bouton();
+	await clic(place);
+	egal(await bouton(), place, 'texte faux : un clic ne décale pas le bouton');
+	await attendre(700);
+	await clic(place);
+	egal(await bouton(), place, 'ni le suivant');
+	await attendre(700);
+	await doubleClic(place);
+	egal((await messages('environnementOuvrir')).length, 1, 'et le double-clic l’ouvre');
 	await hote({ type: 'environnement', texte: '0s : température = 30' });
 	egal((await messages('environnementErreurs')).at(-1)?.erreurs, [], 'corrigée, le soulignement disparaît');
 

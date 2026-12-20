@@ -2664,7 +2664,7 @@ export class Editor {
     // Caméra (zoom + position de la page) jointe au schéma : elle est ainsi
     // enregistrée dans le .projix et restaurée à la réouverture.
     // L'ambiance commune n'y va que si elle est active, l'environnement que s'il
-    // a un texte (l'hôte le range dans `environnement.txt`).
+    // a un texte (l'hôte le range dans `environnement.phys`).
     return {
       ...d,
       camera: this.getCamera(),

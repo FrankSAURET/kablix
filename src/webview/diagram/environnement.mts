@@ -1,10 +1,11 @@
 // Environnement programmé (Frank, 19/12/2026) : un texte décrit ce que vit la
 // carte au fil du temps — « 5s-15s : lumière = 800 » — et les capteurs suivent.
-// Il est rangé sous `environnement.txt` dans le .projix.
+// Il est rangé sous `environnement.phys` dans le .projix.
 //
 // Ce module ne connaît ni le DOM ni le moteur : il LIT le texte (erreurs situées
 // comprises), dit ce qu'un composant laisse régler, et CALCULE les valeurs à un
 // instant donné. sim.mts lui prête les éléments et l'heure du programme.
+import { normaliser, type GrandeurSaisie, type Vocabulaire } from '../../environnement-saisie.js';
 import { locale, t } from '../i18n.mjs';
 import { reglagesDe, versComposant, type Grandeur, type Reglage } from './ambiance.mjs';
 import { controlMax, partDef } from './catalog.mjs';
@@ -53,10 +54,6 @@ const COMMUNES: readonly Grandeur[] = ['temperature', 'humidite', 'lumiere', 'so
 const REPETER = ['repeter', 'repeat'];
 const OUI = ['oui', 'yes', '1'];
 const NON = ['non', 'no', '0'];
-
-/** Minuscules, sans accents ni blancs de bord : « Température » = « temperature ». */
-export const normaliser = (s: string): string =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 const enFrancais = (): boolean => locale() === 'fr';
 const nomAffiche = (nom: Nom): string => (enFrancais() ? NOMS[nom].fr : NOMS[nom].en);
@@ -149,6 +146,35 @@ export function ciblesDe(part: Pick<Part, 'id' | 'type' | 'attrs'>): Cible[] {
 
 /** Réglages de tout le schéma. */
 export const ciblesDuSchema = (parts: readonly Part[]): Cible[] => parts.flatMap((p) => ciblesDe(p));
+
+/** Ce que le schéma laisse écrire : sert à la complétion, du côté de VS Code. */
+export function vocabulaire(parts: readonly Part[]): Vocabulaire {
+  const fr = enFrancais();
+  const cibles = ciblesDuSchema(parts);
+  const bornes = (c: Cible): { min: number; max: number } =>
+    ({ min: c.reglage.min * c.reglage.facteur, max: c.reglage.max * c.reglage.facteur });
+  const grandeur = (c: Cible): GrandeurSaisie =>
+    ({ nom: c.nom, noms: c.noms, unite: c.unite, ouiNon: c.genre === 'ouiNon', ...(c.genre === 'nombre' ? bornes(c) : {}) });
+  const composants = new Map<string, GrandeurSaisie[]>();
+  for (const c of cibles) composants.set(c.partId, [...(composants.get(c.partId) ?? []), grandeur(c)]);
+  return {
+    repeter: fr ? 'répéter' : 'repeat',
+    oui: fr ? 'oui' : 'yes',
+    non: fr ? 'non' : 'no',
+    virgule: fr ? ',' : '.',
+    communes: COMMUNES.map((g) => {
+      // Toute la carte : la plage la plus large parmi les composants qui suivent.
+      const plages = cibles.filter((c) => c.commune === g).map(bornes);
+      return {
+        nom: nomAffiche(g), noms: versions(g), unite: NOMS[g].unite, ouiNon: false,
+        ...(plages.length > 0
+          ? { min: Math.min(...plages.map((b) => b.min)), max: Math.max(...plages.map((b) => b.max)) }
+          : {}),
+      };
+    }),
+    composants: [...composants].map(([id, grandeurs]) => ({ id, grandeurs })),
+  };
+}
 
 // --- Lecture du texte ---------------------------------------------------------
 
@@ -521,6 +547,7 @@ export function modeleEnvironnement(parts: readonly Part[]): string {
       '#   8s      : lumière = 0 ; son = 90      plusieurs réglages, séparés par « ; »',
       '#   40s     : répéter               tout recommence au début',
       '#   Tout ce qui suit un « # » est un commentaire.',
+      '#   Ctrl+Espace propose ce qui peut s\'écrire à l\'endroit du curseur.',
       '#',
       '# QUAND            ms, s ou min ; sans unité, ce sont des secondes : 5 = 5s',
       '#                  C\'est le temps de la simulation : la pause l\'arrête.',
@@ -550,6 +577,7 @@ export function modeleEnvironnement(parts: readonly Part[]): string {
       '#   8s      : light = 0 ; sound = 90      several settings, separated by “;”',
       '#   40s     : repeat                everything starts again',
       '#   Anything after a “#” is a comment.',
+      '#   Ctrl+Space suggests what can be written at the cursor.',
       '#',
       '# WHEN             ms, s or min; without a unit, seconds: 5 = 5s',
       '#                  This is simulation time: pausing stops it.',

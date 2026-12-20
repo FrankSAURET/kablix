@@ -9,6 +9,17 @@
 
 ---
 
+# v2026.12.3.366 — Environnement programmé : .phys, couleurs, complétion (Frank, 20/12/2026)
+
+1. ✅ Double-clic difficile : les messages de la barre d'état (« Pas encore d'environnement… ») décalaient les boutons entre les deux clics. Retirés.
+2. ✅ `environnement.txt` devient `environnement.phys` (extension libre). Un projet de la v364 se relit, son texte repart sous le nouveau nom.
+3. ✅ Coloration : [phys.tmLanguage.json](syntaxes/phys.tmLanguage.json), langage `kablix-phys`. Vérifiée à l'œil dans un vrai VS Code.
+4. ✅ Complétion ([environnement-saisie.ts](src/environnement-saisie.ts)) : instants et unités, grandeurs, composants du schéma, bornes avec leur unité, oui/non, `répéter`.
+5. ✅ Perte de projet possible, antérieure à ce lot, vue pendant l'essai réel : page plus lente que le filet de 20 s de `post()` (machine chargée) → schéma envoyé dans le vide, atelier vierge, et Ctrl+S écrasait le `.projix`. Ces envois sont maintenant refaits au « ready » ([panel.ts](src/panel.ts)). Banc `verify:open-blank` complété, contre-épreuve : 2 échecs sur l'ancien code.
+6. ⏳ Aide EN de l'environnement programmé : avant publication.
+
+---
+
 # v2026.12.3.365 — rp2040js 1.4.4 : lecture PIO bloquée (Frank, 20/12/2026)
 
 1. ✅ rp2040js 1.4.3 → **1.4.4** (16/12, seul `pio.js` change, [#165](https://github.com/wokwi/rp2040js/issues/165)). Un `IN` PIO avec envoi automatique, bloqué par une file RX pleine, relit la broche quand la file se libère au lieu d'envoyer l'échantillon d'avant l'attente. Correctif local renommé `patches/rp2040js+1.4.4.patch`, sans retouche ; référence `verify:decode` rejouée sur la 1.4.4 vierge.

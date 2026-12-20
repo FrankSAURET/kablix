@@ -100,6 +100,7 @@ function atelier() {
   p.recus = []; // messages réellement livrés à la vue
   p.panel = { webview: { postMessage: (m) => { p.recus.push(m); return Promise.resolve(true); } } };
   p.postQueue = [];
+  p.aRefaire = [];
   p.webviewReady = false;
   p.disposables = [];
   p.watches = new Map();
@@ -167,6 +168,27 @@ const types = (p) => p.recus.map((m) => m?.type);
   p.flushPostQueue(); // ce que fait le filet au bout de 20 s
   check('« ready » jamais reçu : le filet livre quand même (jamais pire qu\'avant)',
     types(p).includes('loadProject'));
+}
+
+// --- 4 bis. Page plus lente que le filet (machine chargée, 20/12/2026) : ce qui
+// est parti dans le vide est REFAIT au « ready » — sinon l'atelier reste vierge et
+// Ctrl+S écrase le projet.
+{
+  const p = atelier();
+  p.post({ type: 'loadProject', diagram: { parts: [1, 2] } });
+  p.flushPostQueue(); // filet : la page n'écoute pas encore
+  p.post({ type: 'requestSaveProject' });
+  p.recus.length = 0; // tout cela est perdu
+  p.onMessage({ type: 'ready' });
+  check('page réveillée après le filet : le schéma lui est renvoyé, en premier',
+    types(p)[0] === 'loadProject', types(p).join(', '));
+  check('l\'enregistrement demandé entre-temps passe APRÈS le schéma',
+    types(p)[1] === 'requestSaveProject', types(p).join(', '));
+  p.recus.length = 0;
+  p.post({ type: 'serial' });
+  p.onMessage({ type: 'ready' });
+  check('ensuite, plus rien n\'est gardé ni renvoyé',
+    !types(p).includes('loadProject') && (p.aRefaire ?? []).length === 0, types(p).join(', '));
 }
 
 // --- 5. La chaîne d'ouverture passe bien par là -------------------------------

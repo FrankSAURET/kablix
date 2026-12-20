@@ -1,0 +1,66 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Kablix environment",
+  "scopeName": "source.kablix-phys",
+  "patterns": [
+    { "include": "#commentaire" },
+    { "include": "#ligne" }
+  ],
+  "repository": {
+    "commentaire": {
+      "name": "comment.line.number-sign.phys",
+      "match": "#.*$"
+    },
+    "ligne": {
+      "comment": "quand : quoi = combien ; quoi = combien",
+      "begin": "^([^:#]*)(:)",
+      "beginCaptures": {
+        "1": { "patterns": [{ "include": "#instant" }] },
+        "2": { "name": "punctuation.separator.time.phys" }
+      },
+      "end": "$",
+      "patterns": [
+        { "include": "#commentaire" },
+        { "include": "#repeter" },
+        { "include": "#reglage" },
+        { "name": "punctuation.terminator.phys", "match": ";" }
+      ]
+    },
+    "instant": {
+      "patterns": [
+        {
+          "match": "(?i)(\\d+(?:[.,]\\d+)?)\\s*(ms|min|s)?(?![\\p{L}\\d])",
+          "captures": {
+            "1": { "name": "constant.numeric.time.phys" },
+            "2": { "name": "keyword.other.unit.phys" }
+          }
+        },
+        { "name": "keyword.operator.range.phys", "match": "[-–—]" }
+      ]
+    },
+    "repeter": {
+      "match": "(?i)(?<=[:;])\\s*(r[eé]p[eé]ter|repeat)\\s*(?=$|;|#)",
+      "captures": { "1": { "name": "keyword.control.repeat.phys" } }
+    },
+    "reglage": {
+      "begin": "(?:([^=;.#]+)(\\.))?([^=;.#]+)(=)",
+      "beginCaptures": {
+        "1": { "name": "entity.name.type.component.phys" },
+        "2": { "name": "punctuation.accessor.phys" },
+        "3": { "name": "variable.other.property.phys" },
+        "4": { "name": "keyword.operator.assignment.phys" }
+      },
+      "end": "(?=[;#]|$)",
+      "patterns": [
+        { "name": "constant.language.boolean.phys", "match": "(?i)(?<!\\p{L})(oui|non|yes|no)(?!\\p{L})" },
+        {
+          "match": "([+-]?\\d+(?:[.,]\\d+)?)\\s*([^\\s;#\\d]+)?",
+          "captures": {
+            "1": { "name": "constant.numeric.phys" },
+            "2": { "name": "keyword.other.unit.phys" }
+          }
+        }
+      ]
+    }
+  }
+}

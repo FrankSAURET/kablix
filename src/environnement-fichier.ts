@@ -1,10 +1,11 @@
 import * as vscode from 'vscode';
+import { proposer, type Proposition, type TextesSaisie, type Vocabulaire } from './environnement-saisie';
 import { FICHIER_ENVIRONNEMENT, unpackProject } from './projix';
 
 const l10n = vscode.l10n;
 
 /**
- * `environnement.txt` vit DANS le .projix : VS Code ne peut pas l'ouvrir comme un
+ * `environnement.phys` vit DANS le .projix : VS Code ne peut pas l'ouvrir comme un
  * fichier ordinaire. Un petit système de fichiers le lui présente, adossé à la
  * session (l'atelier ouvert) qui porte le texte. Enregistrer ce texte le rend au
  * projet, qui passe « à enregistrer ».
@@ -15,6 +16,8 @@ export const SCHEMA_ENVIRONNEMENT = 'kablix-env';
 export interface SessionEnvironnement {
   /** Texte courant, ou undefined tant que le projet n'est pas chargé. */
   readonly envTexte: string | undefined;
+  /** Ce que le schéma laisse écrire, envoyé par la page. */
+  readonly envVocabulaire: Vocabulaire | undefined;
   /** L'utilisateur vient d'enregistrer le texte. */
   recevoirEnvironnement(texte: string): void;
 }
@@ -107,7 +110,47 @@ class FichiersEnvironnement implements vscode.FileSystemProvider {
   }
 }
 
-/** À l'activation : branche le système de fichiers et le soulignement des erreurs. */
+/** Langage des fichiers `.phys` (voir `contributes.languages`). */
+export const LANGAGE_ENVIRONNEMENT = 'kablix-phys';
+
+/** Chiffres compris : VS Code n'ouvre pas la liste de lui-même sur un nombre. */
+const DECLENCHEURS = [...':;.= -0123456789'];
+
+const ICONES: Record<Proposition['genre'], keyof typeof vscode.CompletionItemKind> = {
+  instant: 'Event',
+  grandeur: 'Property',
+  composant: 'Class',
+  mot: 'Keyword',
+  valeur: 'Value',
+};
+
+/** Complétion : les mots et les plages viennent du schéma ouvert. */
+function completer(
+  doc: vscode.TextDocument, pos: vscode.Position, voc: Vocabulaire | undefined
+): vscode.CompletionList {
+  const textes: TextesSaisie = {
+    immediat: l10n.t('at once'),
+    intervalle: l10n.t('gradually'),
+    repeter: l10n.t('everything starts again'),
+    aucun: l10n.t('no component measures it'),
+    minimum: l10n.t('minimum'),
+    maximum: l10n.t('maximum'),
+  };
+  const ligne = doc.lineAt(pos.line).text;
+  const items = proposer(ligne, pos.character, voc, textes).map((p, i) => {
+    const item = new vscode.CompletionItem({ label: p.libelle, description: p.detail }, vscode.CompletionItemKind[ICONES[p.genre]]);
+    item.insertText = p.insertion;
+    item.range = new vscode.Range(pos.line, p.debut, pos.line, pos.character);
+    // Le tri et le filtrage sont déjà faits, accents compris.
+    item.filterText = ligne.slice(p.debut, pos.character) || p.libelle;
+    item.sortText = String(i).padStart(3, '0');
+    if (p.suite) item.command = { command: 'editor.action.triggerSuggest', title: '' };
+    return item;
+  });
+  return new vscode.CompletionList(items, true);
+}
+
+/** À l'activation : système de fichiers, soulignement des erreurs, complétion. */
 export function brancherEnvironnement(
   context: vscode.ExtensionContext,
   session: (cle: string) => SessionEnvironnement | undefined
@@ -116,7 +159,12 @@ export function brancherEnvironnement(
   diagnostics = vscode.languages.createDiagnosticCollection('kablix-environnement');
   context.subscriptions.push(
     diagnostics,
-    vscode.workspace.registerFileSystemProvider(SCHEMA_ENVIRONNEMENT, fichiers, { isCaseSensitive: true })
+    vscode.workspace.registerFileSystemProvider(SCHEMA_ENVIRONNEMENT, fichiers, { isCaseSensitive: true }),
+    vscode.languages.registerCompletionItemProvider(
+      LANGAGE_ENVIRONNEMENT,
+      { provideCompletionItems: (doc, pos) => completer(doc, pos, session(doc.uri.query)?.envVocabulaire) },
+      ...DECLENCHEURS
+    )
   );
 }
 

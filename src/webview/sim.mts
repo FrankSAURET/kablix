@@ -207,7 +207,7 @@ import type {
 } from './engines/types.mjs';
 import { clampAirTemp, DEFAULT_AIR_TEMP_C } from './engines/ultrasonic.mjs';
 import { grandeurPartagee, reglagesDe, valeursAAdopter, versAmbiance, versComposant, type Reglage } from './diagram/ambiance.mjs';
-import { analyser, Execution, modeleEnvironnement, type Acces, type ErreurTexte } from './diagram/environnement.mjs';
+import { analyser, Execution, modeleEnvironnement, vocabulaire, type Acces, type ErreurTexte } from './diagram/environnement.mjs';
 import { UNO_DEMO } from './programs/uno-demo.mjs';
 import { AVR_VIDE, PICO_VIDE } from './programs/vide.mjs';
 import { PICO_BLINK } from './programs/pico-blink.mjs';
@@ -4548,23 +4548,28 @@ function lancerEnvironnement(heure: number): void {
 
 /** Dernières erreurs envoyées à l'hôte, pour ne pas répéter les mêmes. */
 let erreursEnvoyees = '[]';
+/** Dernier vocabulaire envoyé à l'hôte, pour la complétion du texte. */
+let vocabulaireEnvoye = '';
 
-/** Relit le texte face au schéma et fait souligner ses lignes fausses. */
-function verifierEnvironnement(): ErreurTexte[] {
+/**
+ * Relit le texte face au schéma, fait souligner ses lignes fausses et dit à VS
+ * Code ce que ce schéma laisse écrire. Rien dans la barre d'état : un message y
+ * décale les boutons, et le double-clic tombe à côté (Frank, 20/12/2026).
+ */
+function verifierEnvironnement(): void {
   const { texte } = editor.environnement;
-  const erreurs = texte.trim() === '' ? [] : analyser(texte, editor.diagram.parts).erreurs;
+  const erreurs: ErreurTexte[] = texte.trim() === '' ? [] : analyser(texte, editor.diagram.parts).erreurs;
   const signature = JSON.stringify(erreurs);
   if (signature !== erreursEnvoyees) {
     erreursEnvoyees = signature;
     vscode.postMessage({ type: 'environnementErreurs', erreurs });
   }
-  return erreurs;
-}
-
-/** Barre d'état : combien de lignes ne seront pas exécutées. */
-function annoncerErreursEnvironnement(): void {
-  const lignes = new Set(verifierEnvironnement().map((e) => e.ligne)).size;
-  if (lignes > 0) flashStatus(t('Programmed environment: {0} line(s) to fix', lignes));
+  const mots = vocabulaire(editor.diagram.parts);
+  const cle = JSON.stringify(mots);
+  if (cle !== vocabulaireEnvoye) {
+    vocabulaireEnvoye = cle;
+    vscode.postMessage({ type: 'environnementVocabulaire', vocabulaire: mots });
+  }
 }
 
 editor.onEnvironnementChange = () => {
@@ -4594,18 +4599,15 @@ function ouvrirEnvironnement(): void {
   });
   memoriserEnvironnement();
   vscode.postMessage({ type: 'environnementOuvrir', text: editor.environnement.texte, cree });
-  annoncerErreursEnvironnement();
+  verifierEnvironnement();
 }
 
 toggleEnvironnementBtn.addEventListener('click', (ev) => {
   if (editor.environnement.texte.trim() !== '') {
     editor.reglerEnvironnement({ actif: !editor.environnement.actif });
     memoriserEnvironnement();
-    if (editor.environnement.actif) annoncerErreursEnvironnement();
   } else if (ev.detail === 0) {
     ouvrirEnvironnement(); // au clavier, pas de double-clic possible
-  } else if (ev.detail === 1) {
-    flashStatus(t('No programmed environment yet: double-click the button to create it'));
   }
 });
 // Les deux clics du double-clic ont basculé puis rebasculé : il finit actif.
@@ -7221,7 +7223,7 @@ window.addEventListener('message', (event: MessageEvent) => {
       const neuf = editor.environnement.texte.trim() === '';
       editor.reglerEnvironnement({ texte, ...(neuf ? { actif: true } : {}) });
       memoriserEnvironnement();
-      annoncerErreursEnvironnement();
+      verifierEnvironnement();
       break;
     }
     case 'undo':

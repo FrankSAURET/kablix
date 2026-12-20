@@ -10,7 +10,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 **Simulation**
 
-- Environnement programmé : un texte décrit ce que vit la carte au fil du temps, par exemple `5s-15s : lumière = 800`, et les capteurs suivent tout seuls. Un double-clic sur le nouveau bouton de la barre de simulation crée ce texte, règles comprises. Un clic l'active ou le coupe. Il est enregistré avec le projet.
+- Environnement programmé : un texte décrit ce que vit la carte au fil du temps, par exemple `5s-15s : lumière = 800`, et les capteurs suivent tout seuls. Un double-clic sur le nouveau bouton de la barre de simulation crée ce texte, règles comprises. Un clic l'active ou le coupe. Il est enregistré avec le projet, sous le nom `environnement.phys`. Le texte est en couleurs et propose quoi écrire au fil de la frappe.
 
 **Bibliothèque de composants**
 
@@ -26,6 +26,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - L'adresse I²C des LCD, des écrans OLED et des composants personnalisés I²C se règle dans l'inspecteur. Celle du PCA9685 se règle toujours avec ses cases AD0 à AD5.
 
 ### Correction
+
+**Projets**
+
+- Sur un ordinateur très chargé, un projet pouvait s'ouvrir vide, et l'enregistrer effaçait alors son schéma. Le schéma s'affiche maintenant même si l'atelier tarde à démarrer.
 
 **Moteurs et ventilateurs**
 

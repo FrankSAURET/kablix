@@ -117,7 +117,9 @@ const EXCLUDED_DIRS = new Set(['node_modules', '.git', 'build', 'dist', 'out']);
 export const PROJIX_SIZE_WARN = 20 * 1024 * 1024;
 
 /** Texte de l'environnement programmé, à la racine de l'archive. */
-export const FICHIER_ENVIRONNEMENT = 'environnement.txt';
+export const FICHIER_ENVIRONNEMENT = 'environnement.phys';
+/** Son nom dans la v364 : toujours relu, plus jamais écrit. */
+const ANCIEN_FICHIER_ENVIRONNEMENT = 'environnement.txt';
 
 function sortirEnvironnement(diagramJson: string): { diagramJson: string; texte?: string } {
   if (!diagramJson.includes('"environnement"')) return { diagramJson };
@@ -174,7 +176,7 @@ export async function unpackProject(bytes: Uint8Array): Promise<UnpackedProject>
     throw new Error('diagram.json manquant : archive .projix invalide.');
   }
   const diagram = JSON.parse(await diagramEntry.async('string')) as unknown;
-  const environnementEntry = zip.file(FICHIER_ENVIRONNEMENT);
+  const environnementEntry = zip.file(FICHIER_ENVIRONNEMENT) ?? zip.file(ANCIEN_FICHIER_ENVIRONNEMENT);
   if (environnementEntry && diagram && typeof diagram === 'object') {
     const d = diagram as { environnement?: { actif?: unknown } };
     d.environnement = { ...d.environnement, texte: await environnementEntry.async('string') } as typeof d.environnement;

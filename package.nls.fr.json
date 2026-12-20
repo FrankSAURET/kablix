@@ -42,6 +42,7 @@
   "kablix.config.showClearDiagramButton": "Afficher le bouton « Effacer le schéma » (gomme) dans la barre du canvas : il retire d'un coup tous les composants et tous les fils (Ctrl+Z annule). Masqué par défaut.",
   "kablix.config.picowServerOnLan": "Pico W : ouvre au réseau local le serveur web du script simulé, pour qu'un téléphone du même réseau puisse l'atteindre. Désactivé (défaut) : seule cette machine peut ouvrir la page (http://127.0.0.1). À laisser désactivé sur un réseau public.",
   "kablix.config.picowNetworkBridge": "Pico W : permet aux scripts MicroPython de faire de VRAIES requêtes HTTP (network/urequests) relayées par l'hôte (la puce Wi-Fi n'est pas émulée). L'hôte exécute le vrai fetch et renvoie la réponse au script. Activé par défaut ; désactivez pour bloquer toute requête sortante des scripts simulés.",
+  "kablix.language.phys": "Environnement Kablix",
   "kablix.editor.projix": "Simulateur Kablix",
   "kablix.config.selectionColor": "Couleur de sélection (composants, câbles, coudes). Couleur hexadécimale #rrggbb. Vive par défaut pour rester visible sur tous les thèmes.",
   "kablix.config.svgEditorPath": "Chemin complet de l'éditeur SVG (Inkscape, Illustrator…) utilisé par « Ouvrir dans l'éditeur SVG » du créateur de composants. Vide : Kablix cherche l'application que votre système associe aux fichiers .svg, l'inscrit ici, et ne vous demande rien. Il n'ouvre la fenêtre de choix que s'il ne trouve aucun éditeur.",
