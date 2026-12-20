@@ -324,6 +324,7 @@ Un texte décrit ce que vit la carte pendant la simulation : le jour se lève, l
 - **Double-clic** sur le bouton Environnement programmé (moitié soleil, moitié roue dentée) : crée `environnement.phys` s'il n'existe pas, puis l'ouvre. Le texte créé rappelle toutes les règles, liste ce que le projet permet de régler et contient un exemple qui fonctionne.
 - Le texte est **en couleurs** et se **complète tout seul** pendant la frappe : instants, grandeurs, composants du projet, valeurs minimale et maximale. Un composant tapé sans instant (`Capt1`) reçoit `0s : ` devant lui. `Ctrl+Espace` rouvre la liste. Une ligne fausse est soulignée pendant la frappe, et le soulignement part dès qu'elle est corrigée.
 - **Clic** : active ou coupe l'environnement. Coupé, le bouton est grisé.
+- Affiché devant, l'environnement du projet y reste quand vous cliquez dans Kablix : le programme ne le recouvre pas.
 - Le texte est rangé **dans le projet** `.projix`. Enregistrez-le (`Ctrl+S`), puis enregistrez le projet. Sans ce texte, rien ne change.
 
 Chaque ligne s'écrit `quand : quoi = combien` :

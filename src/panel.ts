@@ -1735,6 +1735,9 @@ ${err instanceof Error ? err.message : String(err)}`
    * le focus — un clic dans le simulateur — : un fichier du MÊME dossier
    * (bibliothèque `.h`, module `.py`) ouvert devant côté code y reste, on ne
    * le recouvre pas du programme à chaque clic.
+   *
+   * L'environnement programmé de CE projet, lui, garde toujours sa place devant
+   * (Frank, 20/12/2026) ; celui d'un autre projet cède la sienne.
    */
   public async revealCodeOnActivate(devientVisible: boolean): Promise<void> {
     const uri = this.codeFileUri;
@@ -1746,10 +1749,11 @@ ${err instanceof Error ? err.message : String(err)}`
     // la main à chaque clic sur son onglet — et le programme fermé reviendrait
     // aussitôt, le .projix redevenant actif (retour de Frank, 04/11/2026).
     if (this.panel.viewColumn === codeColumn(this.context)) return;
+    const groupe = vscode.window.tabGroups.all.find((g) => g.viewColumn === codeColumn(this.context));
+    const devant = groupe?.activeTab?.input;
+    if (devant instanceof vscode.TabInputText && devant.uri.toString() === this.uriEnvironnement().toString()) return;
     if (!devientVisible) {
       const dossier = (u: vscode.Uri): string => u.fsPath.replace(/[\\/][^\\/]*$/, '').toLowerCase();
-      const groupe = vscode.window.tabGroups.all.find((g) => g.viewColumn === codeColumn(this.context));
-      const devant = groupe?.activeTab?.input;
       if (devant instanceof vscode.TabInputText && dossier(devant.uri) === dossier(uri)) return;
     }
     this.revealingCode = true;

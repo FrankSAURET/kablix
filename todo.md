@@ -8,6 +8,14 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.370 — Environnement programmé : il reste devant (Frank, 20/12/2026)
+
+1. ✅ Un clic dans Kablix ne recouvre plus l'environnement du projet par son programme ([panel.ts](src/panel.ts), `revealCodeOnActivate`). Tout autre fichier cède la place au programme, environnement d'un autre projet compris.
+2. ✅ Essai à vrais clics dans deux VS Code isolés : la v369 recouvre l'environnement, la v370 le garde. Contrôle ajouté à `verify:layout`.
+3. ℹ️ Inchangé : un fichier du même dossier que le programme (`.h`, `.py`) reste aussi devant.
+
+---
+
 # v2026.12.3.369 — Environnement programmé : 1min30 (Frank, 20/12/2026)
 
 1. ✅ `1min30` et `1min30s` acceptés, seuls ou dans un intervalle : lecture ([environnement.mts](src/webview/diagram/environnement.mts)), complétion ([environnement-saisie.ts](src/environnement-saisie.ts)) et couleurs. `1min90` reste une erreur.
