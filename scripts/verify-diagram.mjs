@@ -22,7 +22,7 @@ await esbuild.build({
 const {
   ledOn, rgbLedState, buzzerOn, buttonBindings, potBindings,
   sevenSegmentState, ledBarState, slideSwitchBindings, dipSwitchBindings,
-  joystickBindings, digitalSourceBindings, analogSourceBindings, aoDoSensorBindings, servoBindings,
+  joystickBindings, digitalSourceBindings, analogSourceBindings, aoDoSensorBindings, servoBindings, niveauxRappels,
 } = await import(pathToFileURL(out).href);
 
 const outCat = join(mkdtempSync(join(tmpdir(), 'kablix-cat-')), 'catalog.mjs');
@@ -405,6 +405,30 @@ console.log('Intégration avr8js (LED suit la broche 13) :');
     else offSeen = true;
   }
   check('la LED passe par les états allumé ET éteint', onSeen && offSeen);
+}
+
+// --- Rappel interne contre résistance extérieure -----------------------------
+{
+  console.log('\nRappels internes du Pico :');
+  const monte = (pin, value, vers) => ({
+    parts: [
+      { id: 'pico', type: 'pico', x: 0, y: 0 },
+      { id: 'r', type: 'resistor', x: 0, y: 0, attrs: { value } },
+    ],
+    wires: [
+      { id: 'w1', a: { partId: 'pico', pin }, b: { partId: 'r', pin: '1' } },
+      ...(vers ? [{ id: 'w2', a: { partId: 'r', pin: '2' }, b: { partId: 'pico', pin: vers } }] : []),
+    ],
+  });
+  const lu = (d) => JSON.stringify(niveauxRappels(d, 3.3));
+  const masse = lu(monte('GP15', '10000', 'GND.1'));
+  check('10 kΩ à la masse : PULL_UP lit 0', masse === JSON.stringify([{ pin: 'GP15', haut: false, bas: false }]), masse);
+  const plus = lu(monte('GP15', '10000', '3V3'));
+  check('10 kΩ au 3,3 V : PULL_DOWN lit 1', plus === JSON.stringify([{ pin: 'GP15', haut: true, bas: true }]), plus);
+  const faible = lu(monte('GP15', '1000000', 'GND.1'));
+  check('1 MΩ à la masse : le rappel interne l’emporte', faible === '[]', faible);
+  check('résistance en l’air : rien ne change', lu(monte('GP15', '10000', null)) === '[]');
+  check('résistance vers une autre broche en entrée : rien ne change', lu(monte('GP15', '10000', 'GP16')) === '[]', lu(monte('GP15', '10000', 'GP16')));
 }
 
 console.log(failures === 0 ? '\nRESULTAT: OK' : `\nRESULTAT: ECHEC (${failures})`);

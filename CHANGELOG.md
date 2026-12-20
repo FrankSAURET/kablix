@@ -25,18 +25,39 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - L'adresse I²C des LCD, des écrans OLED et des composants personnalisés I²C se règle dans l'inspecteur. Celle du PCA9685 se règle toujours avec ses cases AD0 à AD5.
 
+### Modification
+
+**Consommation**
+
+- Les moteurs, les ventilateurs et les relais alimentés par la carte comptent dans sa consommation.
+
+**Signaler un problème**
+
+- Le journal des actions note les étapes d'ouverture d'un projet et le type des onglets ouverts, jamais leur nom.
+
 ### Correction
 
 **Projets**
 
+- La simulation lancée depuis le fichier de code enregistre bien le projet.
+- Annuler une modification ne fait plus passer le projet pour enregistré.
 - Sur un ordinateur très chargé, un projet pouvait s'ouvrir vide, et l'enregistrer effaçait alors son schéma. Le schéma s'affiche maintenant même si l'atelier tarde à démarrer.
 
 **Moteurs et ventilateurs**
 
 - Un moteur ou un ventilateur commandé en PWM à travers un transistor tourne à une vitesse régulière, proportionnée au rapport cyclique, au lieu de clignoter entre arrêt et pleine vitesse.
 
+**LED**
+
+- Une LED commandée en PWM à travers un transistor s'éclaire selon le rapport cyclique au lieu de clignoter.
+
+**Créateur de composants**
+
+- Modifier un composant de la bibliothèque ne lui fait plus perdre ses réglages (pile, régulateur, lecteur RFID, tension minimale…).
+
 **Pico et Pico 2**
 
+- Une résistance extérieure l'emporte sur la résistance interne contraire quand elle est plus forte : avec 10 kΩ vers la masse, une entrée en `PULL_UP` lit 0.
 - Un programme PIO qui lit des broches plus vite que ses données ne sont récupérées reçoit l'état actuel de la broche, comme sur la vraie carte, et non plus une valeur périmée.
 
 ## 2026.12.3 (18 décembre 2026)

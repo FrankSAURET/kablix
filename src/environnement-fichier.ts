@@ -20,6 +20,8 @@ export interface SessionEnvironnement {
   readonly envVocabulaire: Vocabulaire | undefined;
   /** L'utilisateur vient d'enregistrer le texte. */
   recevoirEnvironnement(texte: string): void;
+  /** Texte en cours de frappe, à vérifier sans l'enregistrer ; null : il n'y en a plus. */
+  verifierEnvironnement(texte: string | null): void;
 }
 
 /** Erreur de lecture du texte, située par la webview (à partir de 0). */
@@ -150,6 +152,40 @@ function completer(
   return new vscode.CompletionList(items, true);
 }
 
+/** Attente après la dernière touche avant de relire le texte. */
+const DELAI_VERIFICATION = 200;
+
+/**
+ * Le soulignement suit la FRAPPE, pas l'enregistrement : avec un enregistrement
+ * automatique à 60 s, une faute corrigée restait soulignée une minute (Frank,
+ * 20/12/2026).
+ */
+function suivreLaFrappe(session: (cle: string) => SessionEnvironnement | undefined): vscode.Disposable[] {
+  const attentes = new Map<string, ReturnType<typeof setTimeout>>();
+  const oublier = (cle: string): void => {
+    clearTimeout(attentes.get(cle));
+    attentes.delete(cle);
+  };
+  return [
+    vscode.workspace.onDidChangeTextDocument(({ document: doc }) => {
+      if (doc.uri.scheme !== SCHEMA_ENVIRONNEMENT) return;
+      const cle = doc.uri.query;
+      oublier(cle);
+      attentes.set(cle, setTimeout(() => {
+        attentes.delete(cle);
+        session(cle)?.verifierEnvironnement(doc.isDirty ? doc.getText() : null);
+      }, DELAI_VERIFICATION));
+    }),
+    // Fermé sans enregistrer : seul le texte du projet compte.
+    vscode.workspace.onDidCloseTextDocument((doc) => {
+      if (doc.uri.scheme !== SCHEMA_ENVIRONNEMENT) return;
+      oublier(doc.uri.query);
+      session(doc.uri.query)?.verifierEnvironnement(null);
+    }),
+    new vscode.Disposable(() => attentes.forEach((a) => clearTimeout(a))),
+  ];
+}
+
 /** À l'activation : système de fichiers, soulignement des erreurs, complétion. */
 export function brancherEnvironnement(
   context: vscode.ExtensionContext,
@@ -159,6 +195,7 @@ export function brancherEnvironnement(
   diagnostics = vscode.languages.createDiagnosticCollection('kablix-environnement');
   context.subscriptions.push(
     diagnostics,
+    ...suivreLaFrappe(session),
     vscode.workspace.registerFileSystemProvider(SCHEMA_ENVIRONNEMENT, fichiers, { isCaseSensitive: true }),
     vscode.languages.registerCompletionItemProvider(
       LANGAGE_ENVIRONNEMENT,

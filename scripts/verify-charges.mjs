@@ -155,6 +155,19 @@ for (const [nom, d] of [
   check('témoin : moteur sur alimentation 5 V / 2 A → tourne', mOk.fault === 'none' && mOk.speed > 0.9);
 }
 
+// Courant de la bobine : à la charge de la carte, ou de l'alimentation.
+{
+  const relais = { id: 'X', type: 'relais', x: 0, y: 0, attrs: {} };
+  const bobine = (source, plus, moins) => M.relayStates({
+    parts: [source, relais],
+    wires: [W(P(source.id, plus), P('X', 'B1')), W(P('X', 'B2'), P(source.id, moins))],
+  }, () => false, 5)[0];
+  const carte = bobine(uno, '5V', 'GND.1');
+  check(`relais sur le 5 V : ${(carte.boardAmps * 1000).toFixed(0)} mA à la charge de la carte`, carte.boardAmps > 0 && carte.boardAmps === carte.coilAmps);
+  const alim = bobine({ id: 'psu', type: 'alim', x: 0, y: 0, attrs: { voltage: '5', maxcurrent: '1' } }, 'V+', 'GND');
+  check('relais derrière une alimentation : rien à la charge de la carte', alim.commanded && alim.boardAmps === undefined);
+}
+
 // PWM : la broche qui attaque une LED à travers un potentiomètre est retrouvée.
 {
   const d = {

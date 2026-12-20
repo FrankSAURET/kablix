@@ -115,6 +115,25 @@ console.log('Modèle (motorStates) :');
   check('un seul fil branché : moteur non alimenté', state(ouvert).powered === false);
 }
 
+// --- 1 bis. Courant tiré de la carte (compté dans sa consommation) ------------
+console.log('Courant tiré de la carte :');
+{
+  const surCarte = (broche, attrs) => ({
+    parts: [{ id: 'uno', type: 'uno', x: 0, y: 0 }, M(attrs)],
+    wires: [W('w1', P('uno', broche), P('m1', '1')), W('w2', P('m1', '2'), P('uno', 'GND.1'))],
+  });
+  check('sur le 5 V de la carte : 0,2 A compté', near(state(surCarte('5V')).boardAmps, 0.2), String(state(surCarte('5V')).boardAmps));
+  check('sur une broche : plafonné à ce qu’elle fournit (40 mA)', near(state(surCarte('9')).boardAmps, 0.04), String(state(surCarte('9')).boardAmps));
+  check('moteur trop gourmand sur le 5 V : plafonné au maximum du rail (0,5 A)',
+    near(state(surCarte('5V', { current: '2' })).boardAmps, 0.5), String(state(surCarte('5V', { current: '2' })).boardAmps));
+  check('derrière une alimentation : rien à la charge de la carte', state(direct(5)).boardAmps === undefined);
+  const ouvert = { parts: surCarte('5V').parts, wires: surCarte('5V').wires.slice(0, 1) };
+  check('moteur non alimenté : rien', !state(ouvert).boardAmps);
+  const sim = readFileSync(join(ROOT, 'src/webview/sim.mts'), 'utf8');
+  check('sim.mts : le moteur grillé ne compte plus',
+    /if \(!burnedMotors\.has\(st\.partId\)\) courantChargesA \+= st\.boardAmps \?\? 0;/.test(sim));
+}
+
 // --- 2. Roue libre : le moteur est une bobine --------------------------------
 console.log('Roue libre (diode obligatoire derrière un transistor) :');
 {

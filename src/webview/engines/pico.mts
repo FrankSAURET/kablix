@@ -470,6 +470,8 @@ export class PicoEngine implements SimEngine {
    * inputValue, et une entrée PULL_UP sans rien d'autre lisait 0 au lieu de 1.
    */
   private pilotees = new Set<number>();
+  /** Broches où une résistance extérieure l'emporte sur le rappel interne. */
+  private niveauxRappels = new Map<number, { haut: boolean; bas: boolean }>();
 
   constructor(program: PicoProgram, famille: PicoFamily = 'rp2040') {
     this.sim = new KablixSimulator(famille);
@@ -521,11 +523,7 @@ export class PicoEngine implements SimEngine {
         this.onUpdate?.();
       });
       // Entrée laissée à son seul rappel interne : le pad lit le niveau du rappel.
-      pin.addListener((state) => {
-        if (this.pilotees.has(pin.index)) return;
-        if (state === GPIOPinState.InputPullUp) pin.setInputValue(true);
-        else if (state === GPIOPinState.InputPullDown) pin.setInputValue(false);
-      });
+      pin.addListener(() => this.appliquerRappel(pin.index));
     }
     // UART0 relié au moniteur série (programmes C bare-metal / pico-sdk).
     // Décodage UTF-8 incrémental (caractères accentués émis octet par octet).
@@ -717,6 +715,24 @@ export class PicoEngine implements SimEngine {
       default:
         return 'hiz'; // Input / InputBusKeeper : rien d'imposé au réseau extérieur
     }
+  }
+
+  setNiveauxRappels(niveaux: Array<{ pin: string; haut: boolean; bas: boolean }>): void {
+    this.niveauxRappels.clear();
+    for (const { pin, haut, bas } of niveaux) {
+      const i = gpioIndex(pin);
+      if (i !== null) this.niveauxRappels.set(i, { haut, bas });
+    }
+    for (const pin of this.mcu.gpio) this.appliquerRappel(pin.index);
+  }
+
+  /** Pose sur une entrée qu'aucun composant ne pilote le niveau de son rappel. */
+  private appliquerRappel(i: number): void {
+    if (this.pilotees.has(i)) return;
+    const pin = this.mcu.gpio[i];
+    const externe = this.niveauxRappels.get(i);
+    if (pin.value === GPIOPinState.InputPullUp) pin.setInputValue(externe?.haut ?? true);
+    else if (pin.value === GPIOPinState.InputPullDown) pin.setInputValue(externe?.bas ?? false);
   }
 
   setInput(name: string, value: boolean): void {

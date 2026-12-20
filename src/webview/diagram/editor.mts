@@ -2711,7 +2711,9 @@ export class Editor {
     this.snapSettleLeft = 8;
     // Fenêtre de settle : tout notify émis d'ici la dernière passe de re-snap ne
     // compte pas comme une édition (cf. `notify`), le projet reste « propre ».
-    this.settling = true;
+    // Annuler/rétablir n'ouvre rien : le schéma rejoué peut différer du fichier,
+    // et le déclarer propre faisait perdre le travail à la fermeture.
+    this.settling = !this.restoring;
     if (this.settleEndTimer) clearTimeout(this.settleEndTimer);
     this.settleEndTimer = setTimeout(() => {
       this.settling = false;

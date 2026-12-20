@@ -58,6 +58,21 @@ console.log('Modèle (fanSpeed) :');
     duties[0] > duties[1] && duties[1] > duties[2], duties.map((s) => (s * 100).toFixed(0) + '%').join(' '));
 }
 
+// --- 1 bis. Source du ventilateur : la carte, ou une alimentation -------------
+{
+  const monte = (source, plus, moins) => ({
+    parts: [source, { id: 'v1', type: 'ventilo', x: 0, y: 0, attrs: {} }],
+    wires: [
+      { id: 'w1', a: { partId: source.id, pin: plus }, b: { partId: 'v1', pin: '+' } },
+      { id: 'w2', a: { partId: 'v1', pin: '-' }, b: { partId: source.id, pin: moins } },
+    ],
+  });
+  const carte = model.fanCircuit(monte({ id: 'uno', type: 'uno', x: 0, y: 0 }, '5V', 'GND.1'), 'v1', 5);
+  check('sur le 5 V de la carte : courant à la charge de la carte', carte?.byBoard === true, JSON.stringify(carte));
+  const alim = model.fanCircuit(monte({ id: 'psu', type: 'alim', x: 0, y: 0, attrs: { voltage: '5', maxcurrent: '1' } }, 'V+', 'GND'), 'v1', 5);
+  check('derrière une alimentation : pas à la charge de la carte', !!alim && !alim.byBoard, JSON.stringify(alim));
+}
+
 // --- 2. Rotation affichée (Chrome headless) ---------------------------------
 console.log('Rotation affichée (Chrome headless) :');
 {

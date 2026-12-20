@@ -797,6 +797,11 @@ export class SimulatorPanel {
     this.markProjectDirty();
   }
 
+  /** Texte en cours de frappe (null : rien d'autre que l'enregistré) : à souligner seulement. */
+  public verifierEnvironnement(texte: string | null): void {
+    this.post({ type: 'environnementVerifier', texte });
+  }
+
   /** Double-clic sur le bouton : le texte s'ouvre du côté du code. */
   private async ouvrirEnvironnement(texte: string, cree: boolean): Promise<void> {
     const uri = this.uriEnvironnement();
@@ -829,9 +834,7 @@ export class SimulatorPanel {
     const doc = this.documentUri;
     if (doc && doc.scheme !== 'untitled') {
       try {
-        // L'URI en argument évite de dépendre de l'onglet ACTIF (le ▶ peut venir
-        // d'un raccourci alors que le curseur est dans le fichier de code).
-        await vscode.commands.executeCommand('workbench.action.files.save', doc);
+        await this.enregistrerOnglet(doc);
       } catch {
         // Fichier verrouillé, disque plein… : on lance quand même la simulation.
       }
@@ -841,6 +844,26 @@ export class SimulatorPanel {
     if (!doc && this.projectUri && this.pendingDiagram !== undefined) {
       await this.saveProject(this.pendingDiagram, this.pendingBoard);
     }
+  }
+
+  /**
+   * Enregistre l'onglet de CE projet, même s'il n'est pas l'onglet actif : le ▶
+   * peut venir d'un raccourci alors que le curseur est dans le fichier de code.
+   * `workbench.action.files.save` ignore l'adresse qu'on lui passe et
+   * enregistre l'onglet actif ; `workspace.save` (VS Code 1.86) vise le bon.
+   */
+  private async enregistrerOnglet(uri: vscode.Uri): Promise<void> {
+    // Absent des types : le manifeste accepte encore VS Code 1.85.
+    const ws = vscode.workspace as { save?: (uri: vscode.Uri) => Thenable<vscode.Uri | undefined> };
+    if (typeof ws.save === 'function') {
+      await ws.save(uri);
+      return;
+    }
+    // VS Code 1.85 : il faut passer par l'onglet actif, puis rendre la main au code.
+    const editeur = vscode.window.activeTextEditor;
+    this.panel.reveal(undefined, false);
+    await vscode.commands.executeCommand('workbench.action.files.save');
+    if (editeur) await vscode.window.showTextDocument(editeur.document, editeur.viewColumn);
   }
 
   /**
@@ -2399,6 +2422,7 @@ ${err instanceof Error ? err.message : String(err)}`
       case 'ready':
         // La webview écoute enfin : tout ce qui a été émis pendant son chargement
         // (le schéma du projet en tête) part maintenant, dans l'ordre.
+        note(`atelier : page ${this.pageEcoute ? 'rechargée' : 'prête'}`);
         this.pageEcoute = true;
         this.flushPostQueue();
         // Renvoie les composants personnalisés et les préférences d'interface.

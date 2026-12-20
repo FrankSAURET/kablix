@@ -47,6 +47,28 @@ export function findOpenProjixTab(): vscode.Tab | undefined {
 }
 
 /**
+ * Onglets ouverts, zone par zone, pour le journal des actions : genre et
+ * extension seulement, jamais le nom des fichiers. `*` : au premier plan ;
+ * `●` : modifié ; « non résolu » : atelier que l'hôte en cours ne connaît pas.
+ */
+export function resumeOnglets(): string {
+  return vscode.window.tabGroups.all
+    .map((g) => {
+      const onglets = g.tabs.map((t) => {
+        const uri = (t.input as { uri?: vscode.Uri } | undefined)?.uri;
+        const ext = uri ? /\.[^./\\]+$/.exec(uri.path)?.[0] ?? 'sans extension' : 'autre';
+        const fantome =
+          t.input instanceof vscode.TabInputCustom &&
+          t.input.viewType === PROJIX_VIEW_TYPE &&
+          !resolvedProjix.has(t.input.uri.toString());
+        return `${ext}${t.isActive ? '*' : ''}${t.isDirty ? '●' : ''}${fantome ? ' (non résolu)' : ''}`;
+      });
+      return `zone ${g.viewColumn} [${onglets.join(', ')}]`;
+    })
+    .join(' ');
+}
+
+/**
  * Onglets .projix RÉELLEMENT résolus par l'hôte d'extensions en cours (clé :
  * uri). Tenu par `projix-editor.ts` : ajout au début de `resolveCustomEditor`,
  * retrait à la fermeture du panneau.

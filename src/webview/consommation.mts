@@ -37,9 +37,10 @@ export const COURANT_CARTE: Record<BoardId, { eveilleeA: number; veilleA: number
  * carte, quand ils fonctionnent (Frank, todo : « tous les composants
  * participent-ils à la consommation débitée par la batterie ? » — non, seules
  * les LED l'étaient). ORDRES DE GRANDEUR datasheet typiques, PAS mesurés en
- * salle de TP — à ajuster si Frank a des valeurs précises. Un servo/moteur
- * derrière une alim de laboratoire (fan, motor) n'entre PAS ici : son courant
- * est déjà compté côté PSU, jamais côté carte.
+ * salle de TP — à ajuster si Frank a des valeurs précises. Moteurs,
+ * ventilateurs et bobines de relais n'entrent PAS ici : leur courant est
+ * calculé (`boardAmps`, `byBoard` dans model.mts) et ne compte côté carte que si
+ * c'est elle qui les alimente ; derrière une alimentation, c'est elle qui le compte.
  */
 export const COURANT_FORFAITAIRE_A = {
   /** Buzzer actif (piezo), en train de sonner. */

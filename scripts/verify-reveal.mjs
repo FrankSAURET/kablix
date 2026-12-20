@@ -493,6 +493,21 @@ ok(
   O.PROJIX_VIEW_TYPE
 );
 
+// Trace des onglets (journal des actions) : genre et état, jamais le nom.
+{
+  const adresse = (chemin) => ({ scheme: 'file', path: chemin, toString: () => `file://${chemin}` });
+  const atelier = projixTab(adresse('/home/jeanne/secret.projix'));
+  const code = textTab(adresse('/home/jeanne/main.py'));
+  atelier.isActive = true;
+  code.isDirty = true;
+  setWorld([{ tabs: [atelier], isActive: true }, { tabs: [code, { input: undefined }] }]);
+  const avant = O.resumeOnglets();
+  ok('resumeOnglets : zones, extensions, états', avant === 'zone 1 [.projix* (non résolu)] zone 2 [.py●, autre]', avant);
+  ok('resumeOnglets : aucun nom de fichier ni de dossier', !/jeanne|secret|main/.test(avant), avant);
+  O.noteProjixResolved(atelier.input.uri);
+  ok('resumeOnglets : atelier connu de l’hôte', O.resumeOnglets().startsWith('zone 1 [.projix*]'), O.resumeOnglets());
+}
+
 // 11. Activation paresseuse : l'extension ne doit plus s'allumer dans les fenêtres
 //     qui ne s'en servent pas, et le clic sur l'icône doit quand même ouvrir
 //     l'atelier DU PREMIER COUP.

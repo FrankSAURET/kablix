@@ -268,6 +268,11 @@ export interface SimEngine {
    * 1000–2000 µs ↔ 0–180°). À appeler au (re)câblage avec les broches de servo.
    */
   setPulseMonitors?(names: string[]): void;
+  /**
+   * Entrées dont une résistance extérieure contredit le rappel interne (voir
+   * `niveauxRappels`, model.mts). La liste est complète à chaque envoi.
+   */
+  setNiveauxRappels?(niveaux: Array<{ pin: string; haut: boolean; bas: boolean }>): void;
 
   /**
    * Broches suivies pour l'OSCILLOSCOPE : le moteur date chaque bascule au

@@ -136,6 +136,7 @@ export type ToWorker =
   | { t: 'setAnalogWaves'; waves: AnalogWave[] }
   | { t: 'writeSerial'; text: string }
   | { t: 'setPulseMonitors'; pins: string[] }
+  | { t: 'setNiveauxRappels'; niveaux: Array<{ pin: string; haut: boolean; bas: boolean }> }
   | { t: 'setScopeProbes'; pins: string[] }
   | { t: 'setLogicProbes'; pins: string[] }
   | { t: 'setUltrasonic'; sensors: unknown[] }

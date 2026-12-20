@@ -41,7 +41,7 @@ async function load(entry, name) {
   return import(pathToFileURL(out).href);
 }
 
-const { pulseMonitorPins } = await load('src/webview/diagram/model.mts', 'model.mjs');
+const { pulseMonitorPins, setActiveBridges, commandedBridges, ledPowerCircuit, ledOn } = await load('src/webview/diagram/model.mts', 'model.mjs');
 const { AvrEngine } = await load('src/webview/engines/avr.mts', 'avr.mjs');
 
 let failures = 0;
@@ -131,6 +131,52 @@ console.log('Modèle — la broche d’une LED est réclamée à la mesure (puls
 
   // 7. Schéma vide : liste vide (et pas un plantage).
   check('schéma sans composant : liste vide', pulseMonitorPins({ parts: [uno], wires: [] }, 5).length === 0);
+}
+
+console.log('Modèle — LED derrière un transistor haché (ruban, LED de puissance) :');
+{
+  // Pattes des transistors génériques : 1 = émetteur, 2 = base, 3 = collecteur.
+  const T = (type) => ({ id: 'q', type, x: 0, y: 0, attrs: {} });
+  // NPN : LED entre le 5 V et le collecteur, base sur D3 par 1 kΩ.
+  const npn = {
+    parts: [uno, led(), R('r1', 220), R('rb', 1000), T('npn')],
+    wires: [
+      W('w1', P('uno', '5V'), P('r1', '1')), W('w2', P('r1', '2'), P('led', 'A')),
+      W('w3', P('led', 'C'), P('q', '3')), W('w4', P('q', '1'), P('uno', 'GND.1')),
+      W('w5', P('uno', '3'), P('rb', '1')), W('w6', P('rb', '2'), P('q', '2')),
+    ],
+  };
+  // PNP : monté par le haut, il conduit pendant la phase BASSE de D3.
+  const pnp = {
+    parts: [uno, led(), R('r1', 220), R('rb', 1000), T('pnp')],
+    wires: [
+      W('w1', P('uno', '5V'), P('q', '1')), W('w2', P('q', '3'), P('r1', '1')),
+      W('w3', P('r1', '2'), P('led', 'A')), W('w4', P('led', 'C'), P('uno', 'GND.1')),
+      W('w5', P('uno', '3'), P('rb', '1')), W('w6', P('rb', '2'), P('q', '2')),
+    ],
+  };
+  /** Ponts posés comme dans sim.mts, puis ce que le rendu lira de la LED. */
+  const lire = (d, duty, niveau = true) => {
+    const read = (n) => n === '3' && niveau;
+    setActiveBridges([]);
+    for (let i = 0; i < 3; i++) {
+      setActiveBridges(commandedBridges(d, read, 5, undefined, undefined, duty === null ? undefined : (p) => (p === '3' ? duty : null)));
+    }
+    const r = { on: ledOn(d, 'led', read), ...ledPowerCircuit(d, 'led') };
+    setActiveBridges([]);
+    return r;
+  };
+  check('NPN : la broche de la base est surveillée', pulseMonitorPins(npn, 5).includes('3'), JSON.stringify(pulseMonitorPins(npn, 5)));
+  check('PNP : la broche de la base est surveillée', pulseMonitorPins(pnp, 5).includes('3'), JSON.stringify(pulseMonitorPins(pnp, 5)));
+  for (const niveau of [true, false]) {
+    const a = lire(npn, 0.25, niveau), b = lire(pnp, 0.25, niveau);
+    const phase = niveau ? 'phase haute' : 'phase basse';
+    check(`NPN à 25 %, ${phase} : LED allumée à 25 %`, a.on && Math.abs((a.duty ?? 1) - 0.25) < 1e-9, JSON.stringify(a));
+    check(`PNP à 25 %, ${phase} : LED allumée à 75 %`, b.on && Math.abs((b.duty ?? 1) - 0.75) < 1e-9, JSON.stringify(b));
+  }
+  const fixe = lire(npn, null);
+  check('NPN sans PWM : pleine luminosité, aucun rapport cyclique', fixe.on && fixe.duty === undefined, JSON.stringify(fixe));
+  check('NPN base basse sans PWM : éteinte', !lire(npn, null, false).on);
 }
 
 console.log('Modèle — les composants déjà mesurés le restent (non-régression) :');
@@ -301,7 +347,7 @@ console.log('Rendu (sim.mts) :');
     /setPulseMonitors\?\.\(\s*\n?\s*pulseMonitorPins\(/.test(sim));
   // Le rendu d'une LED doit utiliser le rapport cyclique comme LUMINOSITÉ.
   check('sim.mts affiche le rapport cyclique en luminosité de la LED',
-    /el\.brightness = duty \* lum;/.test(sim));
+    /el\.brightness = duty \* pont \* lum;/.test(sim) && /el\.brightness = pont \* lum;/.test(sim));
 }
 
 console.log(failures === 0 ? '\nTous les contrôles passent.' : `\n${failures} contrôle(s) en échec.`);

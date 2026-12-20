@@ -269,6 +269,7 @@ const FR: Record<string, string> = {
   'Fit the drawing in the view': 'Ajuster le dessin à la zone',
   'Import simulation models (.json)': 'Importer des modèles de simulation (.json)',
   'Imported models': 'Modèles importés',
+  'Original model ({0})': "Modèle d'origine ({0})",
   '{0} model(s) available.': '{0} modèle(s) disponible(s).',
   'Markers: red circle (opacity 0.8) = pin, green circle (0.5) = alignment anchor, red text = pin name. They are removed from the final part.':
     'Marqueurs : cercle rouge (opacité 0,8) = broche, cercle vert (0,5) = ancre de calage, texte rouge = nom de la broche. Ils sont retirés du composant final.',

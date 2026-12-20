@@ -134,6 +134,7 @@ import {
   scopeProbePins,
   scopeGbfSources,
   gbfBoardStress,
+  niveauxRappels,
   pontsNiveauLogique,
   type GbfBoardStress,
   logicProbeVoies,
@@ -2170,6 +2171,7 @@ function reportRelayFaults(): void {
   const read = (name: string): boolean => engine!.readDigital(name);
   const vcc = isPicoBoard(board) ? 3.3 : 5;
   for (const st of relayStates(editor.diagram, read, vcc, psuLiveVolts, liveVariableOhms)) {
+    courantChargesA += st.boardAmps ?? 0;
     if ((relayFaults.get(st.partId) ?? 'none') === st.fault) continue;
     relayFaults.set(st.partId, st.fault);
     // Chaque message NOMME le composant en cause — le relais, ou la diode de
@@ -2239,6 +2241,8 @@ function reportMotorFaults(): void {
     // prochain lancement (il a été « remplacé »).
     if (st.fault === 'overvolt') burnedMotors.add(st.partId);
     if (st.blownTransistorId) blownDrivers.add(st.blownTransistorId);
+    // Alimenté par la carte : son courant sort d'elle (un moteur grillé ne tire plus rien).
+    if (!burnedMotors.has(st.partId)) courantChargesA += st.boardAmps ?? 0;
     const motorEl = editor.elementOf(st.partId);
     const motorType = editor.diagram.parts.find((p) => p.id === st.partId)?.type;
     const pump = motorType ? partDef(motorType).custom?.pump : undefined;
@@ -2670,10 +2674,14 @@ function refreshVisualsInner(): void {
         // jusqu'au prochain lancement) ; trop forte → luminosité réduite,
         // voire nulle. Le duty PWM ne protège pas du courant de crête.
         const conducts = on || (duty !== undefined && duty > 0.001);
+        // Transistor haché sur la maille (ruban, LED de puissance) : la LED ne
+        // conduit que pendant les impulsions de la base ou de la grille.
+        let pont = 1;
         if (conducts && !burnedLeds.has(part.id)) {
           // Tension de la source : celle de l'alim de laboratoire si le chemin
           // de l'anode y aboutit (bouton relu en direct), sinon VCC de la carte.
           const circ = ledPowerCircuit(editor.diagram, part.id, psuLiveVolts);
+          pont = circ.duty ?? 1;
           // Une diode en série prélève sa tension de seuil avant la LED.
           const vsrc = circ.supplyVolts ?? (isPicoBoard(board) ? 3.3 : 5);
           const vs = Math.max(0, vsrc - (circ.diodeDrop ?? 0));
@@ -2682,7 +2690,7 @@ function refreshVisualsInner(): void {
           else ledLumFactor.set(part.id, elec.lum);
           // Alimentée par la carte (pas par une alim de laboratoire) : son
           // courant, au prorata du rapport cyclique, sort de la carte.
-          if (circ.supplyVolts === null && !elec.overCurrent) courantChargesA += elec.amps * (duty ?? 1);
+          if (circ.supplyVolts === null && !elec.overCurrent) courantChargesA += elec.amps * (duty ?? 1) * pont;
         }
         if (burnedLeds.has(part.id)) {
           markBurned(part.id, el, true, BURN_NOTE.led);
@@ -2693,11 +2701,11 @@ function refreshVisualsInner(): void {
         markBurned(part.id, el, false);
         const lum = ledLumFactor.get(part.id) ?? 1;
         if (duty !== undefined) {
-          el.value = duty > 0.001 && lum > 0;
-          el.brightness = duty * lum;
+          el.value = duty * pont > 0.001 && lum > 0;
+          el.brightness = duty * pont * lum;
         } else {
-          el.value = on && lum > 0;
-          el.brightness = lum;
+          el.value = on && pont > 0.001 && lum > 0;
+          el.brightness = pont * lum;
         }
         break;
       }
@@ -3074,6 +3082,7 @@ function refreshVisualsInner(): void {
         const rated = Number(part.attrs?.voltage) || 5;
         const amps = Number(part.attrs?.current) || 0.85;
         const st = fanSpeed(circ, rated, amps, duty);
+        if (circ?.byBoard) courantChargesA += Math.min(st.amps, circ.supplyAmps);
         el.speed = st.speed * FAN_NOMINAL_TURNS_PER_S;
         // Source trop faible : erreur dite à l'élève, cadre rouge sur le
         // ventilateur. Le cadre reste tant que le montage n'est pas repris : une
@@ -3635,6 +3644,10 @@ function bindInputs(nouvelleMesure = false): void {
   // pulseMonitorPins).
   engine.setPulseMonitors?.(
     pulseMonitorPins(editor.diagram, isPicoBoard(board) ? 3.3 : 5)
+  );
+  // Résistances extérieures contraires au rappel interne (10 kΩ à la masse et PULL_UP).
+  engine.setNiveauxRappels?.(
+    niveauxRappels(editor.diagram, isPicoBoard(board) ? 3.3 : 5, psuLiveVolts)
   );
   // Oscilloscopes : le moteur date front par front la broche que chacun regarde.
   scopeProbes = scopeProbePins(editor.diagram);
@@ -4548,6 +4561,8 @@ function lancerEnvironnement(heure: number): void {
 
 /** Dernières erreurs envoyées à l'hôte, pour ne pas répéter les mêmes. */
 let erreursEnvoyees = '[]';
+/** Texte en cours de frappe, pas encore enregistré : il n'est que vérifié. */
+let texteEnFrappe: string | null = null;
 /** Dernier vocabulaire envoyé à l'hôte, pour la complétion du texte. */
 let vocabulaireEnvoye = '';
 
@@ -4556,17 +4571,17 @@ let vocabulaireEnvoye = '';
  * Code ce que ce schéma laisse écrire. Rien dans la barre d'état : un message y
  * décale les boutons, et le double-clic tombe à côté (Frank, 20/12/2026).
  */
-function verifierEnvironnement(): void {
-  const { texte } = editor.environnement;
+function verifierEnvironnement(force = false): void {
+  const texte = texteEnFrappe ?? editor.environnement.texte;
   const erreurs: ErreurTexte[] = texte.trim() === '' ? [] : analyser(texte, editor.diagram.parts).erreurs;
   const signature = JSON.stringify(erreurs);
-  if (signature !== erreursEnvoyees) {
+  if (force || signature !== erreursEnvoyees) {
     erreursEnvoyees = signature;
     vscode.postMessage({ type: 'environnementErreurs', erreurs });
   }
   const mots = vocabulaire(editor.diagram.parts);
   const cle = JSON.stringify(mots);
-  if (cle !== vocabulaireEnvoye) {
+  if (force || cle !== vocabulaireEnvoye) {
     vocabulaireEnvoye = cle;
     vscode.postMessage({ type: 'environnementVocabulaire', vocabulaire: mots });
   }
@@ -7223,9 +7238,15 @@ window.addEventListener('message', (event: MessageEvent) => {
       const neuf = editor.environnement.texte.trim() === '';
       editor.reglerEnvironnement({ texte, ...(neuf ? { actif: true } : {}) });
       memoriserEnvironnement();
+      texteEnFrappe = null;
       verifierEnvironnement();
       break;
     }
+    case 'environnementVerifier':
+      // Au fil de la frappe : soulignement à jour, projet et simulation intacts.
+      texteEnFrappe = typeof msg.texte === 'string' ? msg.texte : null;
+      verifierEnvironnement(true);
+      break;
     case 'undo':
       // Ctrl+Z natif de VS Code (CustomEditor) : annulation pilotée par l'hôte.
       // Le drapeau évite de renvoyer un nouvel edit (garde la pile VS Code juste).
@@ -7300,6 +7321,7 @@ window.addEventListener('message', (event: MessageEvent) => {
       // où les sondes reliées par un fil se résolvent. `onChange` s'est tu
       // pendant tout le montage, donc on pousse ici, une fois.
       pousserVoiesLogiques();
+      texteEnFrappe = null; // texte d'un autre projet
       verifierEnvironnement();
       // Projet fraîchement chargé = aligné sur le disque, SAUF réouverture après
       // une fermeture avec modifications non enregistrées (markDirty) : le schéma

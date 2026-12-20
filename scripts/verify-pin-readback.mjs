@@ -81,7 +81,7 @@ function familleDe(fw) {
 }
 
 /** Joue un script et relève le journal série + les bascules de GP25. */
-async function run(fw, source, { maxMs = 120_000, jusqua = () => false } = {}) {
+async function run(fw, source, { maxMs = 120_000, jusqua = () => false, rappels = null } = {}) {
   const program = loadPythonProgram(fw, source, false);
   const engine = new PicoEngine(
     {
@@ -103,6 +103,7 @@ async function run(fw, source, { maxMs = 120_000, jusqua = () => false } = {}) {
     if (last !== null && v !== last) toggles++;
     last = v;
   };
+  if (rappels) engine.setNiveauxRappels(rappels);
   engine.start();
   const started = Date.now();
   await new Promise((resolve) => {
@@ -163,6 +164,12 @@ for (const fw of firmwares) {
     /RAPPEL_HAUT 1/.test(e.serial), `série ${JSON.stringify(e.serial.slice(-200))}`);
   ok(`[${nom}] entrée PULL_DOWN que rien ne pilote : lit 0`,
     /RAPPEL_BAS 0/.test(e.serial), `série ${JSON.stringify(e.serial.slice(-200))}`);
+  // 10 kΩ extérieurs à la masse : ils l'emportent sur le rappel interne au plus.
+  const x = await run(fw, ENTREE, {
+    maxMs: 90_000, jusqua: (s) => /RAPPEL_BAS \d/.test(s), rappels: [{ pin: 'GP26', haut: false, bas: false }],
+  });
+  ok(`[${nom}] PULL_UP contre 10 kΩ à la masse : lit 0`,
+    /RAPPEL_HAUT 0/.test(x.serial), `série ${JSON.stringify(x.serial.slice(-200))}`);
   ok(`[${nom}] en SORTIE, la broche se relit à son propre niveau (1)`,
     /SORTIE 1/.test(e.serial), `série ${JSON.stringify(e.serial.slice(-200))}`);
   ok(`[${nom}] repassée en ENTRÉE, elle relit le schéma (0), pas l'ancienne sortie`,

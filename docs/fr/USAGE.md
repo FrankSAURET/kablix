@@ -322,7 +322,7 @@ Sur une vraie table, tous les capteurs sont dans la même pièce. Le bouton **Am
 Un texte décrit ce que vit la carte pendant la simulation : le jour se lève, la pièce se réchauffe, quelqu'un approche. Les curseurs des capteurs bougent tout seuls.
 
 - **Double-clic** sur le bouton Environnement programmé (moitié soleil, moitié roue dentée) : crée `environnement.phys` s'il n'existe pas, puis l'ouvre. Le texte créé rappelle toutes les règles, liste ce que le projet permet de régler et contient un exemple qui fonctionne.
-- Le texte est **en couleurs** et se **complète tout seul** pendant la frappe : instants, grandeurs, composants du projet, valeurs minimale et maximale. `Ctrl+Espace` rouvre la liste. Une ligne fausse est soulignée.
+- Le texte est **en couleurs** et se **complète tout seul** pendant la frappe : instants, grandeurs, composants du projet, valeurs minimale et maximale. Un composant tapé sans instant (`Capt1`) reçoit `0s : ` devant lui. `Ctrl+Espace` rouvre la liste. Une ligne fausse est soulignée pendant la frappe, et le soulignement part dès qu'elle est corrigée.
 - **Clic** : active ou coupe l'environnement. Coupé, le bouton est grisé.
 - Le texte est rangé **dans le projet** `.projix`. Enregistrez-le (`Ctrl+S`), puis enregistrez le projet. Sans ce texte, rien ne change.
 
@@ -343,6 +343,7 @@ Chaque ligne s'écrit `quand : quoi = combien` :
 | --- | --- |
 | `5s` | À 5 s, d'un coup |
 | `5s-15s` | Peu à peu de 5 s à 15 s, en partant de la valeur en cours |
+| `30-1min` | Sans unité, le début compte en secondes : `30s-1min` |
 | `;` | Sépare plusieurs réglages |
 | `#` | Commentaire |
 | `répéter` | Tout recommence au début |

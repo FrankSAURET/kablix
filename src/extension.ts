@@ -11,7 +11,7 @@ import { announceComponentLibrary } from './announce';
 import { showPartHelp, SHOW_PART_HELP } from './partHelp';
 import { ComponentManagerPanel } from './componentManager';
 import { checkComponentsOnStartup } from './componentUpdates';
-import { checkOrphanProjixAtStartup, openNewProjix, openOrRevealProjix } from './openproject';
+import { checkOrphanProjixAtStartup, openNewProjix, openOrRevealProjix, resumeOnglets } from './openproject';
 import { KompixLibrary } from './kompixLibrary';
 import { PicoUploader } from './picoUploader';
 import { watchMicroPythonFiles } from './micropythonProject';
@@ -146,6 +146,7 @@ export function activate(context: vscode.ExtensionContext): void {
     // layout (clic icône = action explicite) au cas où la disposition aurait
     // déjà été consommée cette session.
     trace(`icône : ${origine} → ouverture d'un atelier${active ? ' (session active perdue)' : ''}`);
+    trace(`icône : onglets ${resumeOnglets()}`);
     openOrRevealProjix(context, { log: (m) => trace(m) }).then(
       (ouvert) => {
         if (ouvert) relayout(120);

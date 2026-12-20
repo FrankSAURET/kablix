@@ -377,6 +377,9 @@ ctx.onmessage = (e: MessageEvent<ToWorker>) => {
       case 'setPulseMonitors':
         engine?.setPulseMonitors?.(msg.pins);
         return;
+      case 'setNiveauxRappels':
+        engine?.setNiveauxRappels?.(msg.niveaux);
+        return;
       case 'setScopeProbes':
         engine?.setScopeProbes?.(msg.pins);
         return;

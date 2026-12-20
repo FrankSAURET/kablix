@@ -70,6 +70,8 @@ export class PartCreator {
   private control: CustomControl | null = null;
   /** Caractéristiques du modèle choisi (transistor : gain, Vce max, Ic max…). */
   private kindAttrs: Record<string, string> = {};
+  /** Rôles du composant rouvert, y compris ceux que la fenêtre ne montre pas. */
+  private roles: Record<string, string> = {};
   /** Boîtier posé dans la vue externe, ou '' (dessin libre importé). */
   private pkg = '';
   /**
@@ -104,6 +106,7 @@ export class PartCreator {
     this.params = existing?.params ? existing.params.map((p) => ({ ...p })) : [];
     this.control = existing?.control ? { ...existing.control } : null;
     this.kindAttrs = { ...existing?.attrs };
+    this.roles = { ...existing?.pinRoles };
     this.pkg = '';
 
     const overlay = document.createElement('div');
@@ -361,7 +364,16 @@ export class PartCreator {
         return;
       }
       const { kind, preset } = this.selectedModel(kindSelect);
+      // Modèle inchangé : on repart des réglages d'origine. La fenêtre n'en
+      // montre qu'une partie (ni tension d'une pile, ni courant d'une pompe, ni
+      // bornes d'une alimentation) : le reste se perdait à l'enregistrement.
+      const garde = !preset && kind === this.existing?.kind ? this.existing : undefined;
       const pinRoles: Record<string, string> = { ...preset?.pinRoles };
+      if (garde) {
+        for (const [role, patte] of Object.entries(this.roles)) {
+          if (this.pins.some((p) => p.name === patte)) pinRoles[role] = patte;
+        }
+      }
       for (const sel of modal.querySelectorAll<HTMLSelectElement>('select[data-role]')) {
         if (sel.value) pinRoles[sel.dataset.role!] = sel.value;
       }
@@ -373,8 +385,8 @@ export class PartCreator {
       // sont elles que la simulation lira sur le composant posé.
       const kindAttrs = this.modelAttrs(kind);
       const attrs =
-        baseAttrs || preset?.attrs || kindAttrs
-          ? { ...baseAttrs, ...preset?.attrs, ...kindAttrs }
+        baseAttrs || garde?.attrs || preset?.attrs || kindAttrs
+          ? { ...baseAttrs, ...garde?.attrs, ...preset?.attrs, ...kindAttrs }
           : undefined;
       // Paramètres : nom identifiant valide + uniques (sinon inutilisables en
       // expression), les lignes vides sont ignorées silencieusement.
@@ -385,6 +397,10 @@ export class PartCreator {
         return ok;
       });
       const data: CustomPartData = {
+        // Tout ce que le créateur ne montre pas (carte fille, pile, régulateur,
+        // reflets de sonde, script…) est RECOPIÉ d'office : avec une liste écrite
+        // à la main, chaque bloc ajouté au format se perdait à la retouche.
+        ...this.existing,
         type: this.existing?.type ?? `custom-${Date.now().toString(36)}`,
         label,
         kind,
@@ -399,15 +415,6 @@ export class PartCreator {
         params: params.length > 0 ? params : undefined,
         control: this.control ?? undefined,
         category: categorySelect.value || undefined,
-        // Blocs que le créateur ne sait pas encore montrer (carte fille, sortie
-        // à collecteur ouvert, bascules du dessin) : ils sont RECOPIÉS tels
-        // quels, sans quoi rouvrir un composant de bibliothèque pour changer son
-        // nom lui ferait perdre son cavalier ou son socle.
-        openDrain: this.existing?.openDrain,
-        shield: this.existing?.shield,
-        toggles: this.existing?.toggles,
-        pump: this.existing?.pump,
-        relayModule: this.existing?.relayModule,
       };
       this.close();
       this.onSave(data);
@@ -535,6 +542,15 @@ export class PartCreator {
       const o = document.createElement('option');
       o.value = k.kind;
       o.textContent = t(k.label);
+      select.appendChild(o);
+    }
+    // Composant rouvert dont le modèle n'est pas au choix (pile, moteur, carte
+    // fille…) : sans sa propre ligne, la liste retombait sur « LED ».
+    const origine = this.existing?.kind;
+    if (origine && !CUSTOM_KINDS.some((k) => k.kind === origine)) {
+      const o = document.createElement('option');
+      o.value = origine;
+      o.textContent = t('Original model ({0})', origine);
       select.appendChild(o);
     }
     const presets = getSimModelPresets();
@@ -804,7 +820,12 @@ export class PartCreator {
       name.className = 'inspector__control';
       name.value = pin.name;
       name.addEventListener('change', () => {
-        pin.name = name.value.trim() || pin.name;
+        const ancien = pin.name;
+        pin.name = name.value.trim() || ancien;
+        // Le rôle suit la patte renommée.
+        for (const role of Object.keys(this.roles)) {
+          if (this.roles[role] === ancien) this.roles[role] = pin.name;
+        }
         this.renderPreviews(modal);
         this.renderRoles(modal);
       });
@@ -887,7 +908,7 @@ export class PartCreator {
       const wanted =
         (garde !== undefined && this.pins.some((p) => p.name === garde) ? garde : undefined) ??
         preset?.pinRoles?.[role] ??
-        this.existing?.pinRoles?.[role];
+        this.roles[role];
       for (const pin of this.pins) {
         const o = document.createElement('option');
         o.value = pin.name;

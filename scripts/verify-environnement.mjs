@@ -36,7 +36,8 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ANCIEN = process.argv.includes('--ancien');
 const LOT = ['src/webview-html.ts', 'src/webview/sim.mts', 'src/webview/diagram/editor.mts', 'src/projix.ts',
-	'src/webview/composants/custom-part.mts', 'src/webview/composants/pir-motion-sensor-element.mts'];
+	'src/webview/composants/custom-part.mts', 'src/webview/composants/pir-motion-sensor-element.mts',
+	'src/webview/diagram/environnement.mts', 'src/environnement-saisie.ts'];
 if (ANCIEN) console.log('(contre-épreuve : fichiers du lot en version HEAD)');
 const sources = {
 	name: 'sources',
@@ -113,6 +114,8 @@ egal(forme('5S:TEMPERATURE=32.5'), forme('  5 s  :  Température  =  32,5 °C ')
 egal(forme('5 : light = 10'), [[5000, 5000, null, forme('5s : lumière = 10')[0][3], 10]], 'sans unité : des secondes ; les mots anglais passent aussi');
 egal(forme('200ms : son = 1\n1min : son = 2\n1,5s : son = 3').map((e) => e[0]), [200, 1500, 60000], 'ms, s, min ; l’ordre des lignes est libre');
 egal(forme('5-15s : son = 1')[0].slice(0, 2), [5000, 15000], '« 5-15s » vaut « 5s-15s »');
+egal(forme('30-1min : son = 1')[0]?.slice(0, 2), [30000, 60000], '« 30-1min » vaut « 30s-1min » : sans unité, des secondes');
+egal(forme('200-800ms : son = 1')[0]?.slice(0, 2), [200, 800], '« 200-800ms » : des secondes tomberaient après la fin, donc des ms');
 egal(forme('0s : CAPT1.Température = 25')[0][2], 'capt1', 'le repère du composant se lit sans égard aux majuscules');
 egal(forme('# rien\n\n   \n5s : son = 3 # bruit : fort = oui').length, 1, 'commentaires et lignes vides ignorés');
 
@@ -126,6 +129,7 @@ const fautif = (ligne, motif, souligne) => {
 fautif('5s température = 20', /Il manque « : »/, '5s température = 20');
 fautif('bientôt : son = 2', /Instant incompris/, 'bientôt');
 fautif('9s-5s : son = 2', /après son début/, '9s-5s');
+fautif('9-5s : son = 2', /après son début/, '9-5s');
 fautif('5s : ', /Rien après/, '5s :');
 fautif('5s : son', /Il manque « = »/, 'son');
 fautif('5s : chaleur = 2', /Grandeur inconnue « chaleur ».*température/, 'chaleur');
@@ -249,7 +253,18 @@ console.log('Complétion');
 	egal(acceptees('|'), ['0s : ', '5s : ', '5s-15s : '], 'ligne vide : des instants');
 	egal(acceptees('5|'), ['5s : ', '5s-', '5min : ', '5min-', '5ms : ', '5ms-'], 'un nombre : ses unités');
 	egal(acceptees('5s-|'), ['5s-15s : '], '« 5s- » : une fin d’intervalle');
-	egal(acceptees('5s-20|'), ['5s-20s : ', '5s-20min : ', '5s-20ms : '], '« 5s-20 » : ses unités');
+	egal(acceptees('5s-20|'), ['5s-20s : ', '5s-20min : '], '« 5s-20 » : ses unités, sauf celles qui finiraient avant le début');
+	egal(acceptees('5-|'), ['5s-15s : '], '« 5- » : l’unité du départ s’écrit');
+	egal(acceptees('30-1|'), ['30s-1min : '], '« 30-1 » : 30s-1min est proposé');
+	// Frank, 20/12/2026 : « capt » en début de ligne, sans instant, ne donnait rien.
+	egal(acceptees('capt|'), ['0s : Capt1.', '0s : Capt2.'], 'sans instant : les composants, et « 0s : » est ajouté');
+	egal(acceptees('Capt2.|'), ['0s : Capt2.température = ', '0s : Capt2.humidité = '], 'sans instant, après « Capt2. » : température et humidité');
+	egal(acceptees('Capt2.hu|'), ['0s : Capt2.humidité = '], '« Capt2.hu » : humidité');
+	egal(acceptees('  lum|'), ['  0s : lumière = '], 'une grandeur aussi, retrait conservé');
+	egal(acceptees('5s capt|'), ['5s : Capt1.', '5s : Capt2.'], '« 5s capt » : le « : » oublié est ajouté');
+	egal(acceptees('5-15s lum|'), ['5-15s : lumière = '], 'derrière un intervalle aussi');
+	egal(acceptees('40s rép|'), ['40s : répéter'], '« 40s rép » : répéter');
+	egal(acceptees('rép|'), [], '« rép » sans instant : rien, répéter à 0s serait faux');
 	egal(acceptees('5| : son = 2')[0], '5s : son = 2', '« : » déjà là : pas doublé');
 	egal(acceptees('5s : TEMP|'), ['5s : température = '], 'sans accents ni égard aux majuscules');
 	egal(acceptees('5s :lum|'), ['5s : lumière = '], 'espace ajouté après « : »');
@@ -441,6 +456,16 @@ try {
 	await hote({ type: 'environnement', texte: '0s : température = 30\n2s : sonar9.distance = 5' });
 	const err = (await messages('environnementErreurs')).at(-1)?.erreurs;
 	check(err?.length === 1 && err[0].ligne === 1 && err[0].debut === 5 && err[0].fin === 11, 'la faute est située pour être soulignée', JSON.stringify(err));
+	// Au fil de la frappe, sans enregistrer : souligné, mais ni projet ni simulation touchés.
+	await ev('window.__editor.markSaved()');
+	const enregistre = (await env()).texte;
+	await oublier();
+	await hote({ type: 'environnementVerifier', texte: '0s : température = 30' });
+	egal((await messages('environnementErreurs')).at(-1)?.erreurs, [], 'faute corrigée, pas encore enregistrée : plus rien de souligné');
+	egal([(await env()).texte === enregistre, await ev('window.__editor.isDirty()'), (await messages('syncDiagram')).length], [true, false, 0], 'le projet n’a pas bougé');
+	check((await messages('environnementVocabulaire')).length === 1, 'les mots du schéma repartent avec');
+	await hote({ type: 'environnementVerifier', texte: null });
+	egal((await messages('environnementErreurs')).at(-1)?.erreurs?.length, 1, 'frappe abandonnée : c’est le texte du projet qui est jugé');
 	// Double-clic sur un texte FAUX : la barre ne bouge pas entre les deux clics.
 	await oublier();
 	const place = await bouton();

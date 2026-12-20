@@ -203,6 +203,52 @@ async function run() {
 	ok('enregistrement : la vue interne suit le composant', saved && !!saved.innerSvg);
 	ok('fermeture : la surveillance des dessins est arrêtée', !document.querySelector('.creator'));
 
+	// --- 9. Retouche d'un composant de bibliothèque : rien ne se perd ---------
+	const svg = '<svg width="60" height="40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40"/></svg>';
+	const pile = {
+		type: 'custom-pile', label: 'Pile', kind: 'psu', svg,
+		pins: [{ name: '+', x: 10, y: 40 }, { name: '-', x: 50, y: 40 }],
+		pinRoles: { 'V+': '+', GND: '-' },
+		attrs: { voltage: '9', maxcurrent: '0.5' },
+		battery: { cells: 6 }, regulator: { voltages: [5, 9], thermal: true }, minSupply: 4.5,
+		rfid: { uid: 'DEADBEEF' }, openDrain: ['+'],
+	};
+	const retouche = async (data, modifier) => {
+		saved = null;
+		creator.open(data);
+		await wait(60);
+		if (modifier) await modifier();
+		modal().querySelector('#cr-save').click();
+		await wait(40);
+		return saved;
+	};
+	const memes = (a, b, cles) => cles.filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+	let r = await retouche(pile);
+	ok('retouche : une pile reste une pile', r && r.kind === 'psu', r && r.kind);
+	ok('retouche : réglages, rôles et blocs d une pile gardés',
+		r && memes(pile, r, ['attrs', 'pinRoles', 'battery', 'regulator', 'minSupply', 'rfid', 'openDrain']).length === 0,
+		r && memes(pile, r, ['attrs', 'pinRoles', 'battery', 'regulator', 'minSupply', 'rfid', 'openDrain']).join(', '));
+	r = await retouche(pile, async () => {
+		const champ = modal().querySelector('#cr-pins .creator__pinrow input:not(.creator__coord)');
+		champ.value = 'VCC';
+		champ.dispatchEvent(new Event('change'));
+		await wait(30);
+	});
+	ok('retouche : le rôle suit la patte renommée',
+		r && r.pinRoles && r.pinRoles['V+'] === 'VCC' && r.pinRoles.GND === '-', r && JSON.stringify(r.pinRoles));
+	r = await retouche(pile, async () => {
+		const choix = modal().querySelector('#cr-kind');
+		choix.value = 'led';
+		choix.dispatchEvent(new Event('change'));
+		await wait(30);
+	});
+	ok('retouche : un autre modèle repart sans les réglages de l ancien',
+		r && r.kind === 'led' && !r.attrs && !('V+' in (r.pinRoles || {})), r && r.kind + JSON.stringify(r.attrs));
+	const capteur = { type: 'custom-cap', label: 'Capteur', kind: 'analog-source', svg,
+		pins: [{ name: 'AO', x: 10, y: 40 }], pinRoles: { AO: 'AO' }, attrs: { value: '73' } };
+	r = await retouche(capteur);
+	ok('retouche : la valeur de départ d un capteur gardée', r && r.attrs && r.attrs.value === '73', r && JSON.stringify(r.attrs));
+
 	const out = document.createElement('pre');
 	out.id = 'measures';
 	out.textContent = JSON.stringify(checks);

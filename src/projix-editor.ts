@@ -166,6 +166,7 @@ export class ProjixEditorProvider implements vscode.CustomEditorProvider<ProjixD
     );
     document.session = session;
     session.bindDocument(document.uri);
+    trace('atelier : session créée');
 
     // Priorité au backup hot-exit (schéma non enregistré restauré par VS Code) ;
     // sinon le fichier .projix sur disque ; untitled sans backup = atelier vide.
@@ -181,8 +182,11 @@ export class ProjixEditorProvider implements vscode.CustomEditorProvider<ProjixD
     // vierge, on considère qu'il y a quelque chose à protéger.
     let restoreVierge = false;
     if (source.scheme !== 'untitled') {
+      const debut = Date.now();
+      const origine = document.backupUri ? 'sauvegarde de session' : 'fichier';
       try {
         const bytes = await vscode.workspace.fs.readFile(source);
+        trace(`atelier : ${origine} lu (${bytes.length} octets, ${Date.now() - debut} ms)`);
         if (bytes.length > 0) {
           if (document.backupUri) {
             try {
@@ -197,7 +201,8 @@ export class ProjixEditorProvider implements vscode.CustomEditorProvider<ProjixD
         } else if (document.backupUri) {
           restoreVierge = true; // backup vide : il n'y a rien à restaurer
         }
-      } catch {
+      } catch (err) {
+        trace(`atelier : ${origine} illisible (${Date.now() - debut} ms)`, err);
         // fichier illisible / vide : atelier vide (l'utilisateur repart de zéro).
       }
     }

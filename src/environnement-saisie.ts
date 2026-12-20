@@ -69,7 +69,10 @@ export function proposer(
   if (avant.includes('#')) return [];
 
   const deux = avant.indexOf(':');
-  if (deux < 0) return instants(avant, apres, textes);
+  if (deux < 0) {
+    const liste = instants(avant, apres, textes);
+    return liste.length > 0 || apres.includes(':') ? liste : sansInstant(avant, apres, voc, textes);
+  }
   if (!voc) return [];
 
   // Réglage en cours de frappe : depuis le dernier « : » ou « ; ».
@@ -129,6 +132,29 @@ function rangDe(noms: readonly string[], cherche: string): number {
 const trier = (liste: Array<{ rang: number; p: Proposition }>): Proposition[] =>
   liste.sort((x, y) => x.rang - y.rang).map((x) => x.p);
 
+const DUREE = '\\d+(?:[.,]\\d+)?\\s*(?:ms|s|min)?';
+const INSTANT_OUBLIE = new RegExp(`^(${DUREE}(?:\\s*[-–—]\\s*${DUREE})?)\\s+(?=\\p{L})`, 'iu');
+
+/**
+ * « capt » en début de ligne, ou « 5s capt » : le réglage est tapé avant « : ».
+ * On propose la même chose qu'après, et l'acceptation écrit ce qui manque.
+ */
+function sansInstant(
+  avant: string, apres: string, voc: Vocabulaire | undefined, textes: TextesSaisie
+): Proposition[] {
+  const debut = avant.length - avant.trimStart().length;
+  const tape = avant.slice(debut);
+  const instant = INSTANT_OUBLIE.exec(tape);
+  const reste = instant ? tape.slice(instant[0].length) : tape;
+  if (!/^\p{L}/u.test(reste)) return [];
+  const tete = `${instant ? instant[1] : '0s'} : `;
+  const ligne = tete + reste;
+  return proposer(ligne + apres, ligne.length, voc, textes)
+    // « répéter » à 0s serait une erreur.
+    .filter((p) => instant !== null || p.genre !== 'mot')
+    .map((p) => ({ ...p, insertion: ligne.slice(0, p.debut) + p.insertion, debut }));
+}
+
 /** Avant « : » : l'instant, ou l'intervalle. */
 function instants(avant: string, apres: string, textes: TextesSaisie): Proposition[] {
   const debut = avant.length - avant.trimStart().length;
@@ -150,14 +176,20 @@ function instants(avant: string, apres: string, textes: TextesSaisie): Propositi
       faire(`${n1}${u}`, textes.immediat), faire(`${n1}${u}-`, textes.intervalle, true),
     ]);
   }
-  const depart = `${n1}${u1 ?? ''}${tiret}`;
+  // L'unité du départ s'écrit toujours : « 30-1 » devient « 30s-1min ».
   if (n2 === undefined) {
-    const u = u1 ?? 's';
-    const pas = u.toLowerCase() === 'ms' ? 500 : u.toLowerCase() === 'min' ? 1 : 10;
+    const u = unites(u1)[0];
+    const depart = `${n1}${u}${tiret}`;
+    const pas = u === 'ms' ? 500 : u === 'min' ? 1 : 10;
     const arrivee = String(Number((Number(n1.replace(',', '.')) + pas).toFixed(3)));
     return [faire(`${depart}${n1.includes(',') ? arrivee.replace('.', ',') : arrivee}${u}`, textes.intervalle)];
   }
-  return unites(u2).map((u) => faire(`${depart}${n2}${u}`, textes.intervalle));
+  const ms = (n: string, u: string): number => Number(n.replace(',', '.')) * ({ ms: 1, min: 60_000 }[u] ?? 1000);
+  return unites(u2).flatMap((u) => {
+    // Sans unité : des secondes, ou l'unité de la fin si elles tombent après.
+    const depart = u1 ? unites(u1)[0] : ms(n1, 's') < ms(n2, u) ? 's' : u;
+    return ms(n1, depart) < ms(n2, u) ? [faire(`${n1}${depart}${tiret}${n2}${u}`, textes.intervalle)] : [];
+  });
 }
 
 /** Après « = » : oui / non, ou les deux bornes. Un nombre commencé se tape seul. */

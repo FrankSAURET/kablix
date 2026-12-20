@@ -111,6 +111,8 @@ export async function lireKompix(ref) {
     toggles: manifest.toggles,
     rfid: manifest.rfid,
     battery: manifest.battery,
+    regulator: manifest.regulator,
+    minSupply: manifest.minSupply,
     pump: manifest.pump,
     relayModule: manifest.relayModule,
     category: manifest.category,

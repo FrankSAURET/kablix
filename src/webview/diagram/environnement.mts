@@ -214,7 +214,11 @@ function lireDuree(texte: string, uniteParDefaut = 's'): number | null {
   return Number(m[1].replace(',', '.')) * MS[(m[2] ?? uniteParDefaut).toLowerCase()];
 }
 
-/** « 5s » ou « 5s-15s » (« 5-15s » aussi : l'unité de fin vaut pour les deux). */
+/**
+ * « 5s » ou « 5s-15s ». Sans unité ce sont des secondes : « 30-1min » vaut
+ * « 30s-1min ». Seule exception, quand des secondes tomberaient après la fin :
+ * « 200-800ms » prend l'unité de la fin.
+ */
 function lireInstant(texte: string): { debut: number; fin: number; intervalle: boolean } | null {
   const bouts = texte.split(/[-–—]/);
   if (bouts.length > 2) return null;
@@ -222,7 +226,8 @@ function lireInstant(texte: string): { debut: number; fin: number; intervalle: b
   if (fin === null) return null;
   if (bouts.length === 1) return { debut: fin, fin, intervalle: false };
   const unite = /(ms|s|min)\s*$/i.exec(bouts[1])?.[1];
-  const debut = lireDuree(bouts[0], unite);
+  let debut = lireDuree(bouts[0]);
+  if (debut !== null && debut >= fin) debut = lireDuree(bouts[0], unite);
   return debut === null ? null : { debut, fin, intervalle: true };
 }
 
@@ -549,7 +554,7 @@ export function modeleEnvironnement(parts: readonly Part[]): string {
       '#   Tout ce qui suit un « # » est un commentaire.',
       '#   Ctrl+Espace propose ce qui peut s\'écrire à l\'endroit du curseur.',
       '#',
-      '# QUAND            ms, s ou min ; sans unité, ce sont des secondes : 5 = 5s',
+      '# QUAND            ms, s ou min ; sans unité, ce sont des secondes : 30-1min = 30s-1min',
       '#                  C\'est le temps de la simulation : la pause l\'arrête.',
       '# COMBIEN          un nombre (32,5 ou 32.5), ou bien oui / non',
       '#                  Hors de la plage du composant, la valeur est ramenée à la limite.',
@@ -579,7 +584,7 @@ export function modeleEnvironnement(parts: readonly Part[]): string {
       '#   Anything after a “#” is a comment.',
       '#   Ctrl+Space suggests what can be written at the cursor.',
       '#',
-      '# WHEN             ms, s or min; without a unit, seconds: 5 = 5s',
+      '# WHEN             ms, s or min; without a unit, seconds: 30-1min = 30s-1min',
       '#                  This is simulation time: pausing stops it.',
       '# HOW MUCH         a number (32.5 or 32,5), or yes / no',
       '#                  Outside the range of the component, the value is brought back to the limit.',

@@ -15,6 +15,7 @@ import { randomBytes } from 'node:crypto';
 import { SimulatorPanel } from './panel';
 import { preparerSecrets, segmentsNominatifs, type Secret } from './anonymiser';
 import { anonymiserProjix, construireRapport, lireJournaux, sessionsAJoindre } from './rapport';
+import { resumeOnglets } from './openproject';
 import { fichierSession, journauxActions, note } from './suivi';
 import { versionPublique } from './version';
 
@@ -174,6 +175,8 @@ export class SignalerPanel {
     const pieces = joindre ? await piecesDuProjet() : {};
     const projix = pieces.projix ? await anonymiserProjix(JSZip, pieces.projix, secrets) : undefined;
     const journaux = lireJournaux(sessionsAJoindre(this.context.logUri.fsPath));
+    // Dernière ligne du journal : les onglets ouverts au moment du rapport.
+    if (actions) note(`Rapport : onglets ${resumeOnglets()}`);
     if (actions) for (const j of journauxActions()) journaux.push({ relatif: `actions/${j.nom}`, contenu: j.contenu });
     return construireRapport(JSZip, {
       fiche: fiche(description, joindre, pieces, actions),

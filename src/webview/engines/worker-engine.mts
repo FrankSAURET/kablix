@@ -581,6 +581,10 @@ export class WorkerEngine implements SimEngine {
     this.post({ t: 'setPulseMonitors', pins: names });
   }
 
+  setNiveauxRappels(niveaux: Array<{ pin: string; haut: boolean; bas: boolean }>): void {
+    this.post({ t: 'setNiveauxRappels', niveaux });
+  }
+
   setScopeProbes(names: string[]): void {
     this.post({ t: 'setScopeProbes', pins: names });
   }

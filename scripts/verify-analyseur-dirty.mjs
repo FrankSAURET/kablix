@@ -84,6 +84,7 @@ export const ProgressLocation = { Notification: 15 };
 export const ExtensionMode = { Production: 1, Development: 2, Test: 3 };
 export const RelativePattern = class {};
 export const OverviewRulerLane = { Full: 7 };
+globalThis.__vsa = { workspace, commands, window };
 export default { Uri, ViewColumn, l10n, window, workspace, commands, env };
 `;
 writeFileSync(join(tmp, 'vscode-stub.mjs'), STUB);
@@ -244,6 +245,30 @@ const CAPTURE_B = { voies: [{ voie: 0, nom: 'SDA', pin: 'GP20', fronts: [0, 7, 1
 	// Et elle doit partir au journal de session, au fil de l'eau.
 	check(/^\s*this\.journalAnalyseur\(\)\.verser\(salves\);$/m.test(panelSrc),
 		'source : les fronts partent au journal de session');
+}
+
+// --- ▶ : enregistrer l'onglet du PROJET, pas l'onglet actif ----------------
+// `workbench.action.files.save` ignore l'adresse passée et enregistre l'onglet
+// actif : lancé depuis le code, le projet restait à enregistrer.
+for (const recent of [true, false]) {
+	const { workspace, commands, window } = globalThis.__vsa;
+	let actif = 'code';
+	const enregistres = [];
+	if (recent) workspace.save = async (u) => { enregistres.push(u === p.documentUri ? 'projet' : 'autre'); return u; };
+	else delete workspace.save;
+	commands.executeCommand = async (nom) => { if (nom === 'workbench.action.files.save') enregistres.push(actif); };
+	window.activeTextEditor = { document: {}, viewColumn: 1 };
+	window.showTextDocument = async () => { actif = 'code'; };
+	const p = session();
+	p.enregistrerEnvironnement = async () => {};
+	p.panel.reveal = () => { actif = 'projet'; };
+	const cas = recent ? 'VS Code 1.86 et plus' : 'VS Code 1.85';
+	await p.saveProjectBeforeRun();
+	check(enregistres.length === 0, `▶ (${cas}) : projet propre, rien à enregistrer`, enregistres.join());
+	p.projectDirty = true;
+	await p.saveProjectBeforeRun();
+	check(enregistres.join() === 'projet', `▶ (${cas}) : c'est le projet qui est enregistré`, enregistres.join());
+	check(actif === 'code', `▶ (${cas}) : le curseur revient au code`, actif);
 }
 
 // --- Verdict --------------------------------------------------------------

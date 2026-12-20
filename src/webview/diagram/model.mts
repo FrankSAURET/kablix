@@ -1501,17 +1501,19 @@ export function ledSeriesOhms(diagram: Diagram, ledId: string): number | null {
  * laboratoire si le chemin de l'anode aboutit au V+ d'une alim (tension live
  * via `psuVolts(partId)`, à défaut l'attribut `voltage`) — null si la source
  * est une broche de carte (tension = VCC de la carte, choisie par l'appelant).
+ * `duty` = fraction du temps où un transistor haché (PWM) referme la maille,
+ * absent quand rien ne hache.
  */
 export function ledPowerCircuit(
   diagram: Diagram,
   ledId: string,
   psuVolts?: (partId: string) => number | null
-): { ohms: number | null; supplyVolts: number | null; diodeDrop?: number } {
+): { ohms: number | null; supplyVolts: number | null; diodeDrop?: number; duty?: number } {
   const { nets, adj, digitalNets, vccNets, gndNets } = resistiveGraph(diagram);
   const type = partType(diagram, ledId);
   const src = new Set([...digitalNets, ...vccNets]);
-  const reached: { net?: string; drop?: number } = {};
-  const sink: { drop?: number } = {};
+  const reached: { net?: string; drop?: number; duty?: number } = {};
+  const sink: { drop?: number; duty?: number } = {};
   const up = minOhmsPath(
     nets.netOf({ partId: ledId, pin: rolePin(type, 'A') }), src, adj, undefined, reached, 'source'
   );
@@ -1530,8 +1532,14 @@ export function ledPowerCircuit(
   }
   // Diodes traversées : leur seuil est autant de tension en moins pour la LED.
   const diodeDrop = (reached.drop ?? 0) + (sink.drop ?? 0);
-  if (diodeDrop > 0) return { ohms: up + down, supplyVolts, diodeDrop };
-  return { ohms: up + down, supplyVolts };
+  // Transistor haché sur la maille : le courant de crête est le même, il ne
+  // passe qu'une fraction du temps.
+  const duty = (reached.duty ?? 1) * (sink.duty ?? 1);
+  return {
+    ohms: up + down, supplyVolts,
+    ...(diodeDrop > 0 ? { diodeDrop } : {}),
+    ...(duty < 1 ? { duty } : {}),
+  };
 }
 
 /**
@@ -1962,6 +1970,50 @@ export function psuAdcLevels(
       const node = theveninNode(net, sources, sourceNets, adj);
       if (!node || !Number.isFinite(node.volts)) continue;
       out.push({ mcuPin: role.name, level: Math.max(0, Math.min(1, node.volts / vcc)) });
+    }
+  }
+  return out;
+}
+
+/** Niveau lu par une entrée selon le rappel interne demandé par le programme. */
+export interface NiveauRappel {
+  pin: string;
+  /** Niveau lu avec le rappel interne vers le plus (PULL_UP). */
+  haut: boolean;
+  /** Niveau lu avec le rappel interne vers la masse (PULL_DOWN). */
+  bas: boolean;
+}
+
+/**
+ * Entrées dont une résistance EXTÉRIEURE contredit le rappel interne : 10 kΩ
+ * vers la masse et `PULL_UP` (environ 65 kΩ) font un pont diviseur à 0,44 V,
+ * l'entrée lit donc 0. Seules les broches dont la lecture change sont rendues ;
+ * toutes les autres suivent leur rappel interne. Chaque broche est résolue
+ * seule, les autres en haute impédance.
+ */
+export function niveauxRappels(
+  diagram: Diagram,
+  vcc: number,
+  psuVolts?: (partId: string) => number | null
+): NiveauRappel[] {
+  const { nets, adj, vccNets, gndNets } = resistiveGraph(diagram);
+  const fixes = circuitSources(diagram, vcc, nets, vccNets, gndNets, undefined, psuVolts).sources;
+  const rails = new Set(fixes.map((s) => s.net));
+  const out: NiveauRappel[] = [];
+  for (const { part, board } of mcuParts(diagram)) {
+    for (const pin of mcuPins(board)) {
+      const role = mcuPinRole(board, pin);
+      if (role.role !== 'digital' || !role.name) continue;
+      const net = nets.netOf({ partId: part.id, pin });
+      if (rails.has(net) || !adj.get(net)?.length) continue; // sur un rail, ou sans résistance
+      const lire = (volts: number): boolean => {
+        const sources = [...fixes, { net, volts, ohms: MCU_PULL_OHMS }];
+        const noeud = theveninNode(net, sources, new Set([...rails, net]), adj);
+        return inputLevel(noeud?.volts ?? volts, vcc, volts > 0);
+      };
+      const haut = lire(vcc);
+      const bas = lire(0);
+      if (!haut || bas) out.push({ pin: role.name, haut, bas });
     }
   }
   return out;
@@ -2781,6 +2833,9 @@ export interface FanCircuit {
    *  la maille : l'appelant ne doit pas appliquer de rapport cyclique en plus,
    *  il le compterait au carré. */
   chopped?: boolean;
+  /** La source est la CARTE (rail ou broche), pas une alimentation : le courant
+   *  de la charge compte dans celui de la carte. */
+  byBoard?: boolean;
 }
 
 /**
@@ -2877,6 +2932,7 @@ function dcLoadCircuit(
     ...(src.mcuPin === null && sinkPin !== null ? { mcuSink: true } : {}),
     ...(limitPartId !== undefined ? { limitPartId } : {}),
     ...(chop < 1 ? { chopped: true } : {}),
+    ...(src.byBoard ? { byBoard: true } : {}),
     hiNet, loNet, nets,
   };
 }
@@ -2894,7 +2950,7 @@ function netSupply(
   digitalNets: Set<string>,
   vccNets: Set<string>,
   psuVolts?: (partId: string) => number | null
-): { volts: number; amps: number; mcuPin: string | null } {
+): { volts: number; amps: number; mcuPin: string | null; byBoard?: boolean } {
   for (const psu of psuParts(diagram)) {
     if (nets.netOf({ partId: psu.id, pin: psuPlus(psu) }) !== net) continue;
     const v = psuOutVolts(diagram, psu, psuVolts);
@@ -2906,9 +2962,9 @@ function netSupply(
     };
   }
   if (digitalNets.has(net) && !vccNets.has(net)) {
-    return { volts: vcc, amps: MCU_PIN_AMPS, mcuPin: mcuDigitalOnNet(diagram, nets, net) };
+    return { volts: vcc, amps: MCU_PIN_AMPS, mcuPin: mcuDigitalOnNet(diagram, nets, net), byBoard: true };
   }
-  return { volts: vcc, amps: USB_RAIL_AMPS, mcuPin: null };
+  return { volts: vcc, amps: USB_RAIL_AMPS, mcuPin: null, byBoard: true };
 }
 
 /**
@@ -2992,6 +3048,9 @@ export interface MotorState {
   demandAmps?: number;
   supplyAmps?: number;
   byPin?: boolean;
+  /** Courant que ce moteur tire de la CARTE (rail ou broche), en A ; absent
+   *  derrière une alimentation, qui le compte elle-même (psuLoadAmps). */
+  boardAmps?: number;
 }
 
 /**
@@ -3020,6 +3079,7 @@ export function motorStates(
   const parts = diagram.parts.filter((p) => partDef(p.type).kind === 'motor');
   if (parts.length === 0) return [];
   const out: MotorState[] = [];
+  const charges = new Map<string, number>(); // plafond de la source, moteurs alimentés par la carte
   for (const part of parts) {
     const idle: MotorState = {
       partId: part.id, powered: false, volts: 0, amps: 0, speed: 0, fault: 'none',
@@ -3034,6 +3094,7 @@ export function motorStates(
       out.push(idle);
       continue;
     }
+    if (circuit.byBoard) charges.set(part.id, circuit.supplyAmps);
     const rated = numAttr(part, 'voltage', 5);
     const noLoad = numAttr(part, 'current', 0.2);
     if (rated <= 0 || noLoad <= 0) {
@@ -3139,6 +3200,11 @@ export function motorStates(
         ? { faultPartId: bride, demandAmps: demand, supplyAmps: circuit.supplyAmps }
         : {}),
     });
+  }
+  // Une source qui s'effondre ne donne pas plus que son maximum.
+  for (const st of out) {
+    const max = charges.get(st.partId);
+    if (max !== undefined) st.boardAmps = Math.min(st.amps, max);
   }
   return out;
 }
@@ -3254,6 +3320,8 @@ export interface RelayState {
    *  source est une broche de carte — chiffres donnés à l'élève. */
   supplyAmps?: number;
   byPin?: boolean;
+  /** Courant que la bobine tire de la CARTE (A) ; absent derrière une alimentation. */
+  boardAmps?: number;
 }
 
 /** Valeur d'un attribut : celle de l'instance, sinon le défaut du catalogue. */
@@ -3676,6 +3744,7 @@ export function relayStates(
         : 'none');
     out.push({
       partId: part.id, commanded: true, closed: fault === 'none', coilVolts, coilAmps, fault,
+      ...(supply.byBoard ? { boardAmps: Math.min(coilAmps, maxAmps) } : {}),
       ...(flyback?.diodeId ? { faultPartId: flyback.diodeId } : {}),
       ...(fault === 'starved'
         ? { supplyAmps: maxAmps, byPin: supply.mcuPin !== null && maxAmps === supply.amps }
@@ -4550,9 +4619,9 @@ export function pulseMonitorPins(diagram: Diagram, vcc: number): string[] {
   for (const b of buzzerBindings(diagram)) pins.push(b.mcuPin);
   for (const b of rgbLedBindings(diagram)) pins.push(b.r, b.g, b.b);
   for (const b of sevenSegmentBindings(diagram)) pins.push(...Object.values(b.segments));
-  // Moteur, pompe ou ventilateur derrière un transistor : la broche n'est pas sur
-  // la maille de la charge, elle est sur la base (ou la grille).
-  const rotatif = diagram.parts.some((p) => ['motor', 'fan'].includes(partDef(p.type).kind));
+  // Moteur, pompe, ventilateur ou LED derrière un transistor : la broche n'est
+  // pas sur la maille de la charge, elle est sur la base (ou la grille).
+  const rotatif = diagram.parts.some((p) => ['motor', 'fan', 'led'].includes(partDef(p.type).kind));
   for (const part of diagram.parts) {
     const kind = partDef(part.type).kind;
     if (kind === 'transistor' && rotatif) pins.push(drivingPin(diagram, part.id, transistorPins(part).b));

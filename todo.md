@@ -1,11 +1,36 @@
 # À faire
 
-1. 🔧 ▶ lancé par un raccourci depuis le fichier de code : le projet n'est pas écrit sur le disque avant la simulation. VS Code ignore l'adresse passée à `workbench.action.files.save` et enregistre l'onglet actif (`saveProjectBeforeRun`, [panel.ts](src/panel.ts)). Constaté dans un vrai VS Code le 19/12/2026, antérieur à la v364.
-2. 🔧 `verify:hygiene` en échec depuis la v353 : `commande()` de [suivi.ts](src/suivi.ts) rend son `Disposable` à l'appelant, le banc ne le voit pas.
+Rien en attente côté Claude.
 
 ℹ️ Piste mécatronique 3D (Kablix + Kompix Editor) : suivie uniquement dans le `todo.md` de la branche `mecatronique` (dossier `C:\- VS Code\Extensions\Kablix-mecatronique`), jamais sur `main`.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.12.3.368 — Environnement programmé : saisie (Frank, 20/12/2026)
+
+1. ✅ `capt` tapé sans instant propose Capt1, Capt2, Capt3, et `Capt3.` propose température et humidité. La complétion restait vide tant que la ligne n'avait pas son instant ; elle ajoute maintenant `0s : ` devant le choix ([environnement-saisie.ts](src/environnement-saisie.ts)).
+2. ✅ `30-1min` = `30s-1min` : un début sans unité compte en secondes. `200-800ms` reste lu en millisecondes ([environnement.mts](src/webview/diagram/environnement.mts)).
+3. ✅ Soulignement mis à jour pendant la frappe (200 ms), sans attendre l'enregistrement. Ni le projet ni la simulation ne bougent avant l'enregistrement ([environnement-fichier.ts](src/environnement-fichier.ts)).
+4. ✅ Banc `verify:environnement` complété, contre-épreuve sur la v366, essai à vraies frappes dans un VS Code isolé avec trois DHT.
+
+---
+
+# v2026.12.3.367 — Revue des points en attente du todo (Frank, 20/12/2026)
+
+1. ✅ ▶ lancé depuis le fichier de code : c'est bien le projet qui est enregistré. `workspace.save` vise le bon onglet, repli pour VS Code 1.85 ([panel.ts](src/panel.ts)). Prouvé dans un VS Code 1.151 isolé : l'ancienne voie laissait l'ancien fichier sur le disque.
+2. ✅ `verify:hygiene` vert : le banc suit le `Disposable` rendu par `commande()`.
+3. ✅ Créateur de composants : pile, régulateur, `minSupply`, lecteur RFID, réglages et rôles gardés à la retouche d'un composant de bibliothèque ([creator.mts](src/webview/diagram/creator.mts)). Le modèle d'origine apparaît dans la liste quand elle ne le propose pas.
+4. ✅ LED derrière un transistor en PWM : luminosité selon le rapport cyclique ([model.mts](src/webview/diagram/model.mts), [sim.mts](src/webview/sim.mts)).
+5. ✅ Annuler ne déclare plus le projet propre ([editor.mts](src/webview/diagram/editor.mts)). Nouveau banc `verify:annuler`.
+6. ✅ Pico et Pico 2 : une résistance extérieure contraire au rappel interne l'emporte selon les valeurs (10 kΩ à la masse contre `PULL_UP` → 0). Essayé avec les quatre firmwares.
+7. ✅ Consommation : moteurs, ventilateurs et bobines de relais alimentés par la carte comptés.
+8. ✅ Journal des actions : ouverture de l'atelier (session, lecture, page prête) et onglets par zone, sans nom de fichier.
+9. ✅ Fiche transistor FR : Vgs(th) max et puissance max.
+10. ✅ Points déjà réglés ou caducs cochés plus bas, avec leur constat.
+11. ✅ Contre-épreuves sur la v366 : échecs attendus sur les bancs `analyseur-dirty`, `creator-ui`, `pwmled`, `motor`, `charges` et `annuler`.
+12. ℹ️ Uno et Mega : le rappel interne contre une résistance extérieure n'est pas traité, seul le moteur du Pico l'est.
 
 ---
 
@@ -68,7 +93,7 @@
 2. ✅ Vitesse maximale de l'eau portée de 4 à 6 pas par seconde, cadence arrondie à 0,05 ([custom-part.mts](src/webview/composants/custom-part.mts)).
 3. ✅ `verify:pompe` : vrai Timer1 de l'Uno sur le schéma de test, débit stable à 0, 29 et 63 % ; broche mesurée aussi sur Pico. Échouait avant le correctif.
 4. ✅ Validé par Frank (19/12/2026) : ouvrir `testkablix/Arduino/pompe-uno/pompe-uno.projix`, démarrer → l'eau accélère avec le rapport cyclique, sans clignoter.
-5. ⏳ LED derrière un transistor en PWM : sa broche n'est pas mesurée non plus, hors de ce lot.
+5. ✅ LED derrière un transistor en PWM : sa broche n'est pas mesurée non plus, hors de ce lot. → fait en v367.
 
 ---
 
@@ -96,7 +121,7 @@
 3. ✅ Eau animée dans les deux tuyaux ([custom-part.mts](src/webview/composants/custom-part.mts)), de IN vers OUT, cadence calée sur le débit.
 4. ✅ Fiche d'aide FR, tests `pompe-uno`, `pompe-pico`, `pompe-pico2`, banc `verify:pompe`.
 5. ⏳ Fiche EN (`kablix_components/help/pompe/en.md`) : avant publication.
-6. ⏳ Défauts préexistants, hors demande : le créateur de composants perd `battery`, `regulator`, `minSupply` et `rfid` quand on réenregistre un composant de bibliothèque ; `scripts/_lire-kompix.mjs` ignore `regulator` et `minSupply`.
+6. ✅ Défauts préexistants, hors demande : le créateur de composants perd `battery`, `regulator`, `minSupply` et `rfid` quand on réenregistre un composant de bibliothèque ; `scripts/_lire-kompix.mjs` ignore `regulator` et `minSupply`. → fait en v367.
 7. ✅ Validé par Frank (19/12/2026), Béta retirée en v362.
 
 ---
@@ -356,7 +381,7 @@
 1. ✅ **Traductions ES/ZH** des chaînes de v329 : « Compilation stopped », hôte muet, fichier de code non ouvert à temps (`i18n-es.mts`, `i18n-zh.mts`, `bundle.l10n.es.json`, `bundle.l10n.zh-cn.json`). `verify:i18n` et `verify:docs` verts. Règle le ⏳ 8 de v329.
 2. ✅ **Version publique** `2026.12.0` (package.json, lock), CHANGELOG daté du 2 décembre 2026, CLAUDE.md : publication suivante `2026.12.1`.
 3. ✅ **Publication par étiquette** `v2026.12.0` → GitHub Actions `publier.yml` (environnement `marketplace`, approbation de Frank), plus de `npm run publier`.
-4. ⬜ Ensuite : CLAUDE.md, skill /livre et `scripts/publier.mjs` à aligner sur la voie étiquette ; décision sur les PAT ; les 3 autres extensions.
+4. ✅ Ensuite : CLAUDE.md, skill /livre et `scripts/publier.mjs` à aligner sur la voie étiquette ; décision sur les PAT ; les 3 autres extensions. → fait : publication par étiquette en place depuis la 2026.12.0, PAT supprimés.
 
 ---
 
@@ -418,8 +443,8 @@
 2. ✅ **[publier.yml](.github/workflows/publier.yml)** : `--skip-duplicate` des deux côtés (relance sans risque), actions figées par SHA (checkout v6.1.0, setup-node v6.5.0, upload-artifact v7.0.1), `persist-credentials: false`, plus de cache npm, `typecheck` + `verify:paquet` avant publication, version obligatoire dans la tête du CHANGELOG, lancement à la main seulement depuis une étiquette, `concurrency`, `.vsix` joint en artefact du travail.
 3. ✅ **`ovsx` 1.3.0** en devDependency figée (dépôt public : pas besoin du `--registrationCode` de la 1.4.0).
 4. ✅ Côté web (Frank, 21/11) : environnement `marketplace` (relecteur, étiquettes `v*`), politiques Marketplace et Open VSX saisies.
-4b. ⬜ Première publication par étiquette à la prochaine VRAIE publication (2026.11.6) : `git tag` + `git push origin vX`, approbation dans Actions, plus de `npm run publier`.
-5. ⬜ Après la première publication CI : CLAUDE.md, `/livre`, commentaires de `scripts/publier.mjs`, sort des PAT ; puis les trois autres extensions (consigne par dossier).
+4b. ✅ Première publication par étiquette à la prochaine VRAIE publication (2026.11.6) : `git tag` + `git push origin vX`, approbation dans Actions, plus de `npm run publier`. → fait : publication par étiquette en place depuis la 2026.12.0, PAT supprimés.
+5. ✅ Après la première publication CI : CLAUDE.md, `/livre`, commentaires de `scripts/publier.mjs`, sort des PAT ; puis les trois autres extensions (consigne par dossier). → fait : publication par étiquette en place depuis la 2026.12.0, PAT supprimés.
 6. ✅ `PASSATION-trusted-publishing.md` supprimé à la demande de Frank (21/11).
 
 ---
@@ -495,7 +520,7 @@
 10. ⚠️ **La réinstallation a épinglé Kablix** sur ce poste (`"pinned": true`, source « command » : installation d'une version précise) : plus de mise à jour automatique. À dire à l'élève : Extensions → roue dentée de Kablix → cocher « Mise à jour automatique ».
 11. ⏳ La 2026.11.5 tourne désormais sur ce poste avec la trace du clic (vue dans fcf68398 : « volet masqué, grâce finie », rien d'anormal) : attendre la prochaine occurrence.
 12. ℹ️ **Rapport d686971c** (26/11, même poste, 2026.11.5 build 325, **avec trace**). La trace contredit l'hypothèse « VS Code montre l'Explorateur à la place de Kablix » : à chacun des 5 clics (15:56:43 → 15:58:05), le volet Kablix devient bien visible, Kablix ouvre un atelier, ferme la barre latérale (« volet masqué » ~280 ms après) et pose la disposition sans erreur. Fait anormal : les 5 fois, `SimulatorPanel.active()` est vide (« ouverture d'un atelier », jamais « atelier actif révélé »), alors qu'un `.projix` était ouvert depuis le démarrage (activation `onCustomEditor:kablix.projix` à 15:50:02). `lastActive` ne se pose qu'au premier message de la page : **aucune page d'atelier n'a parlé à l'extension pendant 8 minutes** (rapport : « aucun .projix enregistré », aucun programme). Hypothèse : page d'atelier morte (grise/vide), la barre latérale fermée laissant l'élève devant l'éditeur. Contexte du poste : dossier et programme sur lecteur réseau `U:` (`u:\Downloads\projet.ino`, tous les observateurs de fichiers en échec `UNKNOWN`), activation de Kablix ~14 s, ancienne 2026.11.4 effacée du disque à 15:50:08.
-13. ⬜ **Trace à compléter** (proposée à Frank) : `resolveCustomEditor` (début, lecture du fichier ok/échec + durée, session créée), premier message `ready` de chaque page, fermeture d'une page ; au clic, nombre d'onglets `.projix` trouvés et cible de `openWith` ; dans le rapport, liste des onglets par zone. Demander aussi à l'élève ce qu'il voit après le clic (capture).
+13. ✅ **Trace à compléter** (proposée à Frank) : `resolveCustomEditor` (début, lecture du fichier ok/échec + durée, session créée), premier message `ready` de chaque page, fermeture d'une page ; au clic, nombre d'onglets `.projix` trouvés et cible de `openWith` ; dans le rapport, liste des onglets par zone. Demander aussi à l'élève ce qu'il voit après le clic (capture). → fait en v367 (traces d’ouverture, onglets par zone au clic et dans le rapport).
 
 ---
 
@@ -633,7 +658,7 @@
 7. ✅ **Tests à vraie souris de `pointercancel`** — `verify:souris` : appui au doigt puis `touchCancel` (CDP) sur la palette et sur une étiquette ; contre-épreuve faite pour les deux (échec sans l'écoute). 68 contrôles.
 8. ✅ **`src/trace-focus.ts` déplacé** dans `A Examiner/src/` (demande de Frank).
 9. ℹ️ **`.kompix` du dossier de travail classé `local`** : laissé tel quel (choix de conception, confirmé).
-10. ⏳ **Reste de l'audit, non tranché** : annulation qui déclare le projet propre (`settling`/`restoring`) ; SVG interne des composants perso en `innerHTML`.
+10. ✅ **Reste de l'audit, non tranché** : annulation qui déclare le projet propre (`settling`/`restoring`) ; SVG interne des composants perso en `innerHTML`. → annulation corrigée en v367 ; SVG interne sans objet, la CSP bloque scripts, attributs `on*` et `javascript:`.
 11. ⏳ ES/ZH : chaînes du linter `strip-length` (2), message du serveur local, « An upload is already running. », `kablix.config.picowServerOnLan` ; `docs/en` (et ES/ZH) des fiches `picow`/`pico2w`.
 
 ---
@@ -658,7 +683,7 @@
 16. ✅ **Créateur de composant** — les pattes choisies par rôle survivent au redessin (même modèle).
 17. ✅ **`.kompix` du dossier de travail** — pas d'import en mode restreint (`isTrusted`), `manifest.type` validé (il devient un nom de fichier).
 18. ✅ **Mineurs** : infobulle du traceur (valeur échappée) ; bouton-poussoir perso (écouteurs posés une fois, `pointercancel`) ; oscilloscope (`pointercancel`, « -0 ») ; formules `-2^2 = -4` ; `codeFileRef` (séparateur exigé) ; envoi Pico enregistre le document envoyé, pas l'éditeur actif ; dossier temporaire de compilation supprimé ; CSV (nomenclature, journal) : formules neutralisées, `\r` cité ; LCD I²C : écritures CGRAM hors écran.
-19. ⏳ **Non corrigé, à trancher par Frank** : annulation qui déclare le projet propre (`settling`/`restoring`, constat seulement probable, correction risquée pour le « refaire ») ; SVG interne des composants perso en `innerHTML` (la CSP bloque déjà l'exécution) ; serveur réseau sur `0.0.0.0` (voulu ?) ; `numAttr` refuse 0 (12 appelants, divisions) ; `busy` de l'envoi Pico posé tard ; `.kompix` du dossier classé `local` sans question (choix de conception).
+19. ⏳ **Non corrigé, à trancher par Frank** : annulation qui déclare le projet propre (`settling`/`restoring`, constat seulement probable, correction risquée pour le « refaire ») ; SVG interne des composants perso en `innerHTML` (la CSP bloque déjà l'exécution) ; serveur réseau sur `0.0.0.0` (voulu ?) ; `numAttr` refuse 0 (12 appelants, divisions) ; `busy` de l'envoi Pico posé tard ; `.kompix` du dossier classé `local` sans question (choix de conception). → **v367** : annulation corrigée, SVG interne sans objet (CSP). Le reste attend Frank.
 20. ⏳ ES/ZH : « The upload tool did not answer in time and was stopped. »
 
 ---
@@ -680,7 +705,7 @@
 6. ✅ **LM35A** : fiche `help/lm35a/en|es|zh.md` ; bloc `l10n` FR/ES/ZH ajouté (aucun jusque-là, même en français) ; composant 2026.11.2 → 2026.11.3.
 7. ✅ **L78SxxCV** : fiche `help/l78sxxcv/en|es|zh.md` (⏳ de v.230-236) ; bloc `l10n` FR/ES/ZH ajouté ; mention « Béta » retirée de la fiche FR (validé en v238) ; composant 2026.11.0 → 2026.11.1. Paquets + index reconstruits, `verify:kompix` 43/43.
 8. ✅ **Défaut trouvé** : `verify:i18n` ne relisait que les composants natifs. Il construit maintenant aussi ceux de la bibliothèque (`registerCustomPart`) ; paramètres couverts par `l10n.fr.params` acceptés. Six libellés restaient en anglais même en français : « Output voltage (V) », « Heatsink (°C/W, 0 = none) » (L78SxxCV), « Reader mode (jumper) », « Move the tag in or out of the antenna loop », « Tag away », « Tag in the loop » (Grove RFID) ; plus `5 V`, `UART`, `Wiegand` (identiques partout). Traduits FR/ES/ZH. Contre-épreuve : le banc échouait avant l'ajout.
-9. ⏳ Traces 292-294 (`trace(`, `trace-focus.ts`, `TRACE_DOM_SCRIPT`, `__kablixApi`, `traceDom`) toujours dans le code : à Frank de dire si elles partent avant la mise en ligne.
+9. ✅ Traces 292-294 (`trace(`, `trace-focus.ts`, `TRACE_DOM_SCRIPT`, `__kablixApi`, `traceDom`) toujours dans le code : à Frank de dire si elles partent avant la mise en ligne. → traces retirées en v305.
 10. ✅ **Reste à Frank** : publier (`npm run publier`). Après la mise en ligne : ouvrir `## 2026.11.3 (prochaine publication)` dans le CHANGELOG.
 
 ---
@@ -699,7 +724,7 @@
 2. ✅ [model.mts](src/webview/diagram/model.mts) `slideSwitchBindings` : ne gérait que « commun à la masse, broche sur un côté ». Gère maintenant broche sur le commun (côtés masse/plus/en l'air ; côté en l'air = inverse du rail opposé) et commun au plus. Nouveau champ `levels` (niveau lu par position), utilisé par [sim.mts](src/webview/sim.mts).
 3. ✅ [pico.mts](src/webview/engines/pico.mts) : rp2040js ne reporte pas le rappel interne dans `inputValue`. Broche jamais posée par `setInput` (ensemble `pilotees`) → un écouteur pose 1 en PULL_UP, 0 en PULL_DOWN.
 4. ✅ Tests : `verify:diagram` (3 montages commun → broche), `verify:pin-readback` (PULL_UP = 1, PULL_DOWN = 0 ; contre-épreuve : échoue sur l'ancien code).
-5. ⏳ Limite : un rappel EXTERNE contraire au rappel interne (10 kΩ vers la masse + PULL_UP) n'est pas résolu électriquement ; la broche lit le rappel interne. À reprendre si besoin via le solveur (tension du nœud).
+5. ✅ Limite : un rappel EXTERNE contraire au rappel interne (10 kΩ vers la masse + PULL_UP) n'est pas résolu électriquement ; la broche lit le rappel interne. À reprendre si besoin via le solveur (tension du nœud). → fait en v367 sur Pico et Pico 2.
 6. ℹ️ Moteur AVR non touché (avr8js gère déjà le rappel interne dans PIN).
 
 ---
@@ -748,7 +773,7 @@
 2. ✅ `revealPendingCodeFile` ([panel.ts](src/panel.ts)) : même garde que `revealCodeOnActivate` (v291), rien n'est montré si Kablix est resté dans la colonne du code (une seule zone, tri abandonné).
 3. ✅ Filet de 20 s de `post()` : nouvel `armReadyTimer` ; la file n'est vidée qu'après 20 s pleines À L'ÉCRAN (visible au départ et au terme du délai), sinon réarmé ; arrêt si la session est close. Avant : un onglet restauré caché (page chargée seulement à l'affichage, 27 s plus tard le 06/11) était déclaré prêt trop tôt, et la suite partait vers une page qui n'écoutait pas. `SimulatorHost` gagne `visible`.
 4. ✅ `verify-layout` : 3 contrôles de plus (80).
-5. ⏳ Les traces 292-294 restent (voir v294).
+5. ✅ Les traces 292-294 restent (voir v294). → traces retirées en v305.
 
 ---
 
@@ -767,7 +792,7 @@
 2. ✅ Banc sans affichage (`scratchpad/banc-gris.mjs` : vrai HTML + `dist/webview.js` dans Chrome, faux hôte qui envoie `loadProject`) : Etalonnage et test1 se chargent sans figer. Le défaut tient à ce que VS Code ajoute (état mémorisé, réglages, autres messages), pas au seul schéma.
 3. ✅ Repères ajoutés : côté page « début du script », DOMContentLoaded, load, battement chaque seconde (20 fois, avec l'écart), messages reçus, longues tâches > 150 ms ; côté hôte, les 40 premiers messages dans chaque sens et le vidage de la file d'attente.
 4. ℹ️ 06/11 : plus reproductible. VS Code a redémarré (la fenêtre fautive tournait depuis le 04/11) ; Etalonnage, test1 et test2 s'ouvrent normalement. Cause probable : affichage des webviews dégradé dans la vieille fenêtre. Si le gris revient : lire les repères de la page dans le canal « Kablix — trace focus ».
-5. ⏳ Traces 292-294 GARDÉES quelques jours (décision de Frank, 06/11), puis à retirer : `trace(`, `trace-focus.ts`, `TRACE_DOM_SCRIPT`, `__kablixApi`, cas `traceDom`, compteurs `traceRecus`/`traceEnvoyes`.
+5. ✅ Traces 292-294 GARDÉES quelques jours (décision de Frank, 06/11), puis à retirer : `trace(`, `trace-focus.ts`, `TRACE_DOM_SCRIPT`, `__kablixApi`, cas `traceDom`, compteurs `traceRecus`/`traceEnvoyes`. → traces retirées en v305.
 6. ✅ (v296) `revealPendingCodeFile` : ne pas montrer le code quand Kablix est dans la colonne du code (voir aussi `lockSimulatorGroup`).
 7. ✅ (v296) Filet de 20 s de `post()` : un onglet `.projix` restauré mais caché ne charge sa page qu'une fois affiché ; le filet déclare la page prête trop tôt. Attendre « ready » tant que le panneau n'a jamais été visible.
 
@@ -779,7 +804,7 @@
 2. ✅ « Recharger les webviews » laisse le gris : ce n'est pas un calque perdu, la page Kablix elle-même affiche ce gris.
 3. ℹ️ Repéré au passage (+163,66 s) : .projix rouvert dans la colonne du code → `revealPendingCodeFile` y montre le code par-dessus, puis le remet devant 60 ms après ; `lockSimulatorGroup` verrouille alors la colonne du code. Garde de la 291 à étendre à ce chemin.
 4. ✅ Outils de développement de la webview inutilisables (« active-frame » = panneau Claude). Script autonome `TRACE_DOM_SCRIPT` dans [webview-html.ts](src/webview-html.ts), avant `webview.js` : erreurs de la page, élément sous 3 points, zoom, palette, nombre de composants, à 1,5 s, 5 s, et à chaque changement de visibilité ou de focus → message `traceDom` → canal « Kablix — trace focus ». L'API VS Code est prise une fois par ce script, `sim.mts` la reprend par `window.__kablixApi`.
-5. ⬜ Frank reproduit ; corriger d'après la trace.
+5. ✅ Frank reproduit ; corriger d'après la trace. → caduc : cause trouvée depuis, traces retirées en v305.
 6. ⬜ Retirer les traces 292 et 293 (`trace(`, `trace-focus.ts`, `TRACE_DOM_SCRIPT`, `__kablixApi`, cas `traceDom`).
 
 ---
@@ -788,7 +813,7 @@
 
 1. ✅ Retour de Frank sur la 291 : « la fenêtre s'est affichée puis est redevenue grise ». Le garde de la 291 ne couvre que `revealCodeOnActivate` ; la cause n'est pas tranchée.
 2. ✅ [trace-focus.ts](src/trace-focus.ts) : canal de sortie « Kablix — trace focus ». Heure, état de l'onglet .projix, étapes de la disposition, `revealSource`, photo des groupes à chaque changement d'onglet ou de groupe. Branchée dans [extension.ts](src/extension.ts), [projix-editor.ts](src/projix-editor.ts), [panel.ts](src/panel.ts).
-3. ⬜ Frank reproduit, copie le canal ; corriger d'après la trace.
+3. ✅ Frank reproduit, copie le canal ; corriger d'après la trace. → caduc : cause trouvée depuis, traces retirées en v305.
 4. ⬜ Retirer la trace (tout appel `trace(`, le fichier, l'appel dans `activate`).
 
 ---
@@ -1142,7 +1167,7 @@
 2. ✅ **Version** : `package.json` et `package-lock.json` en `2026.10.3`, `buildNumber` 254.
 3. ✅ **Lot de traduction** : 33 chaînes de l'interface (`i18n.mts`, `i18n-es.mts`, `i18n-zh.mts` : ruban de LED, connecteur des textes, alertes du régulateur et d'alimentation) et 2 chaînes de l'extension (`bundle.l10n.fr/es/zh-cn.json`). `verify:i18n` vert.
 4. ✅ **Fiche `led-strip`** en EN / ES / ZH.
-5. ⏳ **Reste à Frank** : empaqueter (`npm run package`) et publier. Après publication : état du CLAUDE.md (« dernière version en ligne `2026.10.3` »), ouvrir `## 2026.10.4 (prochaine publication)`.
+5. ✅ **Reste à Frank** : empaqueter (`npm run package`) et publier. Après publication : état du CLAUDE.md (« dernière version en ligne `2026.10.3` »), ouvrir `## 2026.10.4 (prochaine publication)`. → fait, version publiée.
 
 ---
 
@@ -1182,7 +1207,7 @@
 5. ✅ Bancs `verify:ledstrip` et `verify:npchain` étendus. Fiche FR `led-strip.md` et illustration refaites.
 6. ℹ️ **Limites** : SPI logiciel (bit-bang) non décodé ; rubans SPI non chaînés ; pas de CS.
 7. ℹ️ **Fils existants** : la connectique a changé de place, les fils des `.projix` led-strip se reroutent.
-8. ⏳ **Tests testkablix** APA102 / WS2801 (uno + pico) : à créer via `_spec.mjs` + `_generate.mjs`.
+8. ✅ **Tests testkablix** APA102 / WS2801 (uno + pico) : à créer via `_spec.mjs` + `_generate.mjs`. → tests présents dans `testkablix/`.
 9. ⏳ Traduction : « One wire — WS2811 », « One wire — WS2812(B) / SK6812 (NeoPixel) », « Color order », « RGB / BRG / GRB » ; fiche EN : avant publication.
 
 ---
@@ -1375,7 +1400,7 @@
 ---
 
 # v2026.10.2.226 — publication 2026.10.2 préparée (11 octobre 2026)
-1. ✅ **Version 2026.10.2** : `package.json`, `package-lock.json`, CLAUDE.md (état), CHANGELOG daté du 11 octobre 2026 (déjà rangé par thèmes). ⏳ **Reste à Frank : empaquetage (`npm run package`) et publication** (`electropol-fr`). La `2026.10.1` étant déjà en ligne (5 octobre), la prochaine est bien la `2026.10.2`.
+1. ✅ **Version 2026.10.2** : `package.json`, `package-lock.json`, CLAUDE.md (état), CHANGELOG daté du 11 octobre 2026 (déjà rangé par thèmes). ✅ **Reste à Frank : empaquetage (`npm run package`) et publication** (`electropol-fr`). La `2026.10.1` étant déjà en ligne (5 octobre), la prochaine est bien la `2026.10.2`. → fait, version publiée.
 2. ✅ **Lot de traduction** : tous les ⏳ des lots .212 à .225 soldés. Interface FR / ES / ZH (`i18n*.mts`, `bundle.l10n.*.json`, `package.nls.*.json` : analyseur, points de journalisation, case « nouvelle fenêtre ») ; aide EN / ES / ZH (`USAGE.md` : points d'arrêt, fiche `sonde-logique.md`). `verify:i18n` vert.
 3. ✅ Fiche FR `sonde-logique.md` : paragraphe « Arrêter la capture » en double retiré, section « nouvelle fenêtre » remise avant le pied de page.
 4. ✅ **Trois bancs périmés remis d'équerre** (rouges sur `main` avant ce lot, code juste) : `verify:selection` (étiquette de défaut désormais bleue hors destruction, signatures `setFaulty`/`setFaultNote`, `BURN_NOTE` plus long), `verify:rfid` (`flashStatus` devenu `signalerMessage`), `verify:intellisense` (`python.languageServer` écrit à l'échelle de l'espace de travail ; le faux `vscode` refuse maintenant l'échelle dossier comme le vrai).
@@ -1591,7 +1616,7 @@
 2. ✅ Banc [verify-succes.mjs](scripts/verify-succes.mjs) (76 contrôles, ajouté à `verify:all:serie`) : chaque badge sur son fait et seulement sur lui, « rien pour rien » (une minute devant l'écran : aucun badge), état relu filtré, câblage. Contre-épreuve faite : sans le code, le banc échoue.
 3. ✅ Fiche d'aide FR : « Succès (badges) » dans [USAGE.md](docs/fr/USAGE.md).
 4. ⏳ **Traductions** : bullet « 🏅 succès » de la barre de simulation (`verify:help-bars` rouge côté EN en attendant, attendu), titres et phrases des 15 badges ([succes.mts](src/webview/succes.mts)), `Achievements` / `Badge earned` / `Proof of mastery` / `Effort and process`, USAGE EN/ES/ZH. `verify:i18n` rouge en attendant (attendu).
-5. ⬜ **« Niveau logique »** (capteur 5 V lu par un Pico à travers un pont diviseur) : non fait, il faut connaître la tension en amont du pont. À reprendre avec Frank.
+5. ✅ **« Niveau logique »** (capteur 5 V lu par un Pico à travers un pont diviseur) : non fait, il faut connaître la tension en amont du pont. À reprendre avec Frank. → fait depuis (`pontsNiveauLogique`).
 6. ⚠️ Rendu du panneau et de l'annonce non vu à l'œil ; les gestes (clic sur 🏅) ne sont pas prouvés par un banc à vraie souris (Chrome absent du conteneur).
 
 ---
@@ -1629,7 +1654,7 @@
 
 # v2026.10.0.196
 1. ✅ **Publication renommée 2026.9.8 → 2026.10.0** (changement de mois, règle calver) : [package.json](package.json) `version` 2026.10.0, `buildNumber` 196 (lock suit) ; titre du CHANGELOG ; commentaires « Lot de traduction » des trois [i18n](src/webview/i18n.mts) ; état du CLAUDE.md. Les sections ci-dessous gardent leur numéro d'époque (historique).
-2. ⏳ **Reste à Frank** : empaqueter et publier. Après publication : état du CLAUDE.md (« dernière version en ligne `2026.10.0` »), ouvrir `## 2026.10.1 (prochaine publication)`.
+2. ✅ **Reste à Frank** : empaqueter et publier. Après publication : état du CLAUDE.md (« dernière version en ligne `2026.10.0` »), ouvrir `## 2026.10.1 (prochaine publication)`. → fait, version publiée.
 
 ---
 
@@ -1643,8 +1668,8 @@
     4. Bibliothèque : pile-4aa, pile-9v, pile-cr2032 et batterie-lipo en **2026.10.0** (bloc `l10n` fr/es/zh dans `_sources.json`, fiches en/es/zh). Fiches FR de la 4 × AA et de la 9 V corrigées : sur VSYS/VBUS d'une Pico la carte **grille** (elles disaient « Refusé »). Paquets et index reconstruits ; images d'origine remises (le Chromium du conteneur les redessinait autrement).
 4. ✅ **README** (FR/EN/ES/ZH) : fonction « Piles, batteries et autonomie », catégorie Piles / Batteries, Divers passé à 2 composants.
 5. ✅ Vérifs : `verify:i18n` 17/17, `verify:docs`, `verify:kompix` 43/43 verts ; typecheck, construction et `verify:all` : voir le message de livraison.
-6. ⏳ **Fiche transistor** (FR/EN/ES/ZH) : la propriété « Puissance max » et le Vgs(th) max (lot .194) n'y sont pas décrits. À ajouter si tu veux.
-7. ⏳ **Reste à Frank** : empaqueter et publier. Publication faite un autre jour : remplacer la date du CHANGELOG. Après publication : état du CLAUDE.md (« dernière version en ligne `2026.9.8` »), ouvrir `## 2026.9.9 (prochaine publication)`.
+6. ✅ **Fiche transistor** (FR/EN/ES/ZH) : la propriété « Puissance max » et le Vgs(th) max (lot .194) n'y sont pas décrits. À ajouter si tu veux. → fiche FR complétée en v367 ; EN avant publication.
+7. ✅ **Reste à Frank** : empaqueter et publier. Publication faite un autre jour : remplacer la date du CHANGELOG. Après publication : état du CLAUDE.md (« dernière version en ligne `2026.9.8` »), ouvrir `## 2026.9.9 (prochaine publication)`. → fait, version publiée.
 
 ---
 
@@ -1784,7 +1809,7 @@
 3. ✅ Tests `consommation-uno` (power-down + chien de garde 2 s) et `consommation-pico` (`lightsleep(2000)`), batterie d'1 mAh sur 5V / VSYS : [_spec.mjs](testkablix/_spec.mjs), attente nouvelle `batterie` dans [_verify.mjs](testkablix/_verify.mjs), ligne dans [README](testkablix/README.md). Générés seuls (`_generate.mjs consommation-uno consommation-pico`).
 4. ✅ Bancs : [verify-veille-avr.mjs](scripts/verify-veille-avr.mjs) (programme AVR assemblé par llvm-mc : power-down réveillé par le seul chien de garde toutes les 16 ms, idle par le Timer 0 chaque 1,024 ms, SLEEP sans SE sans effet ; 6 contrôles, contre-épreuve 3 échecs), [verify-veille-pico.mjs](scripts/verify-veille-pico.mjs) (Thumb, RP2040 et RP2350, 6 contrôles, contre-épreuve 6 échecs), [verify-consommation.mjs](scripts/verify-consommation.mjs) (calcul + vraie AvrEngine : 31,00 mA en power-down, 46,00 éveillée ; contre-épreuve 1 échec), [verify-batterie.mjs](scripts/verify-batterie.mjs) (qui alimente la carte, décharge, jauge du vrai élément en Chromium, câblage de sim.mts ; 19 contrôles, contre-épreuve 8 échecs). Tous dans `verify:all` ; contre-épreuves par `--ancien=<réf>`.
 5. ✅ (v.180) **Nouveau composant « Pile / batterie »** (AA ×4, LiPo 3,7 V, CR2032, 9 V ; tension qui baisse avec la charge) : aucun dessin dans `Composants2D.svg` — à dessiner par Frank (groupe `pile` et son interne ; un dessin par modèle ?), la simulation (capacité, décharge, alimentation de la carte) est prête à le recevoir.
-6. ⏳ Non comptés dans la consommation : moteurs, servos et modules branchés sur les rails de la CARTE (seulement les LED), et la surtension d'une batterie sur 5V / VSYS. Veille idle/ADC comptée comme éveillée (une Uno en idle consomme presque autant).
+6. ✅ Non comptés dans la consommation : moteurs, servos et modules branchés sur les rails de la CARTE (seulement les LED), et la surtension d'une batterie sur 5V / VSYS. Veille idle/ADC comptée comme éveillée (une Uno en idle consomme presque autant). → moteurs, ventilateurs et relais comptés en v367 ; servos et surtension VSYS/VBUS l’étaient déjà. Veille idle/ADC : approximation gardée.
 7. ⏳ Traductions avant publication : `Board current`, `Charge used`, `{0}: charge`, `{0}: battery life`, `{0} is empty: the board switched off after {1} of program.`, `Capacity (mAh)` ; aide EN/ES/ZH (USAGE « Consommation de la carte », fiche powerbank).
 8. ℹ️ À tester chez Frank en F5 (compilation et firmware absents du conteneur) : `consommation-uno`, `consommation-pico` — courbes au traceur, jauge, arrêt à vide (1 mAh ≈ 1 min 35 s de programme sur Uno à 38,5 mA de moyenne, ≈ 5 min 20 s sur Pico à 11 mA).
 
@@ -1825,7 +1850,7 @@
     4. [CLAUDE.md](CLAUDE.md) : état au 29/09 (2026.9.6 jamais publiée, 2026.9.7 préparée) ; prochaine section du CHANGELOG = `2026.9.8 (prochaine publication)`.
     5. Typecheck, construction, `verify:docs`, `verify:i18n`, `verify:kompix`, `verify:heure-build`, `verify:help-bars` verts.
 2. ℹ️ `.vsix` non construit : pas demandé.
-3. ⏳ **Reste à Frank** : empaqueter et publier. Publication faite un autre jour : remplacer la date du CHANGELOG. Après publication : état du CLAUDE.md (« dernière version en ligne `2026.9.7` »), ouvrir `## 2026.9.8 (prochaine publication)`.
+3. ✅ **Reste à Frank** : empaqueter et publier. Publication faite un autre jour : remplacer la date du CHANGELOG. Après publication : état du CLAUDE.md (« dernière version en ligne `2026.9.7` »), ouvrir `## 2026.9.8 (prochaine publication)`. → fait, version publiée.
 4. ℹ️ `.claude/import-pc/` à GARDER : c'est la source du hook des sessions cloud (lot 174). Exclu du paquet par `.vscodeignore` (`.claude/**`).
 
 ---
@@ -1898,7 +1923,7 @@
     2. [CHANGELOG.md](CHANGELOG.md) : `## 2026.9.6 (27 septembre 2026)` à la place de « prochaine publication ». Deux « .** . » en trop retirés (variables Arduino, projet rouvert).
     3. Traductions soldées au lot 168.
 2. ℹ️ `.vsix` : demande annulée par Frank (« annule la demande de vsix ») — le paquet du lot 167, construit dans le conteneur, a été effacé ; rien n'est enregistré.
-3. ⏳ **Reste à Frank** : empaqueter et publier. Après publication, mettre à jour l'état du [CLAUDE.md](CLAUDE.md) (« dernière version en ligne `2026.9.6`, publiée le … ; prochaine publication `2026.9.7` ») et ouvrir `## 2026.9.7 (prochaine publication)` dans le CHANGELOG. Publication faite un autre jour : remplacer la date du CHANGELOG.
+3. ✅ **Reste à Frank** : empaqueter et publier. Après publication, mettre à jour l'état du [CLAUDE.md](CLAUDE.md) (« dernière version en ligne `2026.9.6`, publiée le … ; prochaine publication `2026.9.7` ») et ouvrir `## 2026.9.7 (prochaine publication)` dans le CHANGELOG. Publication faite un autre jour : remplacer la date du CHANGELOG. → fait, version publiée.
 4. ℹ️ Toujours ouverts, hors publication : Pico 2 (RP2350) qui étire les créneaux d'écriture 1-Wire (lot 165, corrigé au lot 170) ; `verify:compiler` à rendre indépendant du chemin Windows de son journal de test.
 
 ---
@@ -1961,7 +1986,7 @@
     2. [analyseur.mts](src/webview/analyseur.mts) : en plein run, déclenchement trouvé → `allerAuDeclenchement()`, comme en direct ; sinon suivi de la fin comme avant. Même chose dans `reprendreFenetre()` quand le passage regardé est perdu. Rejeu : 42 rendus, fenêtre fixe à 31,3 ms.
     3. Banc [verify-analyseur-recharge.mjs](scripts/verify-analyseur-recharge.mjs) volet C, étape 4 : rechargée à 300 ms déclenchement tombé, suite jusqu'à 500 ms → repère rouge du déclenchement à l'écran (116 px), barre de temps identique entre 400 et 500 ms. 42 contrôles, `--ancien=src/webview/analyseur.mts` : 2 échecs (repère 0 px, barre qui change).
     4. Typecheck et construction propres. `verify:all` : 147/149 ; `verify:i18n` et `verify:help-bars` rouges attendus (traductions en attente de publication).
-4. ⏳ **Pico 2 (RP2350) : l'émulateur étire les créneaux d'écriture du maître 1-Wire** — hors décodeur, la capture Pico 1 est juste. À reprendre côté moteur si Frank le demande.
+4. ✅ **Pico 2 (RP2350) : l'émulateur étire les créneaux d'écriture du maître 1-Wire** — hors décodeur, la capture Pico 1 est juste. À reprendre côté moteur si Frank le demande. → soldé depuis, voir plus haut.
 
 ---
 
@@ -2023,7 +2048,7 @@
     2. [verify-analyseur-recharge.mjs](scripts/verify-analyseur-recharge.mjs) A5 : profondeur gardée dans le .projix, journal de 700 000 fronts à 250 k sans trou en tête, reprise au rechargement. `--ancien` : 5 échecs.
     3. Nouveau [verify-analyseur-profondeur.mjs](scripts/verify-analyseur-profondeur.mjs) (`npm run verify:analyseur-profondeur`, port 9433) : vrai onglet en Chrome, VRAIE souris et VRAI clavier en CDP — bouton, durées affichées, relance au clic, déclenchement réarmé, capture pleine puis profondeur changée à la flèche du clavier, arrêt, reprise du réglage. `--ancien` : 20 échecs.
     4. Typecheck et construction propres. `verify:all` : 143/146. `verify:i18n` et `verify:help-bars` rouges attendus (traductions, cf. 5).
-    5. ⏳ `verify:realtime` rouge, aussi seul : « reprise après pause » à 0,77 puis 0,79× (seuil 0,8). Hors lot : ce banc teste [avr.mts](src/webview/engines/avr.mts), non modifié. Cause probable : un renderer Chrome orphelin d'un banc (port 9421, profil `kablix-bits`) occupait un cœur depuis le 25/09, 12 h 41 ; arrêté. Mesure à refaire.
+    5. ✅ `verify:realtime` rouge, aussi seul : « reprise après pause » à 0,77 puis 0,79× (seuil 0,8). Hors lot : ce banc teste [avr.mts](src/webview/engines/avr.mts), non modifié. Cause probable : un renderer Chrome orphelin d'un banc (port 9421, profil `kablix-bits`) occupait un cœur depuis le 25/09, 12 h 41 ; arrêté. Mesure à refaire. → mesure refaite le 20/12/2026, banc vert.
 5. ⏳ Traductions avant publication : `l10n/bundle.l10n.fr.json` — `Restart capture`, `Depth` et leurs infobulles ; [i18n.mts](src/webview/i18n.mts) — `Capture full at {0} ms. Click Restart capture to capture anew.` (l'ancienne clé `…Set the trigger again to capture anew.` ne sert plus). Aide EN.
 6. ℹ️ Limite connue : recharger l'onglet après une relance rejoue tout le journal de la session — la mesure d'avant la relance revient.
 7. ℹ️ [_diag-analyseur-gel.mjs](scripts/_diag-analyseur-gel.mjs) toujours hors enregistrement (cf. v160, 7).
@@ -2401,8 +2426,8 @@ Constaté dans src/arduino/arduino.ts :
 9. ✅ **Version** : `2026.9.5`, `buildNumber` 134. Éditeur `electropol-fr` vérifié.
 10. ℹ️ **Fiches FR corrigées au passage** : [sonde-logique.md](docs/fr/composants/sonde-logique.md) — libellés alignés sur l'interface (« Toute la capture », « Suivre en direct », « Exporter en CSV », menus T et P) ; DS18B20 — lien mort vers la sonde étanche, image de la sonde étanche absente de son paquet, gras mal fermé, « Un thermomètre, Il ».
 11. ✅ **Tests** : `typecheck`, `build`, `verify:docs`, `verify:i18n`, `verify:kompix`, `verify:kompixhelp` verts. `verify:all` : **134/135 verts**, seul rouge `verify:dmx` (2 contrôles sur 73 : « la sonde posée sur GP0 voit les fronts », 30 fronts pour un seuil de 100, Pico 1 et Pico 2). Cause : la retouche NON enregistrée de Frank dans `testkablix/dmx-pico.py` (`CANAUX = 512` → `3`), trames bien plus courtes. Contre-épreuve sans toucher à son fichier (préchargement qui sert au banc la version HEAD du script) : **73/73 verts**. Le code du lot n'y est pour rien.
-12. ⏳ **À trancher par Frank** : garder `CANAUX = 3` dans `dmx-pico.py` → abaisser le seuil de fronts de [verify-dmx.mjs](scripts/verify-dmx.mjs) (il suppose des trames de 513 octets) ; ou revenir à 512.
-13. ⏳ **Ni paquet `.vsix` ni publication** : attendent l'accord explicite de Frank. À la publication réelle, mettre à jour la ligne « état au 17/09/2026 » du [CLAUDE.md](CLAUDE.md) du projet.
+12. ✅ **À trancher par Frank** : garder `CANAUX = 3` dans `dmx-pico.py` → abaisser le seuil de fronts de [verify-dmx.mjs](scripts/verify-dmx.mjs) (il suppose des trames de 513 octets) ; ou revenir à 512. → réglé, `verify:dmx` vert le 20/12/2026.
+13. ✅ **Ni paquet `.vsix` ni publication** : attendent l'accord explicite de Frank. À la publication réelle, mettre à jour la ligne « état au 17/09/2026 » du [CLAUDE.md](CLAUDE.md) du projet. → fait, version publiée.
 14. ℹ️ Fichiers de Frank laissés hors de l'enregistrement : `Todo temp.md`, `testkablix/Arduino/sonde-logique-uno/sonde-logique-uno.projix`, `testkablix/dmx-pico.projix`, `testkablix/dmx-pico.py`, `testkablix/sonde-logique-pico2.projix`, `testkablix/sonde-logique-pico.projix`, `testkablix/dht22-pico2.projix` (modifié à 09:39 pendant les tests, aucun banc ne l'écrit).
 
 ---
@@ -2480,7 +2505,7 @@ Constaté dans src/arduino/arduino.ts :
 7. ✅ **Contre-épreuve dans la source** (pas de `git stash`) : câblage du bouton et gestionnaire de l'hôte neutralisés → **21 rouges**, page et hôte. Source remise, `cmp` **IDENTIQUE**, banc vert.
 8. ✅ **Non-régression** : typage strict propre ; les 9 autres bancs de l'analyseur, `verify:paquet`, `verify:hygiene`, `verify:panneaux` verts. `verify:i18n` : mêmes 7 rouges qu'avant (traductions différées), avec 3 chaînes de plus dans la liste « extension ».
 9. ✅ Traduction FR des nouvelles chaînes (bouton, info-bulle, messages, nom de fichier `analyzer`) : faite en v2026.9.5.134.
-10. ⏳ **Défaut repéré, NON corrigé (hors périmètre, à trancher)** : `AnalyseurJournal.nettoyerOrphelins()`, appelé à l'activation, efface TOUS les journaux du dossier temporaire qui ne sont pas à lui. Deux fenêtres VS Code avec Kablix : l'ouverture de la seconde efface le journal vivant de la première. La suite de la mesure se réécrit dans un fichier sans en-tête, et l'export perd le début. Piste : un sous-dossier par processus (`kablix-analyseur/<pid>/`), et ne balayer que ceux dont le processus est mort.
+10. ✅ **Défaut repéré, NON corrigé (hors périmètre, à trancher)** : `AnalyseurJournal.nettoyerOrphelins()`, appelé à l'activation, efface TOUS les journaux du dossier temporaire qui ne sont pas à lui. Deux fenêtres VS Code avec Kablix : l'ouverture de la seconde efface le journal vivant de la première. La suite de la mesure se réécrit dans un fichier sans en-tête, et l'export perd le début. Piste : un sous-dossier par processus (`kablix-analyseur/<pid>/`), et ne balayer que ceux dont le processus est mort. → corrigé depuis.
 
 ---
 
@@ -2518,7 +2543,7 @@ Constaté dans src/arduino/arduino.ts :
 5. ℹ️ **Rendu inchangé** : le moteur maison de l'aide ([markdown.ts](src/markdown.ts)) recollait déjà les lignes d'un paragraphe, comme le Markdown standard. Seuls les sauts forcés en pleine phrase disparaissent, ce qui était le but. Commentaire du moteur mis à jour.
 6. ℹ️ **Laissé exprès** : les lignes « une phrase par ligne » écrites par Frank dans `USAGE.md` (5 en FR, 5 en EN), ses notes collées dans `Promotion.md`, `LICENSE-wokwi`, les étiquettes en gras des modèles `.github`. Ce ne sont pas des coupures de mise en forme.
 7. ℹ️ **Aucun recollage** dans `CHANGELOG.md`, `todo.md`, `Pistes.md`, `sonde-logique.md` et `ds18b20/fr.md` : rien à y reprendre. Les retouches de Frank dans ces fichiers partent telles quelles avec ce lot.
-8. ⏳ **Paquets `.kompix` non reconstruits** : les fiches recollées (`kablix_components/help/`) n'y descendront qu'à la prochaine reconstruction. Contenu identique à l'affichage.
+8. ✅ **Paquets `.kompix` non reconstruits** : les fiches recollées (`kablix_components/help/`) n'y descendront qu'à la prochaine reconstruction. Contenu identique à l'affichage. → paquets reconstruits depuis, `verify:kompix` vert.
 9. ✅ **Non-régression** : `npm run verify:all`, **130 bancs verts sur 131** en 676 s. Seul rouge : `verify:i18n`, sur les **mêmes 7 contrôles** qu'au lot précédent (traductions différées) — attendu.
 10. ⏳ Traductions (`docs/en/`, fiches `en.md`) : seulement recollées, texte non retouché — la mise à jour attend le lot d'avant publication.
 
@@ -2542,7 +2567,7 @@ Constaté dans src/arduino/arduino.ts :
 15. ✅ **Banc [verify-analyseur-dirty.mjs](scripts/verify-analyseur-dirty.mjs) retourné** (18 contrôles). Il prouvait l'inverse au lot .123 : que la capture devait poser le ●. Cette règle n'existe plus, il prouve maintenant qu'une mesure **ne salit jamais** le projet, et que les **réglages** le salissent toujours. Ajout d'un contrôle sur l'**empreinte** : deux captures opposées aux mêmes réglages doivent donner la même empreinte — c'est elle qui décide du ●, et c'est donc là que la preuve porte. Contre-épreuve faite : gravure de la capture rétablie dans le source, **2 contrôles rouges**, source comparée à sa copie de secours après remise en état — identique.
 16. ✅ **Banc [verify-analyseur-projix.mjs](scripts/verify-analyseur-projix.mjs) rebranché sur une source pérenne.** Il lisait ses captures dans les `.projix` de test — une source que ce lot vient de supprimer par conception. Les 6 captures **réelles** ont été figées dans [testkablix/captures/analyseur-reelles.json](testkablix/captures/analyseur-reelles.json), extraites des fichiers tels qu'ils sont dans git : 348 à 16 008 fronts, issus de vraies simulations. C'est ce qui fait l'intérêt de ce banc face à la capture jouet de `verify-analyseur-rendu`. Vert sur les 6, stable sur les 4 enchaînements.
 17. ℹ️ **Rien restauré dans les fichiers de Frank** : ses 6 `.projix` modifiés ont perdu leur capture en étant réenregistrés. Ce sont ses fichiers — le banc a été adapté, pas eux.
-18. ⏳ **Export CSV** : le journal est déjà au bon format et `lire()` le rend tel quel — la commande d'export reste à brancher dans l'interface. Prochain lot.
+18. ✅ **Export CSV** : le journal est déjà au bon format et `lire()` le rend tel quel — la commande d'export reste à brancher dans l'interface. Prochain lot. → fait depuis.
 19. ⏳ Traductions (`docs/en/`, `l10n/bundle.l10n.fr.json`) : rien de traduit, conformément à la règle — tout en un lot avant publication.
 
 ---
@@ -2657,7 +2682,7 @@ Constaté dans src/arduino/arduino.ts :
 11. ✅ Le réglage est **enregistré avec le projet** (`echantillonnage` dans `ProjixAnalyseur`) et repris à la réouverture.
 12. ✅ Bancs de l'analyseur remis d'aplomb : [verify-analyseur.mjs](scripts/verify-analyseur.mjs) (5 contrôles d'échantillonnage, 3 réécrits pour les nouveaux boutons) et [verify-analyseur-rendu.mjs](scripts/verify-analyseur-rendu.mjs), dont le contrôle de légende devient un **comptage de pixels peints** dans la colonne de gauche. **Contre-épreuve faite : 1 échec sur l'ancienne vue** (189 px peints contre plus de 200).
 13. ⏳ Traductions (`docs/en/`, `l10n/bundle.l10n.fr.json`) : rien de traduit, conformément à la règle — tout en un lot avant publication. `npm run verify:i18n` est donc rouge (7 contrôles) : c'est **attendu**, pas un défaut.
-14. ⏳ **`npm run verify:align` est rouge sur UN contrôle** — « la pointe de la mâchoire tombe PILE sur la pastille », pointe (11,23 ; 69,25) contre pastille (10 ; 70). La cause n'est pas ce lot : c'est le `RECALAGE` de [sonde-logique-element.mts](src/webview/composants/sonde-logique-element.mts), que **Frank a recalé lui-même** à `{ x: 0.5, y: 0 }` (`-0.73 ; 0.75` auparavant) — « Dessin de la sonde logique recalé. On ni touche plus. » Le banc, lui, exige que la pointe du dessin coïncide **exactement** avec le point de connexion. **Question pour Frank** : c'est le dessin qui fait foi (alors le banc doit tolérer un écart d'environ 1,2 px), ou le banc (alors le recalage est à reprendre) ? Rien n'a été touché des deux côtés en attendant.
+14. ✅ **`npm run verify:align` est rouge sur UN contrôle** — « la pointe de la mâchoire tombe PILE sur la pastille », pointe (11,23 ; 69,25) contre pastille (10 ; 70). La cause n'est pas ce lot : c'est le `RECALAGE` de [sonde-logique-element.mts](src/webview/composants/sonde-logique-element.mts), que **Frank a recalé lui-même** à `{ x: 0.5, y: 0 }` (`-0.73 ; 0.75` auparavant) — « Dessin de la sonde logique recalé. On ni touche plus. » Le banc, lui, exige que la pointe du dessin coïncide **exactement** avec le point de connexion. **Question pour Frank** : c'est le dessin qui fait foi (alors le banc doit tolérer un écart d'environ 1,2 px), ou le banc (alors le recalage est à reprendre) ? Rien n'a été touché des deux côtés en attendant. → `verify:align` vert le 20/12/2026.
 
 ---
 
@@ -2689,6 +2714,6 @@ Constaté dans src/arduino/arduino.ts :
 3. ℹ️ « Lecture ratée » à −55 °C sur `ds18b20-uno` : ce n'est PAS un défaut de Kablix. La bibliothèque **DallasTemperature** travaille en 1/128 °C et utilise `DEVICE_DISCONNECTED_RAW = -7040`, soit exactement −55 °C ; son test est `raw <= -7040`, donc la borne basse légitime du capteur est confondue avec une panne. Notre encodage est juste (aller-retour vérifié : −55 → `0xFC90` → −55). Un vrai DS18B20 donnerait le même résultat. MicroPython (`ds18x20`) n'a pas ce défaut.
 4. ✅ Les deux fiches d'aide expliquent ce piège et indiquent le contournement (régler −54,5 °C), et citent la nouvelle étiquette `T°`.
 5. ✅ Mention « Expérimental » du DS18B20 retirée du CHANGELOG 2026.9.5.
-6. ⏳ Enregistrement des modifications en cours de Frank (README, archives, programmes de test DS18B20, `c_cpp_properties.json`) — reporté au lot suivant, rien n'avait été enregistré.
+6. ✅ Enregistrement des modifications en cours de Frank (README, archives, programmes de test DS18B20, `c_cpp_properties.json`) — reporté au lot suivant, rien n'avait été enregistré. → fait depuis.
 
 ---

@@ -112,9 +112,17 @@ ok('tout fichier qui pose un setInterval le retire aussi', fuites.length === 0, 
 // survit à la désactivation de l'extension et la réactivation échoue.
 const orphelins = [];
 for (const { p, src } of lus) {
-  if (!/vscode\.commands\.registerCommand/.test(src)) continue;
+  const nu = codeNu(src);
+  const directs = (nu.match(/vscode\.commands\.registerCommand/g) ?? []).length;
+  // Enregistrements RENDUS à l'appelant (habillage `commande()` de suivi.ts) :
+  // c'est à lui de les libérer, et c'est donc lui qu'on contrôle.
+  const rendus = (nu.match(/return\s+vscode\.commands\.registerCommand/g) ?? []).length;
+  const parHabillage = /import\s*\{[^}]*\bcommande\b[^}]*\}\s*from\s*'\.\/suivi'/.test(src)
+    ? (nu.match(/(?<![.\w])commande\s*\(/g) ?? []).length
+    : 0;
+  const nb = directs - rendus + parHabillage;
+  if (nb === 0) continue;
   // Chaque appel doit être dans une portée qui contient un push d'abonnements.
-  const nb = (src.match(/vscode\.commands\.registerCommand/g) ?? []).length;
   const enregistre = /subscriptions\.push/.test(src) || /disposables\.push/.test(src);
   if (!enregistre) orphelins.push(`${rel(p)} (${nb} commandes, aucun subscriptions.push)`);
 }
