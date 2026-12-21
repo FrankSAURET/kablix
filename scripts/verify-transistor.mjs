@@ -287,6 +287,18 @@ async function run() {
 		ok('pièce posée : attributs vgsth=4 et pmax=88',
 			(editor.diagram.parts.find((p) => p.id === q4.id).attrs || {}).vgsth === '4'
 			&& (editor.diagram.parts.find((p) => p.id === q4.id).attrs || {}).pmax === '88');
+		// Pièce posée AVANT l'arrivée de vgsth/pmax (projet ancien) : la ligne
+		// prend les valeurs de la référence, pas un trou (Frank, 21/12/2026).
+		const attrs4 = editor.diagram.parts.find((p) => p.id === q4.id).attrs;
+		const [vg, pm] = [attrs4.vgsth, attrs4.pmax];
+		delete attrs4.vgsth; delete attrs4.pmax;
+		editor.select(null);
+		editor.select({ kind: 'part', id: q4.id });
+		await wait(40);
+		const ancienne = [...inspector.querySelectorAll('.inspector__hint')].map((n) => n.textContent).find((t) => /IRF530/.test(t)) || '';
+		ok('pièce ancienne sans vgsth/pmax : la ligne dit quand même 4 V et 88 W',
+			/Vgs\\(th\\) max.4.V/.test(ancienne) && /Pmax.88.W/.test(ancienne), ancienne);
+		attrs4.vgsth = vg; attrs4.pmax = pm;
 	}
 	ok('IRF530 : pattes nommées G, D, S (brochage du boîtier)',
 		el4 && el4.pinInfo.map((p) => p.name).join('') === 'GDS',

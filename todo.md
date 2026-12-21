@@ -8,6 +8,14 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.378 — Transistor ancien : Vgs(th) et Pmax vides (Frank, 21/12/2026)
+
+1. ✅ Cause : pièce posée avant v2026.9.8.194, sans attributs `vgsth`/`pmax`. Ligne des propriétés « Vgs(th) max  V, Pmax ? » ; pire, la simulation prenait le seuil générique 2,1 V (un IRF530 s'ouvrait sous 3,3 V).
+2. ✅ `transistorAttr()` dans [transistors.mts](src/webview/diagram/transistors.mts) : attribut s'il est renseigné, sinon valeur de la référence. Utilisé par la ligne des propriétés ([editor.mts](src/webview/diagram/editor.mts) `appendTransistorSummary`) et par `numAttr` ([model.mts](src/webview/diagram/model.mts)).
+3. ✅ verify-transistor : 194 OK, nouveau contrôle « pièce ancienne » ; contre-épreuve au `git stash` : échoue sur l'ancien code (ligne identique à la capture de Frank). verify:motor, verify:diagram, verify:niveau-logique verts.
+
+---
+
 # v2026.12.3.377 — IRF530 : Vgs(th) max 4 V, Pmax 88 W (Frank, 21/12/2026)
 
 1. ℹ️ Valeurs déjà dans le modèle depuis v2026.9.8.194 ([transistors.mts](src/webview/diagram/transistors.mts) : `vgsth: 4`, `pmax: 88`).

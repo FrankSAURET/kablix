@@ -44,6 +44,7 @@ import {
   isCustomRef,
   isMosType,
   puissanceTexte,
+  transistorAttr,
   transistorAttrs,
   transistorSummary,
   type TransistorFilter,
@@ -7574,16 +7575,18 @@ export class Editor {
     const custom = isCustomRef(ref);
     const line = document.createElement('p');
     line.className = 'inspector__hint';
-    const ic = Number(part.attrs?.icmax ?? 0);
+    // Repli sur la référence : un modèle posé avant un champ ne le porte pas.
+    const a = (k: string): string => transistorAttr(part.attrs, k);
+    const ic = Number(a('icmax') || 0);
     const icText = ic < 1 ? `${Math.round(ic * 1000)} mA` : `${ic} A`;
     const type = part.attrs?.symbol ?? 'npn';
     const mos = isMosType(type);
     const name = custom ? customTransistorName(customRefType(ref)) : ref;
     // Un MOSFET se juge sur sa résistance de passage, un bipolaire sur son gain.
     const dernier = mos
-      ? `Rds(on) ${part.attrs?.rdson ?? ''} Ω, Vgs(th) max ${part.attrs?.vgsth ?? ''} V`
-      : `β ${part.attrs?.gain ?? ''}`;
-    line.textContent = `${name} — ${part.attrs?.vcemax ?? ''} V, ${icText}, ${dernier}, Pmax ${puissanceTexte(part.attrs?.pmax)}`;
+      ? `Rds(on) ${a('rdson')} Ω, Vgs(th) max ${a('vgsth')} V`
+      : `β ${a('gain')}`;
+    line.textContent = `${name} — ${a('vcemax')} V, ${icText}, ${dernier}, Pmax ${puissanceTexte(a('pmax'))}`;
     this.inspector.appendChild(line);
     // Brochage : il change d'un modèle à l'autre (la famille BC5xx est C-B-E)
     // alors que les NOMS de broches, eux, ne bougent jamais.

@@ -56,6 +56,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - Une LED commandée en PWM à travers un transistor s'éclaire selon le rapport cyclique au lieu de clignoter.
 
+**Transistors**
+
+- Un transistor du commerce posé dans un ancien projet affiche de nouveau son seuil Vgs(th) et sa puissance maximale, et la simulation utilise son vrai seuil (4 V pour l'IRF530) au lieu de 2,1 V.
+
 **Créateur de composants**
 
 - Modifier un composant de la bibliothèque ne lui fait plus perdre ses réglages (pile, régulateur, lecteur RFID, tension minimale…).

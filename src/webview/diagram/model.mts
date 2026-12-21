@@ -5,7 +5,7 @@ import { breadboardStrips, normalizeSize } from './breadboard.mjs';
 import { groveShieldStrips, normalizePower } from './grove-shield.mjs';
 import { shieldStrips } from './shield.mjs';
 import { gateOutput, icMarking, icRef, icSupplyRange, type SupplyRange } from './ics.mjs';
-import { isDarlingtonType, isMosType, isPnpType } from './transistors.mjs';
+import { isDarlingtonType, isMosType, isPnpType, transistorAttr } from './transistors.mjs';
 
 export interface Endpoint {
   partId: string;
@@ -3392,7 +3392,12 @@ function partAttr(part: Part, name: string, dflt: string): string {
  * (Rds(on), Vce(sat), Vgs(th) nuls) — saisie, elle était remplacée en silence.
  */
 function numAttr(part: Part, name: string, dflt: number, zeroOk = false): number {
-  const brut = part.attrs?.[name] ?? part.attrs?.[`prm_${name}`] ?? partDef(part.type).attrs?.[name];
+  // Transistor du commerce posé avant l'arrivée d'un champ : la valeur de sa
+  // référence passe avant le défaut générique du catalogue (vgsth 2,1 V).
+  const propre = part.attrs?.[name] ?? part.attrs?.[`prm_${name}`];
+  const vide = propre === undefined || propre === null || String(propre).trim() === '';
+  const ref = vide && part.attrs?.ref ? transistorAttr(part.attrs, name) : '';
+  const brut = ref !== '' ? ref : propre ?? partDef(part.type).attrs?.[name];
   if (brut === undefined || brut === null || String(brut).trim() === '') return dflt;
   const v = Number(brut);
   return Number.isFinite(v) && (v > 0 || (zeroOk && v === 0)) ? v : dflt;

@@ -157,6 +157,20 @@ export function transistorRef(ref: string): TransistorRef | undefined {
 }
 
 /**
+ * Caractéristique d'un transistor posé : l'attribut s'il est renseigné, sinon la
+ * valeur de sa référence du commerce. Un composant posé avant l'arrivée d'un
+ * champ (vgsth, pmax en v2026.9.8.194) ne le porte pas : sans ce repli, la ligne
+ * des propriétés restait vide et la simulation prenait le seuil par défaut.
+ */
+export function transistorAttr(attrs: Record<string, unknown> | undefined, name: string): string {
+  const brut = attrs?.[name];
+  if (brut !== undefined && brut !== null && String(brut).trim() !== '') return String(brut);
+  const known = transistorRef(String(attrs?.ref ?? '')) as unknown as Record<string, unknown> | undefined;
+  const v = known?.[name];
+  return v === undefined || v === null ? '' : String(v);
+}
+
+/**
  * Numéro de patte (1..3) de chaque électrode, tel qu'attendu dans les attributs
  * du composant. Un bipolaire pose e/b/c, un MOSFET g/d/s.
  */
