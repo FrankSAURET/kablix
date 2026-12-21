@@ -807,6 +807,23 @@ Points neufs 1, 3 et 6 du todo. Boutons : fond blanc au repos, `#E6FBFD` enfonc�
 | 13 | Question : poignées sous la bibliothèque et sous la liste des pièces seulement ; l'inspecteur prend le reste. Faut-il aussi une poignée pour l'inspecteur ou pour la zone des propriétés du paquet ? | Ta réponse. | ⬜ |
 | 14 | Question : tant qu'aucune poignée n'a été tirée, les hauteurs restent celles d'avant (bibliothèque à 22 % de la hauteur de la fenêtre). D'autres hauteurs de départ ? | Ta réponse. | ⬜ |
 
+## K31. Tour complet au glissé gauche, légende des degrés de liberté, plaque du châssis (v2026.10.0.131, Kompix Editor)
+
+Points neufs 2, 4 et 5 du todo. Glisser gauche : rotation sans butée en haut ni en bas. Sous le symbole des mouvements : « N degrés de liberté », flèches aux couleurs des axes (X rouge, Y vert, Z bleu). Plaque du châssis : plus annoncée « tenue ».
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir `kompix_editor\components\meca\chassis-2-roues.kompix` (ou n'importe quel volume). Glisser gauche de haut en bas, longuement, sans lâcher (ou en plusieurs glissés). | La vue passe par-dessus la pièce et continue : on la voit par-dessous, la tête en bas, puis elle revient à la vue de départ après un tour complet. Plus de butée au pôle. | ⬜ |
+| 2 | Glisser gauche de gauche à droite ; glisser droit ; Ctrl + glisser gauche ; molette. | Rotation horizontale comme avant ; glisser droit et Ctrl + glisser gauche déplacent la vue sans la tourner ; molette = zoom. | ⬜ |
+| 3 | Choisir une pièce puis tirer une de ses poignées (flèche de déplacement). | La pièce bouge, la vue ne tourne pas pendant ce temps. | ⬜ |
+| 4 | Dans le châssis, choisir la plaque. | Inspecteur : « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) ». Sous le symbole, « 6 degrés de liberté » ; six flèches, deux rouges (X), deux vertes (Y), deux bleues (Z). Poignées de déplacement présentes, plus de note « pièce tenue par ses contraintes » en bas à droite. Voir [avant](docs/img/recette/k31-chassis-avant.webp) et [après](docs/img/recette/k31-chassis-apres.webp). | ⬜ |
+| 5 | Dans un ensemble à contraintes ou liaisons (ex. `docs/exemples/araignee-assemblee.model3d.json`), choisir une pièce en pivot, puis une pièce entièrement tenue, puis une pièce marquée fixe (punaise). | Pivot : « 1 degré de liberté », une flèche courbe à la couleur de l'axe du pivot (bleue s'il suit Z). Tenue ou fixe : « 0 degré de liberté », sans dessin. Voir [légende sur un pavé libre](docs/img/recette/k31-legende-ddl.webp). | ⬜ |
+| 6 | Vue éclatée, vue Kablix, ou « Contraindre » en cours ; puis un ensemble sans aucune contrainte ni liaison. | Ni symbole ni légende. | ⬜ |
+| 7 | Question : ensemble sans aucune contrainte ni liaison : rien ne s'affiche (ni compteur dans l'inspecteur, ni symbole, ni légende), comme avant. Faut-il afficher « 6 degrés de liberté » dans ce cas ? | Ta réponse. | ⬜ |
+| 8 | Question : une pièce porteuse que le calcul pose pourtant d'après une autre (ex. bague B qui porte la bague A par un pivot, A étant plus haut dans la liste) affiche « Entièrement tenue » et « 0 degré de liberté », mais garde ses poignées et emmène l'autre pièce quand on la tire. Faut-il aligner l'affichage sur les poignées (pièce porteuse = libre) ? | Ta réponse. | ⬜ |
+| 9 | Question : un mouvement oblique (ni X, ni Y, ni Z) garde l'ancienne couleur (cyan pour une translation, magenta pour une rotation). Ça te va ? | Ta réponse. | ⬜ |
+| 10 | Question : la vue 3D de Kablix a la même butée en haut et en bas (même outil de rotation). Faut-il y reporter le tour complet ? | Ta réponse. | ⬜ |
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
