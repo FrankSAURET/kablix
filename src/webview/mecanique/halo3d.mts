@@ -6,7 +6,7 @@
 //   • un halo en dégradé face à la caméra (`Sprite` three.js), texture
 //     PARTAGÉE, mélange additif, qui ne cache rien (pas d'écriture de profondeur).
 // Ni source de lumière par LED, ni post-traitement : le coût reste celui d'un
-// quad par LED allumée (mesures : `scripts/bench-halos-3d.mjs`).
+// quad par LED allumée (mesures : `node scripts/verify-halo3d.mjs --mesure`).
 //
 // Points lumineux d'une pièce :
 //   • pièces du volume marquées `pixel` (NeoPixel, anneau, bandeau, matrice) :

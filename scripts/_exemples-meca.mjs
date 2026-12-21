@@ -328,3 +328,53 @@ void loop() {
 }
 `,
 });
+
+// ------------------------------------------------ LED allumées en 3D
+// Recette A10.4 (halo3d.mts) : deux LED de 5 mm (paquet `led` de Kompix
+// Editor) reliées au schéma par leur repère (`ref`) ; L1 rouge clignote sur
+// D13, L2 verte varie en PWM sur D9.
+await ecrire('led-3d', {
+  diagram: {
+    parts: [
+      { id: 'U1', type: 'uno', x: 40, y: 60 },
+      { id: 'R1', type: 'resistor', x: 480, y: 90, attrs: { value: '220' } },
+      { id: 'L1', type: 'led', x: 620, y: 60, attrs: { color: 'red' } },
+      { id: 'R2', type: 'resistor', x: 480, y: 190, attrs: { value: '220' } },
+      { id: 'L2', type: 'led', x: 620, y: 160, attrs: { color: 'green' } },
+    ],
+    wires: [
+      fil('w1', 'R1', '1', 'U1', '13', 'green'),
+      fil('w2', 'L1', 'A', 'R1', '2', 'green'),
+      fil('w3', 'L1', 'C', 'U1', 'GND.1', 'black'),
+      fil('w4', 'R2', '1', 'U1', '9', 'orange'),
+      fil('w5', 'L2', 'A', 'R2', '2', 'orange'),
+      fil('w6', 'L2', 'C', 'U1', 'GND.1', 'black'),
+    ],
+    customParts: [],
+  },
+  system: {
+    format: 'kablix-system',
+    version: 1,
+    pieces: [
+      { id: 'led1', ref: 'L1', source: { kind: 'kompix', type: 'led' }, pose: pose(0, 0, 0) },
+      { id: 'led2', ref: 'L2', source: { kind: 'kompix', type: 'led' }, pose: pose(12, 0, 0) },
+    ],
+  },
+  code: `// Démonstrateur de la vue 3D : LED allumées.
+// Ouvrir la vue 3D (bouton « 3D ») puis lancer la simulation : la LED rouge
+// clignote, la verte s'allume et s'éteint progressivement ; dans la vue 3D,
+// chacune s'éclaire avec un halo de sa couleur.
+const int ROUGE = 13, VERTE = 9;
+
+void setup() {
+  pinMode(ROUGE, OUTPUT);
+  pinMode(VERTE, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(ROUGE, !digitalRead(ROUGE));
+  for (int i = 0; i <= 255; i += 5) { analogWrite(VERTE, i); delay(10); }
+  for (int i = 255; i >= 0; i -= 5) { analogWrite(VERTE, i); delay(10); }
+}
+`,
+});

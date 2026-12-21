@@ -69,7 +69,7 @@ export interface VueOuverte {
   lumieres(): { points: number; allumes: number; halos: number };
 }
 
-/** Réglages des bancs (`bench-halos-3d.mjs`) : `halo` = false, matière seule. */
+/** Réglages des bancs (`verify-halo3d.mjs --mesure`) : `halo` = false, matière seule. */
 export interface OptionsVue {
   halo?: boolean;
 }

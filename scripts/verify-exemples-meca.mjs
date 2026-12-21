@@ -78,6 +78,8 @@ const ATTENDUS = {
   'robot-step': { pieces: 5, commandes: '' },
   // Radar à ultrason (recette A8.2) : servo, HC-SR04 porté, boîte, mur.
   'radar-ultrason': { pieces: 4, commandes: 'Palonnier<Act1' },
+  // Deux LED allumées en 3D (recette A10.4) : aucune liaison.
+  'led-3d': { pieces: 2, commandes: '' },
 };
 const projets = {};
 console.log('A. projets lus');
@@ -108,6 +110,9 @@ if (editeur) {
   const meca = join(editeur, 'components/meca');
   const paquets = new Map();
   for (const f of readdirSync(meca)) if (f.endsWith('.kompix')) paquets.set(f.replace(/\.kompix$/, ''), readFileSync(join(meca, f)));
+  // Paquets électroniques (`led` de led-3d) : à la racine de components/.
+  const compo = join(editeur, 'components');
+  for (const f of readdirSync(compo)) if (f.endsWith('.kompix') && !paquets.has(f.replace(/\.kompix$/, ''))) paquets.set(f.replace(/\.kompix$/, ''), readFileSync(join(compo, f)));
   const piloter = {};
   for (const [nom, { systeme, fichiers, att }] of Object.entries(projets)) {
     const volumes = await M.volumesDuSysteme(systeme, (t) => paquets.get(t), fichiers);
