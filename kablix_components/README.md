@@ -42,7 +42,7 @@ Composants de cette bibliothèque, à installer depuis Kablix (**⚙ Gérer les 
 | <img src="thumbnails/ds18b20-etanche.webp" alt="Temperature sensor DS18B20 (waterproof probe)" width="64"> | `ds18b20-etanche` | Temperature sensor DS18B20 (waterproof probe) | 2026.9.3 | Sensors | Dallas DS18B20 digital temperature sensor (-55 to +125 °C, ±0.5 °C): it talks over a single data wire… |
 | <img src="thumbnails/grove-light-sensor.webp" alt="Grove light sensor" width="64"> | `grove-light-sensor` | Grove light sensor | 2026.9.2 | Sensors | Grove ambient light sensor (LS06-S phototransistor): the analog output rises with the light falling on it. In… |
 | <img src="thumbnails/grove-rfid.webp" alt="Grove 125 kHz RFID reader" width="64"> | `grove-rfid` | Grove 125 kHz RFID reader | 2026.9.2 | Sensors | Grove 125 kHz RFID reader (EM4100 tags): while a tag sits in the antenna loop the module keeps sending its… |
-| <img src="thumbnails/grove-soil-moisture.webp" alt="Grove soil moisture sensor" width="64"> | `grove-soil-moisture` | Grove soil moisture sensor **(expérimental)** | 2026.12.1 | Sensors | Grove soil moisture sensor (two prongs): wet soil conducts, so the analog output on SIG rises with moisture… |
+| <img src="thumbnails/grove-soil-moisture.webp" alt="Grove soil moisture sensor" width="64"> | `grove-soil-moisture` | Grove soil moisture sensor | 2026.12.2 | Sensors | Grove soil moisture sensor (two prongs): wet soil conducts, so the analog output on SIG rises with moisture… |
 | <img src="thumbnails/grove-uno.webp" alt="Grove Shield (Uno)" width="64"> | `grove-uno` | Grove Shield (Uno) | 2026.9.2 | Boards | Grove Base Shield V2 for Arduino Uno: 16 Grove sockets (4 analog, 7 digital, 4 I2C, 1 UART) wired to the… |
 | <img src="thumbnails/ir-barrier.webp" alt="Through-beam IR barrier" width="64"> | `ir-barrier` | Through-beam IR barrier | 2026.9.1 | Sensors | Through-beam infrared barrier (emitter + receiver): while the beam reaches the receiver its output transistor… |
 | <img src="thumbnails/l78sxxcv.webp" alt="Voltage regulator L78SxxCV (TO-220)" width="64"> | `l78sxxcv` | Voltage regulator L78SxxCV (TO-220) | 2026.11.1 | Integrated circuits | STMicroelectronics L78S positive linear regulator, 2 A, TO-220. Pick the output voltage (5, 6, 8, 8.5, 9, 12… |
@@ -180,4 +180,4 @@ Le point décisif est le dernier : tant qu'un composant de bibliothèque peut d�
 
 ---
 
-Généré le 21/12/2026 13:57:28 — Kablix v2026.12.3
+Généré le 21/12/2026 14:11:51 — Kablix v2026.12.3

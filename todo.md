@@ -8,6 +8,13 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.376 — Humidimètre Grove validé : Béta retirée (Frank, 21/12/2026)
+
+1. ✅ `grove-soil-moisture` validé par Frank : drapeau `experimental` retiré, version 2026.12.1 → 2026.12.2 ; `.kompix`, `index.json` et README de la bibliothèque reconstruits ; `verify:kompix` 44/44.
+2. ✅ CHANGELOG : mention « Béta » retirée de l'entrée.
+
+---
+
 # v2026.12.3.375 — Humidimètre Grove : 950 au maximum sur 10 bits (Frank, 21/12/2026)
 
 1. ✅ Nouveau champ de manifeste `control.fullScale` : sortie au maximum du curseur, en fraction de Vref (1 par défaut). Calcul sorti dans [niveau-curseur.mts](src/webview/diagram/niveau-curseur.mts), appelé par [sim.mts](src/webview/sim.mts) ; spécification [kompix_specification.md](docs/kompix_specification.md).

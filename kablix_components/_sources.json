@@ -980,10 +980,9 @@
     {
       "group": "Grove-Soil-Moisture",
       "type": "grove-soil-moisture",
-      "experimental": true,
       "label": "Grove soil moisture sensor",
       "description": "Grove soil moisture sensor (two prongs): wet soil conducts, so the analog output on SIG rises with moisture. NC is not connected. In simulation a slider sets the moisture from 0 to 100 %; at 100 % the output reaches 950 on a 10-bit ADC (93 % of the board voltage). Simulation works from build 375.",
-      "version": "2026.12.1",
+      "version": "2026.12.2",
       "author": "Frank Sauret",
       "reference": "https://wiki.seeedstudio.com/Grove-Moisture_Sensor/",
       "kind": "analog-source",
