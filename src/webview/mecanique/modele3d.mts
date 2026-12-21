@@ -13,7 +13,7 @@
 // Tout est en MILLIMÈTRES, sauf `width`. Repère monde : X à droite, Y à
 // l'arrière, Z en haut.
 
-// Kablix : COPIE de `model3d.ts` de kompix-core (v2026.10.0.108), imports
+// Kablix : COPIE de `model3d.ts` de kompix-core (v2026.10.0.131), imports
 // Kablix : seuls changés. Ne rien modifier ici : corriger dans kompix-core,
 // Kablix : puis recopier (`npm run verify:vue3d` compare les deux).
 import type { ParamValue } from './socle.mjs';
@@ -147,7 +147,17 @@ export type AssemblyLink = {
   /** v2, facultatif (lot .88) : angle de la liaison en degrés (pivot : rotation
    *  de `a` autour de l'axe de `b` depuis la pose de la liaison). */
   angle?: number;
+  /** v2, facultatifs (proposition 7) : butées de la liaison, depuis sa pose.
+   *  Pivot et pivot glissant : degrés (sur `angle`, entre −180 et 180) ;
+   *  glissière : mm (course de `a` le long de l'axe de `b`). Absent = libre. */
+  min?: number;
+  max?: number;
 };
+
+/** Unité des butées d'une liaison ; `undefined` = pas de butée possible. */
+export function linkLimitUnit(type: LinkType): 'deg' | 'mm' | undefined {
+  return type === 'pivot' || type === 'pivot-glissant' ? 'deg' : type === 'glissiere' ? 'mm' : undefined;
+}
 
 /** Élément géométrique d'une pièce, dans le repère de la PIÈCE (centre `pos`,
  *  rotation `rot` défaite) quand il est rangé dans le fichier. */

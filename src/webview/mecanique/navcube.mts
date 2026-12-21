@@ -155,6 +155,31 @@ export function setOrbitUp(controls: OrbitControls, up: THREE.Vector3): void {
   }
 }
 
+/**
+ * Glisser gauche dans la scène (point 2 de Frank, 21/12/2026) : rotation libre
+ * autour du point visé, sans la butée aux pôles d'OrbitControls. Horizontal :
+ * autour du haut d'orbite `up` (Z, ou le haut laissé par une flèche courbe du
+ * cube) ; vertical : autour de l'axe droit de l'écran, sans limite. Passé
+ * par-dessus un pôle, le haut d'orbite change de sens (l'image retournée garde
+ * un glisser horizontal dans le bon sens). Mêmes vitesses qu'OrbitControls
+ * (2π par hauteur de vue).
+ */
+export function dragOrbit(
+  cam: { position: THREE.Vector3; quaternion: THREE.Quaternion; up: THREE.Vector3 },
+  target: THREE.Vector3, dx: number, dy: number, height: number, speed = 1,
+): { position: THREE.Vector3; quaternion: THREE.Quaternion; up: THREE.Vector3 } {
+  const k = (2 * Math.PI * speed) / Math.max(height, 1);
+  const up = cam.up.clone().normalize();
+  const qH = new THREE.Quaternion().setFromAxisAngle(up, -dx * k);
+  const q = cam.quaternion.clone().premultiply(qH);
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
+  const qV = new THREE.Quaternion().setFromAxisAngle(right, -dy * k);
+  q.premultiply(qV).normalize();
+  const off = cam.position.clone().sub(target).applyQuaternion(qH).applyQuaternion(qV);
+  if (Y.clone().applyQuaternion(q).dot(up) < 0) up.negate();
+  return { position: target.clone().add(off), quaternion: q, up };
+}
+
 /** Demi-hauteur visible au point visé d'une caméra perspective. */
 export const orthoHalfHeight = (fovDeg: number, dist: number): number => dist * Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2);
 /** Distance qui donne cette demi-hauteur visible. */

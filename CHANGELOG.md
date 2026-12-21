@@ -40,6 +40,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - L'aimant se déplace au pixel près, pour le caler précisément sur le palonnier.
 - Alt enfoncé pendant le glisser déplace un composant sans aucun accrochage à la grille.
 
+**Vue 3D**
+
+- Le glisser gauche fait tourner la vue sans butée : on passe par-dessus ou par-dessous le montage et on peut faire un tour complet, comme dans Kompix Editor.
+
 ### Correction
 
 **Capteurs et mécanique**

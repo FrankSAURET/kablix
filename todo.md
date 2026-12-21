@@ -102,7 +102,7 @@ Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1
 11. 🔧 **Kablix** — fin de course, lot 3 (D7c, 3D) : dans la vue 3D, une pièce qui touche le levier actionne le contact, sur le modèle du capteur à effet Hall (`src/webview/mecanique/capteurs.mts`). Après le point 10.
 12. 🔧 **Kablix** — **démonstrateurs** (`_exemples-meca.mjs`), à prendre **avant le point 4** (petit lot). Choix de Frank le 15/12 : **[A] le script garde la feuille de Frank et ne met à jour que la 3D**. Si le `.projix` existe déjà, reprendre à l'identique `diagram.json` et toutes les autres entrées, ne réécrire que `system.json` et `system/` ; fabrication complète seulement pour un projet absent. Même règle pour `_exemple-step.mjs`. Puis régénérer `bras-servo-aimant` (aimant mal placé et capteur à effet Hall absent en 3D dans la version enregistrée) : Frank l'autorise par ce choix, sauf si `git status` montre le fichier modifié au départ. Programme `.ino` de Frank gardé lui aussi. Adapter `verify:exemples-meca`, en échec le 15/12 : accepter `codeFile` avec préfixe de dossier seulement si Kablix retrouve bien le programme, sinon corriger la cause ; ajouter un contrôle « feuille déplacée puis script relancé : feuille inchangée, 3D à jour ». Refaire l'image A5.1 si elle change, remettre A5.1 à ⬜ dans la recette.
 13. 🔧 **Kablix** — relire les **butées des liaisons** (proposition 7, Kompix Editor v2026.10.0.119). `cinematique.mts` lit déjà `params.min`, `params.max` et `params.zero`, mais `src/webview/mecanique/assemblage3d.mts:102` recopie chaque liaison sans `params` (`liaisons.push({ id: l.id, type, a: { ...a }, b: { ...b } })`) : les butées sont perdues. À faire : poser `params` = `{ min, max }` quand la liaison en porte, plus `zero` = valeur actuelle (`angle` pour un pivot ou pivot glissant ; pour une glissière, position calculée = produit scalaire (point de `a` − point de `b`) · direction de `b`, en repère monde), sur le modèle d'`assemblySystem` et `linkPosition` (`kompix-core/src/constraints.ts`). Test : pivot borné 0..90 saturé à 90 dans la vue 3D ; glissière bornée arrêtée à sa butée. Recette K19.9 le signale à Frank.
-14. 🔧 **Kablix** — `verify:vue3d` rouge depuis Kompix Editor v2026.10.0.131 : le test `kompix_editor/packages/kompix-editor/test/navcube.test.ts` importe `dragOrbit`, absent de la copie Kablix `src/webview/mecanique/navcube.mts`. Recopier le navcube de Kompix Editor v.131 (tour complet au glissé gauche) dans Kablix, puis relancer `verify:vue3d`. Relevé en v2026.11.5.464.
+14. ✅ v2026.11.5.465, recette A4.8 — **Kablix** — `verify:vue3d` rouge depuis Kompix Editor v2026.10.0.131 : le test `kompix_editor/packages/kompix-editor/test/navcube.test.ts` importe `dragOrbit`, absent de la copie Kablix `src/webview/mecanique/navcube.mts`. Recopier le navcube de Kompix Editor v.131 (tour complet au glissé gauche) dans Kablix, puis relancer `verify:vue3d`. Relevé en v2026.11.5.464.
 
 ## Kablix
 
@@ -622,6 +622,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.465 — Tour complet au glisser gauche dans la vue 3D, copies Kompix Editor à jour (priorité du 15/12, point 14 ; nuit du 21/12/2026)
+
+1. ✅ `dragOrbit` recopié de Kompix Editor v2026.10.0.131 dans `src/webview/mecanique/navcube.mts` : la copie est de nouveau identique à `navcube.ts`, le test `navcube.test.ts` de Kompix Editor repasse contre elle.
+2. ✅ `src/webview/vue3d.mts` : glisser gauche = rotation libre par `dragOrbit` (même code que `main.ts` de Kompix Editor), `enableRotate` coupé ; OrbitControls garde molette, glisser droit ou milieu, Ctrl/Maj + glisser gauche. Plus de butée aux pôles.
+3. ✅ `src/webview/mecanique/modele3d.mts` recopié aussi (`verify:vue3d` A le signalait) : `min`/`max` facultatifs des liaisons et `linkLimitUnit`, de `model3d.ts` (proposition 7). Types seulement : la lecture des butées par la vue 3D reste le point 13.
+4. ✅ `verify:vue3d` : deux contrôles à vraie souris (CDP) ajoutés en C — demi-hauteur de glisser vertical = caméra sous la cible ; seconde demi-hauteur = retour au départ. 123 contrôles verts. Contre-épreuve : ancien `vue3d.mts` remis le temps du banc → ces 2 contrôles rouges (caméra bloquée au pôle, z 468 contre 39) ; code neuf restauré.
+5. ✅ Recette A4.8 (région A4 rouverte). CHANGELOG : Modification, « Vue 3D ».
+6. ✅ Typecheck et construction propres. `verify:all` : 179/188 ; `vue3d`, `picow-led`, `ascenseur` verts rejoués seuls (charge), `simspeed` sensible à la charge. Rouges connus, antérieurs au lot : `proprietes` (accordéon du robot), `linter` (ruban Pico 30/60), `exemples-meca` (point 12), `i18n` et `help-bars` (langues avant publication).
+7. ℹ️ Pas de `.vsix` : construit par le lanceur en fin de nuit.
 
 ---
 

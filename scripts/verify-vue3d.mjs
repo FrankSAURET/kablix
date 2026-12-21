@@ -551,6 +551,25 @@ if (!donnees) {
       check(near(r0, r1, r0 * 1e-3) && near(e0.cible[0], e1.cible[0]) && near(e0.cible[1], e1.cible[1]), 'orbite : même recul, même cible', `${r0} / ${r1}`);
       check(near(Math.atan2(e1.camera[2] - e1.cible[2], 1), Math.atan2(e0.camera[2] - e0.cible[2], 1), 1e-3), 'glisser horizontal : la hauteur de la caméra ne change pas (Z en haut)');
 
+      // Tour complet au glisser vertical (Kompix Editor v2026.10.0.131) : une
+      // demi-hauteur de vue = demi-tour, la caméra passe SOUS la cible (OrbitControls
+      // butait au pôle) ; une seconde demi-hauteur ramène au point de départ.
+      const hVue = await ev('document.querySelector("#vue3d-scene canvas").clientHeight');
+      const demiTour = async () => {
+        await bouge(400, 150);
+        await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: 400, y: 150, button: 'left', buttons: 1, clickCount: 1 });
+        for (let k = 1; k <= 20; k++) await bouge(400, 150 + (k * hVue) / 40, 1);
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 400, y: 150 + hVue / 2, button: 'left', buttons: 0, clickCount: 1 });
+        await attendre(150);
+        return etat();
+      };
+      const eDemi = await demiTour();
+      check(eDemi.camera[2] < eDemi.cible[2] - r1 * 0.2, 'glisser vertical d\'une demi-hauteur : la caméra passe sous la cible (pas de butée au pôle)',
+        `z caméra ${eDemi.camera[2].toFixed(1)}, z cible ${eDemi.cible[2].toFixed(1)}`);
+      const eTour = await demiTour();
+      const ecartTour = Math.hypot(...eTour.camera.map((c, i) => c - e1.camera[i]));
+      check(ecartTour < r1 * 0.02, 'glisser vertical d\'une hauteur entière : tour complet, retour au point de départ', `écart ${ecartTour.toFixed(2)} pour un recul de ${r1.toFixed(1)}`);
+
       // Molette : rapproche.
       await cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 400, y: 350, deltaX: 0, deltaY: -300 });
       await attendre(150);

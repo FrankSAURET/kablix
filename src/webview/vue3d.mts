@@ -28,7 +28,7 @@ import { Pilotage, type EtatSimulation, type ImagePilotee, type PiecePilotee } f
 import { lireCapteurs, piecesCapteurs, rayonLocal, type LecturesCapteurs } from './mecanique/capteurs.mjs';
 import { lumieresDuMontage } from './mecanique/halo3d.mjs';
 import {
-  createNavCube, orthoHalfHeight, setOrbitUp, setOrthoAspect, setOrthoFrustum, Z_UP,
+  createNavCube, dragOrbit, orthoHalfHeight, setOrbitUp, setOrthoAspect, setOrthoFrustum, Z_UP,
   type NavCube, type NavCubeLabels,
 } from './mecanique/navcube.mjs';
 
@@ -144,6 +144,46 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
   let actif: THREE.PerspectiveCamera | THREE.OrthographicCamera = camera;
   const rendre = (): void => renderer.render(scene, actif);
   controles.addEventListener('change', rendre);
+
+  // Glisser gauche = rotation libre, tour complet par les pôles (comme Kompix
+  // Editor v2026.10.0.131) : OrbitControls bute aux pôles, il garde molette,
+  // glisser droit ou milieu et Ctrl/Maj + glisser gauche (déplacement).
+  controles.enableRotate = false;
+  {
+    const glisse = { id: -1, x: 0, y: 0 };
+    const el = renderer.domElement;
+    const bouge = (e: PointerEvent): void => {
+      if (e.pointerId !== glisse.id) return;
+      const dx = e.clientX - glisse.x, dy = e.clientY - glisse.y;
+      glisse.x = e.clientX;
+      glisse.y = e.clientY;
+      if (!controles.enabled || (!dx && !dy)) return;
+      const cam = controles.object;
+      const r = dragOrbit(cam, controles.target, dx, dy, el.clientHeight, controles.rotateSpeed);
+      cam.position.copy(r.position);
+      cam.quaternion.copy(r.quaternion);
+      if (!r.up.equals(cam.up)) setOrbitUp(controles, r.up);
+      cam.updateMatrixWorld();
+      controles.dispatchEvent({ type: 'change' });
+    };
+    const lache = (e: PointerEvent): void => {
+      if (e.pointerId !== glisse.id) return;
+      glisse.id = -1;
+      document.removeEventListener('pointermove', bouge);
+      document.removeEventListener('pointerup', lache);
+      controles.dispatchEvent({ type: 'end' });
+    };
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.pointerType === 'touch' || e.ctrlKey || e.metaKey || e.shiftKey || !controles.enabled || glisse.id !== -1) return;
+      glisse.id = e.pointerId;
+      glisse.x = e.clientX;
+      glisse.y = e.clientY;
+      document.addEventListener('pointermove', bouge);
+      document.addEventListener('pointerup', lache);
+      // Comme OrbitControls : un glisser interrompt l'animation du cube.
+      controles.dispatchEvent({ type: 'start' });
+    });
+  }
 
   // Vue d'ensemble (bouton cible du cube) : cadrage d'ouverture, Z de nouveau en haut.
   const vueEnsemble = (): void => {
