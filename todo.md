@@ -8,6 +8,14 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.377 — IRF530 : Vgs(th) max 4 V, Pmax 88 W (Frank, 21/12/2026)
+
+1. ℹ️ Valeurs déjà dans le modèle depuis v2026.9.8.194 ([transistors.mts](src/webview/diagram/transistors.mts) : `vgsth: 4`, `pmax: 88`).
+2. ✅ Restes de l'ancien 3,5 V corrigés : fiche FR [transistor.md](docs/fr/composants/transistor.md) (deux passages) et commentaire de `transistors.mts`.
+3. ⏳ Fiche EN (`docs/en/composants/transistor.md`) : encore « 3.5 V », à corriger avant publication.
+
+---
+
 # v2026.12.3.376 — Humidimètre Grove validé : Béta retirée (Frank, 21/12/2026)
 
 1. ✅ `grove-soil-moisture` validé par Frank : drapeau `experimental` retiré, version 2026.12.1 → 2026.12.2 ; `.kompix`, `index.json` et README de la bibliothèque reconstruits ; `verify:kompix` 44/44.

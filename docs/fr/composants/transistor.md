@@ -33,7 +33,7 @@ En dessous, la liste des **modèles correspondants** : un clic pose la référen
 
 BD911, BD912, IRF530, IRL540N, IRLZ34N et IRL1004 sont en **TO-220** : boîtier de puissance (jusqu'à 130 A pour l'IRL1004).
 
-IRL540N, IRLZ34N et IRL1004 sont des MOSFET « niveau logique » : Vgs(th) maximal 2 V, ils s'ouvrent sous les 3,3 V d'une Pico (l'IRF530, à 3,5 V, resterait bloqué).
+IRL540N, IRLZ34N et IRL1004 sont des MOSFET « niveau logique » : Vgs(th) maximal 2 V, ils s'ouvrent sous les 3,3 V d'une Pico (l'IRF530, Vgs(th) maximal 4 V et Pmax 88 W, resterait bloqué).
 
 Le dernier choix de la liste est toujours le **modèle personnalisé** de la famille demandée (« NPN personnalisé », « MOSFET canal N personnalisé »…) : les critères déjà demandés y sont pré-remplis, et **tout reste réglable** ensuite — gain ou Rds(on), tension et courant maximaux, inscription du boîtier, affectation des électrodes.
 
@@ -82,7 +82,7 @@ Sur une référence du commerce, ces valeurs viennent de la fiche du fabricant e
 - Le courant transmis est plafonné à **Gain × Ib** : c'est tout le modèle. On vise donc la **saturation** — si le montage aval demande plus, il ne fonctionne pas (le ventilateur ne démarre pas, le relais ne colle pas).
 - Vbe = 0,7 V, Vce(sat) = 0,2 V. Une base câblée **sans résistance** sature à coup sûr… et ferait chauffer un vrai transistor : mettre une résistance.
 - **Darlington** : deux jonctions en série, donc **Vbe = 1,4 V** et **Vce(sat) = 0,9 V**. Son gain énorme (30 000) fait qu'un courant de base minuscule suffit — c'est tout son intérêt.
-- **MOSFET** : la grille étant isolée, il n'y a **ni courant de base ni gain**. La tension suffit à ouvrir le canal, qui laisse alors passer jusqu'à son **Id max**. Sous son **Vgs(th) max**, le canal reste fermé : un modèle à 3,5 V ne s'ouvre pas derrière une broche de Pico (3,3 V). Une résistance de grille n'est donc pas nécessaire au fonctionnement (elle sert à amortir, sur un vrai montage).
+- **MOSFET** : la grille étant isolée, il n'y a **ni courant de base ni gain**. La tension suffit à ouvrir le canal, qui laisse alors passer jusqu'à son **Id max**. Sous son **Vgs(th) max**, le canal reste fermé : un modèle à 4 V (IRF530) ne s'ouvre pas derrière une broche de Pico (3,3 V). Une résistance de grille n'est donc pas nécessaire au fonctionnement (elle sert à amortir, sur un vrai montage).
 
 ## Utilisation
 
