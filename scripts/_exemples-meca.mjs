@@ -15,13 +15,15 @@
 // `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`) : ils doivent être dans la
 // bibliothèque de composants pour que la vue montre leur volume.
 //
-// Usage : node scripts/_exemples-meca.mjs [nom…]
-//   sans nom : réécrit les deux dossiers ; avec des noms
-//   (`bras-servo-aimant`) : seulement ceux-là.
-import JSZip from 'jszip';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Usage : node scripts/_exemples-meca.mjs [--complet] [nom…]
+//   sans nom : tous les projets ; avec des noms (`bras-servo-aimant`) :
+//   seulement ceux-là. Projet déjà là : feuille et programme gardés, seule la
+//   3D (`system.json`, `system/`) est réécrite (choix de Frank, 15/12/2026) ;
+//   `--complet` refait tout, feuille comprise.
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ecrireDemonstrateur } from './_projix-demonstrateur.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // EXEMPLES_MECA : autre dossier de sortie (banc sur une copie, sans toucher
@@ -43,26 +45,13 @@ function pave(nom, [x0, y0, z0], [x1, y1, z1]) {
     `endsolid ${nom}`, ''].join('\n');
 }
 
-const choisis = process.argv.slice(2);
+const complet = process.argv.includes('--complet');
+const choisis = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 
-async function ecrire(nom, { diagram, system, systemFiles = [], code }) {
+async function ecrire(nom, contenu) {
   if (choisis.length && !choisis.includes(nom)) return;
-  const dossier = join(SORTIE, nom);
-  mkdirSync(dossier, { recursive: true });
-  const zip = new JSZip();
-  // Même disposition que packProject (src/projix.ts) ; le programme est
-  // retrouvé à côté du projet (référence relative au dossier du .projix).
-  zip.file('kablix.json', JSON.stringify({
-    format: 'projix', version: 1, app, board: 'uno', createdAt: '2026-11-24T00:00:00.000Z', codeFile: `${nom}.ino`,
-  }, null, 2));
-  zip.file('diagram.json', JSON.stringify(diagram, null, 2));
-  zip.file('system.json', JSON.stringify(system, null, 2));
-  for (const f of systemFiles) zip.file('system/' + f.path, f.data);
-  // Date fixe : le .projix ne change pas d'octets d'une génération à l'autre.
-  for (const f of Object.values(zip.files)) f.date = new Date('2026-11-24T00:00:00Z');
-  writeFileSync(join(dossier, `${nom}.projix`), await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } }));
-  writeFileSync(join(dossier, `${nom}.ino`), code);
-  console.log(`✓ ${nom}`);
+  const fait = await ecrireDemonstrateur({ dossier: join(SORTIE, nom), nom, app, complet, ...contenu });
+  console.log(`✓ ${nom}${fait === '3d' ? ' (feuille et programme gardés, 3D réécrite)' : ''}`);
 }
 
 const fil = (id, a, pa, b, pb, color, points) => ({ id, a: { partId: a, pin: pa }, b: { partId: b, pin: pb }, color, ...(points ? { points } : {}) });

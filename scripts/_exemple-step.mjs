@@ -13,12 +13,14 @@
 // Le résultat est enregistré : le banc verify:exemples-meca n'a pas besoin de
 // Kompix Editor pour le lire.
 //
-// Usage : node scripts/_exemple-step.mjs   (réécrit le dossier robot-step)
-import JSZip from 'jszip';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Usage : node scripts/_exemple-step.mjs [--complet]
+//   projet déjà là : feuille et programme gardés, 3D réécrite ; `--complet`
+//   refait tout le dossier robot-step.
+import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ecrireDemonstrateur } from './_projix-demonstrateur.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NOM = 'robot-step';
@@ -115,18 +117,13 @@ void loop() {
 }
 `;
 
-mkdirSync(DOSSIER, { recursive: true });
-const zip = new JSZip();
-// Même disposition que packProject (src/projix.ts), comme _exemples-meca.mjs.
-zip.file('kablix.json', JSON.stringify({
-  format: 'projix', version: 1, app, board: 'uno', createdAt: '2026-11-24T00:00:00.000Z', codeFile: `${NOM}.ino`,
-}, null, 2));
-zip.file('diagram.json', JSON.stringify(diagram, null, 2));
-zip.file('system.json', JSON.stringify(doc, null, 2));
-for (const [path, data] of files) zip.file('system/' + path, data);
-for (const f of Object.values(zip.files)) f.date = new Date('2026-11-24T00:00:00Z');
-writeFileSync(join(DOSSIER, `${NOM}.projix`), await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } }));
-writeFileSync(join(DOSSIER, `${NOM}.ino`), code);
+// Projet déjà là : feuille et programme gardés, seule la 3D réécrite (règle
+// commune de _projix-demonstrateur.mjs) ; `--complet` refait tout.
+const fait = await ecrireDemonstrateur({
+  dossier: DOSSIER, nom: NOM, app, diagram, system: doc, code,
+  systemFiles: [...files].map(([path, data]) => ({ path, data })),
+  complet: process.argv.includes('--complet'),
+});
 // Le STEP d'origine, pour refaire l'import à la main dans Kompix Editor.
 copyFileSync(STEP, join(DOSSIER, 'robot-mini.step'));
-console.log(`✓ ${NOM} : ${doc.pieces.length} pièces (${doc.pieces.map((p) => p.nom).join(', ')})`);
+console.log(`✓ ${NOM} : ${doc.pieces.length} pièces (${doc.pieces.map((p) => p.nom).join(', ')})${fait === '3d' ? ', feuille et programme gardés' : ''}`);

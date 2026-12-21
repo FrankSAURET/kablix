@@ -10,11 +10,15 @@
 //      arbre cinématique sans problème, commandes attendues, mouvement simulé
 //      (servo à 90° : aimant à 90° ; deux moteurs : ligne droite ; un moteur :
 //      virage) ;
-//   C. compilation des deux programmes (sautée sans arduino-cli).
+//   C. compilation des deux programmes (sautée sans arduino-cli) ;
+//   D. générateur relancé sur une copie d'un projet existant : feuille et
+//      programme gardés, 3D seule réécrite ; projet absent fabriqué en entier.
 //
 // Usage : node scripts/verify-exemples-meca.mjs
 import esbuild from 'esbuild';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import JSZip from 'jszip';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -88,7 +92,14 @@ for (const [nom, att] of Object.entries(ATTENDUS)) {
   check(existsSync(fichier), `${nom} : .projix présent`);
   if (!existsSync(fichier)) continue;
   const u = await M.unpackProject(new Uint8Array(readFileSync(fichier)));
-  check(u.manifest?.board === 'uno' && existsSync(join(DOSSIER, nom, u.manifest.codeFile ?? '?')), `${nom} : programme à côté du projet`, u.manifest?.codeFile);
+  // Mêmes candidats que `restoreCodeFile` (src/panel.ts) hors workspace :
+  // référence relative au dossier du projet, puis son nom seul. Un projet
+  // enregistré par Kablix depuis un autre workspace porte un préfixe de
+  // dossier (`radar-ultrason/radar-ultrason.ino`) : accepté seulement si
+  // Kablix retrouve ainsi LE programme du projet.
+  const ref = u.manifest?.codeFile ?? '?';
+  const trouve = [join(DOSSIER, nom, ref), join(DOSSIER, nom, ref.split(/[\\/]/).pop())].find((c) => existsSync(c));
+  check(u.manifest?.board === 'uno' && trouve?.replace(/\\/g, '/').endsWith(`/${nom}/${nom}.ino`), `${nom} : programme à côté du projet, retrouvé par Kablix`, ref);
   const diagram = typeof u.diagram === 'string' ? JSON.parse(u.diagram) : u.diagram;
   const ids = new Set(diagram.parts.map((q) => q.id));
   const orphelins = diagram.wires.filter((w) => !ids.has(w.a.partId) || !ids.has(w.b.partId)).map((w) => w.id);
@@ -262,6 +273,42 @@ if (projets['robot-step']) {
   const couleurs = projets['robot-step'].systeme.pieces.map((p) => p.couleur);
   check(couleurs.every((c) => /^#[0-9a-f]{6}$/i.test(c ?? '')), 'robot-step : une couleur par pièce', couleurs.join());
   check(new Set(couleurs).size === couleurs.length, 'robot-step : couleurs toutes différentes', couleurs.join());
+}
+
+// ------------------------------------------------ D. feuille gardée
+// Choix de Frank (15/12/2026) : relancer le générateur sur un projet existant
+// garde sa feuille et son programme, et ne réécrit que la 3D. Sur une copie :
+// feuille déplacée, 3D abîmée, programme retouché, puis script relancé.
+console.log('D. générateur relancé sur un projet existant (copie)');
+{
+  const copie = mkdtempSync(join(tmpdir(), 'kablix-exmeca-feuille-'));
+  const nom = 'bras-servo-aimant';
+  mkdirSync(join(copie, nom));
+  const z = await JSZip.loadAsync(readFileSync(join(DOSSIER, nom, `${nom}.projix`)));
+  const d = JSON.parse(await z.file('diagram.json').async('string'));
+  d.parts.find((q) => q.id === 'U1').x += 123;
+  const feuille = JSON.stringify(d, null, 2);
+  z.file('diagram.json', feuille);
+  const manifeste = await z.file('kablix.json').async('string');
+  const s = JSON.parse(await z.file('system.json').async('string'));
+  s.pieces = s.pieces.slice(0, 1);
+  z.file('system.json', JSON.stringify(s));
+  z.file('system/trace.stl', 'solid trace\nendsolid trace\n');
+  writeFileSync(join(copie, nom, `${nom}.projix`), await z.generateAsync({ type: 'uint8array' }));
+  const programme = '// programme retouché par Frank\nvoid setup() {}\nvoid loop() {}\n';
+  writeFileSync(join(copie, nom, `${nom}.ino`), programme);
+  const env = { ...process.env, EXEMPLES_MECA: copie };
+  execFileSync(process.execPath, [join(ROOT, 'scripts/_exemples-meca.mjs'), nom, 'led-3d'], { env, cwd: ROOT, stdio: 'pipe' });
+  const r = await JSZip.loadAsync(readFileSync(join(copie, nom, `${nom}.projix`)));
+  check(await r.file('diagram.json').async('string') === feuille, 'feuille : diagram.json repris à l\'identique (U1 déplacé gardé)');
+  check(await r.file('kablix.json').async('string') === manifeste, 'feuille : kablix.json repris à l\'identique');
+  const s2 = JSON.parse(await r.file('system.json').async('string'));
+  check(s2.pieces.length === ATTENDUS[nom].pieces, 'feuille : 3D réécrite (3 pièces, Hall compris)', String(s2.pieces.length));
+  check(!r.file('system/trace.stl'), 'feuille : ancien fichier de system/ retiré');
+  check(readFileSync(join(copie, nom, `${nom}.ino`), 'utf8') === programme, 'feuille : programme de Frank gardé');
+  // Projet absent : fabrication complète (feuille du générateur, programme).
+  const neuf = await JSZip.loadAsync(readFileSync(join(copie, 'led-3d', 'led-3d.projix')));
+  check(neuf.file('diagram.json') && neuf.file('system.json') && existsSync(join(copie, 'led-3d', 'led-3d.ino')), 'projet absent : fabriqué en entier');
 }
 
 console.log(fails.length ? `\n❌ ${fails.length} échec(s), ${ok} réussite(s)` : `\n✅ ${ok}/${ok} démonstrateurs mécaniques`);
