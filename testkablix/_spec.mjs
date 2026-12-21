@@ -145,6 +145,9 @@ export const PART_PINS = {
   // « NC » ne sert à rien (il n'est relié à rien dans le module) et « SIG » est la
   // sortie ANALOGIQUE, qui monte avec la lumière reçue.
   'grove-light-sensor': ['GND', 'VCC', 'NC', 'SIG'],
+  // Capteur d'humidité du sol Grove : même sonde que `soil-moisture-sensor`,
+  // prise Grove à quatre fils (ordre du dessin). « SIG » est la sortie ANALOGIQUE.
+  'grove-soil-moisture': ['SIG', 'NC', 'VCC', 'GND'],
   // Lecteur RFID Grove 125 kHz : prise Grove à quatre fils. Le cavalier change
   // le SENS des deux fils de données, jamais leur nom — en UART le module parle
   // sur « Tx » seul, en Wiegand « Tx » devient DATA0 et « Rx » DATA1.
@@ -4004,6 +4007,43 @@ void loop() {
 `,
   }),
 
+  // Capteur d'humidité du sol Grove : le même capteur que
+  // `soil-moisture-sensor-uno`, avec une prise Grove à quatre fils. Sortie
+  // ANALOGIQUE « SIG » sur A0 ; « NC » n'est câblé nulle part. En simulation, le
+  // curseur du composant règle l'humidité de 0 à 100 %.
+  test({
+    name: 'grove-soil-moisture-uno', board: 'uno', ext: 'ino',
+    kompix: ['grove-soil-moisture'],
+    parts: [
+      MCU('uno'),
+      { id: 'Capt1', type: 'grove-soil-moisture', x: 620, y: 60 },
+    ],
+    wires: () => [
+      w('Capt1', 'VCC', 'U1', '5V', 'red'),
+      w('Capt1', 'GND', 'U1', 'GND.1', 'black'),
+      w('Capt1', 'SIG', 'U1', 'A0', 'yellow'),
+    ],
+    expect: { kind: 'analog-source', partId: 'Capt1', mcuPin: 'A0' },
+    code: `// Test capteur d'humidité du sol Grove : lecture analogique sur A0.
+// En simulation, le curseur du capteur règle l'humidité de 0 à 100 % :
+// 0 % donne 0 V (valeur 0), 100 % donne 5 V (valeur 1023).
+const int SONDE = A0;
+const int SEUIL_SEC = 350;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int mesure = analogRead(SONDE);
+  Serial.print("humidite = ");
+  Serial.print(mesure);
+  Serial.println(mesure < SEUIL_SEC ? "  -> TROP SEC, il faut arroser" : "  -> ok");
+  delay(300);
+}
+`,
+  }),
+
   // Capteur de température LM35A : sortie ANALOGIQUE de 10 mV par °C, sur A0.
   // Il veut 4 V au moins : le 5 V de l'Uno convient. En simulation, le curseur
   // va de -55 à +150 °C ; la sortie est coupée à 0 V (pas de tension négative).
@@ -7416,6 +7456,34 @@ SEUIL_SOMBRE = 13000
 while True:
     mesure = capteur.read_u16()
     print("lumiere =", mesure, "-> SOMBRE, on allume" if mesure < SEUIL_SOMBRE else "-> assez clair")
+    time.sleep(0.3)
+`,
+  }),
+
+  // Même capteur d'humidité Grove que `grove-soil-moisture-uno`, côté Pico : la
+  // sortie va sur GP26 (ADC0) et la tension pleine échelle est 3,3 V.
+  test({
+    name: 'grove-soil-moisture-pico', board: 'pico', ext: 'py',
+    kompix: ['grove-soil-moisture'],
+    parts: [MCU('pico'), { id: 'Capt1', type: 'grove-soil-moisture', x: 680, y: 60 }],
+    wires: () => [
+      w('Capt1', 'VCC', 'U1', '3V3', 'red'),
+      w('Capt1', 'GND', 'U1', 'GND.7', 'black'),
+      w('Capt1', 'SIG', 'U1', 'GP26', 'yellow'),
+    ],
+    expect: { kind: 'analog-source', partId: 'Capt1', mcuPin: 'GP26' },
+    code: `# Test capteur d'humidité du sol Grove : lecture analogique sur GP26 (ADC0).
+# En simulation, le curseur du capteur règle l'humidité de 0 à 100 % :
+# 0 % donne 0 V (valeur 0), 100 % donne 3,3 V (valeur 65535).
+from machine import ADC
+import time
+
+sonde = ADC(26)
+SEUIL_SEC = 22000
+
+while True:
+    mesure = sonde.read_u16()
+    print("humidite =", mesure, "-> TROP SEC, il faut arroser" if mesure < SEUIL_SEC else "-> ok")
     time.sleep(0.3)
 `,
   }),

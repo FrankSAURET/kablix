@@ -196,6 +196,27 @@
       }
     },
     {
+      "type": "grove-soil-moisture",
+      "label": "Grove soil moisture sensor",
+      "version": "2026.12.0",
+      "author": "Frank Sauret",
+      "description": "Grove soil moisture sensor (two prongs): wet soil conducts, so the analog output on SIG rises with moisture. NC is not connected. In simulation a slider sets the moisture from 0 to 100 %.",
+      "category": "Sensors",
+      "kind": "analog-source",
+      "file": "grove-soil-moisture.kompix",
+      "thumbnail": "data:image/webp;base64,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",
+      "l10n": {
+        "fr": {
+          "label": "Capteur d'humidité du sol Grove",
+          "description": "Capteur d'humidité du sol Grove (deux pointes) : la terre humide conduit, la sortie analogique SIG monte donc avec l'humidité. NC n'est relié à rien. En simulation, un curseur règle l'humidité de 0 à 100 %.",
+          "control": {
+            "label": "Humidité du sol"
+          }
+        }
+      },
+      "experimental": true
+    },
+    {
       "type": "grove-uno",
       "label": "Grove Shield (Uno)",
       "version": "2026.9.2",
@@ -536,5 +557,5 @@
       }
     }
   ],
-  "generated": "2026-12-20T12:01:32.352Z"
+  "generated": "2026-12-21T12:09:23.124Z"
 }

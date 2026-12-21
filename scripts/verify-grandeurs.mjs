@@ -178,6 +178,7 @@ try {
 		control: { type: 'switch', label: 'Porte' },
 	};
 	const sol = { ...perso, type: 'soil-moisture-sensor', label: 'sol', control: { type: 'slider', label: 'H', unit: '%', min: 0, max: 100, step: 1 } };
+	const solGrove = { ...sol, type: 'grove-soil-moisture', label: 'sol Grove' };
 	const DEUX = [
 		p('U1', 'uno', 60, 420), p('D1', 'dht22', 60, 60, { temperature: '20', humidity: '50' }), p('D2', 'dht11', 220, 60, { temperature: '20', humidity: '50' }),
 		p('L1', 'ldr', 380, 60, { lux: '500' }), p('P1', 'pir', 760, 60),
@@ -185,10 +186,10 @@ try {
 	const TOUT = [
 		...DEUX, p('S1', 'hcsr04', 540, 60),
 		p('H1', 'hall', 60, 240), p('T1', 'tilt', 220, 240), p('C1', 'heartbeat', 380, 240), p('K1', 'porte-perso', 560, 240),
-		p('F1', 'flame', 700, 240), p('G1', 'gas-sensor', 860, 240), p('B1', 'sound', 1020, 240), p('M1', 'soil-moisture-sensor', 1180, 240),
+		p('F1', 'flame', 700, 240), p('G1', 'gas-sensor', 860, 240), p('B1', 'sound', 1020, 240), p('M1', 'soil-moisture-sensor', 1180, 240), p('M2', 'grove-soil-moisture', 1340, 240),
 	];
 	const charger = (parts, environnement) => hote({
-		type: 'loadProject', board: 'uno', customParts: [perso, sol],
+		type: 'loadProject', board: 'uno', customParts: [perso, sol, solGrove],
 		diagram: { parts, wires: [], ...(environnement ? { environnement } : {}) },
 	}, 1200);
 
@@ -255,6 +256,7 @@ try {
 	await lancer();
 	check(await ouvert(), 'lancement avec un environnement : ouvert tout seul');
 	egal((await cartes()).length, 13, 'toutes les grandeurs du schéma complet', JSON.stringify(await cartes()));
+	egal((await cartes()).find((c) => c[0] === 'sol'), ['sol', 'M1 M2'], 'les deux humidimètres de sol, Grove compris, sur la même carte');
 	const dessins = await ev(`[...document.querySelectorAll('.grandeurs__picto')].map((s) => [s.getBoundingClientRect().width > 20, s.innerHTML])`);
 	check(dessins.length === 13 && dessins.every((d) => d[0]) && new Set(dessins.map((d) => d[1])).size === 13, 'chacune a son propre dessin', `${new Set(dessins.map((d) => d[1])).size} dessins différents`);
 	egal([await valeur('temperature', 'D1'), await valeur('temperature', 'D2')], ['30,0 °C', '30 °C'], 'la valeur programmée s’affiche');

@@ -976,6 +976,36 @@
           "description": "Ruban de LED rouges et bleues 12 V pour la croissance des plantes, 60 LED par mètre. Commande en tout ou rien : toutes les LED s'allument ensemble. Il consomme 1 A par mètre : il faut une alimentation, commandée par un transistor ou un relais. Simulation fonctionnelle à partir de la build 371."
         }
       }
+    },
+    {
+      "group": "Grove-Soil-Moisture",
+      "type": "grove-soil-moisture",
+      "experimental": true,
+      "label": "Grove soil moisture sensor",
+      "description": "Grove soil moisture sensor (two prongs): wet soil conducts, so the analog output on SIG rises with moisture. NC is not connected. In simulation a slider sets the moisture from 0 to 100 %.",
+      "version": "2026.12.0",
+      "author": "Frank Sauret",
+      "reference": "https://wiki.seeedstudio.com/Grove-Moisture_Sensor/",
+      "kind": "analog-source",
+      "category": "Sensors",
+      "pinRoles": {
+        "AO": "SIG"
+      },
+      "control": {
+        "type": "slider",
+        "label": "Soil moisture",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      "l10n": {
+        "fr": {
+          "label": "Capteur d'humidité du sol Grove",
+          "description": "Capteur d'humidité du sol Grove (deux pointes) : la terre humide conduit, la sortie analogique SIG monte donc avec l'humidité. NC n'est relié à rien. En simulation, un curseur règle l'humidité de 0 à 100 %.",
+          "control": { "label": "Humidité du sol" }
+        }
+      }
     }
   ]
 }

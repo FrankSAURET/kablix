@@ -88,6 +88,10 @@ function findGroup(id) {
       if (el) return el;
     }
   }
+  // Nom saisi dans le champ « Étiquette » d'Inkscape au lieu de l'id
+  // (Grove-Soil-Moisture → id g3290-3) : un seul groupe portant ce libellé.
+  const parLibelle = [...root.querySelectorAll('g')].filter((g) => g.getAttribute('inkscape:label') === id);
+  if (parLibelle.length === 1) return parLibelle[0];
   return null;
 }
 function collect(name, ids, parent, host) {

@@ -8,6 +8,16 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.374 — Capteur d'humidité du sol Grove (Frank, 21/12/2026)
+
+1. ✅ Composant de bibliothèque `grove-soil-moisture` (Béta) : dessin `Grove-Soil-Moisture` de la planche 2D (pattes SIG, NC, VCC, GND), même simulation que `soil-moisture-sensor` (source analogique sur SIG, curseur 0-100 %). Fiche FR, vignette, `.kompix`, index.
+2. ✅ L'extracteur retrouve aussi un groupe par son libellé Inkscape : Frank avait nommé le groupe dans « Étiquette » (id resté `g3290-3`) ([_extract-composants.mjs](scripts/_extract-composants.mjs)).
+3. ✅ Grandeurs physiques : le Grove rejoint la carte « sol » ([ambiance.mts](src/webview/diagram/ambiance.mts)). Contrôle ajouté à `verify:grandeurs`, contre-épreuve sur l'ancien `ambiance.mts` en échec comme prévu.
+4. ✅ Tests `grove-soil-moisture-uno`, `-pico`, `-pico2` (routé) ; ligne dans `testkablix/README.md`.
+5. ⏳ Fiche EN : attend la publication.
+
+---
+
 # v2026.12.3.373 — ▶ revient au fichier du projet, binaire régénéré relu (Frank, 21/12/2026)
 
 1. ✅ « Charger l'artefact compilé du workspace » oublie la dernière compilation (`lastCompiled`) : le ▶ suivant revient au fichier de code du projet au lieu de relancer le `.hex`/`.uf2` chargé ([panel.ts](src/panel.ts)).

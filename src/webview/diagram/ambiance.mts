@@ -45,6 +45,8 @@ export interface Reglage {
 const LUX_PAR_MW_CM2 = 1000;
 /** Module photorésistance, gradué en % : pleine échelle au maximum de la LDR. */
 const LUX_PAR_POURCENT = 10;
+/** Humidimètres de sol de la bibliothèque (curseur en %, unité trop vague seule). */
+const HUMIDIMETRES_SOL = new Set(['soil-moisture-sensor', 'grove-soil-moisture']);
 
 const nombre = (v: unknown, defaut: number): number => {
   if (v === undefined || v === null || v === '') return defaut;
@@ -96,7 +98,7 @@ export function reglagesDe(part: Pick<Part, 'type' | 'attrs'>): Reglage[] {
   }
   // Composants de bibliothèque à curseur : c'est l'UNITÉ qui dit la grandeur, un
   // composant fait par l'utilisateur en °C ou en lux suit donc tout seul. Le « % »
-  // ne dit rien (humidité, remplissage, gain…) : seul l'humidimètre de sol, connu.
+  // ne dit rien (humidité, remplissage, gain…) : seuls les humidimètres de sol, connus.
   let custom;
   try {
     custom = partDef(part.type).custom;
@@ -107,7 +109,7 @@ export function reglagesDe(part: Pick<Part, 'type' | 'attrs'>): Reglage[] {
   if (ctrl?.type !== 'slider') return [];
   const unite = (ctrl.unit ?? '').trim().toLowerCase();
   const grandeur: Grandeur | null =
-    unite === '°c' ? 'temperature' : unite === 'lx' ? 'lumiere' : part.type === 'soil-moisture-sensor' ? 'sol' : null;
+    unite === '°c' ? 'temperature' : unite === 'lx' ? 'lumiere' : HUMIDIMETRES_SOL.has(part.type) ? 'sol' : null;
   if (!grandeur) return [];
   return [{
     grandeur,
