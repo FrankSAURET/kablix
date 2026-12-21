@@ -786,6 +786,27 @@ Votre constat de K6.13 : un clic sur le `.step` l'ouvrait en aperçu, l'onglet a
 | 5 | Deux volumes ouverts dans deux onglets Kompix : cliquer dans le second, puis clic droit sur un `.stl` dans l'Explorateur, « Importer dans l'éditeur Kompix ouvert ». Fermer tous les onglets Kompix et refaire le clic droit. | La pièce arrive dans le second (le dernier actif). Plus aucun onglet Kompix : l'entrée n'apparaît plus. | ⬜ |
 | 6 | Question : « le clic sur le step puis importer » voulait-il dire choisir le `.step` dans l'Explorateur, puis le bouton « Importer… » de la barre Kompix ? Ce cas garde le sélecteur de fichier (VS Code ne donne pas la sélection de l'Explorateur à l'extension). | Ta réponse. | ⬜ |
 
+## K30. Boutons clairs, Paramètres et Signaler dans le menu ☰, hauteur des zones du panneau de gauche (v2026.10.0.130, Kompix Editor)
+
+Points neufs 1, 3 et 6 du todo. Boutons : fond blanc au repos, `#E6FBFD` enfoncés, contour de 1 px à la couleur d'accent du thème, dans les deux thèmes. Menu ☰ : rubrique Aide en fin de menu. Panneau de gauche : une poignée sous la bibliothèque, une sous la liste des pièces.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Thème clair (Ctrl+K Ctrl+T). Ouvrir `kompix_editor\components\nouveau-volume.model3d.json`. Regarder la barre d'outils, puis cliquer Grille et Axes pour les enfoncer et les relâcher. | Tous les boutons, menu ☰ compris : fond blanc, fine bordure bleue (accent du thème), dessin aussi grand que possible sans toucher le bord. Enfoncé (Déplacer, Grille, Axes actifs…) : fond bleu clair. Voir [planche avant / après, thème clair](docs/img/recette/k30-boutons-clair.webp). | ⬜ |
+| 2 | Passer en thème sombre, même regard. | Les boutons restent clairs (blanc / bleu clair), dessins foncés bien lisibles. Voir [planche avant / après, thème sombre](docs/img/recette/k30-boutons-sombre.webp). | ⬜ |
+| 3 | Survoler un bouton à la souris, puis Tab jusqu'à un bouton. | Un liseré entoure le bouton ; son fond ne change pas. | ⬜ |
+| 4 | ☰ → Paramètres. | Les réglages de VS Code s'ouvrent, filtrés sur Kompix Editor. | ⬜ |
+| 5 | ☰ → Signaler un problème. | Le formulaire « Signaler un problème » de VS Code s'ouvre, Kompix Editor déjà choisi. Rien ne part tant que vous ne validez pas. Les deux entrées existent aussi dans la palette (Ctrl+Maj+P, « Kompix: Paramètres », « Kompix: Signaler un problème »). | ⬜ |
+| 6 | Bibliothèque dépliée : tirer vers le bas puis vers le haut la poignée « ⋯ » placée sous la liste de la bibliothèque. | La liste s'agrandit puis rétrécit, jusqu'à une seule ligne au minimum. Curseur ↕ sur la poignée, bulle « Glisser pour régler la hauteur ». | ⬜ |
+| 7 | Choisir une pièce (l'inspecteur s'affiche), puis tirer la poignée placée sous la liste des pièces. | La liste des pièces grandit ou rétrécit ; l'inspecteur prend le reste et défile seul s'il manque de place. Plus aucune pièce choisie : la poignée disparaît. | ⬜ |
+| 8 | Replier la bibliothèque (clic sur son titre), puis la liste des pièces. | La poignée de la zone repliée disparaît ; dépliée, elle revient avec la hauteur choisie. | ⬜ |
+| 9 | Fermer l'onglet, le rouvrir. | Les deux hauteurs réglées sont retrouvées. | ⬜ |
+| 10 | Question : contour des boutons à la couleur d'**accent** du thème (bleu des boutons de VS Code) plutôt qu'à la couleur du texte. Est-ce bien « la couleur du thème » voulue ? | Ta réponse. | ⬜ |
+| 11 | Question : les dessins des boutons ont un trait foncé fixe, pour rester lisibles sur fond clair en thème sombre. Ça te va ? | Ta réponse. | ⬜ |
+| 12 | Question : « Signaler un problème » ouvre le formulaire de VS Code, pas un panneau maison comme le « Signaler » de Kablix. Ça te va, ou faut-il le même panneau que Kablix ? | Ta réponse. | ⬜ |
+| 13 | Question : poignées sous la bibliothèque et sous la liste des pièces seulement ; l'inspecteur prend le reste. Faut-il aussi une poignée pour l'inspecteur ou pour la zone des propriétés du paquet ? | Ta réponse. | ⬜ |
+| 14 | Question : tant qu'aucune poignée n'a été tirée, les hauteurs restent celles d'avant (bibliothèque à 22 % de la hauteur de la fenêtre). D'autres hauteurs de départ ? | Ta réponse. | ⬜ |
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette

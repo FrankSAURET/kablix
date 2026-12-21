@@ -12,12 +12,12 @@
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
-1. Les fond des boutons de kompix editordoivent tjs être clair. Blanc si desactivé et bleu clair (E6FBFD) si activé. Le contour (1px) est de la couleur du theme. L'icone est à l'interieur de taille max saons toucher le contour.
+1. ✅ v2026.10.0.130 (Kompix Editor) — Les fond des boutons de kompix editordoivent tjs être clair. Blanc si desactivé et bleu clair (E6FBFD) si activé. Le contour (1px) est de la couleur du theme. L'icone est à l'interieur de taille max saons toucher le contour.
 2. Pas moyen de faire faire un tour complet (haut bas) avec le glissé gauche. Seul moyen le cube et ses flèeches.
-3. Comme dans kablix ou vscode arduino ide, Ajoute parametres dans le  menu hamburger qui ouvre les parametres de kompix et le bouton signaler.
+3. ✅ v2026.10.0.130 (Kompix Editor) — Comme dans kablix ou vscode arduino ide, Ajoute parametres dans le  menu hamburger qui ouvre les parametres de kompix et le bouton signaler.
 4. En dessous de l'afficheur des degrés de libertées, une légende x degrés de liberté. Mes rtonds et flèche dans les couleur des axes. si 0 il est aussi affiché mais sans le dessin. 
 5. La plaque du chassis 2 roue (C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\chassis-2-roues.kompix) affiche que 3 translations et 3 rotations sont possibles, l'icone ne montre que 2 translations et la légende e n bas  à droite indique que la pièce est contraite
-6. Dans kompix editor on doit aussi pouvoir régler la hauteur de chaque zone du panneau de gauche
+6. ✅ v2026.10.0.130 (Kompix Editor) — Dans kompix editor on doit aussi pouvoir régler la hauteur de chaque zone du panneau de gauche
 
 1. ✅ v2026.10.0.123 (Kompix Editor) — Lors du déplacement d'un objet, les points d'ancrages ne suivent pas (sphere bleu et trait de liaison) elle suivent uniquement aprés le relachement de la souris
 2. ✅ v2026.10.0.124 (Kompix Editor) — Déplace les liaisons en dessous de chaque objet et adopte une structure arborescente (avec items repliables) avec indentation (assemblage, objet, liaisons)
@@ -621,6 +621,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ à vérifier par Frank (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.130 (Kompix Editor) — Boutons clairs, Paramètres et Signaler dans le menu ☰, hauteur des zones du panneau de gauche (points neufs 1, 3 et 6)
+
+1. ✅ Point 1, boutons clairs : tous les boutons de la barre (outils, bascules, menu ☰) ont un fond blanc au repos et `#E6FBFD` enfoncés (`aria-pressed=true` ou `.mode--on`), en thème clair comme sombre. Contour 1 px à la couleur d'accent du thème (`--vscode-button-background`), dessin 26 px à 2 px du contour (1 px de marge + 1 px de bord), trait foncé fixe `#1f1f1f` pour rester lisible sur fond clair en thème sombre. Survol et focus clavier : liseré `--vscode-focusBorder` autour, fond inchangé. Désactivé : blanc, opacité 0,45. Variables en tête de règle dans `media/viewer.css` (`--kx-tb-off`, `--kx-tb-on`, `--kx-tb-ink`, `--kx-tb-edge`). Planches avant/après : [clair](docs/img/recette/k30-boutons-clair.webp), [sombre](docs/img/recette/k30-boutons-sombre.webp).
+2. ✅ Point 3, menu ☰ : séparateur puis rubrique « Aide » en fin de menu, avec « Paramètres » (`kompixEditor.openSettings` → réglages filtrés sur `@ext:electropol-fr.kompix-editor`) et « Signaler un problème » (`kompixEditor.reportProblem` → `workbench.action.openIssueReporter` pré-rempli pour l'extension ; rien ne part sans validation dans le formulaire de VS Code). Deux commandes aussi dans la palette (catégorie Kompix), liste fermée `MENU_COMMANDS` complétée. FR : `bundle.l10n.fr.json`, `package.nls.fr.json`.
+3. ✅ Point 6, hauteur des zones : poignée horizontale de 4 px (même allure que celle du panneau, « ⋯ », curseur ↕, bulle « Glisser pour régler la hauteur ») sous la bibliothèque et sous la liste des pièces. Chacune règle la zone du dessus ; l'inspecteur prend le reste et défile seul. Minimum 28 px (une ligne), maximum : il reste 48 px sous la zone. Bibliothèque repliée, liste des pièces repliée, ou rien de choisi (pas d'inspecteur) : poignée cachée. Hauteurs gardées dans l'état d'interface de l'hôte (`libraryHeight`, `piecesHeight`, comme la largeur du panneau).
+4. ℹ️ Choix faits sans Frank (questions en K30) : contour = couleur d'accent du thème (et non la couleur du texte) ; trait des dessins foncé fixe ; « Signaler » = formulaire de VS Code (et non un panneau maison comme celui de Kablix) ; poignées sous la bibliothèque et sous les pièces seulement (l'inspecteur prend le reste) ; hauteurs d'origine gardées tant qu'on n'a pas tiré.
+5. ✅ Banc à vraie souris (`test/bench.ts`) : section 29 réécrite (fonds blanc / `#E6FBFD`, contour 1 px à l'accent, aucun bouton foncé, marge du dessin, survol et désactivé, menu « …|File|Help », Paramètres et Signaler envoyés à l'hôte) ; section 30 neuve (deux poignées tirées à la vraie souris, bornes, poignées cachées, état envoyé, réouverture sans renvoi, état vide = hauteurs d'origine).
+6. ℹ️ Section 28 bis (Espace) : le coin visé est désormais au pixel entier. La barre plus haute de 2 px (contour) le plaçait sur une coordonnée fractionnaire : survol et clic n'arrondissaient pas pareil et désignaient deux listes de candidats. Une vraie souris est au pixel entier ; sur écran à mise à l'échelle non entière, la même différence pourrait exister (non constaté).
+7. ✅ Contre-épreuve : code du lot mis de côté (entrée de remise étiquetée), banc relancé → 10 échecs (boutons ×6, menu ×2, arrêt sur « Paramètres » absent avant les poignées) ; lot remis, entrée retirée.
+8. ✅ `npm run bench` : tout vert (l'essai d'animation de la glissière échoue une fois sur deux, durée dépassée, déjà vu avant le lot). `npm test` : 371 réussis, 8 échecs connus hors lot (`led-bar` ×3, B1.7 châssis ×5), comme avant ; un passage a vu échouer aussi « ruban : rendu au px près », vert relancé seul (passager). Typecheck OK. CHANGELOG : Nouveauté › Menu ☰ et Panneau latéral, Modification › Barre d'outils.
+9. ℹ️ Pas de `.vsix` (session de nuit).
 
 ---
 
