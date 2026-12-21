@@ -835,3 +835,58 @@ Points neufs 2, 4 et 5 du todo. Glisser gauche : rotation sans butée en haut ni
 | C.3 | Question : Où les utilisateurs trouvent les paquets mécaniques (dépôt officiel ?). À trancher. | Ta réponse. | ⬜ |
 | C.4 | Question : Champ magnétique progressif et fin de course : simulation à préciser. À trancher. | Ta réponse. | ⬜ |
 | C.5 | Question : Désaccord case à cocher (Kablix) / `bool` (kompix-core) du PCA9685. À trancher. | Ta réponse. | ⬜ |
+
+# D. Essais et questions repris de l'ancien todo (21/12/2026)
+
+Les anciennes sections « Kablix » et « Kompix Editor » du `todo.md` portaient encore des « à vérifier par Frank » et des questions. Ceux qui n'avaient pas de ligne ici sont devenus les lignes ci-dessous ; le todo n'y renvoie plus que par « recette Dx.n ». Copie d'avant : `A Examiner/todo 21-12-2026.md`.
+
+## D1. Partie « Kablix » de l'ancien todo
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| D1.1 | Cube de navigation façon FreeCAD, dans Kompix Editor (`kompix_editor\components\meca\chassis-2-roues.kompix`) PUIS dans Kablix (`Kablix-mecatronique\docs\exemples\mecanique\robot-deux-roues\robot-deux-roues.projix`, vue 3D) : survoler puis cliquer les faces, arêtes et coins du cube ; cliquer les flèches courbes de rotation et le bouton cible (Recadrer) ; essayer en thème clair puis sombre. | Dessin et taille façon FreeCAD, survol bleu, opacité 50 % au repos ; chaque clic met la vue dans l'orientation visée ; les flèches courbes tournent la vue de 90° (antihoraire à gauche, horaire à droite) ; Recadrer cadre l'ensemble ; couleurs fixes, identiques dans les deux thèmes. | ⬜ |
+| D1.2 | Question : les flèches de rotation du cube tournent la vue de 90° (pointes à gauche pour antihoraire, à droite pour horaire). Est-ce bien ce que tu voulais, ou autre chose (angle libre, autres pointes) ? | Ta réponse. | ⬜ |
+| D1.3 | Question : après une rotation par flèche courbe (roulis), la rotation à la souris tourne autour du nouveau haut de l'écran, sans saut, jusqu'au prochain clic sur le cube ou sur la vue d'ensemble qui remettent Z en haut. Ça te va ? | Ta réponse. | ⬜ |
+| D1.4 | Question : robot STEP (`Kablix-mecatronique\docs\exemples\mecanique\robot-step\robot-step.projix`) : l'aimant du STEP est posé sur le châssis, pas sur le palonnier, donc rien ne bouge en 3D. Faut-il ajouter une liaison au démonstrateur (servo qui fait tourner l'aimant) ? | Ta réponse. | ⬜ |
+
+## D2. Partie « Kompix Editor » de l'ancien todo (points 1 à 174)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| D2.1 | Question : le démonstrateur `robot-deux-roues` doit-il être revu avec les équerres ? Décision sur `Kablix-mecatronique\scripts\_exemples-meca.mjs` (point 6 de v454) : [A] revoir le démonstrateur avec les équerres, [B] le garder tel quel. | Ta réponse. | ⬜ |
+| D2.2 | Question : `systemFromAssembly(model, assembly)` (ensemble `model3d.json` vers pièces `kompix` posées). Une pièce d'ensemble est une plaque, pas un composant de bibliothèque : quel sens donner à la conversion ? | Ta réponse. | ⬜ |
+| D2.3 | Question : confirmer le nom du rôle `ultrason` et la convention du faisceau (axe nommé `faisceau`, point = départ du rayon, rayon dans le sens positif de `dir`, `hcsr04` sans `faisceau` = capteur inerte). | Ta réponse. | ⬜ |
+| D2.4 | Question : confirmer les règles de conversion STEP de D8a, prises sans toi (`kompix_editor\docs\step.md`) : une pièce par nœud porteur, rôle sur un sous-assemblage = sous-arborescence fusionnée, maillage à rôle dans un nœud sans rôle = sa propre pièce, id dérivé du nom, pose nulle en coordonnées globales, `recentrer` = centre de la boîte, couleur dans `extra.couleur`. | Ta réponse. | ⬜ |
+| D2.5 | Question : confirmer les choix de D8b pris sans toi : jsDelivr puis unpkg, empreintes en dur, cache `globalStorage/occt/0.0.23/`, accord modal avant le téléchargement, `.projix` cible existant seulement, modale « Remplacer » si un montage existe, pose sans `recentrer`, problèmes dans le canal de sortie « Kompix », pas de repli sur unpkg quand l'empreinte de jsDelivr est fausse. | Ta réponse. | ⬜ |
+| D2.6 | Question : nombre de LED de l'anneau réglable (12, 16, 24… comme les anneaux du commerce) ? Kablix n'en expose pas : le paquet `kompix_editor\components\led-ring.kompix` garde 16 LED fixes. Si oui, l'anneau passe en forme calculée (`shape.mjs`). | Ta réponse. | ⬜ |
+| D2.7 | Question : taille de la matrice NeoPixel réglable (lignes, colonnes) et câblage en serpentin ? Kablix n'en expose pas : `kompix_editor\components\neopixel-matrix.kompix` garde 8 × 8 fixes, ligne par ligne. | Ta réponse. | ⬜ |
+| D2.8 | Question : nombre de chiffres quelconque (3, 6, 8…) pour `kompix_editor\components\7seg.kompix` ? Kablix n'a que 1, 2 et 4 ; toute autre valeur donne 1 chiffre. | Ta réponse. | ⬜ |
+| D2.9 | Question : essai des segments dans l'éditeur (allumer A…G, DP comme l'essai des LED) pour `kompix_editor\components\7seg.kompix` ? Pas fait : les segments ne sont pas des `pixel`. | Ta réponse. | ⬜ |
+| D2.10 | Question : broches de `kompix_editor\components\lcd.kompix` parallèles au bord sud (comme le dessin de Kablix) ou au bord haut (modules du commerce) ? | Ta réponse. | ⬜ |
+| D2.11 | Question : faut-il afficher le texte ou l'image de l'écran dans le volume 3D du LCD (`kompix_editor\components\lcd.kompix`), de l'OLED (`kompix_editor\components\oled-ssd1306.kompix`) et du TFT (`kompix_editor\components\ili9341.kompix`) ? Aujourd'hui : vitre ou dalle unie. | Ta réponse. | ⬜ |
+| D2.12 | Question : ajouter la palette `BCYR` aux choix de `kompix_editor\components\led-bar.kompix` ? Elle existe dans `<kablix-led-bar-graph>` mais pas dans le catalogue de Kablix. | Ta réponse. | ⬜ |
+| D2.13 | Question : idées de simulation pilotant la scène 3D de Kablix (rien de fait), à retenir ou non : état incliné du `tilt` selon l'orientation de la pièce, contact du relais qui bascule, servo piloté par un canal du PCA9685, touches mobiles du clavier. | Ta réponse. | ⬜ |
+
+## D3. Partie « Kompix Editor » de l'ancien todo (points 175 et suivants)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| D3.1 | Question : saisie des valeurs (résistance, potentiomètre, ajustable, glissière, photorésistance, thermistances, condensateur) : les suffixes SI (4k7, 1M, 10k) et le défaut de puissance selon le boîtier (`resistorDefaultPower`) ne sont pas portés par le format `.kompix` (`kompix_editor\components\resistor.kompix`). Ajouter un champ de format pour eux, ou les laisser à l'hôte (défaut ¼ W) ? | Ta réponse. | ⬜ |
+| D3.2 | Question : l'axe du potentiomètre (`kompix_editor\components\pot.kompix`), la vis de l'ajustable (`kompix_editor\components\pot-rot2.kompix`) et la manette de la glissière (`kompix_editor\components\slide-pot.kompix`) suivent la position (calculés par la forme) ; aucun rôle mécanique. Les garder mobiles ou les fixer ? | Ta réponse. | ⬜ |
+| D3.3 | Question : valeurs par défaut du potentiomètre (constructeur de l'élément : max 1023, value 0 ; catalogue : max 100, value 50) et de la glissière (élément : value 0 ; catalogue : 50). Le paquet suit le catalogue. Garder le catalogue ou suivre l'élément ? | Ta réponse. | ⬜ |
+| D3.4 | Question : ordre des suivants proposés pour les transistors : prototypes `npn` / `pnp` (tout en propriétés, même module TO-92 que `kompix_editor\components\pn2222a.kompix`, même modèle `bjt`), puis `transistor` avec son sélecteur de références, puis le boîtier TO-220. Garder cet ordre ou réordonner ? | Ta réponse. | ⬜ |
+| D3.5 | Question : inversion de la glissière (`kompix_editor\components\slide-pot.kompix`) portée par une option `invert` (booléen) du modèle `potentiometer`, `pot` et `pot-rot2` inchangés. Garder, ou faire un modèle à part ? | Ta réponse. | ⬜ |
+| D3.6 | Question : pas des pattes du buzzer (`kompix_editor\components\buzzer.kompix`) en volume : le pas RÉEL (7,6 mm) ou celui du dessin de Kablix (10 px, 2,54 mm, pattes sous les pastilles) ? | Ta réponse. | ⬜ |
+| D3.7 | Question : pas des pattes de la LED RVB (`kompix_editor\components\rgb-led.kompix`) : celui du dessin (2,54 mm, pattes extrêmes hors de la collerette Ø 5,8) ou un pas réel plus serré (≈ 1,27) ? | Ta réponse. | ⬜ |
+| D3.8 | Question : sens X du joystick (`kompix_editor\components\joystick.kompix`) repris de Kablix (flèche gauche = x = 1, HORZ monte vers la gauche). Garder ou inverser ? | Ta réponse. | ⬜ |
+| D3.9 | Question : polarité de la photodiode (`kompix_editor\components\photodiode.kompix`) et du phototransistor (`kompix_editor\components\phototransistor.kompix`) : non polarisés comme dans le moteur de Kablix (les deux sens essayés), ou polarisés comme le disent l'aide et le commentaire de l'élément (« cathode vers le plus ») ? | Ta réponse. | ⬜ |
+| D3.10 | Question : résistance associée au phototransistor : 1 kΩ (banc de Kablix et paquet) ou 10 kΩ (aide et textes de défaut de Kablix) ? | Ta réponse. | ⬜ |
+| D3.11 | Question : photorésistance (`kompix_editor\components\ldr.kompix`) : NOUVEAU modèle `ldr` (Kablix ne contrôle pas le montage d'une LDR), ou modèle `photo-device` étendu ? | Ta réponse. | ⬜ |
+| D3.12 | Dans la visionneuse 3D, ouvrir `kompix_editor\components\meca\chassis-2-roues.kompix`, observer le cube de navigation (dessin façon FreeCAD, taille, survol bleu, opacité 50 % au repos, flèches courbes, bouton cible), en thème clair puis en thème sombre. | Cube aux couleurs fixes de FreeCAD (sans suivre le thème), bloc de 132 px en haut à droite à 6 px du bord, survol bleu, flèches courbes et bouton cible fonctionnels. | ⬜ |
+| D3.13 | Question : loi des thermistances reprise de Kablix : CTN (`kompix_editor\components\ntc.kompix`) sans borne haute, `Infinity` au zéro absolu et à −273 et −272 °C par débordement de `exp` ; CTP (`kompix_editor\components\ptc.kompix`) à 1 Ω sous 25 − 100/tc (−101,58 °C), `tc` ≤ 0 retombe sur 0,79. Garder tel quel ou corriger côté Kablix ? | Ta réponse. | ⬜ |
+| D3.14 | Question : condensateur (`kompix_editor\components\condo-np.kompix`) : UN paquet à trois habillages (`ctype`) comme l'élément unique de Kablix, sans paquets `condo-p-1` / `condo-p-2` (un ancien projet se traduit en `condo-np` + `ctype`). Garder cette structure ? | Ta réponse. | ⬜ |
+| D3.15 | Question : écarts restants du cube à FreeCAD : pas des flèches 90° (FreeCAD : 45°, réglable) ; pas de rond « retourner de 180° » ; trièdre avec lettres X/Y/Z et nos couleurs de poignées ; traits de 1 px (FreeCAD 1,1) ; police Arial du navigateur ; bouton cible au lieu du menu ; libellés en majuscules traduits. Lesquels reprendre ? | Ta réponse. | ⬜ |
+| D3.16 | Question : choix faits sans toi pour le cube : couleurs fixes de FreeCAD (plus de suivi du thème VS Code) ; bloc de 132 px en haut à droite à 6 px du bord ; `setProjection()` gardé dans l'API sans bouton (plus de bascule orthographique / perspective à la souris). Les garder ? | Ta réponse. | ⬜ |
+| D3.17 | Question : Vce(sat) du `pn2222a` (`kompix_editor\components\pn2222a.kompix`) : 0,2 V (valeur de simulation de Kablix, prise par le paquet) ou 0,3 V (table des références de Kablix, `transistors.mts` l. 98) ? | Ta réponse. | ⬜ |
+| D3.18 | Question : inscription « PN 2222A » absente du volume du `pn2222a` (seulement sur le dessin 2D) : la graver en creux, la poser en décalque, ou laisser ainsi ? | Ta réponse. | ⬜ |
+| D3.19 | Après rechargement de la fenêtre VS Code, regarder la barre d'activité, puis ouvrir un `.kompix` (par ex. `kompix_editor\components\pn2222a.kompix`) et regarder l'icône de son onglet. | Barre d'activité : icône de `kompix_editor\docs\img\icone kompix editor.png` (puce, trois axes, cube) lisible en masque à la couleur du thème. Onglet : icône couleur de Kompix Editor. | ⬜ |
