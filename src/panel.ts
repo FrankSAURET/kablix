@@ -987,15 +987,15 @@ export class SimulatorPanel {
 
     // ▶ : si le source n'a pas changé depuis la dernière compilation (même
     // fichier, même date, même carte), inutile de recompiler — on relance le
-    // binaire déjà en cache dans la webview. Les artefacts directs (.hex/.uf2…)
-    // ne se recompilent jamais : ils sont toujours relancés tels quels.
+    // binaire déjà en cache dans la webview. Un artefact direct (.hex/.uf2…)
+    // suit la même règle : régénéré (date changée), il est relu sur disque.
     if (onlyIfChanged && this.lastCompiled) {
-      const isArtifact = ARTIFACT_EXTS.includes(ext);
       const mtime = await this.mtimeOf(doc.uri);
       const unchanged =
         this.lastCompiled.path === filePath &&
         this.lastCompiled.board === this.currentBoard &&
-        (isArtifact || (mtime !== undefined && mtime === this.lastCompiled.mtime));
+        mtime !== undefined &&
+        mtime === this.lastCompiled.mtime;
       if (unchanged) {
         this.post({ type: 'runCached' });
         return;
@@ -1115,6 +1115,9 @@ export class SimulatorPanel {
         return;
       }
       this.currentSourceUri = undefined; // artefact : pas de correspondance source
+      // Le binaire en mémoire n'est plus celui du fichier du projet : le ▶
+      // suivant doit revenir à ce fichier, pas relancer ce binaire.
+      this.lastCompiled = undefined;
       this.runProgram(loadArtifact(file.fsPath), file.fsPath.split(/[\\/]/).pop() ?? '');
     } catch (err) {
       this.reportError(err);

@@ -8,6 +8,13 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.373 — ▶ revient au fichier du projet, binaire régénéré relu (Frank, 21/12/2026)
+
+1. ✅ « Charger l'artefact compilé du workspace » oublie la dernière compilation (`lastCompiled`) : le ▶ suivant revient au fichier de code du projet au lieu de relancer le `.hex`/`.uf2` chargé ([panel.ts](src/panel.ts)).
+2. ✅ Fichier du projet = binaire (`.hex`, `.uf2`, `.elf`, `.bin`) : ▶ compare sa date comme pour un source ; régénéré, il est relu sur disque au lieu de relancer l'ancienne version en mémoire.
+
+---
+
 # v2026.12.3.372 — Panneau « Grandeurs physiques » (Frank, 20/12/2026)
 
 1. ✅ Nouveau panneau à côté du moniteur série et du traceur ([grandeurs.mts](src/webview/grandeurs.mts)) : un picto par grandeur présente dans le schéma ([grandeurs-pictos.mts](src/webview/grandeurs-pictos.mts)), un curseur (ou une case) par composant, la valeur actuelle en gros.

@@ -43,6 +43,8 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - La simulation lancée depuis le fichier de code enregistre bien le projet.
 - Annuler une modification ne fait plus passer le projet pour enregistré.
+- Après « Charger l'artefact compilé du workspace », ▶ relance le fichier de code du projet et non plus ce binaire.
+- Un fichier `.hex` ou `.uf2` choisi comme code du projet est relu par ▶ quand il a été recompilé, au lieu de relancer l'ancienne version.
 - Sur un ordinateur très chargé, un projet pouvait s'ouvrir vide, et l'enregistrer effaçait alors son schéma. Le schéma s'affiche maintenant même si l'atelier tarde à démarrer.
 
 **Moteurs et ventilateurs**
