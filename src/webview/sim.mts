@@ -78,6 +78,7 @@ import { Plotter } from './plotter.mjs';
 import { brancherPoignees } from './poignee-hauteur.mjs';
 import { brancherVue3D } from './vue3d-page.mjs';
 import { angleServoDessine, distanceUltrason } from './mecanique/capteurs.mjs';
+import { lumiereLed, lumiereRvb, type Lumiere } from './mecanique/lumiere.mjs';
 import { CompteurConsommation, LisseurCourant, decharger, autonomieH, tensionBatterie, PLAGES_ENTREE, ENTREES_NON_PROTEGEES, COURANT_FORFAITAIRE_A } from './consommation.mjs';
 import { Editor, KABLIX_BADGE, type PaletteState } from './diagram/editor.mjs';
 import { partDef, boardFamily, isPicoBoard, isBoardId, mcuPinRole, pca9685Address, controlMax, PARAM_ATTR_PREFIX, type BoardId, type CustomPartData } from './diagram/catalog.mjs';
@@ -1079,6 +1080,22 @@ function lireHallVue3d(lectures: Record<string, number>): void {
     }
   }
 }
+/** Lumière d'une LED de la feuille pour la vue 3D, ou `undefined` (éteinte). */
+function lumieresDe(part: { id: string; type: string; attrs?: Record<string, string> }, kind: string): Lumiere[] | undefined {
+  const el = editor.elementOf(part.id) as unknown as Record<string, unknown> | null;
+  if (!el || burnedLeds.has(part.id)) return undefined;
+  if (kind === 'led') {
+    // Paquet de bibliothèque : `active` seul ; élément intégré : valeur et luminosité.
+    const lum = partDef(part.type).custom ? (el.active ? 1 : 0) : el.value ? Number(el.brightness ?? 1) : 0;
+    return lum > 0 ? [lumiereLed(part.attrs?.color, lum)] : undefined;
+  }
+  if (kind === 'rgb-led') return [lumiereRvb(Number(el.ledRed ?? 0), Number(el.ledGreen ?? 0), Number(el.ledBlue ?? 0))];
+  const t = neopixelTargets.get(part.id);
+  if (!t || !engine) return undefined;
+  const couleurs = (engine.readNeopixel?.(t.pin) ?? []).slice(t.offset, t.offset + t.count);
+  return couleurs.map((c) => lumiereRvb(c.r, c.g, c.b, 255));
+}
+
 function piloterVue3d(): void {
   if (!engine || !vue3dPage.ouverte()) {
     vue3dHorloge = undefined;
@@ -1090,6 +1107,7 @@ function piloterVue3d(): void {
   vue3dHorloge = maintenant;
   const servos: Record<string, number> = {};
   const moteurs: Record<string, number> = {};
+  const lumieres: Record<string, Lumiere[]> = {};
   for (const part of editor.diagram.parts) {
     const kind = partDef(part.type).kind;
     if (kind === 'servo') {
@@ -1099,9 +1117,14 @@ function piloterVue3d(): void {
     } else if (kind === 'motor') {
       const st = motorFrame.get(part.id);
       moteurs[part.id] = st && !burnedMotors.has(part.id) ? st.speed : 0;
+    } else if (kind === 'led' || kind === 'rgb-led' || kind === 'neopixel') {
+      // LED allumées en 3D (halo3d.mts) : relues sur l'élément de la feuille,
+      // déjà mis à jour par refreshVisuals (grillage et PWM compris).
+      const l = lumieresDe(part, kind);
+      if (l) lumieres[part.id] = l;
     }
   }
-  const lectures = vue3dPage.simuler({ servos, moteurs }, dt);
+  const lectures = vue3dPage.simuler({ servos, moteurs, lumieres }, dt);
   lireHallVue3d(lectures?.hall ?? {});
   lireUltrasonVue3d(lectures?.ultrason ?? {});
 }

@@ -1,0 +1,210 @@
+{
+  "assemblies": {
+    "nouveau-volume": {
+      "source": "editor",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "axes": {
+        "pose": {
+          "x": -27,
+          "y": 1,
+          "z": 0,
+          "dir": "z",
+          "piece": "aimant"
+        },
+        "hanche-gh": {
+          "x": -96,
+          "y": 2,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-gh-fixation-1": {
+          "x": -96,
+          "y": -6.45,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-gh-fixation-2": {
+          "x": -96,
+          "y": 21.45,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-dh": {
+          "x": -46,
+          "y": 2,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-dh-fixation-1": {
+          "x": -46,
+          "y": 10.45,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-dh-fixation-2": {
+          "x": -46,
+          "y": -17.45,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-gb": {
+          "x": -96,
+          "y": -88,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-gb-fixation-1": {
+          "x": -96,
+          "y": -96.45,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-gb-fixation-2": {
+          "x": -96,
+          "y": -68.55,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-db": {
+          "x": -46,
+          "y": -88,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-db-fixation-1": {
+          "x": -46,
+          "y": -79.55,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "hanche-db-fixation-2": {
+          "x": -46,
+          "y": -107.45,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "carte-fixation-1": {
+          "x": -94.5,
+          "y": -48.7,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "carte-fixation-2": {
+          "x": -47.5,
+          "y": -48.7,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "carte-fixation-3": {
+          "x": -47.5,
+          "y": -37.3,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "carte-fixation-4": {
+          "x": -94.5,
+          "y": -37.3,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        },
+        "dessus": {
+          "x": -71,
+          "y": -43,
+          "z": 3,
+          "dir": "z",
+          "piece": "plaque-corps"
+        }
+      },
+      "pieces": [
+        {
+          "name": "aimant",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 3,
+          "pos": {
+            "x": -27,
+            "y": 1,
+            "z": 1.5
+          },
+          "w": 10,
+          "h": 10,
+          "poly": [],
+          "kompix": {
+            "type": "aimant",
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 1.5
+            },
+            "version": "2026.11.0",
+            "axes": {
+              "pose": "pose"
+            }
+          }
+        },
+        {
+          "name": "plaque-corps",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 3,
+          "pos": {
+            "x": -71,
+            "y": -43,
+            "z": 1.5
+          },
+          "w": 70,
+          "h": 140,
+          "poly": [],
+          "kompix": {
+            "type": "plaque-corps",
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 1.5
+            },
+            "version": "2026.12.0",
+            "axes": {
+              "hanche-gh": "hanche-gh",
+              "hanche-gh-fixation-1": "hanche-gh-fixation-1",
+              "hanche-gh-fixation-2": "hanche-gh-fixation-2",
+              "hanche-dh": "hanche-dh",
+              "hanche-dh-fixation-1": "hanche-dh-fixation-1",
+              "hanche-dh-fixation-2": "hanche-dh-fixation-2",
+              "hanche-gb": "hanche-gb",
+              "hanche-gb-fixation-1": "hanche-gb-fixation-1",
+              "hanche-gb-fixation-2": "hanche-gb-fixation-2",
+              "hanche-db": "hanche-db",
+              "hanche-db-fixation-1": "hanche-db-fixation-1",
+              "hanche-db-fixation-2": "hanche-db-fixation-2",
+              "carte-fixation-1": "carte-fixation-1",
+              "carte-fixation-2": "carte-fixation-2",
+              "carte-fixation-3": "carte-fixation-3",
+              "carte-fixation-4": "carte-fixation-4",
+              "dessus": "dessus"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

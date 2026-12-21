@@ -1,0 +1,3 @@
+sketch: lcd-uno.ino
+output: build
+board: arduino:avr:uno

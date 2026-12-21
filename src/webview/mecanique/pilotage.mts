@@ -15,6 +15,9 @@
 
 import { rollBase, rollStart, rollStep, solve, type KinProblem, type KinSolution, type KinTree, type RollState } from './cinematique.mjs';
 import type { NomRole } from '../../systeme.js';
+import type { Lumiere } from './lumiere.mjs';
+
+export type { Lumiere };
 
 /**
  * Régime nominal à l'arbre de sortie d'un moteur à courant continu, en tours
@@ -30,6 +33,9 @@ export interface EtatSimulation {
   servos: Record<string, number>;
   /** Vitesse de chaque moteur, en fraction du régime nominal (signée). */
   moteurs: Record<string, number>;
+  /** LED allumées (`halo3d.mts`) : une entrée par rang de la chaîne, rang 0
+   *  pour une LED simple ou RVB. Absent = toutes éteintes. */
+  lumieres?: Record<string, Lumiere[]>;
 }
 
 /** Ce qu'il faut savoir d'une pièce pour la piloter. */

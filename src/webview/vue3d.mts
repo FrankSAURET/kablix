@@ -26,6 +26,7 @@ import { construireScene, matricePiece, type SceneMontage } from './mecanique/sc
 import { axesDuModele, montageCinematique } from './mecanique/volumes.mjs';
 import { Pilotage, type EtatSimulation, type ImagePilotee, type PiecePilotee } from './mecanique/pilotage.mjs';
 import { lireCapteurs, piecesCapteurs, rayonLocal, type LecturesCapteurs } from './mecanique/capteurs.mjs';
+import { lumieresDuMontage } from './mecanique/halo3d.mjs';
 import {
   createNavCube, orthoHalfHeight, setOrbitUp, setOrthoAspect, setOrthoFrustum, Z_UP,
   type NavCube, type NavCubeLabels,
@@ -64,10 +65,17 @@ export interface VueOuverte {
   /** Pour les bancs : centre monde du palonnier d'une pièce `servo:`, ou null. */
   palonnier(id: string): [number, number, number] | null;
   lignesEtat(): string[];
+  /** Pour les bancs : points lumineux (LED), allumés et halos visibles. */
+  lumieres(): { points: number; allumes: number; halos: number };
+}
+
+/** Réglages des bancs (`bench-halos-3d.mjs`) : `halo` = false, matière seule. */
+export interface OptionsVue {
+  halo?: boolean;
 }
 
 /** Ouvre la vue dans `conteneur` (vidé). Rend une poignée pour la fermer. */
-export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, textes: TextesVue): Promise<VueOuverte> {
+export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, textes: TextesVue, options: OptionsVue = {}): Promise<VueOuverte> {
   conteneur.replaceChildren();
   const vue = vue3D(donnees);
   let renderer: THREE.WebGLRenderer;
@@ -88,6 +96,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       pose: () => null,
       palonnier: () => null,
       lignesEtat: () => [],
+      lumieres: () => ({ points: 0, allumes: 0, halos: 0 }),
     };
   }
   renderer.setPixelRatio(window.devicePixelRatio || 1);
@@ -290,10 +299,16 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       maillages,
     });
   }
+  // LED du schéma posées dans le montage (repère `ref`) : matière qui
+  // s'éclaire et halo face à la caméra (`halo3d.mts`).
+  const reperesLed = new Map<string, string>();
+  for (const p of vue.pieces) if (p.repere && !montage.enDefaut.has(p.id)) reperesLed.set(p.id, p.repere);
+  const lumieres = lumieresDuMontage(montage.pieces, montage.objets, reperesLed, options.halo !== false);
   const rotPalonnier = new THREE.Matrix4();
   const versCentre = new THREE.Matrix4();
   let lignes: string[] = [];
-  const appliquer = (image: ImagePilotee, enCours: boolean): void => {
+  const appliquer = (image: ImagePilotee, enCours: boolean, etat?: EtatSimulation): void => {
+    lumieres.appliquer(enCours ? etat?.lumieres : undefined);
     for (const [id, pose] of Object.entries(image.solution.poses)) {
       const g = montage.pieces.get(id);
       const p = parIdVue.get(id);
@@ -345,6 +360,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       renderer.domElement.removeEventListener('pointerleave', quitter);
       cube?.dispose();
       controles.dispose();
+      lumieres.dispose();
       montage.dispose();
       grille.geometry.dispose();
       (grille.material as THREE.Material).dispose();
@@ -361,7 +377,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     cube: () => cube,
     pieceSous,
     simuler: (etat, dt) => {
-      appliquer(pilotage.pas(etat, dt), true);
+      appliquer(pilotage.pas(etat, dt), true, etat);
       return lireCapteurs(capteurs, boiteDe, lancer);
     },
     arreter: () => appliquer(pilotage.remettre(), false),
@@ -380,6 +396,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       return [c.x, c.y, c.z];
     },
     lignesEtat: () => [...lignes],
+    lumieres: () => lumieres.etat(),
   };
 }
 
