@@ -1171,6 +1171,8 @@ const FR: Record<string, string> = {
     'Paquet du composant absent',
   'Component has no 3D model':
     'Composant sans modèle 3D',
+  'Component package older than this project needs: copy the latest one into the library':
+    'Paquet du composant plus ancien que celui du projet : copier le dernier dans la bibliothèque',
   'Unreadable mesh':
     'Maillage illisible',
   'Closed loop of joints':

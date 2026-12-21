@@ -40,8 +40,13 @@ export interface Pose {
  * D'où vient la forme d'une pièce :
  * - `kompix` : un composant de bibliothèque (son `type`, celui du schéma) ;
  * - `fichier` : un maillage ou un contour rangé dans l'archive sous `system/`.
+ *
+ * `version` (facultatif, calver) : version MINIMALE du paquet que le projet
+ * attend. Un paquet plus ancien dans la bibliothèque reste monté, avec le
+ * défaut `paquet-ancien` (recette A8.2 : servo 2026.11.0 sans axe `horn`
+ * inversé, le radar balayait à l'envers).
  */
-export type SourcePiece = { kind: 'kompix'; type: string } | { kind: 'fichier'; path: string };
+export type SourcePiece = { kind: 'kompix'; type: string; version?: string } | { kind: 'fichier'; path: string };
 
 export interface PieceSysteme {
   /** Identifiant unique dans le document (désigné par les liaisons). */
@@ -265,7 +270,9 @@ function lireSource(v: unknown): SourcePiece | undefined {
   if (!estObjet(v)) return undefined;
   if (v.kind === 'kompix') {
     const type = texte(v.type);
-    return type ? { kind: 'kompix', type: typeActuel(type) } : undefined;
+    if (!type) return undefined;
+    const version = texte(v.version);
+    return { kind: 'kompix', type: typeActuel(type), ...(version && /^\d+(\.\d+)*$/.test(version) ? { version } : {}) };
   }
   if (v.kind === 'fichier') {
     const path = texte(v.path);

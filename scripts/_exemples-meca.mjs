@@ -31,6 +31,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SORTIE = process.env.EXEMPLES_MECA || join(ROOT, 'docs/exemples/mecanique');
 const app = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 const pose = (x, y, z, rz = 0) => ({ pos: { x, y, z }, rot: { x: 0, y: 0, z: rz } });
+// Servo : version minimale 2026.12.0, la première dont l'axe `horn` est
+// inversé (palonnier dans le sens de la feuille). Un servo 2026.11.0 resté
+// dans la bibliothèque fait balayer le radar à l'envers (recette A8.2) : la
+// vue 3D le signale (défaut `paquet-ancien`).
+const SERVO = { kind: 'kompix', type: 'servo', version: '2026.12.0' };
 
 /** Pavé en STL ASCII (12 facettes), de (x0, y0, z0) à (x1, y1, z1). */
 function pave(nom, [x0, y0, z0], [x1, y1, z1]) {
@@ -82,7 +87,7 @@ await ecrire('bras-servo-aimant', {
     format: 'kablix-system',
     version: 1,
     pieces: [
-      { id: 'servo', nom: 'servo:Act1', source: { kind: 'kompix', type: 'servo' }, pose: pose(0, 0, 0) },
+      { id: 'servo', nom: 'servo:Act1', source: SERVO, pose: pose(0, 0, 0) },
       // Aimant SUR le bras du palonnier du paquet `servo` (servo 2026.12.0 :
       // bras au repos vers +Y, de y = −3,5 à +18 mm, dessus à z = 30,7) :
       // centré à 13 mm de l'axe, il affleure le bout du bras et tourne avec
@@ -262,7 +267,7 @@ await ecrire('radar-ultrason', {
     format: 'kablix-system',
     version: 1,
     pieces: [
-      { id: 'servo', nom: 'servo:Act1', source: { kind: 'kompix', type: 'servo' }, pose: pose(0, 0, 0) },
+      { id: 'servo', nom: 'servo:Act1', source: SERVO, pose: pose(0, 0, 0) },
       { id: 'capteur', nom: 'ultrason:Capt1', source: { kind: 'kompix', type: 'hcsr04' }, pose: { pos: { x: 0, y: 0, z: RADAR_Z }, rot: { x: 0, y: -90, z: 0 } } },
       { id: 'boite', nom: 'boite', source: { kind: 'fichier', path: 'boite.stl' }, pose: pose(0, 0, 0), extra: { couleur: '#d08c3c' } },
       { id: 'mur', nom: 'mur', source: { kind: 'fichier', path: 'mur.stl' }, pose: pose(0, 0, 0), extra: { couleur: '#9aa3ad' } },

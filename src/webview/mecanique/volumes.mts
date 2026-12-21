@@ -39,6 +39,8 @@ export interface VolumePaquet {
   maillages?: Record<string, string>;
   /** Raison d'un volume absent alors que le paquet en annonce un. */
   erreur?: string;
+  /** Version du paquet (`manifest.json`), calver. */
+  version?: string;
 }
 
 /** Maillage d'une pièce `fichier`, lu sous `system/` du `.projix`. */
@@ -130,16 +132,35 @@ export function axesDePiece(p: PieceSysteme, v: VolumesSysteme): Record<string, 
 }
 
 /** Problème de volume d'une pièce (avertissement, la pièce reste au montage). */
-export type ProblemeVolume = { code: 'paquet-absent' | 'paquet-sans-volume' | 'fichier-absent'; target: string; detail?: string };
+export type ProblemeVolume = { code: 'paquet-absent' | 'paquet-sans-volume' | 'fichier-absent' | 'paquet-ancien'; target: string; detail?: string };
 
-/** Pièces sans volume : elles n'apparaîtront pas dans la vue 3D. */
+/** Pièces sans volume (elles n'apparaîtront pas dans la vue 3D) ou au paquet
+ *  plus ancien que celui que le projet attend. */
 export function problemesVolumes(doc: DocumentSysteme, v: VolumesSysteme): ProblemeVolume[] {
   const out: ProblemeVolume[] = [];
   for (const p of doc.pieces) {
     const s = volumeDePiece(p, v);
     if (s.de === 'aucun') out.push({ code: s.raison, target: p.id, ...(s.detail ? { detail: s.detail } : {}) });
+    // Paquet plus ancien que celui que le projet attend : monté quand même.
+    else if (s.de === 'paquet' && p.source.kind === 'kompix' && p.source.version) {
+      const lue = v.paquets[p.source.type]?.version;
+      if (lue && comparerVersions(lue, p.source.version) < 0) {
+        out.push({ code: 'paquet-ancien', target: p.id, detail: `${p.source.type} ${lue} < ${p.source.version}` });
+      }
+    }
   }
   return out;
+}
+
+/** Compare deux versions calver (`2026.11.0` < `2026.12.0`), segment par segment. */
+export function comparerVersions(a: string, b: string): number {
+  const x = a.split('.').map(Number);
+  const y = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0);
+    if (d) return d < 0 ? -1 : 1;
+  }
+  return 0;
 }
 
 /** Arbre cinématique du document, axes nommés pris dans les volumes. */

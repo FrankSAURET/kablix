@@ -140,7 +140,9 @@ export async function volumeDePaquet(octets: Uint8Array, delai = DELAI_FORME_MS)
       if (f) maillages[p.mesh] = await f.async('base64');
     }
   }
-  return { type, model, origine, ...(Object.keys(maillages).length ? { maillages } : {}) };
+  // Version du paquet : comparée à celle que le projet attend (`paquet-ancien`).
+  const version = typeof manifeste.version === 'string' ? manifeste.version : undefined;
+  return { type, model, origine, ...(version ? { version } : {}), ...(Object.keys(maillages).length ? { maillages } : {}) };
 }
 
 /** Format d'un maillage d'après son extension, `undefined` si inconnu. */

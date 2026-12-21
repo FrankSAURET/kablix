@@ -137,6 +137,15 @@ if (editeur) {
     const cmds = pil.commandes.map((c) => `${c.liaison}<${c.repere}`).sort().join(',');
     check(cmds === att.commandes, `${nom} : commandes ${att.commandes}`, cmds);
     piloter[nom] = pil;
+    // Servo : version minimale 2026.12.0 notée dans le projet (axe `horn`
+    // inversé), pour que la vue 3D signale un servo 2026.11.0 resté dans la
+    // bibliothèque (recette A8.2).
+    for (const q of systeme.pieces.filter((x) => x.source.kind === 'kompix' && x.source.type === 'servo')) {
+      check(q.source.version === '2026.12.0', `${nom} : servo ${q.id} attend le paquet 2026.12.0`, JSON.stringify(q.source));
+      const vieux = { ...volumes, paquets: { ...volumes.paquets, servo: { ...volumes.paquets.servo, version: '2026.11.0' } } };
+      const dv = M.vue3D({ doc: systeme, volumes: vieux, problemes: [] }).pieces.find((x) => x.id === q.id);
+      check(dv.defauts.includes('paquet-ancien'), `${nom} : servo 2026.11.0 dans la bibliothèque → défaut paquet-ancien`, JSON.stringify(dv.defauts));
+    }
     if (nom === 'bras-servo-aimant') {
       // Recette A5.1 : l'aimant repose SUR le bras du palonnier du paquet
       // (servo 2026.12.0 : bras au repos vers +Y, axe `horn` inversé).

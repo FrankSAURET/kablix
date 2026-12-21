@@ -41,6 +41,7 @@ function textesDefauts(): Record<string, string> {
     'role-repere-absent': t('Role reference missing from the schematic'),
     'paquet-absent': t('Component package missing'),
     'paquet-sans-volume': t('Component has no 3D model'),
+    'paquet-ancien': t('Component package older than this project needs: copy the latest one into the library'),
     'maillage-illisible': t('Unreadable mesh'),
     'boucle-fermee': t('Closed loop of joints'),
     'axe-absent': t('Joint axis missing'),

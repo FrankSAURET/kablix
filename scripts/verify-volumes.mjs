@@ -210,6 +210,24 @@ check(M.volumeDePiece(piece('robot'), va).de === 'paquet' && 'seul' in M.axesDeP
 const sansPaquet = M.montageCinematique(doc, { paquets: {}, fichiers: {} });
 check(sansPaquet.problems.some((q) => q.code === 'axe-absent' && q.target === 'P'), 'paquet du servo absent : axe-absent', JSON.stringify(sansPaquet.problems));
 
+// Version minimale du paquet (recette A8.2 : servo 2026.11.0 resté dans la
+// bibliothèque, radar qui balayait à l'envers). Paquet plus ancien : monté,
+// défaut `paquet-ancien` ; même version ou plus récent : rien.
+check(M.comparerVersions('2026.11.0', '2026.12.0') < 0 && M.comparerVersions('2026.12.1', '2026.12.0') > 0
+  && M.comparerVersions('2027.1.0', '2026.12.9') > 0 && M.comparerVersions('2026.12', '2026.12.0') === 0, 'versions calver comparées segment par segment');
+const docVersion = (version) => M.lireSysteme({ format: 'kablix-system', version: 1, pieces: [
+  { id: 's', source: { kind: 'kompix', type: 'servo', ...(version ? { version } : {}) }, pose: { pos: { x: 0, y: 0, z: 0 }, rot: { x: 0, y: 0, z: 0 } } },
+], liaisons: [] }).systeme;
+check(docVersion('2026.12.0').pieces[0].source.version === '2026.12.0' && docVersion('pas une version').pieces[0].source.version === undefined, 'version du paquet lue dans system.json, texte invalide ignoré');
+for (const [lue, attendue, code] of [['2026.11.0', '2026.12.0', 's:paquet-ancien'], ['2026.12.0', '2026.12.0', ''], ['2026.12.1', '2026.12.0', ''], [undefined, '2026.12.0', ''], ['2026.11.0', undefined, '']]) {
+  const vv = { paquets: { servo: { ...vs, ...(lue ? { version: lue } : { version: undefined }) } }, fichiers: {} };
+  const d = docVersion(attendue);
+  const r = M.problemesVolumes(d, vv).map((q) => `${q.target}:${q.code}`).join();
+  check(r === code && M.volumeDePiece(d.pieces[0], vv).de === 'paquet', `paquet ${lue ?? '(sans version)'} pour ${attendue ?? '(rien d\'attendu)'} : ${code || 'aucun défaut'}, pièce montée`, r);
+}
+const servoVersionne = await kompix({ type: 'servo', version: '2026.11.0', model3d: 'model3d.json' }, { 'model3d.json': JSON.stringify({ assemblies: { servo: ensemble({ horn: { x: 0, y: 0, z: 1, dir: 'z' } }) } }) });
+check((await M.volumeDePaquet(servoVersionne)).version === '2026.11.0', 'version du paquet lue dans son manifest.json');
+
 console.log(`\n${ok}/${ok + fails.length} vérifications passées.`);
 if (fails.length) {
   console.log(`ÉCHECS : ${fails.join(' ; ')}`);
