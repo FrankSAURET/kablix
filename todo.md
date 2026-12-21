@@ -12,6 +12,13 @@
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
+1. Les fond des boutons de kompix editordoivent tjs être clair. Blanc si desactivé et bleu clair (E6FBFD) si activé. Le contour (1px) est de la couleur du theme. L'icone est à l'interieur de taille max saons toucher le contour.
+2. Pas moyen de faire faire un tour complet (haut bas) avec le glissé gauche. Seul moyen le cube et ses flèeches.
+3. Comme dans kablix ou vscode arduino ide, Ajoute parametres dans le  menu hamburger qui ouvre les parametres de kompix et le bouton signaler.
+4. En dessous de l'afficheur des degrés de libertées, une légende x degrés de liberté. Mes rtonds et flèche dans les couleur des axes. si 0 il est aussi affiché mais sans le dessin. 
+5. La plaque du chassis 2 roue (C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\chassis-2-roues.kompix) affiche que 3 translations et 3 rotations sont possibles, l'icone ne montre que 2 translations et la légende e n bas  à droite indique que la pièce est contraite
+6. Dans kompix editor on doit aussi pouvoir régler la hauteur de chaque zone du panneau de gauche
+
 1. ✅ v2026.10.0.123 (Kompix Editor) — Lors du déplacement d'un objet, les points d'ancrages ne suivent pas (sphere bleu et trait de liaison) elle suivent uniquement aprés le relachement de la souris
 2. ✅ v2026.10.0.124 (Kompix Editor) — Déplace les liaisons en dessous de chaque objet et adopte une structure arborescente (avec items repliables) avec indentation (assemblage, objet, liaisons)
 3. ✅ v2026.10.0.122 (Kompix Editor) — supprimer un ensemble ne marche pas s'il est tout seul (C:- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json)
