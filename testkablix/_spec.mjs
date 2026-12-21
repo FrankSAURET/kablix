@@ -4026,7 +4026,7 @@ void loop() {
     expect: { kind: 'analog-source', partId: 'Capt1', mcuPin: 'A0' },
     code: `// Test capteur d'humidité du sol Grove : lecture analogique sur A0.
 // En simulation, le curseur du capteur règle l'humidité de 0 à 100 % :
-// 0 % donne 0 V (valeur 0), 100 % donne 5 V (valeur 1023).
+// 0 % donne 0 V (valeur 0), 100 % donne 4,64 V (valeur 950, pas 1023).
 const int SONDE = A0;
 const int SEUIL_SEC = 350;
 
@@ -7474,7 +7474,7 @@ while True:
     expect: { kind: 'analog-source', partId: 'Capt1', mcuPin: 'GP26' },
     code: `# Test capteur d'humidité du sol Grove : lecture analogique sur GP26 (ADC0).
 # En simulation, le curseur du capteur règle l'humidité de 0 à 100 % :
-# 0 % donne 0 V (valeur 0), 100 % donne 3,3 V (valeur 65535).
+# 0 % donne 0 V (valeur 0), 100 % donne 3,06 V (valeur 60862, pas 65535).
 from machine import ADC
 import time
 

@@ -136,6 +136,8 @@ interface KompixManifest {
     move?: { group: string; dx?: number; dy?: number };
     /** Nom du paramètre qui donne la borne haute du curseur (capteur de lumière). */
     maxParam?: string;
+    /** Sortie au maximum du curseur, en fraction de la tension de référence (1 par défaut). */
+    fullScale?: number;
   } | null;
   /** Sortie à collecteur ouvert : elle ne sait que tirer à la masse, un rappel
    *  au plus est indispensable. `supplies` = paires [V+, GND] à alimenter. */

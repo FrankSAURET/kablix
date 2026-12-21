@@ -982,8 +982,8 @@
       "type": "grove-soil-moisture",
       "experimental": true,
       "label": "Grove soil moisture sensor",
-      "description": "Grove soil moisture sensor (two prongs): wet soil conducts, so the analog output on SIG rises with moisture. NC is not connected. In simulation a slider sets the moisture from 0 to 100 %.",
-      "version": "2026.12.0",
+      "description": "Grove soil moisture sensor (two prongs): wet soil conducts, so the analog output on SIG rises with moisture. NC is not connected. In simulation a slider sets the moisture from 0 to 100 %; at 100 % the output reaches 950 on a 10-bit ADC (93 % of the board voltage). Simulation works from build 375.",
+      "version": "2026.12.1",
       "author": "Frank Sauret",
       "reference": "https://wiki.seeedstudio.com/Grove-Moisture_Sensor/",
       "kind": "analog-source",
@@ -997,12 +997,13 @@
         "unit": "%",
         "min": 0,
         "max": 100,
-        "step": 1
+        "step": 1,
+        "fullScale": 0.928641
       },
       "l10n": {
         "fr": {
           "label": "Capteur d'humidité du sol Grove",
-          "description": "Capteur d'humidité du sol Grove (deux pointes) : la terre humide conduit, la sortie analogique SIG monte donc avec l'humidité. NC n'est relié à rien. En simulation, un curseur règle l'humidité de 0 à 100 %.",
+          "description": "Capteur d'humidité du sol Grove (deux pointes) : la terre humide conduit, la sortie analogique SIG monte donc avec l'humidité. NC n'est relié à rien. En simulation, un curseur règle l'humidité de 0 à 100 % ; à 100 %, la sortie atteint 950 sur un CAN 10 bits (93 % de la tension de la carte). Simulation fonctionnelle à partir de la build 375.",
           "control": { "label": "Humidité du sol" }
         }
       }

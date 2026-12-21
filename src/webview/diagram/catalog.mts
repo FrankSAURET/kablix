@@ -221,6 +221,13 @@ export interface CustomControl {
    * coup la course du curseur ET l'échelle de la tension de sortie.
    */
   maxParam?: string;
+  /**
+   * Sortie au MAXIMUM du curseur, en fraction de la tension de référence de la
+   * carte (1 par défaut). Sans `expr` seulement. Le capteur d'humidité du sol
+   * Grove plafonne à 950/1023 : 950 sur un CAN 10 bits, la même proportion sur
+   * les autres résolutions (chaque moteur quantifie à la sienne).
+   */
+  fullScale?: number;
 }
 
 /**

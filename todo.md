@@ -8,6 +8,14 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.375 — Humidimètre Grove : 950 au maximum sur 10 bits (Frank, 21/12/2026)
+
+1. ✅ Nouveau champ de manifeste `control.fullScale` : sortie au maximum du curseur, en fraction de Vref (1 par défaut). Calcul sorti dans [niveau-curseur.mts](src/webview/diagram/niveau-curseur.mts), appelé par [sim.mts](src/webview/sim.mts) ; spécification [kompix_specification.md](docs/kompix_specification.md).
+2. ✅ `grove-soil-moisture` 2026.12.1 : `fullScale` 0,928641 (= 950/1023). Uno : 0 → 0, 100 % → 950 ; Pico : `read_u16` 0 → 0, 100 % → 60862 (3803 sur 12 bits). Fiche FR, description et commentaires des tests mis à jour.
+3. ✅ Banc `verify:plafond` (ajouté à `verify:all`) : vrai paquet, vrais CAN (avr8js, MicroPython Pico 1 et 2), 10 contrôles ; contre-épreuve `--ancien` (paquet c73938b) : 6 échecs comme prévu.
+
+---
+
 # v2026.12.3.374 — Capteur d'humidité du sol Grove (Frank, 21/12/2026)
 
 1. ✅ Composant de bibliothèque `grove-soil-moisture` (Béta) : dessin `Grove-Soil-Moisture` de la planche 2D (pattes SIG, NC, VCC, GND), même simulation que `soil-moisture-sensor` (source analogique sur SIG, curseur 0-100 %). Fiche FR, vignette, `.kompix`, index.

@@ -78,6 +78,7 @@ import { brancherPoignees } from './poignee-hauteur.mjs';
 import { CompteurConsommation, LisseurCourant, decharger, autonomieH, tensionBatterie, PLAGES_ENTREE, ENTREES_NON_PROTEGEES, COURANT_FORFAITAIRE_A } from './consommation.mjs';
 import { Editor, KABLIX_BADGE, type PaletteState } from './diagram/editor.mjs';
 import { partDef, boardFamily, isPicoBoard, isBoardId, mcuPinRole, pca9685Address, controlMax, PARAM_ATTR_PREFIX, type BoardId, type CustomPartData } from './diagram/catalog.mjs';
+import { niveauCurseur } from './diagram/niveau-curseur.mjs';
 import { compileExpr } from './diagram/expr.mjs';
 import { frontsRfid } from './diagram/rfid.mjs';
 import { toWokwiDiagram, fromWokwiDiagram } from './diagram/wokwi.mjs';
@@ -4252,7 +4253,9 @@ function bindInputs(nouvelleMesure = false): void {
             // Borne haute figée, ou réglée dans l'inspecteur (`maxParam`) : le
             // capteur de lumière Grove étale sa course sur 0 → « max » lux.
             const max = controlMax(ctrl, params, (attr) => part.attrs?.[attr]);
-            level = max > min ? Math.min(1, Math.max(0, (x - min) / (max - min))) : 0;
+            // Plafond de sortie (`fullScale`, fraction de Vref) : 950/1023 pour
+            // l'humidimètre Grove, quelle que soit la résolution du CAN.
+            level = niveauCurseur(x, min, max, ctrl.fullScale);
           }
           if (pin) engine?.setAnalog(pin, level);
         };
