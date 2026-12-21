@@ -206,6 +206,10 @@ interface KompixManifest {
   /** Alimentation minimale d'un capteur : pattes vcc/gnd et tension (V). Voir
    *  CustomMinSupply (catalog.mts). */
   minSupply?: { vcc: string; gnd: string; volts: number };
+  /** Modèle de simulation écrit par Kompix Editor. Pour un relais (`model:
+   *  "relais"`) : puissance de la bobine (W), seuil de collage (fraction de la
+   *  tension nominale) et nom de la patte commune. Voir CustomSim (catalog.mts). */
+  sim?: { model?: string; voltage?: string; watts?: number; pullIn?: number; com?: string };
   /** Lecteur de badges : code envoyé au microcontrôleur quand le badge passe.
    *  Détaillé dans src/webview/diagram/catalog.mts (CustomRfid). */
   rfid?: {
@@ -270,6 +274,8 @@ interface CustomPartData {
   regulator?: KompixManifest['regulator'];
   /** Alimentation minimale (voir KompixManifest.minSupply). */
   minSupply?: KompixManifest['minSupply'];
+  /** Modèle de simulation (voir KompixManifest.sim). */
+  sim?: KompixManifest['sim'];
   category?: string;
   /** Le .kompix embarque une fiche d'aide : l'inspecteur montre alors son
    *  bouton « Aide du composant ». Le texte, lui, reste dans le paquet — il est
@@ -561,6 +567,7 @@ export class KompixLibrary {
         battery: manifest.battery,
         regulator: manifest.regulator,
         minSupply: manifest.minSupply,
+        sim: manifest.sim,
         category: manifest.category,
         hasHelp: langs.length > 0 || undefined,
         behaviorScript: behaviorScript,
@@ -1023,6 +1030,7 @@ export class KompixLibrary {
       battery: data.battery,
       regulator: data.regulator,
       minSupply: data.minSupply,
+      sim: data.sim,
       innerOffset: data.innerOffset ?? null,
       extAnchor: data.extAnchor ?? null,
       intAnchor: data.intAnchor ?? null,

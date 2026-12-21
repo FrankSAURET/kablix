@@ -50,6 +50,7 @@ Le robot araignée n'a pas de jumeau : sa Pico W est **dans** le châssis, il n'
 | Transistor NPN (proto) | `npn-uno` | `npn-pico` | `npn-pico2` | commande côté bas d'une LED |
 | Transistor PNP (proto) | `pnp-uno` | `pnp-pico` | `pnp-pico2` | commande côté haut (logique inversée) |
 | Relais OMRON G5V | `relais-uno` | `relais-pico` | `relais-pico2` | seul le relais bien câblé colle |
+| Relais SANYOU SRD | `relais-srd-uno` | `relais-srd-pico` | — | `.kompix` de Kompix Editor ; sous 3,9 V le SRD colle (seuil 75 %), pas le G5V (80 %) ; sous 3,6 V aucun |
 | Batterie externe (Power bank) | `powerbank-uno` | `powerbank-pico` | `powerbank-pico2` | alimente un PCA9685 + servo, LED de jauge suivant la charge |
 | Consommation et batterie | `consommation-uno` | `consommation-pico` | — | la batterie (1 mAh) alimente la carte, qui alterne 2 s éveillée et 2 s en veille profonde ; traceur : courant de la carte, charge et autonomie ; vide, la carte s'éteint |
 | Pile 4 × AA | `pile-4aa-uno` | `pile-4aa-pico` | — | `.kompix` ; Uno : 6,4 V sur VIN, démarre puis s'éteint sous 6,2 V (1 mAh) ; Pico : 6,4 V sur VSYS, **refus de démarrer** |

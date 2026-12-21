@@ -60,9 +60,24 @@ function extraireGroupe(svg, groupId) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${viewBox}">${content}</svg>`;
 }
 
-/** Lit un .kompix (chemin complet ou simple type de la bibliothèque du dépôt). */
+/**
+ * Paquets de Kompix Editor (dépôt voisin `Kablix/kompix_editor`) : le relais
+ * SRD n'est pas dans la bibliothèque publique, il vient de là. Le chemin vaut
+ * depuis le dépôt principal (`Kablix/`) comme depuis l'arbre de travail
+ * `Kablix-mecatronique/`, tous deux rangés dans le même dossier.
+ */
+export const KOMPIX_EDITOR_DIR = join(ROOT, '..', 'Kablix', 'kompix_editor', 'components');
+
+/** Chemin d'un paquet : chemin `.kompix`, `editor:<type>` (Kompix Editor) ou type de la bibliothèque. */
+function cheminKompix(ref) {
+  if (ref.endsWith('.kompix')) return ref;
+  if (ref.startsWith('editor:')) return join(KOMPIX_EDITOR_DIR, `${ref.slice(7)}.kompix`);
+  return join(KOMPIX_DIR, `${ref}.kompix`);
+}
+
+/** Lit un .kompix (chemin complet, `editor:<type>` ou simple type de la bibliothèque du dépôt). */
 export async function lireKompix(ref) {
-  const path = ref.endsWith('.kompix') ? ref : join(KOMPIX_DIR, `${ref}.kompix`);
+  const path = cheminKompix(ref);
   const zip = await JSZip.loadAsync(readFileSync(path));
 
   const manifestFile = zip.file('manifest.json');
@@ -111,6 +126,7 @@ export async function lireKompix(ref) {
     toggles: manifest.toggles,
     rfid: manifest.rfid,
     battery: manifest.battery,
+    sim: manifest.sim,
     category: manifest.category,
     hasHelp: helpLangs.length > 0 || undefined,
     behaviorScript,
@@ -121,7 +137,7 @@ export async function lireKompix(ref) {
 
 /** Fiche d'aide d'un .kompix : son Markdown et ses illustrations en data: URI. */
 export async function lireAideKompix(ref, lang = 'fr') {
-  const path = ref.endsWith('.kompix') ? ref : join(KOMPIX_DIR, `${ref}.kompix`);
+  const path = cheminKompix(ref);
   const zip = await JSZip.loadAsync(readFileSync(path));
   const langs = Object.keys(zip.files)
     .map((n) => (zip.files[n].dir ? null : /^help\/([a-z]{2})\.md$/i.exec(n)?.[1]?.toLowerCase()))

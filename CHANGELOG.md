@@ -14,6 +14,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Nouvelle catégorie **Mécanique** dans la bibliothèque, pour les pièces ni électriques ni électroniques (l'aimant pour commencer).
 - Le capteur à effet Hall détecte les aimants posés ou fixés sur la feuille ; un cercle vert signale l'aimant à portée.
 
+**Relais**
+
+- Le relais SANYOU SRD de Kompix Editor (Béta) est simulé avec sa vraie bobine : plus gourmande que celle de l'OMRON, elle colle dès 75 % de sa tension. Sa tension de bobine se choisit dans une liste.
+
 **Projets**
 
 - Un projet peut emporter son montage mécanique en 3D (pièces, positions, liaisons). Kablix le conserve à l'enregistrement et signale à l'ouverture les pièces qui ne correspondent à aucun composant du schéma.

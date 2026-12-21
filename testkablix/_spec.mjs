@@ -156,6 +156,8 @@ export const PART_PINS = {
   'pile-9v': ['+', '-'],
   'pile-cr2032': ['+', '-'],
   'batterie-lipo': ['+', '-'],
+  // Relais SANYOU SRD (paquet de Kompix Editor) : bobine B1/B2, UN seul commun.
+  'relais-srd': ['B1', 'B2', 'Com', 'NF', 'NO'],
 };
 
 // --- Grove Shield (Uno) : la carte fille qui se pose sur l'Arduino Uno ---------
@@ -2675,6 +2677,113 @@ void loop() {
   digitalWrite(COMMANDE, LOW);
   digitalWrite(SANS_DIODE, LOW);
   digitalWrite(DIODE_INVERSEE, LOW);
+  delay(1500);
+}
+`,
+  }),
+
+  // Relais SANYOU SRD : paquet de Kompix Editor (pas de la bibliothèque
+  // publique), lu par `editor:` dans _lire-kompix.mjs. Ce qui le distingue de
+  // l'OMRON G5V vient de son bloc `sim` : bobine de 0,36 W (69,4 Ω sous 5 V au
+  // lieu de 125 Ω) et collage à 75 % du nominal (3,75 V au lieu de 4 V). Une
+  // alim de laboratoire réglée à 3,9 V, entre les deux seuils, fait coller le
+  // SRD et pas le G5V.
+  test({
+    name: 'relais-srd-uno', board: 'uno', ext: 'ino',
+    kompix: ['editor:relais-srd'],
+    parts: [
+      MCU('uno'),
+      { id: 'R1', type: 'resistor', x: 300, y: 280, attrs: { value: '1000' } },
+      { id: 'T1', type: 'pn2222a', x: 440, y: 300 },
+      { id: 'D1', type: 'diode', x: 620, y: 140 },
+      { id: 'Rl1', type: 'relais-srd', x: 620, y: 220, attrs: { prm_voltage: '5' } },
+      { id: 'R2', type: 'resistor', x: 860, y: 120, attrs: { value: '220' } },
+      { id: 'L1', type: 'led', x: 1000, y: 120, attrs: { color: 'green' } },
+      { id: 'Alim1', type: 'alim', x: 300, y: 500, attrs: { voltage: '3.9', maxcurrent: '1' } },
+      { id: 'Rl2', type: 'relais-srd', x: 620, y: 420, attrs: { prm_voltage: '5' } },
+      { id: 'D2', type: 'diode', x: 860, y: 420 },
+      { id: 'Rl3', type: 'relais', x: 620, y: 580, attrs: { voltage: '5' } },
+      { id: 'D3', type: 'diode', x: 860, y: 580 },
+      { id: 'Alim2', type: 'alim', x: 300, y: 760, attrs: { voltage: '3.6', maxcurrent: '1' } },
+      { id: 'Rl4', type: 'relais-srd', x: 620, y: 760, attrs: { prm_voltage: '5' } },
+      { id: 'D4', type: 'diode', x: 860, y: 760 },
+    ],
+    wires: () => [
+      // Rl1 : SRD 5 V commandé par un PN2222A saturé, diode de roue libre
+      // cathode vers le +. Son commun UNIQUE (« Com ») alimente la LED par NO.
+      w('R1', '1', 'U1', '8', 'green'),
+      w('R1', '2', 'T1', 'B', 'green'),
+      w('T1', 'E', 'U1', 'GND.1', 'black'),
+      w('T1', 'C', 'Rl1', 'B2', 'blue'),
+      w('Rl1', 'B1', 'U1', '5V', 'red'),
+      w('D1', 'K', 'Rl1', 'B1', 'red'),
+      w('D1', 'A', 'Rl1', 'B2', 'blue'),
+      w('Rl1', 'Com', 'U1', '5V', 'red'),
+      w('Rl1', 'NO', 'R2', '1', 'green'),
+      w('R2', '2', 'L1', 'A', 'green'),
+      w('L1', 'C', 'U1', 'GND.2', 'black'),
+      // Rl2 (SRD) et Rl3 (OMRON G5V), tous deux 5 V, sur la même alim à 3,9 V.
+      w('Rl2', 'B1', 'Alim1', 'V+', 'red'),
+      w('Rl2', 'B2', 'Alim1', 'GND', 'black'),
+      w('D2', 'K', 'Rl2', 'B1', 'red'),
+      w('D2', 'A', 'Rl2', 'B2', 'black'),
+      w('Rl3', 'B1', 'Alim1', 'V+', 'red'),
+      w('Rl3', 'B2', 'Alim1', 'GND', 'black'),
+      w('D3', 'K', 'Rl3', 'B1', 'red'),
+      w('D3', 'A', 'Rl3', 'B2', 'black'),
+      w('Alim1', 'GND', 'U1', 'GND.3', 'black'),
+      // Rl4 : SRD 5 V sous 3,6 V, au-dessous de ses 3,75 V.
+      w('Rl4', 'B1', 'Alim2', 'V+', 'red'),
+      w('Rl4', 'B2', 'Alim2', 'GND', 'black'),
+      w('D4', 'K', 'Rl4', 'B1', 'red'),
+      w('D4', 'A', 'Rl4', 'B2', 'black'),
+      w('Alim2', 'GND', 'U1', 'GND.3', 'black'),
+    ],
+    expect: {
+      kind: 'relay',
+      steps: [
+        {
+          high: ['8'],
+          relays: {
+            Rl1: { commanded: true, closed: true, fault: 'none' },
+            Rl2: { commanded: true, closed: true, fault: 'none' },
+            Rl3: { commanded: true, closed: false, fault: 'weak' },
+            Rl4: { commanded: true, closed: false, fault: 'weak' },
+          },
+          ledOn: ['L1'],
+        },
+        {
+          high: [],
+          relays: {
+            Rl1: { commanded: false, closed: false },
+            Rl2: { commanded: true, closed: true },
+          },
+          ledOff: ['L1'],
+        },
+      ],
+    },
+    code: `// Test relais SANYOU SRD (boitier bleu des modules relais pour Arduino).
+//   Rl1 : SRD 5 V commande par un PN2222A sature (base via 1 kOhm), diode de
+//         roue libre entre B1 et B2, cathode vers le +. Il colle et allume la
+//         LED cablee entre son commun (un seul, Com) et son contact NO.
+//   Rl2 : SRD 5 V sur l'alim Alim1 reglee a 3,9 V -> il colle (seuil 3,75 V).
+//   Rl3 : OMRON G5V 5 V sur la MEME alim -> il ne colle pas (seuil 4 V).
+//   Rl4 : SRD 5 V sur l'alim Alim2 reglee a 3,6 V -> il ne colle pas.
+// La bobine du SRD est plus gourmande (0,36 W : 72 mA sous 5 V, contre 40 mA
+// pour le G5V) mais colle plus tot. Tourner les alims pour trouver les seuils.
+const int COMMANDE = 8;   // Rl1, via le transistor
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(COMMANDE, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(COMMANDE, HIGH);
+  Serial.println("Rl1 colle : la LED s'allume.");
+  delay(1500);
+  digitalWrite(COMMANDE, LOW);
+  Serial.println("Rl1 retombe : la LED s'eteint.");
   delay(1500);
 }
 `,
@@ -6527,6 +6636,107 @@ while True:
     commande.value(0)
     sans_diode.value(0)
     diode_inversee.value(0)
+    time.sleep(1.5)
+`,
+  }),
+
+  // Jumeau Pico de relais-srd-uno (voir son commentaire).
+  test({
+    name: 'relais-srd-pico', board: 'pico', ext: 'py',
+    kompix: ['editor:relais-srd'],
+    parts: [
+      MCU('pico'),
+      { id: 'Alim1', type: 'alim', x: 300, y: 700, attrs: { voltage: '5', maxcurrent: '1' } },
+      { id: 'R1', type: 'resistor', x: 300, y: 280, attrs: { value: '470' } },
+      { id: 'T1', type: 'pn2222a', x: 440, y: 300 },
+      { id: 'D1', type: 'diode', x: 620, y: 140 },
+      { id: 'Rl1', type: 'relais-srd', x: 620, y: 220, attrs: { prm_voltage: '5' } },
+      { id: 'R2', type: 'resistor', x: 860, y: 120, attrs: { value: '220' } },
+      { id: 'L1', type: 'led', x: 1000, y: 120, attrs: { color: 'green' } },
+      { id: 'Alim2', type: 'alim', x: 300, y: 880, attrs: { voltage: '3.9', maxcurrent: '1' } },
+      { id: 'Rl2', type: 'relais-srd', x: 620, y: 420, attrs: { prm_voltage: '5' } },
+      { id: 'D2', type: 'diode', x: 860, y: 420 },
+      { id: 'Rl3', type: 'relais', x: 620, y: 580, attrs: { voltage: '5' } },
+      { id: 'D3', type: 'diode', x: 860, y: 580 },
+      { id: 'Alim3', type: 'alim', x: 300, y: 1060, attrs: { voltage: '3.6', maxcurrent: '1' } },
+      { id: 'Rl4', type: 'relais-srd', x: 620, y: 760, attrs: { prm_voltage: '5' } },
+      { id: 'D4', type: 'diode', x: 860, y: 760 },
+    ],
+    wires: () => [
+      // Rl1 : bobine 5 V prise sur l'alim de laboratoire (le 3,3 V du Pico ne
+      // ferait pas coller un SRD 5 V), commandée par un PN2222A saturé.
+      w('R1', '1', 'U1', 'GP15', 'green'),
+      w('R1', '2', 'T1', 'B', 'green'),
+      w('T1', 'E', 'U1', 'GND.5', 'black'),
+      w('T1', 'C', 'Rl1', 'B2', 'blue'),
+      w('Rl1', 'B1', 'Alim1', 'V+', 'red'),
+      w('Alim1', 'GND', 'U1', 'GND.4', 'black'),
+      w('D1', 'K', 'Rl1', 'B1', 'red'),
+      w('D1', 'A', 'Rl1', 'B2', 'blue'),
+      w('Rl1', 'Com', 'Alim1', 'V+', 'red'),
+      w('Rl1', 'NO', 'R2', '1', 'green'),
+      w('R2', '2', 'L1', 'A', 'green'),
+      w('L1', 'C', 'U1', 'GND.3', 'black'),
+      // Rl2 (SRD) et Rl3 (OMRON G5V), tous deux 5 V, sur la même alim à 3,9 V.
+      w('Rl2', 'B1', 'Alim2', 'V+', 'red'),
+      w('Rl2', 'B2', 'Alim2', 'GND', 'black'),
+      w('D2', 'K', 'Rl2', 'B1', 'red'),
+      w('D2', 'A', 'Rl2', 'B2', 'black'),
+      w('Rl3', 'B1', 'Alim2', 'V+', 'red'),
+      w('Rl3', 'B2', 'Alim2', 'GND', 'black'),
+      w('D3', 'K', 'Rl3', 'B1', 'red'),
+      w('D3', 'A', 'Rl3', 'B2', 'black'),
+      w('Alim2', 'GND', 'U1', 'GND.2', 'black'),
+      // Rl4 : SRD 5 V sous 3,6 V, au-dessous de ses 3,75 V.
+      w('Rl4', 'B1', 'Alim3', 'V+', 'red'),
+      w('Rl4', 'B2', 'Alim3', 'GND', 'black'),
+      w('D4', 'K', 'Rl4', 'B1', 'red'),
+      w('D4', 'A', 'Rl4', 'B2', 'black'),
+      w('Alim3', 'GND', 'U1', 'GND.2', 'black'),
+    ],
+    expect: {
+      kind: 'relay',
+      steps: [
+        {
+          high: ['GP15'],
+          relays: {
+            Rl1: { commanded: true, closed: true, fault: 'none' },
+            Rl2: { commanded: true, closed: true, fault: 'none' },
+            Rl3: { commanded: true, closed: false, fault: 'weak' },
+            Rl4: { commanded: true, closed: false, fault: 'weak' },
+          },
+          ledOn: ['L1'],
+        },
+        {
+          high: [],
+          relays: {
+            Rl1: { commanded: false, closed: false },
+            Rl2: { commanded: true, closed: true },
+          },
+          ledOff: ['L1'],
+        },
+      ],
+    },
+    code: `# Test relais SANYOU SRD (boitier bleu des modules relais pour Arduino).
+#   Rl1 : SRD 5 V sur l'alim Alim1 (5 V), commande par un PN2222A sature,
+#         diode de roue libre entre B1 et B2, cathode vers le +. Il colle et
+#         allume la LED cablee entre son commun (un seul, Com) et NO.
+#   Rl2 : SRD 5 V sur l'alim Alim2 reglee a 3,9 V -> il colle (seuil 3,75 V).
+#   Rl3 : OMRON G5V 5 V sur la MEME alim -> il ne colle pas (seuil 4 V).
+#   Rl4 : SRD 5 V sur l'alim Alim3 reglee a 3,6 V -> il ne colle pas.
+# La bobine du SRD est plus gourmande (0,36 W : 72 mA sous 5 V, contre 40 mA
+# pour le G5V) mais colle plus tot. Tourner les alims pour trouver les seuils.
+from machine import Pin
+import time
+
+commande = Pin(15, Pin.OUT)   # Rl1, via le transistor
+
+while True:
+    commande.value(1)
+    print("Rl1 colle : la LED s'allume.")
+    time.sleep(1.5)
+    commande.value(0)
+    print("Rl1 retombe : la LED s'eteint.")
     time.sleep(1.5)
 `,
   }),

@@ -181,6 +181,9 @@ export interface CustomParam {
   label: string;
   /** Valeur par défaut. */
   value: number;
+  /** Liste fermée de valeurs (`type: "enum"` de Kompix Editor) : l'inspecteur
+   *  propose alors une liste déroulante. */
+  choices?: Array<string | number>;
 }
 
 /**
@@ -327,6 +330,22 @@ export interface CustomMinSupply {
   vcc: string;
   gnd: string;
   volts: number;
+}
+
+/**
+ * Modèle de simulation écrit par Kompix Editor (bloc `sim` du manifeste). Seul
+ * le relais s'en sert : `watts` = puissance de la bobine (Rbobine = U²/P),
+ * `pullIn` = fraction de la tension nominale à partir de laquelle elle colle,
+ * `com` = nom de la patte commune (un seul commun sur le SRD). Absents, le
+ * relais reste simulé comme l'OMRON G5V intégré : 0,2 W et 80 % (relayStates,
+ * model.mts).
+ */
+export interface CustomSim {
+  model?: string;
+  voltage?: string;
+  watts?: number;
+  pullIn?: number;
+  com?: string;
 }
 
 /**
@@ -521,6 +540,8 @@ export interface PartDef {
     regulator?: CustomRegulator;
     /** Alimentation minimale du capteur (voir CustomMinSupply). */
     minSupply?: CustomMinSupply;
+    /** Modèle de simulation de Kompix Editor (voir CustomSim). */
+    sim?: CustomSim;
   };
   /**
    * Variante d'un composant déjà listé : le type reste parfaitement valide
@@ -586,6 +607,8 @@ export interface CustomPartData {
   regulator?: CustomRegulator;
   /** Alimentation minimale du capteur (voir CustomMinSupply). */
   minSupply?: CustomMinSupply;
+  /** Modèle de simulation de Kompix Editor (voir CustomSim). */
+  sim?: CustomSim;
   /** Script behavior.mjs embarqué (optionnel) : comportement de simulation. */
   behaviorScript?: string;
   /** Métadonnées provenance + confiance (kompix uniquement, Lot 2). */
@@ -1804,12 +1827,18 @@ export function registerCustomPart(data: CustomPartData): PartDef {
   // nouvelles instances) ; le contrôle de simulation remplace le champ
   // statique « Position (%) » / « State » quand il pilote la même sortie.
   const params = data.params ?? [];
-  const paramProps: PropDef[] = params.map((p) => ({
-    attr: `${PARAM_ATTR_PREFIX}${p.name}`,
-    label: p.label || p.name,
-    kind: 'number',
-  }));
+  // Paramètre à liste fermée (`choices`, écrit par Kompix Editor : tension de
+  // bobine du relais SRD) → liste déroulante plutôt que champ libre.
+  const paramProps: PropDef[] = params.map((p) => (p.choices?.length
+    ? { attr: `${PARAM_ATTR_PREFIX}${p.name}`, label: p.label || p.name, kind: 'select', options: p.choices.map(String) }
+    : { attr: `${PARAM_ATTR_PREFIX}${p.name}`, label: p.label || p.name, kind: 'number' }));
   const paramAttrs = Object.fromEntries(params.map((p) => [`${PARAM_ATTR_PREFIX}${p.name}`, String(p.value)]));
+  // Un attribut du même nom qu'un paramètre (`voltage` du SRD) masquerait le
+  // paramètre : numAttr (model.mts) lit `voltage` avant `prm_voltage`, et la
+  // valeur choisie dans l'inspecteur serait ignorée. Le paramètre l'emporte.
+  const ownAttrs = data.attrs && params.length
+    ? Object.fromEntries(Object.entries(data.attrs).filter(([k]) => !params.some((p) => p.name === k)))
+    : data.attrs;
   const controlled = data.control?.type;
   const baseProps: PropDef[] =
     data.kind === 'digital-source' && controlled !== 'switch' ? [STATE_PROP]
@@ -1855,7 +1884,7 @@ export function registerCustomPart(data: CustomPartData): PartDef {
     kind: data.kind,
     attrs:
       Object.keys(paramAttrs).length + Object.keys(toggleAttrs).length > 0
-        ? { ...toggleAttrs, ...data.attrs, ...paramAttrs }
+        ? { ...toggleAttrs, ...ownAttrs, ...paramAttrs }
         : data.attrs,
     custom: {
       svg: withSvgSize(data.svg) ?? data.svg,
@@ -1877,6 +1906,7 @@ export function registerCustomPart(data: CustomPartData): PartDef {
       battery: data.battery,
       regulator: data.regulator,
       minSupply: data.minSupply,
+      sim: data.sim,
     },
     analogPin: data.kind === 'analog-source' ? data.pinRoles?.['AO'] ?? 'AO' : undefined,
     digitalPin: data.kind === 'digital-source' ? data.pinRoles?.['OUT'] ?? 'OUT' : undefined,

@@ -3124,9 +3124,11 @@ function transistorPins(part: Part): { e: string; b: string; c: string } {
 /** Broches d'un relais (le commun sort des deux côtés du boîtier natif). */
 function relayPins(part: Part): { b1: string; b2: string; com: string; nf: string; no: string } {
   const t = part.type;
-  if (partDef(t).custom) {
+  const custom = partDef(t).custom;
+  if (custom) {
+    // Le paquet peut nommer son commun (`sim.com` du SRD) ; sinon le rôle Com.
     return {
-      b1: rolePin(t, 'B1'), b2: rolePin(t, 'B2'), com: rolePin(t, 'Com'),
+      b1: rolePin(t, 'B1'), b2: rolePin(t, 'B2'), com: custom.sim?.com ?? rolePin(t, 'Com'),
       nf: rolePin(t, 'NF'), no: rolePin(t, 'NO'),
     };
   }
@@ -3145,10 +3147,26 @@ function dcLoadOhms(part: Part): number {
   return Math.max(0.1, volts / amps);
 }
 
+/** Nombre strictement positif lu dans le bloc `sim` d'un paquet, sinon `dflt`. */
+function simNumber(v: unknown, dflt: number): number {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : dflt;
+}
+
+/** Puissance de bobine (W) : celle du paquet (SRD : 0,36 W), sinon celle du G5V. */
+function coilWatts(part: Part): number {
+  return simNumber(partDef(part.type).custom?.sim?.watts, COIL_WATTS);
+}
+
+/** Seuil de collage (fraction du nominal) : celui du paquet (SRD : 0,75), sinon 0,8. */
+function pullInRatio(part: Part): number {
+  const r = simNumber(partDef(part.type).custom?.sim?.pullIn, PULL_IN_RATIO);
+  return r < 1 ? r : PULL_IN_RATIO;
+}
+
 /** Résistance de la bobine (Ω) d'après sa tension nominale, à puissance constante. */
 function coilOhms(part: Part): number {
   const nominal = numAttr(part, 'voltage', 5);
-  return (nominal * nominal) / COIL_WATTS;
+  return (nominal * nominal) / coilWatts(part);
 }
 
 /**
@@ -3435,7 +3453,8 @@ function emitterSupplyNet(g: ResistiveGraph, eNet: string, sources: Set<string>)
 /**
  * État de chaque relais du schéma. La bobine colle si la tension qui lui est
  * réellement appliquée atteint 80 % de sa tension nominale (« must operate
- * voltage » d'un G5V), si la source peut fournir son courant, ET si une diode
+ * voltage » d'un G5V ; le paquet d'un autre relais donne le sien, 75 % pour le
+ * SRD), si la source peut fournir son courant, ET si une diode
  * de roue libre est montée entre B1 et B2, cathode vers le + — sans elle, la
  * surtension de coupure détruirait le transistor de commande.
  */
@@ -3492,7 +3511,7 @@ export function relayStates(
     const flyback = flybackFault(diagram, g.nets, hiNet, loNet);
     const fault: RelayFault =
       flyback?.fault
-      ?? (coilVolts < PULL_IN_RATIO * nominal ? 'weak'
+      ?? (coilVolts < pullInRatio(part) * nominal ? 'weak'
         : coilAmps > maxAmps ? 'starved'
         : 'none');
     out.push({

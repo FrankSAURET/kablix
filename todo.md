@@ -88,7 +88,7 @@ Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1
 1. ✅ **Kompix Editor** — contraintes d'assemblage, proposition 6 : afficher les mouvements restants (`kompix_editor.80.md`) — fait en v2026.10.0.118 (Kompix Editor), recette K18 (explication et montage de départ ajoutés le 18/12).
 2. ✅ **Kompix Editor** — proposition 7 : butées min / max sur pivot et glissière (`kompix_editor.81.md`) — fait en v2026.10.0.119 (Kompix Editor), recette K19 (explication ajoutée le 18/12).
 3. ✅ **Kompix Editor** — proposition 8 : animer une liaison (`kompix_editor.82.md`) — fait en v2026.10.0.120 (Kompix Editor), recette K20 (explication ajoutée le 18/12).
-4. 🔧 **Kablix** — relais SRD simulable à côté de l'OMRON : composant `relais-srd` (Béta), avec tests `testkablix` Uno et Pico et fiche d'aide FR. Le paquet Kompix Editor est fait (v2026.10.0.121, recette K21). Ce que Kablix doit changer (explication et étapes de test à écrire dans la recette avec le lot) :
+4. ✅ v2026.11.5.468, recette A11 — **Kablix** — relais SRD simulable à côté de l'OMRON : composant `relais-srd` (Béta), avec tests `testkablix` Uno et Pico et fiche d'aide FR. Le paquet Kompix Editor est fait (v2026.10.0.121, recette K21). Ce que Kablix doit changer (explication et étapes de test à écrire dans la recette avec le lot) :
    1. Lire `manifest.sim` du paquet : `watts` (0,36) et `pullIn` (0,75), facultatifs. Aujourd'hui `COIL_WATTS` 0,2 et `PULL_IN_RATIO` 0,8 sont fixes dans `model.mts` (`coilOhms`, `relayStates`). Les faire passer par `CustomPartData` / `kompixLibrary.ts` → `catalog.mts` (`custom`), repli sur 0,2 / 0,8 sans eux. Sans ce changement, le SRD est simulé comme l'OMRON : 125 Ω et 0,8 au lieu de 69,4 Ω et 0,75 à 5 V.
    2. Champ `com` du paquet (`'Com'`) : un seul commun, pas de Com.1/Com.2. `relayPins` trouve déjà la patte `Com` par `rolePin` : rien à changer, juste le vérifier par un test.
    3. Tests `testkablix` `relais-srd-uno` et `relais-srd-pico` via `_spec.mjs` + `_generate.mjs`, ligne dans `testkablix/README.md` ; essai à 5 V : collage au-dessus de 3,75 V.
@@ -622,6 +622,22 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.468 — Relais SRD simulable (priorité du 15/12, point 4 ; nuit du 21/12/2026)
+
+1. ✅ Choix du lot : point 4 de la priorité du 15/12, à son rang (le point 12 est fait).
+2. ✅ `manifest.sim` lu : `kompixLibrary.ts` (KompixManifest, CustomPartData, unpack et réenregistrement), `catalog.mts` (`CustomSim`, `def.custom.sim`), `scripts/_lire-kompix.mjs`. `model.mts` : `coilWatts(part)` et `pullInRatio(part)`, repli sur 0,2 W et 0,8 sans paquet ; `coilOhms` et `relayStates` les utilisent. SRD à 5 V : 69,4 Ω, collage à 3,75 V.
+3. ✅ Champ `com` du paquet lu par `relayPins` (repli sur `rolePin(t, 'Com')`) : un seul commun, vérifié par les tests.
+4. ✅ Paramètre à `choices` (tension 3/5/6/9/12/24 V du SRD) : liste déroulante dans l'inspecteur. Défaut corrigé au passage : l'attribut `voltage` du manifeste masquait le paramètre `prm_voltage` (`numAttr` lit `voltage` d'abord) ; les attributs qui portent le nom d'un paramètre ne sont plus recopiés.
+5. ✅ Tests `relais-srd-uno` et `relais-srd-pico` (`_spec.mjs` + `_generate.mjs`, ligne dans `testkablix/README.md`). `_lire-kompix.mjs` accepte `editor:<type>` = paquet de Kompix Editor (`Kablix/kompix_editor/components/`). Montage : Rl1 SRD commandé par PN2222A (Uno) ou sur l'alim 5 V (Pico), LED sur NO ; SRD sous 3,9 V colle, OMRON sous 3,9 V et SRD sous 3,6 V « faibles ».
+6. ✅ `_verify.mjs relais-srd-uno relais-srd-pico relais-uno relais-pico` : 319 contrôles OK. Contre-épreuve avec l'ancien `model.mts` : 4 échecs (Rl2 « weak », 31,2 mA au lieu de 56 mA). Typecheck et construction OK. `verify:all` : 183/188 ; rouges connus `verify:proprietes` (accordéon du robot), `verify:linter` (ruban Pico), `verify:i18n` et `verify:help-bars` (ES/ZH/EN avant publication) ; `verify:realtime` rouge, aussi rejoué seul (0,76 à 0,78× pour un seuil de 0,8), mais il ne charge que `avr.mts`, que ce lot ne touche pas : ⏳ à examiner dans un lot à part.
+7. ℹ️ Fiche `docs/fr/composants/relais-srd.md` non faite : le SRD n'entre pas au catalogue natif, c'est un paquet `.kompix` qui porte sa propre aide FR (`help/fr.md`).
+8. ⏳ Dessin 2D du SRD : « 5VDC » reste écrit quelle que soit la tension choisie dans Kablix (inscription faite par Kompix Editor). À voir avec la recette K21.3.
+9. ⏳ Test `relais-srd-pico2` non fait (le SRD reste un paquet Béta).
+10. ⏳ Libellés EN/ES/ZH éventuels : aucun texte neuf côté Kablix, rien à traduire pour l'instant.
+11. ✅ Recette A11.
 
 ---
 
