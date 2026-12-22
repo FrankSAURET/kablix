@@ -69,7 +69,8 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       10. ✅ v2026.11.5.477 — **Kablix** — R.1 ❓ (« priorité N°1 », saisie du 22/12) et R.5 ❌ : page de recette ouverte sans sélecteur et dans VS Code (`npm run recette`), enregistrement au clic ou à la sortie de la zone sans perte du focus ; « Rouvrir » en un seul clic.
       11. ✅ v2026.11.5.478, recette R.1, R.5, R.7 à R.9 — **Kablix** — lignes de la recette du lot v2026.11.5.477, non écrites : `Recette mécatronique.md` était en cours de saisie par Frank (modifié au départ du lot). Réécrire R.1 (remise à ⬜) et R.5 (⬜, « corrigé v477 ») ; ajouter R.7 (`npm run recette` ou tâche VS Code « Recette mécatronique », puis Ctrl+Maj+P → « Simple Browser: Show » → `http://127.0.0.1:9420/` : la recette s'affiche sans sélecteur, dans VS Code), R.8 (écrire dans une zone, attendre : rien ne bouge, le curseur reste ; cliquer ailleurs : « Enregistré », `git diff` ne montre que cette ligne), R.9 (clic ok/nok/?? : enregistré aussitôt, focus et défilement gardés).
       12. ✅ v2026.11.5.478, recette R.6, R.10 à R.12 (gras demandé dans la même réponse, fait aussi) — **Kablix** — R.6 ❓ (saisie du 22/12) : « rajoute une case (liste) pour mettre une priorité de 1 à 10. 1 le plus prio et 10 le moins. 5 par défaut. » Liste par ligne dans la page ; à stocker dans la case Résultat (jeton du type `P2` après le statut, rien écrit pour 5) pour ne pas toucher aux tableaux ; Claude traite les ❌/❓ par priorité croissante. Règle à inscrire dans `CLAUDE.md`.
-      13. 🔧 **Kablix** — 0.4 et 0.5 ❓ (saisies du 22/12) : « je pense que ce n'est plus d'actualité » — relancer les tests cités, mettre les chiffres à jour ou retirer les lignes.
+      13. ✅ v2026.11.5.479, recette 0.4 à 0.6 — **Kablix** — 0.4 et 0.5 ❓ (saisies du 22/12) : « je pense que ce n'est plus d'actualité » — relancer les tests cités, mettre les chiffres à jour ou retirer les lignes.
+      14. ⏳ **Kompix Editor** — `npm test` à 10 échecs depuis les enregistrements « essais » de Frank du 21/12 (`led-bar.kompix` revenu en 2026.11.0 sans volume réel, `meca/chassis-2-roues.kompix` modifié) : remettre les paquets ou recaler les tests selon sa réponse, recette 0.6.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -632,6 +633,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.479 — Recette 0.4 et 0.5 : tests relancés, chiffres à jour ; question 0.6 sur deux paquets Kompix Editor (22/12/2026)
+
+1. ✅ Choix du lot : point 2.13 de la priorité du 17/12, premier 🔧 faisable ; 2.7 et 3.11 toujours bloqués (fichiers modifiés chez Frank, non enregistrés, pas touchés).
+2. ✅ Kablix (0.5) : `verify:vue3d` 135 contrôles, `verify:exemples-meca` 91/91 (compilation sautée, arduino-cli absent), `verify:volumes` 48/48, `verify:cinematique` 12/12 (+ 19/19 du solveur), tous verts. Relevé sur l'arbre de travail, qui porte le travail fin de course non enregistré (partie F2 de vue3d). Recette 0.5 passée à ✅ comme demandé, attendu réécrit en « tout vert ».
+3. ✅ Kompix Editor (0.4), v2026.10.0.133 : kompix-core 511/513, kompix-editor 375/383. Le défaut `led-strip.kompix` cité n'existe plus. Les 10 échecs viennent des enregistrements « essais » de Frank (5e67862, ca56193, 21/12) : `led-bar.kompix` 115 Ko → 7 Ko, version 2026.11.0 au lieu de 2026.12.0 (3 tests barre de LED) ; `meca/chassis-2-roues.kompix` (2 tests `meca.test.ts`, 5 tests `montage-b17-collisions`). Rien touché dans `kompix_editor`. Recette 0.4 réécrite (⬜), question 0.6 [A] remettre / [B] recaler les tests / [C] un seul ; point 2.14 ⏳.
+4. ℹ️ Pas d'entrée au CHANGELOG (outil de suivi interne), pas de construction (`src/` intact).
 
 ---
 
