@@ -46,14 +46,15 @@ const ldi = (d, k) => 0xe000 | ((k & 0xf0) << 4) | ((d - 16) << 4) | (k & 0xf);
 const out = (a, r) => 0xb800 | ((a & 0x30) << 5) | (r << 4) | (a & 0xf);
 const brne = (k) => 0xf401 | ((k & 0x7f) << 3);
 const charge = (v) => [ldi(24, v & 0xff), ldi(25, v >> 8)]; // r25:r24, boucle de 4 cycles
-function programme() {
+// `impulsions` : paliers successifs du servo, ~2 s chacun, en boucle.
+function programme(impulsions = [2000, 6000]) { // 500 µs = 0°, 1500 µs = 90°
 	const mots = [
 		ldi(16, 0xff), out(0x3d, 16), ldi(16, 0x08), out(0x3e, 16), // pile
 		0x9a25, 0x9a21, 0x9a5a, // D13 et D9 en sortie, rappel sur D2
 	];
 	const debut = mots.length;
 	const appels = [];
-	for (const impulsion of [2000, 6000]) { // 500 µs = 0°, 1500 µs = 90°
+	for (const impulsion of impulsions) {
 		mots.push(ldi(20, 120));
 		const tour = mots.length;
 		mots.push(...charge(impulsion));
@@ -166,26 +167,43 @@ try {
 		if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
 		return r.result?.result?.value;
 	};
-	/** Attend qu'une expression de la page soit vraie ; rend false au délai dépassé. */
-	const jusqua = async (expression, ms = 20000) => {
-		for (const fin = Date.now() + ms; Date.now() < fin; await attendre(50)) if (await ev(`!!(${expression})`)) return true;
+	// Rendu 3D logiciel (swiftshader) : sur une machine chargée, une commande CDP
+	// met parfois 20 s à revenir. Toute attente et tout geste lié au temps du
+	// servo se font donc DANS la page, en une seule commande.
+	/** Attend qu'une expression de la page soit vraie, puis exécute `alors` dans la page ; rend false au délai dépassé. */
+	// Réponse perdue (page encore en chargement : l'attente meurt avec son
+	// contexte) → relancée tant que le délai n'est pas écoulé.
+	const jusqua = async (expression, ms = 20000, alors = '') => {
+		for (const fin = Date.now() + ms; Date.now() < fin; await attendre(100)) {
+			const v = await ev(`new Promise((ok) => { const fin = performance.now() + ${Math.max(fin - Date.now(), 0)};
+				const t = setInterval(() => { let v = false; try { v = !!(${expression}); } catch { /* pas encore là */ }
+					if (v) { ${alors}; } if (v || performance.now() > fin) { clearInterval(t); ok(v); } }, 20); })`).catch(() => undefined);
+			if (typeof v === 'boolean') return v;
+		}
 		return false;
 	};
+	/** Attente dans la page, sans aller-retour CDP. */
+	const patienter = (ms) => ev(`new Promise((ok) => setTimeout(ok, ${ms}))`);
+	// Panneau réduit dans le coin : rendu 3D moins lourd, et le fin de course reste à découvert.
+	const reduireVue = () => ev(`Object.assign(document.getElementById('vue3d').style, { left: '10px', top: '10px', width: '260px', height: '200px' })`);
+	const lancer = (impulsions) => ev(`window.postMessage(${JSON.stringify({ type: 'runProgram', board: 'uno', bytes: programme(impulsions) })}, '*')`);
 	const FDC = `document.querySelector('.part kablix-fin-de-course')`;
 	const LED = `document.querySelector('.part kablix-arduino-uno')?.led13`;
 	const ANGLE = `Number(document.querySelector('.part kablix-servo')?.shown ?? document.querySelector('.part kablix-servo')?.angle)`;
 	// Échantillons { angle, contact, LED } pris dans la page toutes les 20 ms.
 	const relever = (ms) => ev(`new Promise((fin) => { const l = []; const t = setInterval(() => l.push([${ANGLE}, ${FDC}.pressed === true, !!${LED}]), 20); setTimeout(() => { clearInterval(t); fin(l); }, ${ms}); })`);
 
-	await jusqua('(window.__msgs || []).some((m) => m && m.type === "ready")');
+	check(await jusqua('(window.__msgs || []).some((m) => m && m.type === "ready")', 60000), 'page prête');
 	await ev(`window.postMessage(${JSON.stringify({ type: 'loadProject', diagram, board: 'uno', customParts: [], hasSystem: true })}, '*')`);
 	check(await jusqua(`${FDC} && !document.getElementById('view-3d').hidden`), 'projet chargé, bouton « 3D » visible');
 	const ouvrirVue = async () => {
 		await ev(`window.postMessage(${JSON.stringify({ type: 'vue3d', donnees })}, '*')`);
-		return jusqua(`document.querySelector('#vue3d-scene canvas')`);
+		const ok = await jusqua(`document.querySelector('#vue3d-scene canvas')`);
+		await reduireVue();
+		return ok;
 	};
 	check(await ouvrirVue(), 'vue 3D ouverte');
-	await ev(`window.postMessage(${JSON.stringify({ type: 'runProgram', board: 'uno', bytes: programme() })}, '*')`);
+	await lancer();
 
 	check(await jusqua(`${FDC}.pressed`), 'la came actionne le fin de course de la feuille');
 	const r = await relever(9000);
@@ -197,34 +215,36 @@ try {
 	check(a0.every(([, c]) => !c) && a90.every(([, c]) => c), 'contact : au repos à 0°, actionné à 90°');
 	check(a0.every(([, , l]) => !l) && a90.every(([, , l]) => l), 'le programme lit le contact : LED de la carte éteinte à 0°, allumée à 90°');
 
-	// Vraie souris, vue ouverte, servo revenu à 0° (la scène ne touche rien).
-	await jusqua(`${ANGLE} > 80`);
-	await jusqua(`${ANGLE} < 5 && !${FDC}.pressed`);
-	// Panneau réduit dans le coin : il s'ouvre par-dessus le composant.
-	await ev(`Object.assign(document.getElementById('vue3d').style, { left: '10px', top: '10px', width: '260px', height: '200px' })`);
+	// Vraie souris, vue ouverte. Programme qui TIENT le servo à 0° : la scène ne
+	// touche rien pendant tout le geste, quelle que soit la lenteur des commandes
+	// (avec le balayage, la came repassait pendant le clic et le relâchait).
+	await lancer([2000]);
+	check(await jusqua(`${ANGLE} < 5 && !${FDC}.pressed`), 'servo tenu à 0°, contact au repos');
+	await patienter(1000);
 	const [x, y, dessus] = await ev(`(() => { const b = ${FDC}.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
 		return [x, y, !!document.elementFromPoint(x, y)?.closest('.part')?.querySelector('kablix-fin-de-course')]; })()`);
 	check(dessus, 'fin de course accessible à la souris (pas caché par la vue)');
 	const souris = (type, buttons) => cdp('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', buttons, clickCount: 1 });
 	await souris('mouseMoved', 0);
 	await souris('mousePressed', 1);
-	await attendre(200);
+	await jusqua(`${FDC}.pressed`, 5000);
+	await patienter(500); // plusieurs images de la scène pendant que le clic est tenu
 	const tenu = await ev(`[${FDC}.pressed === true, ${ANGLE}]`);
 	check(tenu[0] && tenu[1] < 5, 'clic maintenu : actionné et tenu, la scène ne le relâche pas', JSON.stringify(tenu));
 	await souris('mouseReleased', 0);
-	check(await jusqua(`!${FDC}.pressed`, 500), 'clic relâché : au repos');
+	check(await jusqua(`!${FDC}.pressed`, 5000), 'clic relâché : au repos');
 
 	// Vue fermée pendant que la came touche : relâché, puis plus jamais actionné.
-	await jusqua(`${FDC}.pressed`);
-	await ev(`document.getElementById('vue3d-close').click()`);
-	check(await jusqua(`!${FDC}.pressed`, 500), 'vue fermée : le contact est relâché');
-	const f = await relever(2500);
+	// Fermeture faite DANS la page, à l'instant où le contact est actionné.
+	await lancer();
+	check(await jusqua(`${FDC}.pressed`, 20000, `document.getElementById('vue3d-close').click()`), 'came de nouveau sur le levier, vue fermée');
+	check(await jusqua(`!${FDC}.pressed`, 1000), 'vue fermée : le contact est relâché');
+	const f = await relever(5000);
 	check(f.some(([a]) => a > 88) && f.every(([, c]) => !c), 'vue fermée : le servo ne l\'actionne plus');
 
 	// Simulation arrêtée pendant que la came touche.
 	await ouvrirVue();
-	check(await jusqua(`${FDC}.pressed`), 'vue rouverte en simulation : la came agit de nouveau');
-	await ev(`document.getElementById('stop').click()`);
+	check(await jusqua(`${FDC}.pressed`, 20000, `document.getElementById('stop').click()`), 'vue rouverte en simulation : la came agit de nouveau');
 	check(await jusqua(`!${FDC}.pressed`, 1000), 'simulation arrêtée : le contact est relâché');
 	const err = await ev('window.__err');
 	check(err.length === 0, 'aucune erreur dans la page', JSON.stringify(err));

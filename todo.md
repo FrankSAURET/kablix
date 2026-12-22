@@ -82,7 +82,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       22. ⏳ **Kablix** — A10.6c ❌ (pas de bouton 3D : le test n'a pas de montage 3D) et A10.6e réécrite : montage 3D dans les tests [A] ou exemple à part [B]. [B] fait en v2026.11.5.484 (recette A10.7) ; [A] attend la réponse de Frank à A10.6e.
       23. ✅ v2026.10.0.136 (Kompix Editor), recette K32 — **Kompix Editor** — rôle `fdc` à ajouter à `roles.ts` de kompix-core, comme dans Kablix (v2026.11.5.484) : type `fin-de-course`, sorte « propre ». Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), lot v2026.10.0.136 attendu, essai en recette K32.
       24. ✅ v2026.11.5.485 — **Kablix** — mettre à jour commentaire et spécification après le rôle `fdc` de kompix-core (v2026.10.0.136) : `src/systeme.ts`, commentaire « Pas encore dans `roles.ts` de kompix-core » de l'entrée `fdc` ; `docs/systeme_specification.md` ligne 89, phrase « Le fin de course (D7c) ajoutera son rôle à ce tableau le moment venu ». Les deux sont désormais faux.
-      25. 🔧 **Kablix** — `npm run verify:fdc3d` instable (constaté au lot v2026.11.5.485, code du fin de course inchangé) : 2 puis 3 échecs sur 14 en deux passages. En échec : « clic maintenu : actionné et tenu » (`[true, 90.0056]` : le servo arrivé à 90° fait croire à une action de la came), « clic relâché : au repos », et une fois « vue rouverte en simulation : la came agit de nouveau ». Probablement l'ordre dans le temps (le clic tombe pendant le balayage du servo) : caler le banc sur un angle du servo fixé, ou dire si c'est la logique du contact (clic et came mêlés) qui a tort.
+      25. ✅ v2026.11.5.486 — **Kablix** — `npm run verify:fdc3d` instable (constaté au lot v2026.11.5.485, code du fin de course inchangé) : 2 puis 3 échecs sur 14 en deux passages. En échec : « clic maintenu : actionné et tenu » (`[true, 90.0056]` : le servo arrivé à 90° fait croire à une action de la came), « clic relâché : au repos », et une fois « vue rouverte en simulation : la came agit de nouveau ». Probablement l'ordre dans le temps (le clic tombe pendant le balayage du servo) : caler le banc sur un angle du servo fixé, ou dire si c'est la logique du contact (clic et came mêlés) qui a tort.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -645,6 +645,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.486 — Banc `verify:fdc3d` stabilisé (point 2.2.25 de la priorité du 17/12 ; nuit du 23/12/2026)
+
+1. ✅ Choix du lot : point 2.2.25, seul 🔧 faisable ; 2.2.7 toujours bloqué (`bras-servo-aimant.projix` modifié chez Frank, non enregistré, pas touché). Aucune saisie neuve dans la recette.
+2. ✅ Cause mesurée (journal des événements du fin de course dans la page) : la logique du contact est juste, c'est le banc qui dépendait du temps. Rendu 3D logiciel (swiftshader) sur machine chargée : une commande CDP revenait 20 à 60 s plus tard. Le « clic maintenu 200 ms » durait en vrai 2,7 à 33 s ; la came repassait et relâchait le contact (seul un changement de la scène agit, comme voulu).
+3. ✅ Banc réécrit sans dépendance au temps : attentes faites dans la page en une commande (`jusqua`, relancée si la réponse se perd au chargement), panneau 3D réduit dès chaque ouverture, clic souris testé avec un programme qui TIENT le servo à 0° (`programme([2000])`), fermeture de la vue et arrêt de la simulation déclenchés dans la page à l'instant où la came actionne le contact. 17 contrôles (14 avant).
+4. ✅ Essais : `npm run verify:fdc3d` 17/17 trois fois de suite (405 s, 56 s, 65 s : charge de la machine), contre-épreuve `COUPE=1` 5 échecs ; `npm run build` sans erreur.
+5. ℹ️ Banc seul, rien de visible : pas d'entrée au CHANGELOG, pas de ligne de recette.
 
 ---
 
