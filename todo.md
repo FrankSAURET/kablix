@@ -237,7 +237,7 @@ Ordre de Frank : « mets devant de fixer ce qui pose problème sur la recette m�
 
 À recopier À L'IDENTIQUE par la session Kablix (branche `mecatronique`, lot suivant ; le banc de dérive compare `cinematique.mts` à `kinematics.ts`) :
 
-8. ⏳ Côté Kablix (lot de recopie, pas fait ici) : `src/webview/mecanique/cinematique.mts`, `socle.mts`, `modele3d.mts`, palonnier de `vue3d.mts`, démonstrateurs `bras-servo-aimant` et `radar-ultrason` (pose des pièces fixées au bout du palonnier, désormais vers +Y au repos), bancs ; plus la pièce `hall:` absente du montage d'exemple.
+8. ✅ (recopie faite en v2026.11.5.444, constaté la nuit du 22/12 ; régénération de `bras-servo-aimant` : point 2.2.7 de la priorité du 17/12) Côté Kablix (lot de recopie, pas fait ici) : `src/webview/mecanique/cinematique.mts`, `socle.mts`, `modele3d.mts`, palonnier de `vue3d.mts`, démonstrateurs `bras-servo-aimant` et `radar-ultrason` (pose des pièces fixées au bout du palonnier, désormais vers +Y au repos), bancs ; plus la pièce `hall:` absente du montage d'exemple.
 
 ### Priorité de nuit (Frank, 06/12/2026) — modèles importés, APRÈS la priorité du 07/12 ci-dessus
 
@@ -245,7 +245,7 @@ Plan commun : `C:/Users/Frank/.claude/nuit/plan-imports.md`. Consignes déposée
 
 1. ✅ STEP découpé par solide, couleurs gardées (« oui on garde les couleurs », point 8 du lot v2026.10.0.79) : fait en v2026.10.0.80, découpe par couleur (variante choisie, recette K6.18).
 5. ⏳ Composants du dossier `imports/` (hors `0-Réserve`), en cours, un par lot, volume réel importé à la place du volume dessiné :
-   9. ⏳ `led-strip` — sauté au lot v2026.10.0.97 : `components/led-strip.kompix` modifié chez Frank hors lot (10 → 12 LED, point 29), non enregistré ; on n'y touche pas tant que Frank n'a pas tranché (recette B2.4).
+   9. ℹ️ `led-strip` — sauté au lot v2026.10.0.97 (`led-strip.kompix` modifié chez Frank, point 29). Dépassé (constat de la nuit du 22/12) : le volume a été refait en v2026.10.0.113 (ruban continu en spirale calculé, recette B2.4) ; le STEP du dossier (`1376 NeoPixel Strip.step`) est un ruban droit, inutilisable pour la spirale. Plus rien à importer hors `0-Réserve`.
    10. ✅ `7seg` — paquet `2026.12.0`, lot v2026.10.0.97 (Kompix Editor) : 1 chiffre réel « Display 7 segmentos » (FreeCAD-library, altenife, CC-BY 3.0), broches recalées au pas de 2,54. ⏳ 2 et 4 chiffres : volume calculé gardé (le fichier Adafruit 1,2″ du dossier ne correspond pas).
    11. ✅ `lcd` — paquet `2026.12.0`, lot v2026.10.0.98 (Kompix Editor) : 16 × 2 réel « WC1602A » (bibliothèque 3D KiCad, CC-BY-SA 4.0, maillage dérivé sous la même licence), 20 × 4 réel « lcd-4x20-backlight » (FreeCAD-library, Juan González-Gómez, CC-BY 3.0), retournés nord-sud ; broches et module PCF8574 calculés. ⏳ Orientation (miroir) : recette B2.16.
    12. ✅ `led-bar` — paquet `2026.12.0`, lot v2026.10.0.99 (Kompix Editor) : barre réelle « bargraph » (FreeCAD-library, DiegoLale / Lalebots, CC-BY 3.0), quart de tour, broches et segments à 0,00 mm. ⏳ Couleurs du fichier (côtés blancs) : recette B2.16.
@@ -303,19 +303,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 41. ⏳ D4 : recette B3 — export laser d'une pièce et d'une planche (SVG puis DXF, ouverts dans Inkscape/LightBurn à la bonne taille), export STL d'une pièce et de l'ensemble (ouverts dans Bambu Studio), import d'un `.scad` (avec et sans OpenSCAD trouvé).
 42. ⏳ D4 : ~~pièces maillées absentes du STL de l'ensemble~~ (fait en v2026.10.0.81) ; ~~le `.scad` source n'est pas gardé dans le paquet~~ (gardé sous `sources/` depuis v2026.10.0.82, sans ses `include`) ; la pièce à exporter se choisit dans une liste, pas par la sélection de la visionneuse.
 43. ⏳ D4 : chaînes des commandes de fabrication en ES/ZH avant publication (base anglaise et FR faites).
-44. ⏳ D6b′ : la session Kablix recopie `kinematics.ts` dans `src/webview/mecanique/cinematique.mts` (imports exceptés), rejoue `verify:cinematique` et `verify:volumes` (rotation sur place du robot deux roues à recaler sur la voie de 147 mm) et coche D6b′ dans le `todo.md` de Kablix-mecatronique.
+44. ✅ (fait en v2026.11.5.346, constaté la nuit du 22/12) D6b′ : la session Kablix recopie `kinematics.ts` dans `src/webview/mecanique/cinematique.mts` (imports exceptés), rejoue `verify:cinematique` et `verify:volumes` (rotation sur place du robot deux roues à recaler sur la voie de 147 mm) et coche D6b′ dans le `todo.md` de Kablix-mecatronique.
 45. ⏳ Deux paquets Béta `hcsr04` et `hall` de `components/meca/` et leurs dimensions (HC-SR04 : carte 45 × 20 × 1,6, transducteurs Ø 16 × 12 à entraxe 26 ; Hall : TO-92 aplati 4,5 × 3,5 × 1,6), choisies sans Frank : validation en attente, recette B1.10.
 46. ⏳ Nom du rôle `ultrason` et convention du faisceau (axe nommé `faisceau`, point = départ du rayon, rayon dans le sens POSITIF de `dir`, `hcsr04` sans `faisceau` = capteur inerte) : confirmation en attente, recette D2.3.
-47. ⏳ D7b : la session Kablix recopie le rôle `ultrason` dans `src/systeme.ts` (table `ROLES`, contrôle `role-type`), écrit le lancer de rayon (`capteurs.mts` : axe `faisceau` → premier obstacle → distance en cm au moteur ultrason de `sim.mts`) et coche D7b dans le `todo.md` de Kablix-mecatronique.
-48. ⏳ D7b : `sim.model` `hcsr04` et `hall` nouveaux dans kompix-core (pattes de rôle), à reporter dans la spécification de Kablix par la session Kablix ; le brochage réglable du Hall (`vplus`/`gnd`/`s`) n'est pas suivi par `resolveSim` (pattes par défaut V+, GND, S).
+47. ✅ (fait en v2026.11.5.352, constaté la nuit du 22/12) D7b : la session Kablix recopie le rôle `ultrason` dans `src/systeme.ts` (table `ROLES`, contrôle `role-type`), écrit le lancer de rayon (`capteurs.mts` : axe `faisceau` → premier obstacle → distance en cm au moteur ultrason de `sim.mts`) et coche D7b dans le `todo.md` de Kablix-mecatronique.
+48. ⏳ D7b : `sim.model` `hcsr04` et `hall` nouveaux dans kompix-core (pattes de rôle), ✅ reportés dans `docs/systeme_specification.md` de Kablix (paragraphe D7, constaté la nuit du 22/12) ; le brochage réglable du Hall (`vplus`/`gnd`/`s`) n'est pas suivi par `resolveSim` (pattes par défaut V+, GND, S).
 49. ⏳ D7b : libellés et descriptions des paquets `hcsr04` et `hall` en ES/ZH avant publication (EN et FR faits).
 50. ⏳ Règles de conversion STEP de D8a, prises sans Frank ([docs/step.md](../Kablix/kompix_editor/docs/step.md)) : confirmation en attente, recette D2.4 — une pièce par nœud porteur, rôle sur un sous-assemblage = sous-arborescence fusionnée, maillage à rôle dans un nœud sans rôle = sa propre pièce (ajout : OCCT aplatit les sous-assemblages), id dérivé du nom, pose nulle en coordonnées globales, `recentrer` = centre de la boîte, couleur dans `extra.couleur`.
 52. ⏳ `package-lock.json` : lignes `occt-import-js` (devDependency de kompix-core, +10 lignes) à enregistrer avec les modifications de Frank (lock déjà modifié hors lot, non enregistré).
-53. ⏳ D8a : la session Kablix reporte les règles de conversion dans `docs/systeme_specification.md` de Kablix et écrit la consigne de D8b (D8c ensuite côté Kablix).
+53. ✅ (fait en v2026.11.5.354, constaté la nuit du 22/12) D8a : la session Kablix reporte les règles de conversion dans `docs/systeme_specification.md` de Kablix et écrit la consigne de D8b (D8c ensuite côté Kablix).
 54. ⏳ Choix de D8b pris sans Frank (confirmation en attente, recette D2.5) — jsDelivr puis unpkg, empreintes en dur, cache `globalStorage/occt/0.0.23/` (colle rangée en `.cjs`), accord modal avant le téléchargement, `.projix` cible existant seulement, modale « Remplacer » si un montage existe (même illisible), pose sans `recentrer`, problèmes dans le canal de sortie « Kompix », pas de repli sur unpkg quand l'empreinte de jsDelivr est fausse.
 55. ⏳ Essai de « Importer un assemblage STEP… » (palette et clic droit sur un `.step`, premier usage avec téléchargement, refus, hors ligne, projet avec montage existant, puis ouverture du `.projix` dans Kablix) : recette B4.
 56. ⏳ D8b : chaînes de la commande d'import STEP en ES/ZH avant publication (base anglaise et FR faites).
-57. ⏳ D8b : la session Kablix relit le lot, reporte le téléchargement et la commande dans `docs/systeme_specification.md` de Kablix, puis fait D8c (démonstrateur et banc d'un projet issu d'un STEP dans la vue 3D).
+57. ✅ (fait en v2026.11.5.355, constaté la nuit du 22/12) D8b : la session Kablix relit le lot, reporte le téléchargement et la commande dans `docs/systeme_specification.md` de Kablix, puis fait D8c (démonstrateur et banc d'un projet issu d'un STEP dans la vue 3D).
 58. ⏳ Anneau de LED converti (`components/led-ring.kompix`, Béta tant que Frank ne l'a pas dit) et ses cotes, choisies sans lui (couronne Ø 68 / Ø 52 × 1,6, LED 5050 sur Ø 60, pastilles 2 × 2,5 au dos, au sud) : recette B2.16.
 59. ⏳ Nombre de LED de l'anneau réglable (12, 16, 24… comme les anneaux du commerce) : en attente de la décision de Frank, recette D2.6. Kablix n'en expose pas : le paquet garde 16 LED fixes. Si oui, l'anneau passe en forme calculée (`shape.mjs`).
 60. ⏳ C6a côté Kablix : remplacer `<kablix-led-ring>` par `led-ring.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
@@ -637,6 +637,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# Nuit du 22/12/2026 (suite) : plus aucun lot faisable sans Frank (lot sans code)
+
+1. ℹ️ **Constat** : les trois points ouverts de la priorité sont bloqués par des fichiers modifiés chez Frank, non enregistrés : 2.2.7 (`bras-servo-aimant.projix`, `_exemples-meca.mjs`), 2.2.16 et point 1 en tête (`Recette mécatronique.html` : bouton Recharger, R.11, R.13), point 11 de la priorité du 15/12 (fin de course en 3D : `systeme.ts`, `capteurs.mts`, `sim.mts`, `vue3d.mts`, bancs, dossier `fin-de-course-3d/`). Recette : aucune saisie neuve depuis v2026.11.5.481. Priorité du 15/12 : tout ✅ sauf le point 11. Parties « Kablix » et « Kompix Editor » : imports finis (`led-strip` dépassé), C6 suspendu par Frank (06/12), le reste attend sa décision (« sur demande de Frank », recette) ou la publication (ES/ZH).
+2. ✅ ⏳ périmés levés (recopies déjà faites, vérifiées dans le code) : Suite, points 44 (D6b′, v346), 47 (D7b, v352), 48 (report de `hcsr04`/`hall` dans la spécification), 53 (D8a, v354), 57 (D8c, v355) ; « Servo aligné », point 8 (v444) ; imports, point 9 `led-strip` (spirale calculée en v2026.10.0.113, STEP droit inutilisable).
+3. ⏳ **Frank** : [A] enregistrer ou abandonner les fichiers du travail entamé (fin de course 3D, page de recette, `bras-servo-aimant`) pour que la nuit les reprenne / [B] relancer la suite C6 (`npn` / `pnp`) maintenant que `imports/` est fini / [C] dérouler les ⬜ de la recette.
+4. ✅ Raison écrite dans `C:/Users/Frank/.claude/nuit/etat/Kablix.2026-12-21.bloque`.
+5. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
 
 ---
 
