@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Recette mécatronique</title>
+<!-- Icône d'onglet (recette R.13) : gros R jaune à contour orange. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='57' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='66' fill='%23FFD400' stroke='%23FF7A00' stroke-width='5' stroke-linejoin='round' paint-order='stroke'%3ER%3C/text%3E%3C/svg%3E">
 <!--
   Recette mécatronique — page de saisie (Frank, 22/12/2026).
   La SOURCE reste « Recette mécatronique.md » (Claude l'écrit, git la suit).
@@ -11,12 +13,12 @@
   à l'enregistrement, le fichier est relu sur le disque et chaque ligne touchée
   est retrouvée par sa section et son numéro, si bien qu'une modification faite
   entre-temps ailleurs (VS Code, Claude) n'est pas écrasée.
-  Ouverture directe (sans sélecteur, v2026.11.5.477) : « npm run recette » lance un petit
-  serveur local (scripts/recette-serveur.mjs) ; la page servie sur http://127.0.0.1:9420/
-  charge le .md toute seule et l'écrit par le serveur. Marche aussi dans VS Code :
-  Ctrl+Maj+P → « Simple Browser: Show » → l'adresse.
-  Double-clic sur ce fichier (Edge ou Chrome) : sélecteur de fichier comme avant.
-  Firefox sans serveur : pas d'écriture directe, « Enregistrer » télécharge le fichier.
+  Ouverture : double-clic ou raccourci du navigateur (Edge ou Chrome). Le fichier choisi la
+  première fois est mémorisé ; accès gardé (« Autoriser à chaque visite ») = rouvert sans clic.
+  Firefox : pas d'écriture directe, « Enregistrer » télécharge le fichier.
+  « ↻ Recharger » (v2026.11.5.483) passe au rouge quand le .md a changé sur le disque ; il mélange
+  ce changement et les saisies non enregistrées. Même case changée des deux côtés = conflit :
+  ligne X.n ajoutée tout en haut, la case garde la version du fichier.
   Enregistrement : au clic sur ok / nok / ?? et en quittant une zone de texte (ou Ctrl+S),
   sans redessiner la page, donc sans perdre la saisie en cours ni sa position.
   Priorité et gras (v2026.11.5.478, recette R.6) : liste 1 à 10 par ligne, écrite dans la case
@@ -77,6 +79,9 @@
   tr.s-ok td.num { border-left-color: var(--ok); } tr.s-nok td.num { border-left-color: var(--nok); }
   tr.s-q td.num { border-left-color: var(--q); } tr.s-af td.num { border-left-color: var(--af); }
   tr.modifie td.num::after { content: " ●"; color: var(--q); }
+  tr.conflit td.num::after { content: " ⚠"; color: var(--nok); }
+  button:disabled { opacity: .45; cursor: default; background: var(--carte); }
+  button.rouge { background: var(--nok-fond); border-color: var(--nok); color: var(--nok); font-weight: 600; }
   td.res { width: 340px; min-width: 260px; }
   .choix { display: flex; gap: 4px; margin-bottom: 4px; }
   .choix button { flex: 1; padding: 2px 4px; font-size: 12.5px; }
@@ -101,6 +106,7 @@
 <header>
   <span class="titre">Recette mécatronique</span>
   <button id="b-ouvrir" title="Choisir « Recette mécatronique.md »">📂 Ouvrir</button>
+  <button id="b-recharger" disabled>↻ Recharger</button>
   <button id="b-enreg" title="Ctrl+S">💾 Enregistrer</button>
   <label title="Enregistre au clic sur ok / nok / ?? et en quittant une zone de texte"><input type="checkbox" id="c-auto" checked> auto</label>
   <button id="b-replier" title="Tout replier">▸ Tout replier</button>
@@ -113,7 +119,7 @@
 <main id="main">
   <div class="accueil">
     <p>Ouvrir <b>Recette mécatronique.md</b> (même dossier que cette page).</p>
-    <p>Sans sélecteur, et dans VS Code : <code>npm run recette</code>, puis <b>http://127.0.0.1:9420/</b> (Ctrl+Maj+P → « Simple Browser: Show »). Serveur lancé, cette page y bascule toute seule.</p>
+    <p>Chrome ou Edge : à la demande d'accès, choisir <b>« Autoriser à chaque visite »</b> ; la page rouvrira ensuite la recette toute seule.</p>
     <button id="b-accueil">📂 Ouvrir la recette</button>
     <p id="accueil-rouvrir" hidden><button id="b-rouvrir">↻ Rouvrir le dernier fichier</button></p>
     <p>On peut aussi glisser le fichier sur la page.</p>
@@ -125,7 +131,9 @@
 <script>
 // #core-debut — lecture et réécriture du Markdown, sans DOM (testé par scripts/verify-recette.mjs)
 const STATUTS = { '⬜': 'af', 'NN': 'af', '✅': 'ok', 'ok': 'ok', '❌': 'nok', 'nok': 'nok', '❓': 'q', '??': 'q' };
-const SAISIE = { ok: 'ok', nok: 'nok', q: '??' };
+// La page écrit directement les symboles (recette R.11, v2026.11.5.481) ; ok / nok / ?? / NN restent
+// lus, pour la saisie à la main dans le .md.
+const SAISIE = { ok: '✅', nok: '❌', q: '❓', af: '⬜' };
 
 // Découpe une ligne de tableau sur les « | » non échappés ; garde les espaces (réécriture à l'identique).
 function cellulesBrutes(ligne) {
@@ -153,7 +161,7 @@ function lireResultat(brut) {
   }
   const p = /^P(10|[1-9])(?=$|\s)/.exec(s);
   if (p) s = s.slice(p[0].length).trim();
-  return { jeton, statut, prio: p ? +p[1] : PRIO_DEFAUT, texte: s };
+  return { jeton, statut, prio: p ? +p[1] : PRIO_DEFAUT, texte: s, brut: brut.trim() };
 }
 
 // Texte de case → texte de saisie (et inverse) : <br> ↔ saut de ligne, \| ↔ |.
@@ -201,9 +209,42 @@ function analyser(texte) {
 // Nouvelle case Résultat : jeton (saisie ok/nok/?? si changé, sinon l'ancien) + priorité + texte.
 function composerCase(res, statut, saisie, prio) {
   // Statut inchangé : on garde le jeton d'origine (✅, ⬜…, ou rien) ; sinon la saisie ok / nok / ?? / NN.
-  const jeton = statut === res.statut ? res.jeton : (SAISIE[statut] ?? 'NN');
+  const jeton = statut === res.statut ? res.jeton : (SAISIE[statut] ?? '⬜');
   const p = prio ?? res.prio ?? PRIO_DEFAUT; // priorité 5 = rien d'écrit
   return [jeton, p !== PRIO_DEFAUT ? 'P' + p : '', versCase(saisie)].filter(Boolean).join(' ');
+}
+
+// Section des conflits (todo point 1 du 22/12) : la case Résultat a changé dans le fichier (Claude)
+// ET dans la page (Frank) depuis le chargement, ou la ligne a disparu. Rien n'est écrasé : la ligne
+// garde la version du fichier, et une ligne « X.n » en tête de la recette donne les deux versions.
+const TITRE_CONFLITS = '⚠ Conflits à régler (page de recette)';
+function ajouterConflits(lignes, conflits) {
+  if (!conflits.length) return lignes;
+  const cite = (t) => (t ? '« ' + t + ' »' : '(vide)');
+  const rangee = (c, n) => `| X.${n} | Conflit sur la ligne **${c.id || '?'}** de « ${c.section.replace(/\|/g, '\\|')} » : `
+    + (c.fichier === null ? `ligne introuvable dans le fichier (retirée ou renumérotée), ta saisie ${cite(c.saisie)}.`
+      : `le fichier contient ${cite(c.fichier)} ; ta saisie ${cite(c.saisie)}.`)
+    + ` | Recopier la bonne version dans la ligne ${c.id || '?'} (ou écrire ici laquelle garder), puis ✅ ici. | ⬜ |`;
+  const out = lignes.slice();
+  const titre = out.findIndex((l) => l === '# ' + TITRE_CONFLITS);
+  if (titre >= 0) {
+    // Section déjà là : nouvelles lignes au bout de son tableau, numéros à la suite.
+    let fin = out.findIndex((l, i) => i > titre && /^\s*\|/.test(l));
+    if (fin < 0) fin = titre + 1;
+    let n = 0;
+    for (; fin < out.length && /^\s*\|/.test(out[fin]); fin++) { const x = /^\|\s*X\.(\d+)\s*\|/.exec(out[fin]); if (x) n = Math.max(n, +x[1]); }
+    out.splice(fin, 0, ...conflits.map((c, k) => rangee(c, n + k + 1)));
+    return out;
+  }
+  // Nouvelle section, tout en haut : juste après l'en-tête de la recette (premier « --- »),
+  // sinon avant le deuxième titre, sinon à la fin.
+  let ici = out.findIndex((l) => /^\s*---\s*$/.test(l));
+  if (ici >= 0) ici++;
+  else { ici = out.findIndex((l, i) => i > 0 && /^#{1,6}\s/.test(l)); if (ici < 0) ici = out.length; }
+  out.splice(ici, 0, '', '# ' + TITRE_CONFLITS, '',
+    'Ta saisie et le fichier ont changé la même case pendant que la page était ouverte. Rien n\'est perdu : la ligne garde la version du fichier, les deux versions sont ici. Claude retire la section quand tout est ✅.', '',
+    '| # | Faire | Attendu | Résultat |', '| --- | --- | --- | --- |', ...conflits.map((c, k) => rangee(c, k + 1)), '');
+  return out;
 }
 
 // Remplace la case n° col d'une ligne de tableau, en gardant la largeur si le texte tient.
@@ -216,18 +257,24 @@ function remplacerCase(ligne, col, contenu) {
   return brutes.join('|');
 }
 
-// Applique les modifications { cle: { statut, saisie, prio? } } au texte ACTUEL du fichier.
-// Renvoie le nouveau texte et les clés introuvables (ligne retirée entre-temps).
+// Applique les modifications { cle: { statut, saisie, prio?, base? } } au texte ACTUEL du fichier.
+// « base » = la case Résultat telle que la page l'a lue : si le fichier l'a changée depuis (et pas
+// pour la même chose), c'est un conflit. Renvoie le nouveau texte, les clés introuvables et les conflits
+// (les deux derniers écrits dans la section des conflits, en tête du fichier).
 function appliquer(texte, modifs) {
   const a = analyser(texte);
   const parCle = new Map(a.rangs.map((r) => [r.cle, r]));
-  const lignes = a.lignes.slice(); const perdues = [];
+  let lignes = a.lignes.slice(); const perdues = [], conflits = [];
   for (const [cle, m] of Object.entries(modifs)) {
     const r = parCle.get(cle);
-    if (!r) { perdues.push(cle); continue; }
-    lignes[r.ligne] = remplacerCase(lignes[r.ligne], r.col, composerCase(r.res, m.statut, m.saisie, m.prio));
+    const [section, id] = cle.split('\u0001');
+    if (!r) { perdues.push(cle); conflits.push({ cle, section, id, fichier: null, saisie: composerCase({ statut: 'af', jeton: '', prio: PRIO_DEFAUT }, m.statut, m.saisie, m.prio) }); continue; }
+    const neuf = composerCase(r.res, m.statut, m.saisie, m.prio);
+    if (m.base !== undefined && r.res.brut !== m.base && r.res.brut !== neuf) { conflits.push({ cle, section, id, fichier: r.res.brut, saisie: neuf }); continue; }
+    lignes[r.ligne] = remplacerCase(lignes[r.ligne], r.col, neuf);
   }
-  return { texte: lignes.join('\n'), perdues };
+  lignes = ajouterConflits(lignes, conflits);
+  return { texte: lignes.join('\n'), perdues, conflits: conflits.map((c) => c.cle) };
 }
 // #core-fin
 
@@ -237,9 +284,9 @@ let fichier = null;     // FileSystemFileHandle (Chrome, Edge) ou null
 let nomFichier = 'Recette mécatronique.md';
 let texteCharge = '';   // dernier texte lu ou écrit
 let modele = null;      // analyser(texteCharge)
-let modifs = {};        // cle → { statut, saisie }
-let urlServeur = '';    // '' = même origine ; sinon http://127.0.0.1:<port>/ (page ouverte en file://)
-let serveur = false;    // page servie par scripts/recette-serveur.mjs : lecture et écriture par lui
+let modifs = {};        // cle → { statut, saisie, prio, base } (base = case lue au départ, pour les conflits)
+let dateLue = 0;        // lastModified du fichier au dernier chargement ou enregistrement
+let disqueChange = false; // fichier changé ailleurs (Claude) depuis : bouton Recharger en rouge
 let parCle = new Map(); // cle → rang du modèle courant
 let lignesDom = new Map(); // cle → <tr>
 let enCours = Promise.resolve(); // enregistrements mis en file, jamais deux à la fois
@@ -321,7 +368,10 @@ function badges() {
 function peindreLigne(cle) {
   const tr = lignesDom.get(cle); if (!tr) return;
   const st = statutDe(cle);
-  tr.dataset.st = st; tr.className = 's-' + st + (modifs[cle] ? ' modifie' : '');
+  // Conflit à venir : la case a changé dans le fichier depuis que la saisie a commencé.
+  const conflit = modifs[cle] && parCle.has(cle) && parCle.get(cle).res.brut !== modifs[cle].base;
+  tr.dataset.st = st; tr.className = 's-' + st + (modifs[cle] ? ' modifie' : '') + (conflit ? ' conflit' : '');
+  tr.title = conflit ? 'Cette case a aussi changé dans le fichier : à l\'enregistrement, les deux versions iront en tête de la recette (conflit à régler)' : '';
   if (tr._boutons) for (const [k, bt] of Object.entries(tr._boutons)) bt.classList.toggle('actif', k === st);
 }
 
@@ -406,7 +456,9 @@ function basculerGras(el) {
   const sel = selectionDans(el); if (!sel || sel[0] === sel[1]) return false;
   const [a, b] = sel; const md = deEditeur(el); const car = []; let g = false;
   for (let i = 0; i < md.length; i++) { if (md.startsWith('**', i)) { g = !g; i++; continue; } car.push({ c: md[i], g }); }
-  const zone = car.slice(a, b); const tout = zone.every((x) => x.g || x.c === '\n');
+  // Espaces ignorés pour décider (recette R.11) : sous Windows, le double-clic prend le mot ET l'espace
+  // qui suit ; cet espace hors gras faisait croire « pas tout en gras », d'où un gras impossible à retirer.
+  const zone = car.slice(a, b); const tout = zone.some((x) => /\S/.test(x.c)) && zone.every((x) => x.g || /\s/.test(x.c));
   for (const x of zone) x.g = x.c !== '\n' && !tout;
   let out = '', cur = false;
   for (const x of car) { if (x.g !== cur) { out += '**'; cur = x.g; } out += x.c; }
@@ -442,7 +494,7 @@ function saisie(r, tr) {
   const noter = (statut) => {
     const f = res(); const texte = deEditeur(zone); const p = +prio.value;
     if (statut === f.statut && p === f.prio && memeTexte(texte, versSaisie(f.texte))) delete modifs[cle];
-    else modifs[cle] = { statut, saisie: texte, prio: p };
+    else modifs[cle] = { statut, saisie: texte, prio: p, base: modifs[cle]?.base ?? f.brut };
     peindreLigne(cle); badges(); compter();
   };
   // Reclic sur le choix actif : retour au statut du fichier (⬜ si la ligne n'était pas testée).
@@ -483,60 +535,80 @@ function message(txt, erreur) {
   clearTimeout(message.t); message.t = setTimeout(() => (m.className = 'message'), erreur ? 8000 : 2500);
 }
 
-function charger(texte, nom) {
-  texteCharge = texte.replace(/\r\n/g, '\n'); nomFichier = nom ?? nomFichier; modifs = {};
+// garder = true (bouton Recharger) : les saisies non enregistrées restent, posées sur le texte relu.
+function charger(texte, nom, garder = false) {
+  texteCharge = texte.replace(/\r\n/g, '\n'); nomFichier = nom ?? nomFichier; if (!garder) modifs = {};
   modele = analyser(texteCharge); indexer(); rendre();
 }
 
 // ---------------------------------------------------------------- Fichier
+// Plus de serveur local (recette R.13, v2026.11.5.481 : « annule ça ») : la page s'ouvre comme
+// fichier, par un raccourci du navigateur, et écrit par la poignée de fichier (Chrome, Edge).
 const FS = 'showOpenFilePicker' in window;
-const AIDE_SERVEUR = 'Accès au fichier refusé ici. Lancer « npm run recette » dans Kablix-mecatronique, puis ouvrir http://127.0.0.1:9420/ (dans VS Code : Ctrl+Maj+P → « Simple Browser: Show »).';
 const base = () => new Promise((ok, ko) => { const q = indexedDB.open('recette-mecatronique', 1); q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
 async function memoriser(h) { try { const db = await base(); db.transaction('h', 'readwrite').objectStore('h').put(h, 'fichier'); } catch {} }
 async function souvenir() { try { const db = await base(); return await new Promise((ok) => { const q = db.transaction('h').objectStore('h').get('fichier'); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); }); } catch { return null; } }
 
-async function lireHandle(h) {
-  // requestPermission tout de suite, dans le geste du clic (recette R.5 : un « await » avant lui
-  // faisait perdre l'activation du clic, d'où deux clics pour rouvrir). Déjà accordé : réponse immédiate.
-  // Refus : les aperçus de VS Code (Simple Browser sur un .html, Live Preview) n'ont pas de fenêtre
-  // d'accord et refusent d'office (recette R.7) ; le serveur local, lui, écrit sans permission.
-  if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error(AIDE_SERVEUR);
-  const f = await h.getFile(); fichier = h; charger(await f.text(), f.name); memoriser(h);
+// sansGeste = réouverture au chargement de la page : on ne fait que demander si l'accès est encore
+// accordé (Chrome : « Autoriser à chaque visite ») ; sinon le bouton « Rouvrir » le redemande.
+// Au clic : requestPermission tout de suite, dans le geste (recette R.5 : un « await » avant lui
+// faisait perdre l'activation du clic, d'où deux clics pour rouvrir).
+async function lireHandle(h, sansGeste = false) {
+  const etat = sansGeste ? await h.queryPermission({ mode: 'readwrite' }) : await h.requestPermission({ mode: 'readwrite' });
+  if (etat !== 'granted') throw new Error('Accès au fichier refusé : recliquer « Ouvrir » et autoriser.');
+  fichier = h; await rechargerMaintenant(false); memoriser(h);
 }
 async function ouvrir() {
-  if (serveur) { await enregistrer(); return chargerServeur(); }
   if (!FS) { $('f-fichier').click(); return; }
   try { const [h] = await window.showOpenFilePicker({ types: [{ description: 'Recette', accept: { 'text/markdown': ['.md'] } }] }); await lireHandle(h); }
   catch (e) { if (e.name !== 'AbortError') message('Ouverture impossible : ' + e.message, true); }
 }
-async function chargerServeur() {
-  const r = await fetch(urlServeur + 'recette.md', { cache: 'no-store' });
-  if (!r.ok) throw new Error('serveur : ' + r.status);
-  serveur = true; charger(await r.text(), 'Recette mécatronique.md');
-  $('b-ouvrir').textContent = '↻ Recharger'; $('b-ouvrir').title = 'Relire le fichier sur le disque';
-}
 
-// Écrit les saisies : par le serveur, par la poignée de fichier, ou en téléchargement.
-// Renvoie { texte, perdues } (texte en fins de ligne \n).
+// Bouton Recharger (todo point 1 du 22/12) : rouge quand le fichier a changé ailleurs (Claude) ;
+// au clic, le fichier est relu et les saisies non enregistrées de Frank restent posées dessus.
+function marquer(change) {
+  disqueChange = change; const b = $('b-recharger');
+  b.disabled = !fichier; b.classList.toggle('rouge', change);
+  b.title = change ? 'Le fichier a changé sur le disque : cliquer pour le relire (tes saisies non enregistrées sont gardées)' : 'Relire le fichier sur le disque (tes saisies non enregistrées sont gardées)';
+}
+function recharger() { enCours = enCours.then(() => rechargerMaintenant(true), () => rechargerMaintenant(true)); return enCours; }
+async function rechargerMaintenant(garder) {
+  if (!fichier) return;
+  const f = await fichier.getFile();
+  charger(await f.text(), f.name, garder); dateLue = f.lastModified; marquer(false);
+  const n = Object.keys(modifs).length;
+  if (garder) message(n ? `Relu : tes ${n} saisie(s) non enregistrée(s) sont gardées` : 'Relu');
+}
+// Surveillance du fichier toutes les 2 s, dans la même file que les enregistrements (jamais pendant
+// une écriture, sinon la page verrait sa propre écriture comme un changement venu d'ailleurs).
+async function surveiller() {
+  if (!fichier || disqueChange) return;
+  try {
+    const f = await fichier.getFile();
+    if (f.lastModified === dateLue) return;
+    if ((await f.text()).replace(/\r\n/g, '\n') !== texteCharge) marquer(true); else dateLue = f.lastModified;
+  } catch {}
+}
+setInterval(() => { enCours = enCours.then(surveiller, surveiller); }, 2000);
+
+// Écrit les saisies par la poignée de fichier. Renvoie { texte, perdues, conflits } (fins de ligne \n).
 async function ecrire(envoi) {
-  if (serveur) {
-    const r = await fetch(urlServeur + 'recette.md', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modifs: envoi }) });
-    if (!r.ok) throw new Error(await r.text());
-    return r.json();
-  }
   // Relire le disque : les lignes sont replacées par clé dans le texte ACTUEL.
   // Fins de ligne du fichier gardées (CRLF si Git les a mises à l'extraction).
   const brut = await (await fichier.getFile()).text();
   const crlf = brut.includes('\r\n');
   const sortie = appliquer(brut.replace(/\r\n/g, '\n'), envoi);
   const w = await fichier.createWritable(); await w.write(crlf ? sortie.texte.replace(/\n/g, '\r\n') : sortie.texte); await w.close();
+  dateLue = (await fichier.getFile()).lastModified;
   return sortie;
 }
 
 function enregistrer() { enCours = enCours.then(enregistrerMaintenant, enregistrerMaintenant); return enCours; }
 async function enregistrerMaintenant() {
-  if (!modele || !Object.keys(modifs).length) return;
-  if (!serveur && !fichier) {
+  if (!modele) return;
+  // Rien à écrire mais fichier changé ailleurs : « Enregistrer » (bouton, Ctrl+S) relit proprement.
+  if (!Object.keys(modifs).length) { if (disqueChange) await rechargerMaintenant(true); return; }
+  if (!fichier) {
     const { texte } = appliquer(texteCharge, modifs);
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte], { type: 'text/markdown' })); a.download = nomFichier; a.click();
     charger(texte); message('Téléchargé : remplacer le fichier d\'origine par celui-ci');
@@ -544,17 +616,23 @@ async function enregistrerMaintenant() {
   }
   const envoi = { ...modifs };
   try {
-    const { texte, perdues } = await ecrire(envoi);
+    const { texte, conflits } = await ecrire(envoi);
     const attendu = appliquer(texteCharge, envoi).texte; // ce que serait le fichier sans changement venu d'ailleurs
-    texteCharge = texte; modele = analyser(texte); indexer();
-    // Saisie retouchée pendant l'écriture : elle reste à enregistrer ; ligne introuvable aussi.
-    for (const cle of Object.keys(envoi)) if (modifs[cle] === envoi[cle] && !perdues.includes(cle)) delete modifs[cle];
+    texteCharge = texte; modele = analyser(texte); indexer(); marquer(false);
+    // Écrite ou passée en conflit, la saisie est dans le fichier. Retouchée pendant l'écriture : elle
+    // reste à enregistrer, sur la case telle qu'écrite (sinon elle serait en conflit avec elle-même).
+    for (const cle of Object.keys(envoi)) {
+      if (modifs[cle] === envoi[cle]) delete modifs[cle];
+      else if (modifs[cle] && parCle.has(cle)) modifs[cle].base = parCle.get(cle).res.brut;
+    }
     if (texte === attendu) rafraichir(); else rendre(); // fichier modifié ailleurs : on le réaffiche, saisie gardée
-    if (perdues.length) message(`${perdues.length} ligne(s) introuvable(s) dans le fichier (retirées entre-temps ?) : non écrites.`, true);
-    else message('Enregistré');
+    if (conflits.length) {
+      message(`${conflits.length} conflit(s) : le fichier avait changé la même case. Les deux versions sont en tête, section « ${TITRE_CONFLITS} ».`, true);
+      document.querySelector(`details[data-cle="1:${TITRE_CONFLITS}"]`)?.scrollIntoView();
+    } else message('Enregistré');
   } catch (e) { message('Enregistrement impossible : ' + e.message, true); }
 }
-function planifier() { if ($('c-auto').checked && (fichier || serveur)) enregistrer(); }
+function planifier() { if ($('c-auto').checked && fichier) enregistrer(); }
 
 function replier(mode) {
   for (const d of document.querySelectorAll('details[data-cle]')) {
@@ -563,7 +641,7 @@ function replier(mode) {
   }
 }
 
-$('b-ouvrir').onclick = ouvrir; $('b-accueil').onclick = ouvrir;
+$('b-ouvrir').onclick = ouvrir; $('b-accueil').onclick = ouvrir; $('b-recharger').onclick = recharger;
 $('b-enreg').onclick = enregistrer;
 $('b-replier').onclick = () => replier('rien'); $('b-deplier').onclick = () => replier('tout'); $('b-afaire').onclick = () => replier('afaire');
 $('c-filtre').onchange = (e) => document.body.classList.toggle('filtre', e.target.checked);
@@ -573,40 +651,20 @@ document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', async (e) => {
   e.preventDefault();
   const it = e.dataTransfer.items?.[0];
-  if (it?.getAsFileSystemHandle) { const h = await it.getAsFileSystemHandle(); if (h?.kind === 'file') { try { serveur = false; await lireHandle(h); return; } catch {} } }
+  if (it?.getAsFileSystemHandle) { const h = await it.getAsFileSystemHandle(); if (h?.kind === 'file') { try { await lireHandle(h); return; } catch {} } }
   const f = e.dataTransfer.files[0]; if (f) charger(await f.text(), f.name);
 });
 window.addEventListener('beforeunload', (e) => { if (Object.keys(modifs).length) { e.preventDefault(); e.returnValue = ''; } });
-// Serveur local trouvé de loin (recette R.7) : la page ouverte en file:// (double-clic, aperçu de
-// VS Code) ou servie par un autre serveur demande à http://127.0.0.1:9420/ping s'il tourne pour CE
-// dossier ; si oui, elle lit et écrit par lui : plus de permission à donner. « ?port=N » : autre
-// port (banc de test).
-const PORT_RECETTE = Number(new URLSearchParams(location.search).get('port')) || 9420;
-async function versServeur() {
-  const cible = `http://127.0.0.1:${PORT_RECETTE}/`;
-  if (location.href.startsWith(cible)) return false;
-  try {
-    // Pas de délai maximal : port fermé = refus immédiat (et un délai compté en temps virtuel
-    // couperait la sonde dans le banc headless).
-    const r = await fetch(cible + 'ping', { cache: 'no-store' });
-    const { recette, dossier } = await r.json();
-    // file:// : même dossier exigé (un autre exemplaire du dépôt a sa propre recette).
-    const norm = (s) => decodeURIComponent(s).replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '').toLowerCase();
-    const ici = location.protocol === 'file:' ? norm(location.pathname.replace(/\/[^/]*$/, '')) : null;
-    if (!recette || (ici !== null && ici !== norm(dossier))) return false;
-    urlServeur = cible; await chargerServeur();
-    message('Lu par le serveur de recette (' + cible + ') : enregistrement sans permission');
-    return true;
-  } catch { urlServeur = ''; return false; }
+// Au chargement (recette R.13) : le dernier fichier ouvert se relit tout seul si l'accès est resté
+// accordé ; sinon un seul clic sur « Rouvrir le dernier fichier ». Texte fourni d'avance : banc de test.
+async function demarrer(h) {
+  if (!h) return;
+  try { await lireHandle(h, true); message('Recette rouverte : ' + nomFichier); }
+  catch { $('accueil-rouvrir').hidden = false; $('b-rouvrir').onclick = () => lireHandle(h).catch((e) => message(e.message, true)); }
 }
-// Texte fourni d'avance (banc de test) ; page servie par notre serveur : le fichier tout de suite ;
-// sinon le serveur s'il tourne, à défaut proposer de rouvrir le dernier fichier.
+marquer(false);
 if (typeof window.RECETTE_TEXTE === 'string') charger(window.RECETTE_TEXTE);
-else if (/^https?:$/.test(location.protocol)) chargerServeur().catch(async () => { if (!(await versServeur())) message(AIDE_SERVEUR, true); });
-else versServeur().then((trouve) => {
-  if (trouve || !FS) return;
-  souvenir().then((h) => { if (!h) return; $('accueil-rouvrir').hidden = false; $('b-rouvrir').onclick = () => lireHandle(h).catch((e) => message(e.message, true)); });
-});
+else if (FS) souvenir().then(demarrer);
 </script>
 </body>
 </html>

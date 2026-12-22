@@ -10,7 +10,7 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. ⏳ point 2.2.16 de la priorité du 17/12 (travail entamé, non enregistré) — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
+1. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
 2. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
@@ -73,7 +73,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       13. ✅ v2026.11.5.479, recette 0.4 à 0.6 — **Kablix** — 0.4 et 0.5 ❓ (saisies du 22/12) : « je pense que ce n'est plus d'actualité » — relancer les tests cités, mettre les chiffres à jour ou retirer les lignes.
       14. ✅ v2026.10.0.134 (Kompix Editor) **Kompix Editor** — `npm test` à 10 échecs depuis les enregistrements « essais » de Frank du 21/12 (`led-bar.kompix` revenu en 2026.11.0 sans volume réel, `meca/chassis-2-roues.kompix` modifié) : remettre les paquets ou recaler les tests selon sa réponse, recette 0.6. Réponse de Frank (22/12) : **[A]**, remettre les deux paquets d'avant le 21/12. Consigne déposée en v2026.11.5.480 (`a-lancer/kompix_editor.md`).
       15. ✅ v2026.11.5.480, recette R.7 et R.13 — **Kablix** — R.7 ❓ « Permission refusée » (saisie du 22/12) : page ouverte comme fichier (double-clic, aperçu de VS Code) au lieu de l'adresse du serveur ; elle passe désormais par le serveur s'il tourne, sinon dit comment le lancer.
-      16. 🔧 **Kablix** — page de recette, trois demandes (saisies du 22/12) : point 1 en tête du fichier (bouton « ↻ Recharger », rouge quand Claude a enregistré le `.md`, fusion des saisies non enregistrées, conflit = ligne tout en haut) ; R.11 ❓ P1 (le gras ne s'enlève pas ; écrire directement ✅ ❌ ❓ ⬜ dans le `.md` au lieu de `ok` / `nok` / `??` / `NN`) ; R.13 ❌ P2 (retirer le chargement par le serveur et `npm run recette`, Frank lance la page par un raccourci du navigateur ; icône d'onglet : gros R jaune à contour orange). ⏳ Lot entamé par la session de nuit du 22/12 coupée par le quota vers 15 h 50 : `Recette mécatronique.html` modifié, non enregistré (bouton Recharger, icône R, symboles écrits). Règle de nuit : n'y pas toucher ; à reprendre une fois ce fichier enregistré ou abandonné.
+      16. ✅ v2026.11.5.483, recette R.11, R.13 à R.15 — **Kablix** — page de recette, trois demandes (saisies du 22/12) : point 1 en tête du fichier (bouton « ↻ Recharger », rouge quand Claude a enregistré le `.md`, fusion des saisies non enregistrées, conflit = ligne tout en haut) ; R.11 ❓ P1 (le gras ne s'enlève pas ; écrire directement ✅ ❌ ❓ ⬜ dans le `.md` au lieu de `ok` / `nok` / `??` / `NN`) ; R.13 ❌ P2 (retirer le chargement par le serveur et `npm run recette`, Frank lance la page par un raccourci du navigateur ; icône d'onglet : gros R jaune à contour orange).
       17. ✅ v2026.11.5.481, recette A9.4 — **Kablix** — A9.3 ✅ P2 « renommer » : tests `neopixel-*` renommés `led-neopixel-*`.
       18. ✅ v2026.11.5.482, recette A10.4c à A10.4e — **Kablix** — A10.4 ❌ P1 (saisie du 22/12, cadres rouges dans la vue 3D de `led-3d`) : « Ouvrir la bibliothèque de composants » ouvrait le dossier parent, `led.kompix` n'était donc pas installé. Corrigé ; les paquets égarés restent à déplacer par Frank (A10.4d).
       19. ⏳ **Kablix** — A10.4e : paquets 3D embarqués dans Kablix, publiés, ou emportés par chaque exemple ? Attend la réponse de Frank.
@@ -642,6 +642,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.483 — Page de recette : bouton Recharger, conflits, symboles écrits, icône R, plus de serveur (point 1 en tête, recette R.11 et R.13 ; 22/12/2026)
+
+1. ✅ Travail entamé par la session de nuit (coupée par le quota), repris et fini. Il n'était pas « à Frank » : les blocages notés dans les lots de nuit ci-dessous sont levés pour 2.2.16.
+2. ✅ Bouton « ↻ Recharger » : le fichier est surveillé toutes les 2 s ; rouge s'il a changé ailleurs. Le clic relit le disque et garde les saisies non enregistrées. L'enregistrement fusionne de la même façon.
+3. ✅ Conflit (même case changée des deux côtés, ou ligne disparue) : section « ⚠ Conflits à régler » en tête du `.md`, une ligne `X.n` avec les deux versions ; la case garde celle du fichier.
+4. ✅ R.11 : le gras se retire après un double-clic (Windows sélectionne aussi l'espace qui suit) ; ✅ ❌ ❓ ⬜ écrits directement, `ok` / `nok` / `??` / `NN` toujours lus.
+5. ✅ R.13 : serveur local, `npm run recette` et tâche VS Code retirés ; icône R jaune à contour orange ; réouverture sans clic si le navigateur garde l'accès. `scripts/recette-serveur.mjs` (6 Ko) **déplacé** dans `A Examiner/scripts/`, pas effacé.
+6. ✅ Banc `verify:recette` adapté : 50/50 ; contre-épreuve sur l'ancienne page : échecs, puis arrêt. Un contrôle du banc lisait du HTML échappé, corrigé.
+7. ✅ Recette : mode d'emploi, R.1 à R.3, R.5, R.7, R.10 ajustés ; R.11 et R.13 remises à ⬜ ; R.14 et R.15 ajoutées. Règle mise à jour dans `CLAUDE.md`.
+8. ℹ️ Outil interne : rien au CHANGELOG. ⏳ « Autoriser à chaque visite » non essayé dans le vrai Chrome (le banc simule l'accès) : recette R.13.
 
 ---
 

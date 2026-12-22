@@ -12,12 +12,12 @@
 //    une section repliable par titre, trois boutons + une zone par ligne,
 //    sections traitées (région ✅) repliées, sections avec du ⬜ dépliées.
 // 3. Sauvegarde sans perte de focus (v2026.11.5.477), scénario joué dans Chrome.
-// 4. Serveur local « npm run recette » : lecture, écriture d'une seule ligne, CRLF,
-//    images, rien hors du dépôt, page servie chargée sans sélecteur.
+// 4. Bouton Recharger, fusion des saisies et conflits (v2026.11.5.483), joués dans Chrome ;
+//    réouverture sans clic quand l'accès au fichier est resté accordé ; plus de serveur local.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync, execFile } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -59,19 +59,36 @@ const l0 = md.split('\n'), l1 = t1.split('\n');
 const diff = l0.map((l, i) => (l !== l1[i] ? i : -1)).filter((i) => i >= 0);
 verif(p1.length === 0 && diff.length === 1 && diff[0] === cible.ligne, `une seule ligne changée (${cible.cellules[0]})`, JSON.stringify(diff));
 const r1 = analyser(t1).rangs.find((r) => r.cle === cible.cle);
-verif(r1.res.statut === 'nok' && r1.res.jeton === 'nok', 'statut relu : nok');
-verif(r1.cellules[r1.col] === 'nok ' + cible.res.texte.replace(/\|/g, '\\|') || r1.cellules[r1.col] === 'nok le levier \\| reste bas<br>seconde ligne', 'saisie échappée (\\| et <br>)', r1.cellules[r1.col]);
+verif(r1.res.statut === 'nok' && r1.res.jeton === '❌', 'statut écrit en symbole (❌) et relu : nok');
+verif(r1.cellules[r1.col].replace(/^❌ (P\d+ )?/, '') === 'le levier \\| reste bas<br>seconde ligne', 'saisie échappée (\\| et <br>)', r1.cellules[r1.col]);
 verif(r1.cellules.slice(0, r1.col).join('§') === cible.cellules.slice(0, cible.col).join('§'), 'cases Faire / Attendu intactes');
 
 // Fichier modifié ailleurs entre-temps : une ligne ajoutée plus haut, la saisie suit sa clé.
 const decale = md.replace('\n# A. Kablix\n', '\nLigne ajoutée par Claude pendant la saisie.\n\n# A. Kablix\n');
 const { texte: t2 } = appliquer(decale, { [cible.cle]: { statut: 'ok', saisie: '' } });
 const r2 = analyser(t2).rangs.find((r) => r.cle === cible.cle);
-verif(t2.includes('Ligne ajoutée par Claude') && r2.res.jeton === 'ok' && r2.res.texte === '', 'saisie replacée par clé dans un fichier qui a bougé');
+verif(t2.includes('Ligne ajoutée par Claude') && r2.res.jeton === '✅' && r2.res.texte === '', 'saisie replacée par clé dans un fichier qui a bougé');
 
-// Ligne disparue : signalée, rien d'écrit.
-const { texte: t3, perdues: p3 } = appliquer(md, { 'Titre inexistant\u0001Z9\u00011': { statut: 'ok', saisie: '' } });
-verif(p3.length === 1 && t3 === md, 'ligne disparue signalée, fichier intact');
+// Ligne disparue : signalée, saisie gardée dans la section des conflits en tête, rien d'autre touché.
+const ote = (t) => { const l = t.split('\n'); const i = l.indexOf('# ⚠ Conflits à régler (page de recette)'); if (i < 0) return t; let f = l.findIndex((x, k) => k > i && /^\s*\|/.test(x)); while (/^\s*\|/.test(l[f])) f++; l.splice(i - 1, f + 1 - (i - 1)); return l.join('\n'); };
+const { texte: t3, perdues: p3 } = appliquer(md, { 'Titre inexistant\u0001Z9\u00011': { statut: 'ok', saisie: 'vu ici' } });
+verif(p3.length === 1 && t3.includes('« ✅ vu ici »') && ote(t3) === md, 'ligne disparue : saisie en tête (conflit), reste du fichier intact');
+
+// Conflit : la case a changé dans le fichier ET dans la page. La ligne garde le fichier, les deux
+// versions sont en tête ; un second conflit s'ajoute à la suite (X.2), sans seconde section.
+{
+  const base = cible.res.brut;
+  const ailleurs = appliquer(md, { [cible.cle]: { statut: 'q', saisie: 'version de Claude' } }).texte;
+  const c1 = appliquer(ailleurs, { [cible.cle]: { statut: 'nok', saisie: 'version de Frank', base } });
+  const rc = analyser(c1.texte).rangs;
+  const x1 = rc.find((r) => r.cellules[0] === 'X.1');
+  verif(c1.conflits.length === 1 && rc.find((r) => r.cle === cible.cle).res.texte === 'version de Claude' && ote(c1.texte) === ailleurs, 'conflit : la ligne garde la version du fichier');
+  verif(!!x1 && x1.ligne < rc.find((r) => r.cellules[0] === 'R.1').ligne && /version de Claude/.test(x1.cellules[1]) && /version de Frank/.test(x1.cellules[1]) && x1.res.statut === 'af', 'conflit : ligne X.1 tout en haut, les deux versions, à régler');
+  const c2 = appliquer(c1.texte, { [cible.cle]: { statut: 'ok', saisie: 'encore', base } });
+  verif(analyser(c2.texte).rangs.some((r) => r.cellules[0] === 'X.2') && c2.texte.split('# ⚠ Conflits').length === 2, 'second conflit : X.2 dans la même section');
+  const pareil = appliquer(ailleurs, { [cible.cle]: { statut: 'q', saisie: 'version de Claude', base } });
+  verif(pareil.conflits.length === 0 && pareil.texte === ailleurs, 'même réponse des deux côtés : pas de conflit');
+}
 
 // Statut inchangé, texte ajouté : le jeton d'origine est gardé.
 const okRang = a.rangs.find((r) => r.res.jeton === '✅');
@@ -84,11 +101,11 @@ verif(Object.entries(prios).every(([s, [p, st, tx]]) => { const l = lireResultat
   Object.entries(prios).filter(([s, [p, st, tx]]) => { const l = lireResultat(s); return !(l.prio === p && l.statut === st && l.texte === tx); }).map(([s]) => JSON.stringify(s)).join(', '));
 const casDe = (t, cle) => { const r = analyser(t).rangs.find((x) => x.cle === cle); return r.cellules[r.col]; };
 const { texte: t5 } = appliquer(md, { [cible.cle]: { statut: 'q', saisie: 'pas compris', prio: 2 } });
-verif(casDe(t5, cible.cle) === '?? P2 pas compris', 'priorité 2 écrite après le statut', casDe(t5, cible.cle));
+verif(casDe(t5, cible.cle) === '❓ P2 pas compris', 'priorité 2 écrite après le statut', casDe(t5, cible.cle));
 const { texte: t6 } = appliquer(t5, { [cible.cle]: { statut: 'q', saisie: 'pas compris', prio: 5 } });
-verif(casDe(t6, cible.cle) === '?? pas compris', 'priorité remise à 5 : jeton retiré', casDe(t6, cible.cle));
+verif(casDe(t6, cible.cle) === '❓ pas compris', 'priorité remise à 5 : jeton retiré', casDe(t6, cible.cle));
 const { texte: t7 } = appliquer(t5, { [cible.cle]: { statut: 'q', saisie: 'texte changé' } });
-verif(casDe(t7, cible.cle) === '?? P2 texte changé', 'priorité non fournie : celle du fichier gardée', casDe(t7, cible.cle));
+verif(casDe(t7, cible.cle) === '❓ P2 texte changé', 'priorité non fournie : celle du fichier gardée', casDe(t7, cible.cle));
 
 // --- 2. Rendu Chrome
 console.log('Rendu Chrome :');
@@ -137,12 +154,12 @@ else {
   res.lignes = [num(A), num(B), num(C), num(D)];
   const taper = (z, t) => { z.focus(); z.textContent = t; z.dispatchEvent(new Event('input', { bubbles: true })); };
   taper(zone(A), 'essai-a'); A.querySelector('.b-ok').click(); await dormir(300);
-  res.clicEcrit = ecritures >= 1 && disque.includes('ok essai-a');
+  res.clicEcrit = ecritures >= 1 && disque.includes('✅ essai-a');
   const zb = zone(B); taper(zb, 'essai-b'); await dormir(1500);
   res.focusGarde = document.activeElement === zb && zb.isConnected && zb.textContent === 'essai-b';
   disque = 'Ligne ajoutée ailleurs.\\n\\n' + disque;
   zone(C).focus(); zb.dispatchEvent(new Event('focusout', { bubbles: true })); await dormir(500);
-  res.sortieEcrit = disque.includes('essai-b') && disque.includes('ok essai-a') && disque.startsWith('Ligne ajoutée ailleurs.');
+  res.sortieEcrit = disque.includes('essai-b') && disque.includes('✅ essai-a') && disque.startsWith('Ligne ajoutée ailleurs.');
   const act = document.activeElement;
   res.focusRendu = act?.classList.contains('zone') && num(act.closest('tr')) === res.lignes[2];
   // Priorité (R.6) : liste à 2 sur D → « P2 » écrit aussitôt après le statut.
@@ -162,6 +179,12 @@ else {
   zd.focus(); const r2 = document.createRange(); r2.selectNodeContents(zd.querySelector('b') ?? zd); getSelection().removeAllRanges(); getSelection().addRange(r2);
   D.querySelector('.b-gras').click(); zone(A).focus(); zd.dispatchEvent(new Event('focusout', { bubbles: true })); await dormir(400);
   res.grasRetire = /\\| (⬜ )?P2 un deux *\\|\\s*$/.test(ligneDe(D)); res.ligneD2 = ligneDe(D).slice(-60);
+  // Recette R.11 : double-clic Windows = mot ET espace qui suit ; second clic sur G = gras retiré.
+  taper(zd, 'un deux trois'); const choisirMot = () => { const n = zd.childNodes; const q = document.createRange(); q.setStart(n[0], 3); if (n.length === 1) q.setEnd(n[0], 8); else { q.setStart(n[1].firstChild, 0); q.setEnd(n[2], 1); } getSelection().removeAllRanges(); getSelection().addRange(q); };
+  choisirMot(); D.querySelector('.b-gras').click(); res.motGras = zd.innerHTML;
+  // Gras sans son espace (tel que relu du fichier), puis mot + espace sélectionnés.
+  zd.innerHTML = 'un <b>deux</b> trois'; choisirMot(); D.querySelector('.b-gras').click(); res.motSansGras = zd.innerHTML;
+  taper(zd, 'un deux');
   // Entrée au milieu (après « un ») : saut de ligne écrit en <br>.
   zd.focus(); const tn = zd.firstChild; getSelection().collapse(tn, 2);
   zd.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
@@ -183,72 +206,66 @@ else {
   verif(r.prioEcrite, `priorité 2 choisie sur ${r.lignes?.[3]} : « P2 » écrit aussitôt`);
   verif(r.grasEcrit, `bouton G sur une sélection de ${r.lignes?.[3]} : « **deux** » écrit`, `${r.grasDom} → ${r.ligneD}`);
   verif(r.grasRetire, 'bouton G sur du gras : gras retiré', r.ligneD2);
+  verif(/(<|&lt;)b(>|&gt;)deux/.test(r.motGras ?? '') && !!r.motSansGras && !/(<|&lt;)b(>|&gt;)/.test(r.motSansGras), 'mot + espace (double-clic Windows) : gras mis puis retiré', `${r.motGras} → ${r.motSansGras}`);
   verif(r.entree, 'Entrée au milieu du texte : saut de ligne écrit en <br>', r.ligneD3);
 }
 
-// --- 4. Serveur local (npm run recette) : ouverture directe et écriture par le serveur.
-console.log('Serveur local :');
-{
-  const { spawn } = await import('node:child_process');
-  const cache = join(root, 'node_modules', '.cache-recette'); mkdirSync(cache, { recursive: true });
-  const copie = join(cache, 'recette-serveur.md');
-  const crlfMd = md.replace(/\n/g, '\r\n');
-  writeFileSync(copie, crlfMd);
-  const port = 9421 + Math.floor(Math.random() * 400);
-  const proc = spawn(process.execPath, [join(root, 'scripts', 'recette-serveur.mjs'), `--port=${port}`, `--fichier=${copie}`], { stdio: ['ignore', 'pipe', 'inherit'] });
-  try {
-    await new Promise((ok, ko) => { proc.stdout.on('data', (d) => { if (/127\.0\.0\.1/.test(d)) ok(); }); proc.on('exit', () => ko(new Error('serveur arrêté'))); setTimeout(() => ko(new Error('serveur muet')), 5000); });
-    const url = `http://127.0.0.1:${port}/`;
-    const page0 = await (await fetch(url)).text();
-    verif(page0.includes('<title>Recette mécatronique</title>'), 'GET / : la page');
-    const lu = await (await fetch(url + 'recette.md')).text();
-    verif(lu === crlfMd, 'GET /recette.md : le fichier tel quel');
-    const rep = await (await fetch(url + 'recette.md', { method: 'PUT', body: JSON.stringify({ modifs: { [cible.cle]: { statut: 'nok', saisie: 'par le serveur' }, 'Titre inexistant\u0001Z9\u00011': { statut: 'ok', saisie: '' } } }) })).json();
-    const ecrit = readFileSync(copie, 'utf8');
-    const d0 = crlfMd.split('\r\n'), d1 = ecrit.split('\r\n');
-    const lignesChangees = d0.map((l, i) => (l !== d1[i] ? i : -1)).filter((i) => i >= 0);
-    verif(lignesChangees.length === 1 && lignesChangees[0] === cible.ligne && d1[cible.ligne].includes('nok par le serveur'), `PUT : seule la ligne ${cible.cellules[0]} réécrite`, JSON.stringify(lignesChangees));
-    verif(!/[^\r]\n/.test(ecrit) && rep.perdues?.length === 1, 'PUT : fins de ligne CRLF gardées, ligne disparue signalée');
-    const img = existsSync(join(root, 'docs/img/recette')) ? (await import('node:fs')).readdirSync(join(root, 'docs/img/recette'))[0] : null;
-    if (img) verif((await fetch(url + 'docs/img/recette/' + encodeURIComponent(img))).status === 200, 'images du dépôt servies');
-    // Chemin brut (fetch normaliserait les « .. ») : « %2f » décodé par le serveur.
-    const { get } = await import('node:http');
-    const statutBrut = (chemin) => new Promise((ok) => get({ host: '127.0.0.1', port, path: chemin }, (r) => { r.resume(); ok(r.statusCode); }).on('error', () => ok(0)));
-    verif((await statutBrut('/..%2f..%2fKablix-mecatronique%2fpackage.json')) === 404 && (await statutBrut('/package.json')) === 200, 'rien hors du dépôt');
-    // Page servie dans Chrome : le fichier se charge tout seul, sans sélecteur.
-    if (chrome) {
-      const domS = await new Promise((ok, ko) => execFile(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=5000', '--dump-dom', url],
-        { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }, (e, out) => (e ? ko(e) : ok(out))));
-      const corpsS = domS.slice(domS.indexOf('<main'), domS.indexOf('</main>'));
-      const nz = (corpsS.match(/class="zone"/g) ?? []).length;
-      verif(nz === a.rangs.length, `page servie : recette chargée sans sélecteur (${nz} zones)`);
-      verif(/id="b-ouvrir"[^>]*>↻ Recharger/.test(domS), 'page servie : bouton « Recharger »');
-    }
-    // Recette R.7 : la page ouverte en file:// (origine « null ») trouve le serveur et passe par lui.
-    const { request } = await import('node:http');
-    const entetes = (chemin, origine, methode = 'GET') => new Promise((ok) => {
-      const q = request({ host: '127.0.0.1', port, path: chemin, method: methode, headers: { Origin: origine, 'Access-Control-Request-Method': 'PUT' } },
-        (r) => { let c = ''; r.setEncoding('utf8'); r.on('data', (d) => (c += d)); r.on('end', () => ok({ h: r.headers, s: r.statusCode, c })); });
-      q.on('error', () => ok({ h: {}, s: 0, c: '' })); q.end();
-    });
-    const pn = await entetes('/ping', 'null');
-    const pj = JSON.parse(pn.c);
-    const norme = (s) => s.replace(/\\/g, '/').toLowerCase().replace(/\/$/, '');
-    verif(pn.h['access-control-allow-origin'] === 'null' && pj.recette === true && norme(pj.dossier) === norme(root), 'GET /ping depuis file:// : sonde accordée, dossier du dépôt');
-    const pre = await entetes('/recette.md', 'null', 'OPTIONS');
-    verif(pre.s === 204 && /PUT/.test(pre.h['access-control-allow-methods'] ?? ''), 'pré-vol PUT depuis file:// accordé');
-    const site = await entetes('/recette.md', 'https://exemple.com');
-    verif(!site.h['access-control-allow-origin'], 'un site web n\'obtient pas l\'accès (pas d\'en-tête CORS)');
-    if (chrome) {
-      const pageFichier = 'file:///' + join(root, 'Recette mécatronique.html').replace(/\\/g, '/').replace(/^\/+/, '') + `?port=${port}`;
-      const domF = await new Promise((ok, ko) => execFile(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom', encodeURI(pageFichier)],
-        { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }, (e, out) => (e ? ko(e) : ok(out))));
-      const corpsF = domF.slice(domF.indexOf('<main'), domF.indexOf('</main>'));
-      const nzF = (corpsF.match(/class="zone"/g) ?? []).length;
-      verif(nzF === a.rangs.length && /↻ Recharger/.test(domF), `page en file:// : lue par le serveur, sans permission (${nzF} zones)`, (domF.match(/id="message"[^>]*>[^<]*/) ?? [domF.slice(0, 300)])[0]);
-    }
-  } catch (e) { verif(false, 'serveur', e.message); }
-  finally { proc.kill(); }
+// --- 4. Bouton Recharger, fusion et conflits ; réouverture sans clic ; plus de serveur.
+console.log('Rechargement, fusion et conflits :');
+verif(!/127\.0\.0\.1|npm run recette|recette\.md'/.test(html) && !existsSync(join(root, 'scripts', 'recette-serveur.mjs')) && !JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts.recette, 'plus de serveur local ni de commande « npm run recette »');
+verif(/<link rel="icon" href="data:image\/svg\+xml,[^"]*%23FFD400[^"]*%23FF7A00[^"]*%3ER%3C/.test(html), 'icône d\'onglet : R jaune à contour orange');
+if (chrome) {
+  const cache = join(root, 'node_modules', '.cache-recette');
+  const essai = `<script>
+(async () => {
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  let disque = window.RECETTE_TEXTE0, date = 1; const res = {};
+  const ailleurs = (t) => { disque = t; date++; };
+  const poignee = (etat) => ({ name: 'recette.md', getFile: async () => { const t = disque, d = date; return { name: 'recette.md', lastModified: d, text: async () => t }; },
+    createWritable: async () => ({ write: async (t) => { disque = t; date++; }, close: async () => {} }),
+    queryPermission: async () => etat, requestPermission: async () => 'granted' });
+  // Réouverture au chargement : accès perdu → un bouton ; accès gardé → recette affichée sans clic.
+  await demarrer(poignee('prompt')); res.sansAcces = !modele && !document.getElementById('accueil-rouvrir').hidden;
+  await demarrer(poignee('granted')); res.sansClic = document.querySelectorAll('.zone').length;
+  const bt = document.getElementById('b-recharger'); document.getElementById('c-auto').checked = false;
+  const num = (tr) => tr.cells[0].textContent.trim();
+  const tr = (n) => [...document.querySelectorAll('tr')].find((x) => x.cells[0] && num(x) === n);
+  const libres = [...document.querySelectorAll('tr.s-af')].filter((x) => x.querySelector('.zone') && !x.querySelector('.zone').textContent.trim()).map(num);
+  const [A, B] = [libres[0], libres[5]]; res.lignes = [A, B];
+  const cle = (n) => modele.rangs.find((x) => x.cellules[0] === n).cle;
+  const kA = cle(A), kB = cle(B);
+  const taper = (n, t) => { const z = tr(n).querySelector('.zone'); z.focus(); z.textContent = t; z.dispatchEvent(new Event('input', { bubbles: true })); };
+  await dormir(2500); res.calme = !bt.classList.contains('rouge') && !bt.disabled;
+  // Frank tape dans A sans enregistrer ; Claude change B : bouton rouge, puis fusion au clic.
+  taper(A, 'saisie de Frank'); ailleurs(appliquer(disque, { [kB]: { statut: 'ok', saisie: 'fait par Claude' } }).texte);
+  await dormir(2500); res.rouge = bt.classList.contains('rouge');
+  bt.click(); await dormir(500);
+  res.fusion = tr(A).querySelector('.zone').textContent === 'saisie de Frank' && !!modifs[kA] && tr(B).querySelector('.zone').textContent === 'fait par Claude' && !bt.classList.contains('rouge') && !disque.includes('saisie de Frank');
+  await enregistrer(); res.ecrit = disque.includes('saisie de Frank') && disque.includes('✅ fait par Claude') && !disque.includes('# ⚠ Conflits');
+  await dormir(2500); res.pasRougeApres = !bt.classList.contains('rouge');
+  // Même case changée des deux côtés : section de conflit en tête, version du fichier gardée.
+  taper(A, 'Frank, seconde version'); ailleurs(appliquer(disque, { [kA]: { statut: 'nok', saisie: 'Claude, seconde version' } }).texte);
+  await enregistrer(); await dormir(200);
+  const l = analyser(disque).rangs; const x = l.find((r) => r.cellules[0] === 'X.1');
+  res.conflit = !!x && x.cellules[1].includes('Frank, seconde version') && x.cellules[1].includes('Claude, seconde version') && l.find((r) => r.cle === kA).res.texte === 'Claude, seconde version' && !!tr('X.1');
+  res.reste = Object.keys(modifs).length;
+  document.body.dataset.essai = JSON.stringify(res);
+})().catch((e) => { document.body.dataset.essai = JSON.stringify({ erreur: String(e.stack) }); });
+</script>`;
+  writeFileSync(join(cache, 'c.html'), html.replace('<script>', `<script>window.RECETTE_TEXTE0 = ${JSON.stringify(md).replace(/</g, '\\u003c')};</script>\n<script>`).replace('</body>', () => essai + '\n</body>'));
+  const domC = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=20000', '--dump-dom',
+    `file:///${join(cache, 'c.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const brut = /data-essai="([^"]*)"/.exec(domC)?.[1];
+  const c = brut ? JSON.parse(brut.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')) : {};
+  verif(!!brut && !c.erreur, 'scénario joué', c.erreur ?? 'pas de data-essai dans le DOM');
+  verif(c.sansAcces, 'accès non gardé : bouton « Rouvrir le dernier fichier »');
+  verif(c.sansClic === a.rangs.length, `accès gardé : recette rouverte sans clic (${c.sansClic} zones)`);
+  verif(c.calme, 'fichier inchangé : bouton Recharger actif, pas rouge');
+  verif(c.rouge, 'fichier changé ailleurs : bouton Recharger rouge');
+  verif(c.fusion, `Recharger : saisie de ${c.lignes?.[0]} gardée, changement de ${c.lignes?.[1]} affiché, rien d'écrit`);
+  verif(c.ecrit, 'Enregistrer : les deux côtés dans le fichier, sans conflit');
+  verif(c.pasRougeApres, 'sa propre écriture ne met pas le bouton en rouge');
+  verif(c.conflit && c.reste === 0, 'même case changée des deux côtés : ligne X.1 en tête, version du fichier gardée');
 }
 
 console.log(`\n${ko ? '❌' : '✅'} verify:recette — ${ok}/${ok + ko}`);

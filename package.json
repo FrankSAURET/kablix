@@ -3,7 +3,7 @@
   "displayName": "Kablix",
   "private": true,
   "version": "2026.11.5",
-  "buildNumber": 482,
+  "buildNumber": 483,
   "description": "%kablix.description%",
   "publisher": "electropol-fr",
   "author": {
@@ -537,7 +537,6 @@
     "verify:proprietes": "node scripts/verify-proprietes.mjs",
     "verify:pinout": "node scripts/verify-pinout.mjs",
     "verify:recette": "node scripts/verify-recette.mjs",
-    "recette": "node scripts/recette-serveur.mjs",
     "verify:export": "node scripts/verify-export.mjs",
     "verify:7seg-mux": "node scripts/verify-7seg-mux.mjs",
     "verify:docs": "node scripts/verify-docs.mjs",
