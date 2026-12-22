@@ -78,6 +78,18 @@ const okRang = a.rangs.find((r) => r.res.jeton === '✅');
 const { texte: t4 } = appliquer(md, { [okRang.cle]: { statut: 'ok', saisie: 'vu' } });
 verif(analyser(t4).rangs.find((r) => r.cle === okRang.cle).cellules[okRang.col] === '✅ vu', 'statut inchangé : jeton ✅ gardé');
 
+// Priorité (recette R.6, v2026.11.5.478) : jeton P1…P10 après le statut, rien pour 5.
+const prios = { '?? P2 quoi': [2, 'q', 'quoi'], 'nok P10': [10, 'nok', ''], 'P3 texte': [3, 'af', 'texte'], 'ok mot': [5, 'ok', 'mot'], 'ok P11 x': [5, 'ok', 'P11 x'], '✅ Pas de souci': [5, 'ok', 'Pas de souci'] };
+verif(Object.entries(prios).every(([s, [p, st, tx]]) => { const l = lireResultat(s); return l.prio === p && l.statut === st && l.texte === tx; }), 'jeton de priorité lu (P1 à P10, 5 par défaut)',
+  Object.entries(prios).filter(([s, [p, st, tx]]) => { const l = lireResultat(s); return !(l.prio === p && l.statut === st && l.texte === tx); }).map(([s]) => JSON.stringify(s)).join(', '));
+const casDe = (t, cle) => { const r = analyser(t).rangs.find((x) => x.cle === cle); return r.cellules[r.col]; };
+const { texte: t5 } = appliquer(md, { [cible.cle]: { statut: 'q', saisie: 'pas compris', prio: 2 } });
+verif(casDe(t5, cible.cle) === '?? P2 pas compris', 'priorité 2 écrite après le statut', casDe(t5, cible.cle));
+const { texte: t6 } = appliquer(t5, { [cible.cle]: { statut: 'q', saisie: 'pas compris', prio: 5 } });
+verif(casDe(t6, cible.cle) === '?? pas compris', 'priorité remise à 5 : jeton retiré', casDe(t6, cible.cle));
+const { texte: t7 } = appliquer(t5, { [cible.cle]: { statut: 'q', saisie: 'texte changé' } });
+verif(casDe(t7, cible.cle) === '?? P2 texte changé', 'priorité non fournie : celle du fichier gardée', casDe(t7, cible.cle));
+
 // --- 2. Rendu Chrome
 console.log('Rendu Chrome :');
 const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -93,8 +105,12 @@ else {
   const corps = dom.slice(dom.indexOf('<main'), dom.indexOf('</main>'));
   const n = (re) => (corps.match(re) ?? []).length;
   verif(n(/<details /g) === titres.length, `une section repliable par titre (${n(/<details /g)})`);
-  verif(n(/<textarea /g) === a.rangs.length, `une zone de saisie par ligne (${n(/<textarea /g)})`);
+  verif(n(/class="zone"/g) === a.rangs.length, `une zone de saisie par ligne (${n(/class="zone"/g)})`);
   verif(n(/class="b-ok/g) === a.rangs.length && n(/class="b-nok/g) === a.rangs.length && n(/class="b-q/g) === a.rangs.length, 'trois boutons ok / nok / ?? par ligne');
+  verif(n(/<select class="prio/g) === a.rangs.length && n(/class="b-gras/g) === a.rangs.length, 'liste de priorité et bouton gras par ligne');
+  // Une case du fichier avec du **gras** s'affiche en gras dans sa zone.
+  const avecGras = a.rangs.filter((r) => /\*\*[^*]+\*\*/.test(r.res.texte)).length;
+  verif(avecGras === 0 || n(/<div class="zone"[^>]*>[^]*?<b>/g) > 0, `**…** affiché en gras dans les zones (${avecGras} case(s) concernée(s))`);
   const traites = [...dom.matchAll(/<details ([^>]*)class="traite[^"]*"([^>]*)>/g)].map((x) => x[0]);
   verif(traites.length === nbTraites && traites.every((d) => !/\sopen/.test(d)), `sections traitées repliées (${traites.length})`);
   const restants = [...dom.matchAll(/<details ([^>]*)>/g)].map((x) => x[0]).filter((d) => /data-reste="[1-9]/.test(d));
@@ -115,20 +131,42 @@ else {
     createWritable: async () => ({ write: async (t) => { disque = t; }, close: async () => { ecritures++; } }),
     queryPermission: async () => 'granted' };
   await dormir(100);
-  const libres = [...document.querySelectorAll('tr.s-af')].filter((tr) => tr.querySelector('textarea') && /^\\s*$/.test(tr.querySelector('textarea').value));
-  const [A, B, C] = [libres[0], libres[5], libres[10]];
-  const num = (tr) => tr.cells[0].textContent.trim(); const zone = (tr) => tr.querySelector('textarea');
-  res.lignes = [num(A), num(B), num(C)];
-  const taper = (z, t) => { z.focus(); z.value = t; z.dispatchEvent(new Event('input', { bubbles: true })); };
+  const libres = [...document.querySelectorAll('tr.s-af')].filter((tr) => tr.querySelector('.zone') && /^\\s*$/.test(tr.querySelector('.zone').textContent));
+  let [A, B, C, D] = [libres[0], libres[5], libres[10], libres[15]];
+  const num = (tr) => tr.cells[0].textContent.trim(); const zone = (tr) => tr.querySelector('.zone');
+  res.lignes = [num(A), num(B), num(C), num(D)];
+  const taper = (z, t) => { z.focus(); z.textContent = t; z.dispatchEvent(new Event('input', { bubbles: true })); };
   taper(zone(A), 'essai-a'); A.querySelector('.b-ok').click(); await dormir(300);
   res.clicEcrit = ecritures >= 1 && disque.includes('ok essai-a');
   const zb = zone(B); taper(zb, 'essai-b'); await dormir(1500);
-  res.focusGarde = document.activeElement === zb && zb.isConnected && zb.value === 'essai-b';
+  res.focusGarde = document.activeElement === zb && zb.isConnected && zb.textContent === 'essai-b';
   disque = 'Ligne ajoutée ailleurs.\\n\\n' + disque;
-  zone(C).focus(); zb.dispatchEvent(new Event('change', { bubbles: true })); await dormir(500);
+  zone(C).focus(); zb.dispatchEvent(new Event('focusout', { bubbles: true })); await dormir(500);
   res.sortieEcrit = disque.includes('essai-b') && disque.includes('ok essai-a') && disque.startsWith('Ligne ajoutée ailleurs.');
   const act = document.activeElement;
-  res.focusRendu = act?.tagName === 'TEXTAREA' && num(act.closest('tr')) === res.lignes[2];
+  res.focusRendu = act?.classList.contains('zone') && num(act.closest('tr')) === res.lignes[2];
+  // Priorité (R.6) : liste à 2 sur D → « P2 » écrit aussitôt après le statut.
+  // La page vient d'être redessinée (fichier modifié ailleurs) : D relu dans le DOM actuel.
+  D = [...document.querySelectorAll('tr')].find((tr) => tr.cells[0] && num(tr) === res.lignes[3]);
+  A = [...document.querySelectorAll('tr')].find((tr) => tr.cells[0] && num(tr) === res.lignes[0]);
+  const sel = D.querySelector('select.prio'); sel.value = '2'; sel.dispatchEvent(new Event('change', { bubbles: true })); await dormir(300);
+  const ligneDe = (tr) => disque.split('\\n').find((l) => l.startsWith('| ' + num(tr) + ' ') || l.startsWith('| ' + num(tr) + '|')) ?? '';
+  res.prioEcrite = / P2 *\\|\\s*$/.test(ligneDe(D)) && sel.classList.contains('forte');
+  // Gras (R.6) : « un deux », « deux » sélectionné, bouton G → « un **deux** » après la sortie.
+  const zd = zone(D); taper(zd, 'un deux');
+  const t = zd.firstChild; const r = document.createRange(); r.setStart(t, 3); r.setEnd(t, 7); getSelection().removeAllRanges(); getSelection().addRange(r);
+  D.querySelector('.b-gras').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); D.querySelector('.b-gras').click();
+  res.grasDom = zd.innerHTML; zone(A).focus(); zd.dispatchEvent(new Event('focusout', { bubbles: true })); await dormir(400);
+  res.grasEcrit = /\\| (⬜ )?P2 un \\*\\*deux\\*\\* *\\|\\s*$/.test(ligneDe(D)); res.ligneD = ligneDe(D).slice(-60);
+  // Regras sur la même sélection : gras retiré.
+  zd.focus(); const r2 = document.createRange(); r2.selectNodeContents(zd.querySelector('b') ?? zd); getSelection().removeAllRanges(); getSelection().addRange(r2);
+  D.querySelector('.b-gras').click(); zone(A).focus(); zd.dispatchEvent(new Event('focusout', { bubbles: true })); await dormir(400);
+  res.grasRetire = /\\| (⬜ )?P2 un deux *\\|\\s*$/.test(ligneDe(D)); res.ligneD2 = ligneDe(D).slice(-60);
+  // Entrée au milieu (après « un ») : saut de ligne écrit en <br>.
+  zd.focus(); const tn = zd.firstChild; getSelection().collapse(tn, 2);
+  zd.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  zone(A).focus(); zd.dispatchEvent(new Event('focusout', { bubbles: true })); await dormir(400);
+  res.entree = /\\| (⬜ )?P2 un<br> deux *\\|\\s*$/.test(ligneDe(D)); res.ligneD3 = ligneDe(D).slice(-60);
   document.body.dataset.essai = JSON.stringify(res);
 })();
 </script>`;
@@ -142,6 +180,10 @@ else {
   verif(r.focusGarde, `frappe dans ${r.lignes?.[1]} puis 1,5 s : focus et texte gardés`);
   verif(r.sortieEcrit, `sortie de ${r.lignes?.[1]} : enregistré dans le fichier modifié ailleurs`);
   verif(r.focusRendu, `page réaffichée : focus rendu à ${r.lignes?.[2]}`);
+  verif(r.prioEcrite, `priorité 2 choisie sur ${r.lignes?.[3]} : « P2 » écrit aussitôt`);
+  verif(r.grasEcrit, `bouton G sur une sélection de ${r.lignes?.[3]} : « **deux** » écrit`, `${r.grasDom} → ${r.ligneD}`);
+  verif(r.grasRetire, 'bouton G sur du gras : gras retiré', r.ligneD2);
+  verif(r.entree, 'Entrée au milieu du texte : saut de ligne écrit en <br>', r.ligneD3);
 }
 
 // --- 4. Serveur local (npm run recette) : ouverture directe et écriture par le serveur.
@@ -178,7 +220,8 @@ console.log('Serveur local :');
       const domS = await new Promise((ok, ko) => execFile(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=5000', '--dump-dom', url],
         { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }, (e, out) => (e ? ko(e) : ok(out))));
       const corpsS = domS.slice(domS.indexOf('<main'), domS.indexOf('</main>'));
-      verif((corpsS.match(/<textarea /g) ?? []).length === a.rangs.length, `page servie : recette chargée sans sélecteur (${(corpsS.match(/<textarea /g) ?? []).length} zones)`);
+      const nz = (corpsS.match(/class="zone"/g) ?? []).length;
+      verif(nz === a.rangs.length, `page servie : recette chargée sans sélecteur (${nz} zones)`);
       verif(/id="b-ouvrir"[^>]*>↻ Recharger/.test(domS), 'page servie : bouton « Recharger »');
     }
   } catch (e) { verif(false, 'serveur', e.message); }

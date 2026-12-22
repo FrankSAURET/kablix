@@ -67,8 +67,8 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       8. ✅ v2026.11.5.476 — B3.4, B3.5, B3.7, B4.2 ❓ et B4.5 (saisies du 21/12) : étapes réécrites dans la recette.
       9. ✅ v2026.10.0.133 (Kompix Editor), recette B3.8 à B3.11 — **Kompix Editor** — B3.7 (décision de Frank : demander la largeur du trait de coupe, 0,1 mm par défaut) : compensation du trait à l'export laser. Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), essai en recette B3.8 à écrire par ce lot.
       10. ✅ v2026.11.5.477 — **Kablix** — R.1 ❓ (« priorité N°1 », saisie du 22/12) et R.5 ❌ : page de recette ouverte sans sélecteur et dans VS Code (`npm run recette`), enregistrement au clic ou à la sortie de la zone sans perte du focus ; « Rouvrir » en un seul clic.
-      11. 🔧 **Kablix** — lignes de la recette du lot v2026.11.5.477, non écrites : `Recette mécatronique.md` était en cours de saisie par Frank (modifié au départ du lot). Réécrire R.1 (remise à ⬜) et R.5 (⬜, « corrigé v477 ») ; ajouter R.7 (`npm run recette` ou tâche VS Code « Recette mécatronique », puis Ctrl+Maj+P → « Simple Browser: Show » → `http://127.0.0.1:9420/` : la recette s'affiche sans sélecteur, dans VS Code), R.8 (écrire dans une zone, attendre : rien ne bouge, le curseur reste ; cliquer ailleurs : « Enregistré », `git diff` ne montre que cette ligne), R.9 (clic ok/nok/?? : enregistré aussitôt, focus et défilement gardés).
-      12. 🔧 **Kablix** — R.6 ❓ (saisie du 22/12) : « rajoute une case (liste) pour mettre une priorité de 1 à 10. 1 le plus prio et 10 le moins. 5 par défaut. » Liste par ligne dans la page ; à stocker dans la case Résultat (jeton du type `P2` après le statut, rien écrit pour 5) pour ne pas toucher aux tableaux ; Claude traite les ❌/❓ par priorité croissante. Règle à inscrire dans `CLAUDE.md`.
+      11. ✅ v2026.11.5.478, recette R.1, R.5, R.7 à R.9 — **Kablix** — lignes de la recette du lot v2026.11.5.477, non écrites : `Recette mécatronique.md` était en cours de saisie par Frank (modifié au départ du lot). Réécrire R.1 (remise à ⬜) et R.5 (⬜, « corrigé v477 ») ; ajouter R.7 (`npm run recette` ou tâche VS Code « Recette mécatronique », puis Ctrl+Maj+P → « Simple Browser: Show » → `http://127.0.0.1:9420/` : la recette s'affiche sans sélecteur, dans VS Code), R.8 (écrire dans une zone, attendre : rien ne bouge, le curseur reste ; cliquer ailleurs : « Enregistré », `git diff` ne montre que cette ligne), R.9 (clic ok/nok/?? : enregistré aussitôt, focus et défilement gardés).
+      12. ✅ v2026.11.5.478, recette R.6, R.10 à R.12 (gras demandé dans la même réponse, fait aussi) — **Kablix** — R.6 ❓ (saisie du 22/12) : « rajoute une case (liste) pour mettre une priorité de 1 à 10. 1 le plus prio et 10 le moins. 5 par défaut. » Liste par ligne dans la page ; à stocker dans la case Résultat (jeton du type `P2` après le statut, rien écrit pour 5) pour ne pas toucher aux tableaux ; Claude traite les ❌/❓ par priorité croissante. Règle à inscrire dans `CLAUDE.md`.
       13. 🔧 **Kablix** — 0.4 et 0.5 ❓ (saisies du 22/12) : « je pense que ce n'est plus d'actualité » — relancer les tests cités, mettre les chiffres à jour ou retirer les lignes.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
@@ -632,6 +632,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.478 — Page de recette : priorité 1 à 10 et gras dans la zone de saisie (recette R.6) ; lignes R du lot v477 écrites (22/12/2026)
+
+1. ✅ Choix du lot : points 2.11 et 2.12 de la priorité du 17/12, même sujet (page de recette), premiers 🔧 faisables ; 2.7 et 3.11 toujours bloqués (fichiers modifiés chez Frank, non enregistrés, pas touchés).
+2. ✅ Priorité (R.6) : liste 1 à 10 par ligne (5 par défaut, bleu gras dès qu'elle n'est plus à 5), enregistrée aussitôt. Stockée dans la case Résultat en jeton `P1`…`P10` juste après le statut, rien pour 5 : tableaux inchangés. Noyau (`lireResultat`, `composerCase`) partagé avec le serveur : `npm run recette` écrit la priorité aussi.
+3. ✅ Gras (R.6, même réponse) : zone de saisie riche à la place du `<textarea>` ; `**…**` s'affiche en gras, bouton **G** ou Ctrl+B met la sélection en gras ou l'en retire. Bascule calculée sur le texte (pas `execCommand`, abandonné et resté sans effet en headless), sélection gardée. Entrée = `<br>`, collage en texte brut, rien de glissé. Le curseur est rendu à sa place quand la page se redessine.
+4. ✅ Recette : R.1 réécrite pour `npm run recette` et remise à ⬜ (« corrigé v477 »), R.5 et R.6 à ⬜, R.7 à R.12 ajoutées ; en-tête (saisie, jeton `Pn`) à jour. Constats de Frank gardés mot pour mot.
+5. ✅ `CLAUDE.md` : règle de priorité (jeton `Pn`, ❌ et ❓ traités P1 d'abord, `Pn` gardé au remplacement d'un jeton, retiré à la remise à ⬜).
+6. ✅ `npm run verify:recette` 42/42 (32 avant) : lecture et écriture du jeton de priorité (P1 à P10, remise à 5, priorité du fichier gardée) ; liste et bouton G sur chaque ligne ; `**…**` affiché en gras ; dans Chrome : priorité 2 écrite aussitôt, G sur « deux » → `un **deux**`, second G → gras retiré, Entrée → `<br>`. Contre-épreuve sur la page d'avant : 15 échecs.
+7. ℹ️ Pas d'entrée au CHANGELOG (outil de suivi interne), pas de construction (`src/` intact).
 
 ---
 

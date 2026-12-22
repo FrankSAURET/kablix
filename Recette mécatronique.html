@@ -19,6 +19,9 @@
   Firefox sans serveur : pas d'écriture directe, « Enregistrer » télécharge le fichier.
   Enregistrement : au clic sur ok / nok / ?? et en quittant une zone de texte (ou Ctrl+S),
   sans redessiner la page, donc sans perdre la saisie en cours ni sa position.
+  Priorité et gras (v2026.11.5.478, recette R.6) : liste 1 à 10 par ligne, écrite dans la case
+  Résultat en jeton « P2 » juste après le statut (rien pour 5) ; zone de saisie riche où **…**
+  s'affiche en gras, bouton G ou Ctrl+B pour mettre la sélection en gras ou l'en retirer.
 -->
 <style>
   :root {
@@ -80,7 +83,12 @@
   .choix button.b-ok.actif { background: var(--ok-fond); border-color: var(--ok); color: var(--ok); font-weight: 600; }
   .choix button.b-nok.actif { background: var(--nok-fond); border-color: var(--nok); color: var(--nok); font-weight: 600; }
   .choix button.b-q.actif { background: var(--q-fond); border-color: var(--q); color: var(--q); font-weight: 600; }
-  textarea { width: 100%; min-height: 30px; resize: vertical; font: inherit; font-size: 13px; padding: 3px 5px; color: var(--texte); background: var(--carte); border: 1px solid var(--bord); border-radius: 4px; }
+  .choix select.prio { flex: 0 0 auto; font: inherit; font-size: 12.5px; color: var(--texte); background: var(--carte); border: 1px solid var(--bord); border-radius: 5px; }
+  .choix select.prio.forte { border-color: var(--af); color: var(--af); font-weight: 600; }
+  .choix button.b-gras { flex: 0 0 26px; }
+  .zone { width: 100%; min-height: 30px; max-height: 400px; overflow-y: auto; font-size: 13px; padding: 3px 5px; color: var(--texte); background: var(--carte); border: 1px solid var(--bord); border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
+  .zone:focus { border-color: var(--af); }
+  .zone:empty::before { content: attr(data-vide); color: var(--doux); }
   .k-ok { background: var(--ok-fond); color: var(--ok); } .k-nok { background: var(--nok-fond); color: var(--nok); }
   .k-q { background: var(--q-fond); color: var(--q); } .k-af { background: var(--af-fond); color: var(--af); }
   body.filtre tr.s-ok { display: none; }
@@ -132,14 +140,20 @@ function cellulesBrutes(ligne) {
   return out; // out[0] = avant le premier |, out[n-1] = après le dernier |
 }
 
-// Jeton de statut en tête de case : ⬜ ✅ ❌ ❓ ou saisie ok / nok / ?? / NN.
+// Jeton de statut en tête de case : ⬜ ✅ ❌ ❓ ou saisie ok / nok / ?? / NN,
+// puis jeton de priorité facultatif P1 … P10 (recette R.6 ; absent = 5, la valeur par défaut).
+const PRIO_DEFAUT = 5;
 function lireResultat(brut) {
-  const s = brut.trim();
+  let s = brut.trim(); let jeton = '', statut = 'af';
   const m = /^(⬜|✅|❌|❓|nok|ok|\?\?|NN)(?=$|[\s—:,.;!)-])/i.exec(s);
-  if (!m) return { jeton: '', statut: 'af', texte: s };
-  const j = m[1];
-  const cle = /^(ok|nok)$/i.test(j) ? j.toLowerCase() : j;
-  return { jeton: j, statut: STATUTS[cle], texte: s.slice(j.length).trim() };
+  if (m) {
+    jeton = m[1];
+    statut = STATUTS[/^(ok|nok)$/i.test(jeton) ? jeton.toLowerCase() : jeton];
+    s = s.slice(jeton.length).trim();
+  }
+  const p = /^P(10|[1-9])(?=$|\s)/.exec(s);
+  if (p) s = s.slice(p[0].length).trim();
+  return { jeton, statut, prio: p ? +p[1] : PRIO_DEFAUT, texte: s };
 }
 
 // Texte de case → texte de saisie (et inverse) : <br> ↔ saut de ligne, \| ↔ |.
@@ -184,11 +198,12 @@ function analyser(texte) {
   return { lignes, blocs, rangs };
 }
 
-// Nouvelle case Résultat : jeton (saisie ok/nok/?? si changé, sinon l'ancien) + texte.
-function composerCase(res, statut, saisie) {
+// Nouvelle case Résultat : jeton (saisie ok/nok/?? si changé, sinon l'ancien) + priorité + texte.
+function composerCase(res, statut, saisie, prio) {
   // Statut inchangé : on garde le jeton d'origine (✅, ⬜…, ou rien) ; sinon la saisie ok / nok / ?? / NN.
   const jeton = statut === res.statut ? res.jeton : (SAISIE[statut] ?? 'NN');
-  return [jeton, versCase(saisie)].filter(Boolean).join(' ');
+  const p = prio ?? res.prio ?? PRIO_DEFAUT; // priorité 5 = rien d'écrit
+  return [jeton, p !== PRIO_DEFAUT ? 'P' + p : '', versCase(saisie)].filter(Boolean).join(' ');
 }
 
 // Remplace la case n° col d'une ligne de tableau, en gardant la largeur si le texte tient.
@@ -201,7 +216,7 @@ function remplacerCase(ligne, col, contenu) {
   return brutes.join('|');
 }
 
-// Applique les modifications { cle: { statut, saisie } } au texte ACTUEL du fichier.
+// Applique les modifications { cle: { statut, saisie, prio? } } au texte ACTUEL du fichier.
 // Renvoie le nouveau texte et les clés introuvables (ligne retirée entre-temps).
 function appliquer(texte, modifs) {
   const a = analyser(texte);
@@ -210,7 +225,7 @@ function appliquer(texte, modifs) {
   for (const [cle, m] of Object.entries(modifs)) {
     const r = parCle.get(cle);
     if (!r) { perdues.push(cle); continue; }
-    lignes[r.ligne] = remplacerCase(lignes[r.ligne], r.col, composerCase(r.res, m.statut, m.saisie));
+    lignes[r.ligne] = remplacerCase(lignes[r.ligne], r.col, composerCase(r.res, m.statut, m.saisie, m.prio));
   }
   return { texte: lignes.join('\n'), perdues };
 }
@@ -249,8 +264,8 @@ const nomStatut = { ok: '✅', nok: '❌', q: '❓', af: '⬜' };
 function rendre() {
   // Saisie en cours et position gardées : un nouveau rendu ne doit rien faire perdre.
   const actif = document.activeElement;
-  const trActif = actif?.tagName === 'TEXTAREA' ? actif.closest('tr') : null;
-  const garde = trActif ? { cle: [...lignesDom].find(([, tr]) => tr === trActif)?.[0], debut: actif.selectionStart, fin: actif.selectionEnd } : null;
+  const trActif = actif?.classList?.contains('zone') ? actif.closest('tr') : null;
+  const garde = trActif ? { cle: [...lignesDom].find(([, tr]) => tr === trActif)?.[0], pos: selectionDans(actif) } : null;
   const defile = window.scrollY;
   const ouverts = new Map([...document.querySelectorAll('details[data-cle]')].map((d) => [d.dataset.cle, d.open]));
   const main = $('main'); main.innerHTML = '';
@@ -284,8 +299,8 @@ function rendre() {
   }
   compter();
   if (garde?.cle && lignesDom.has(garde.cle)) {
-    const z = lignesDom.get(garde.cle).querySelector('textarea');
-    z.focus({ preventScroll: true }); z.setSelectionRange(garde.debut, garde.fin);
+    const z = lignesDom.get(garde.cle).querySelector('.zone');
+    z.focus({ preventScroll: true }); if (garde.pos) selectionPoser(z, ...garde.pos);
   }
   window.scrollTo(0, defile);
 }
@@ -331,20 +346,102 @@ function tableau(b) {
   return t;
 }
 
+// Zone de saisie riche (recette R.6) : le texte de la case s'y affiche avec son gras (**…** → gras),
+// le reste (code, liens) reste tel quel. Le bouton G (ou Ctrl+B) met la sélection en gras ou l'en retire.
+const versEditeur = (t) => echap(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+// Éditeur → texte de saisie : gras → **…**, <br> et blocs → saut de ligne, espaces insécables → espaces.
+function deEditeur(el) {
+  const gras = (n) => n.tagName === 'B' || n.tagName === 'STRONG' || /^(bold|[6-9]00)$/.test(n.style?.fontWeight ?? '');
+  const lire = (n) => {
+    if (n.nodeType === 3) return n.nodeValue.replace(/ /g, ' ');
+    if (n.nodeType !== 1) return '';
+    if (n.tagName === 'BR') return '\n';
+    const dedans = [...n.childNodes].map(lire).join('');
+    if (gras(n)) return '**' + dedans + '**';
+    return (n.tagName === 'DIV' || n.tagName === 'P') && n.previousSibling ? '\n' + dedans : dedans;
+  };
+  // Gras voisins fusionnés, gras vide retiré, espaces de bord sortis du gras.
+  return [...el.childNodes].map(lire).join('').replace(/\*\*\*\*/g, '')
+    .replace(/\*\*([ \t]*)([^*\n]*?)([ \t]*)\*\*/g, (_, a, b, c) => (b ? a + '**' + b + '**' + c : a + c))
+    .replace(/\n$/, '');
+}
+// Positions dans la zone en caractères de texte, <br> compté pour 1 (comme le « \n » de deEditeur).
+function decalage(el, noeud, off) {
+  let n = 0, fini = false;
+  const visiter = (x) => {
+    if (fini || !x) return;
+    if (x === noeud) {
+      if (x.nodeType === 3) n += off; else for (let i = 0; i < off; i++) visiter(x.childNodes[i]);
+      fini = true; return;
+    }
+    if (x.nodeType === 3) n += x.length;
+    else if (x.nodeName === 'BR') n += 1;
+    else for (const c of x.childNodes) { visiter(c); if (fini) return; }
+  };
+  for (const c of el === noeud ? [] : el.childNodes) { visiter(c); if (fini) break; }
+  if (el === noeud) for (let i = 0; i < off; i++) visiter(el.childNodes[i]);
+  return n;
+}
+function point(el, n) {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_ALL); let x;
+  while ((x = w.nextNode())) {
+    if (x.nodeType === 3) { if (n <= x.length) return [x, n]; n -= x.length; }
+    else if (x.nodeName === 'BR') { const p = x.parentNode; if (n === 0) return [p, [...p.childNodes].indexOf(x)]; n -= 1; }
+  }
+  return [el, el.childNodes.length];
+}
+function selectionDans(el) {
+  const s = getSelection(); if (!s.rangeCount || !el.contains(s.anchorNode)) return null;
+  const r = s.getRangeAt(0);
+  return [decalage(el, r.startContainer, r.startOffset), decalage(el, r.endContainer, r.endOffset)];
+}
+function selectionPoser(el, a, b = a) {
+  const r = document.createRange(); r.setStart(...point(el, a)); r.setEnd(...point(el, b));
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+// Gras de la sélection : tout en gras → retiré, sinon mis. Calculé sur le texte (pas d'execCommand,
+// abandonné et sans effet dans certains navigateurs), puis la zone est redessinée, sélection gardée.
+function basculerGras(el) {
+  const sel = selectionDans(el); if (!sel || sel[0] === sel[1]) return false;
+  const [a, b] = sel; const md = deEditeur(el); const car = []; let g = false;
+  for (let i = 0; i < md.length; i++) { if (md.startsWith('**', i)) { g = !g; i++; continue; } car.push({ c: md[i], g }); }
+  const zone = car.slice(a, b); const tout = zone.every((x) => x.g || x.c === '\n');
+  for (const x of zone) x.g = x.c !== '\n' && !tout;
+  let out = '', cur = false;
+  for (const x of car) { if (x.g !== cur) { out += '**'; cur = x.g; } out += x.c; }
+  if (cur) out += '**';
+  el.innerHTML = versEditeur(out); selectionPoser(el, a, b);
+  return true;
+}
+// Insère du texte brut à la place de la sélection (collage, Entrée), « \n » → <br>.
+function inserer(el, texte) {
+  const sel = selectionDans(el) ?? [0, 0]; const md = deEditeur(el);
+  // Position dans le texte avec ses « ** » : on saute les marques jusqu'au n-ième caractère.
+  const versMd = (n) => { let i = 0; for (; i < md.length && n > 0; i++) { if (md.startsWith('**', i)) { i++; continue; } n--; } while (md.startsWith('**', i)) i += 2; return i; };
+  const neuf = md.slice(0, versMd(sel[0])) + texte.replace(/\r/g, '') + md.slice(versMd(sel[1]));
+  el.innerHTML = versEditeur(neuf) + (neuf.endsWith('\n') ? '<br>' : ''); // <br> final : la ligne vide reste visible
+  selectionPoser(el, sel[0] + texte.replace(/\r/g, '').length);
+}
+
 function saisie(r, tr) {
   const cle = r.cle;
   const res = () => (parCle.get(cle) ?? r).res; // état du fichier, à jour après chaque enregistrement
   const boite = document.createElement('div');
-  boite.innerHTML = '<div class="choix"><button class="b-ok">✅ ok</button><button class="b-nok">❌ nok</button><button class="b-q">❓ ??</button></div><textarea rows="1" placeholder="Ce qu\'on voit, réponse…"></textarea>';
-  const zone = boite.querySelector('textarea');
-  zone.value = modifs[cle]?.saisie ?? versSaisie(r.res.texte);
-  const ajuster = () => { zone.style.height = 'auto'; zone.style.height = Math.min(zone.scrollHeight + 2, 400) + 'px'; };
-  requestAnimationFrame(ajuster);
+  const options = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+  boite.innerHTML = '<div class="choix"><button class="b-ok">✅ ok</button><button class="b-nok">❌ nok</button><button class="b-q">❓ ??</button>'
+    + `<select class="prio" title="Priorité : 1 la plus forte, 10 la plus faible (5 par défaut)">${options}</select>`
+    + '<button class="b-gras" title="Gras sur la sélection, ou le retirer (Ctrl+B)"><b>G</b></button></div>'
+    + '<div class="zone" contenteditable="true" spellcheck="true" data-vide="Ce qu\'on voit, réponse…"></div>';
+  const zone = boite.querySelector('.zone'); const prio = boite.querySelector('.prio');
+  zone.innerHTML = versEditeur(modifs[cle]?.saisie ?? versSaisie(r.res.texte));
+  prio.value = String(modifs[cle]?.prio ?? r.res.prio);
+  const peindrePrio = () => prio.classList.toggle('forte', +prio.value !== PRIO_DEFAUT);
+  peindrePrio();
   tr._boutons = { ok: boite.querySelector('.b-ok'), nok: boite.querySelector('.b-nok'), q: boite.querySelector('.b-q') };
   const noter = (statut) => {
-    const f = res();
-    if (statut === f.statut && memeTexte(zone.value, versSaisie(f.texte))) delete modifs[cle];
-    else modifs[cle] = { statut, saisie: zone.value };
+    const f = res(); const texte = deEditeur(zone); const p = +prio.value;
+    if (statut === f.statut && p === f.prio && memeTexte(texte, versSaisie(f.texte))) delete modifs[cle];
+    else modifs[cle] = { statut, saisie: texte, prio: p };
     peindreLigne(cle); badges(); compter();
   };
   // Reclic sur le choix actif : retour au statut du fichier (⬜ si la ligne n'était pas testée).
@@ -353,9 +450,21 @@ function saisie(r, tr) {
     noter(actuel === k && k !== origine ? origine : (actuel === k ? 'af' : k));
     planifier();
   };
-  // Le texte s'enregistre en quittant la zone (« change »), jamais pendant la frappe.
-  zone.oninput = () => { ajuster(); noter(statutDe(cle)); };
-  zone.onchange = () => planifier();
+  prio.onchange = () => { peindrePrio(); noter(statutDe(cle)); planifier(); };
+  // Gras : la sélection est gardée (mousedown sans prise de focus), enregistré en quittant la zone.
+  const gras = boite.querySelector('.b-gras');
+  gras.onmousedown = (e) => e.preventDefault();
+  gras.onclick = () => { if (basculerGras(zone)) noter(statutDe(cle)); };
+  // Ctrl+B = bouton G ; Entrée = saut de ligne simple ; collage en texte brut.
+  zone.onkeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); if (basculerGras(zone)) noter(statutDe(cle)); }
+    else if (e.key === 'Enter') { e.preventDefault(); inserer(zone, '\n'); noter(statutDe(cle)); }
+  };
+  zone.onpaste = (e) => { e.preventDefault(); inserer(zone, e.clipboardData.getData('text/plain')); noter(statutDe(cle)); };
+  zone.ondrop = (e) => e.preventDefault(); // pas de HTML glissé dans la zone
+  // Le texte s'enregistre en quittant la zone, jamais pendant la frappe.
+  zone.oninput = () => noter(statutDe(cle));
+  zone.addEventListener('focusout', () => { if (modifs[cle]) planifier(); });
   return boite;
 }
 
