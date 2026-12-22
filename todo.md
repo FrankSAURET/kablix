@@ -645,6 +645,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# Nuit du 22/12/2026 (fin) : plus aucun lot faisable sans Frank (lot sans code)
+
+1. ℹ️ **Constat** : aucune saisie neuve dans la recette depuis v2026.10.0.135. Bloqués par des fichiers modifiés chez Frank, non enregistrés : 2.2.7 (`bras-servo-aimant`), 2.2.16 (`Recette mécatronique.html`), 3.11 (fin de course en 3D). En attente de ses réponses : 2.2.19 (recette A10.4e), 2.2.21 (A10.6d, A10.6f : son dessin), 2.2.22 (A10.6e).
+2. ⏳ **Frank** : mêmes options qu'au lot « Nuit du 22/12 (suite) » ci-dessous, plus les réponses A10.4e et A10.6e.
+3. ✅ Raison écrite dans `C:/Users/Frank/.claude/nuit/etat/Kablix.2026-12-21.bloque`.
+4. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
+
+---
+
 # v2026.10.0.135 (Kompix Editor) — vue Kablix : galet à sa place, vue par-dessous (recette A10.6b ; nuit du 22/12/2026)
 
 1. ✅ Diagnostic : `fin-de-course.kompix` n'a aucune pièce tournée (`rot`) ; le galet passait derrière le levier à cause de l'empilement des pièces d'iso3d (dessin à plat de Kablix, `araignee-element.mts`), et l'œil était fixe. Kablix ne dessine les volumes `.kompix` que dans sa vue 3D three.js (`vue3d.mts`, `montage3d.mts`), qui applique `rot`. Code de Kablix non touché.
