@@ -83,10 +83,11 @@ Le nom d'une pièce lui donne un **rôle de simulation** (décision de Frank du 
 | `aimant` | le composant lui-même | `aimant` | position lue par les capteurs à effet Hall (D7) |
 | `hall` | le composant lui-même | `hall` | lit la distance aux aimants (D7) |
 | `ultrason` | le composant lui-même | `hcsr04` | lance un rayon depuis son axe `faisceau` jusqu'au premier obstacle (D7b) |
+| `fdc` | le composant lui-même | `fin-de-course` | contact actionné quand une autre pièce touche son levier (D7c) |
 | `roue` | le moteur ou le servo qui l'entraîne | `moteur-dc`, `servo` | tourne avec son moteur ; avec une liaison `roue-sol`, fait rouler le châssis (D6) |
 | `sol` | aucun (nom exactement `sol`) | — | plan Z = 0, côté `b` des liaisons `roue-sol` |
 
-Rôles **propres** (`servo`, `moteur`, `aimant`, `hall`, `ultrason`) : le repère est celui de la pièce elle-même. Il tient lieu de `ref` quand `ref` est absent (repère effectif) ; si les deux sont donnés et diffèrent, `ref` l'emporte. Rôles **entraînés** (`roue`) : le repère désigne un AUTRE composant ; la pièce, purement mécanique, n'a pas de `ref` et plusieurs pièces peuvent porter le même nom (deux roues sur `M2`). Le fin de course (D7c) ajoutera son rôle à ce tableau le moment venu.
+Rôles **propres** (`servo`, `moteur`, `aimant`, `hall`, `ultrason`, `fdc`) : le repère est celui de la pièce elle-même. Il tient lieu de `ref` quand `ref` est absent (repère effectif) ; si les deux sont donnés et diffèrent, `ref` l'emporte. Rôles **entraînés** (`roue`) : le repère désigne un AUTRE composant ; la pièce, purement mécanique, n'a pas de `ref` et plusieurs pièces peuvent porter le même nom (deux roues sur `M2`).
 
 Contrôles (avertissements, jamais bloquants ; une pièce en défaut redevient inerte, le reste du montage marche) — `target` = id de la pièce :
 

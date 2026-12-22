@@ -134,7 +134,8 @@ export const ROLES: Readonly<Record<NomRole, { sorte: SorteRole; types: readonly
   // Télémètre HC-SR04 (D7b, Kompix Editor v2026.10.0.20) : rayon le long de l'axe `faisceau`.
   ultrason: { sorte: 'propre', types: ['hcsr04'] },
   // Fin de course (D7c, Kablix v2026.11.5.484) : contact actionné quand une
-  // autre pièce touche son levier. Pas encore dans `roles.ts` de kompix-core.
+  // autre pièce touche son levier. Aussi dans `roles.ts` de kompix-core
+  // depuis Kompix Editor v2026.10.0.136.
   fdc: { sorte: 'propre', types: ['fin-de-course'] },
   roue: { sorte: 'entraine', types: ['moteur-dc', 'servo'] },
   sol: { sorte: 'sol', types: [] },
