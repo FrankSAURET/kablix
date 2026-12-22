@@ -15,7 +15,9 @@ Mode d'emploi : chaque ligne a une case **Résultat** à remplir (✅ conforme, 
 
 Chemins : chacun part de la racine de son dépôt, nommée en tête du chemin. `Kablix-mecatronique` = `C:\- VS Code\Extensions\Kablix-mecatronique` (Kablix, branche `mecatronique`) ; `kompix_editor` = `C:\- VS Code\Extensions\Kablix\kompix_editor` (Kompix Editor). Une commande (`npm …`, `node …`) se lance depuis le dossier indiqué à côté d'elle.
 
-Saisie : taper `ok` (✅), `nok` (❌), `??` (❓) ou `NN` (⬜) ; Claude les remplace par les symboles à la lecture.
+**Saisie confortable (depuis le 22/12/2026) : ouvrir `Kablix-mecatronique\Recette mécatronique.html`** (double-clic, Edge ou Chrome), bouton « Ouvrir », choisir ce fichier `Recette mécatronique.md` (la page s'en souvient : « Rouvrir le dernier fichier » les fois suivantes). Chaque titre se replie par sa flèche ; les sections finies arrivent repliées, celles qui ont encore du ⬜, ❌ ou ❓ dépliées. Chaque ligne a trois boutons ✅ ok, ❌ nok, ❓ ?? et une zone de texte libre ; enregistrement automatique une seconde après la saisie (ou `Ctrl+S`). La page n'écrit que la case Résultat des lignes touchées, retrouvées par section et numéro dans le fichier relu sur le disque : une modification faite en même temps dans VS Code n'est pas écrasée. Firefox : « Enregistrer » télécharge le fichier, à remettre à sa place.
+
+Saisie à la main (dans ce fichier, toujours possible) : taper `ok` (✅), `nok` (❌), `??` (❓) ou `NN` (⬜) ; Claude les remplace par les symboles à la lecture.
 
 Tu réponds **uniquement ici**, plus dans le `todo.md` : un essai, une question ou une validation est toujours une ligne de tableau (Faire, Attendu, Résultat). Une question à trancher se reconnaît à « Question : » dans Faire ; ta réponse va dans Résultat.
 
@@ -24,6 +26,21 @@ Sections traitées : une section dont toutes les lignes sont ✅ est entourée d
 **Mise à jour du 18/12/2026** (copie d'avant dans `A Examiner/Recette mécatronique 18-12-2026.md`) : toute la recette est en tableaux `# | Faire | Attendu | Résultat` ; partie K (K1 à K21) et partie C converties, colonne « Paquet » de B1 et B2 devenue « Faire » ; tes saisies `ok`, `nok`, `??` remplacées par ✅, ❌, ❓, tes constats gardés mot pour mot dans Résultat ; sections entièrement ✅ repliables ; K18, K19 et K20 réécrites avec une explication en tête et un montage de départ fourni (`essai-chassis.model3d.json`) ; tes réponses du 16/12 dans le todo (halos, fin de course) reportées en A10.
 
 **Mise à jour du 09/12/2026** (tes saisies du 04/12 et du 06/12 sont gardées mot pour mot, après « Ton constat ») : raccourcis remplacés par les icônes ; cases corrigées depuis remises à ⬜ « corrigé vN, à revérifier » (A5.1, A5.3, A7.1, A7.2, A8.1, B1.6, B1.7) ; réponses écrites dans A4.5 et A7.3 ; A8.2 réécrite (démonstrateur radar) ; étapes neuves : K6.18 à K6.20 (import STEP par couleur, GLB, STEP archivé), K11 (axes et points d'ancrage), K12 (bibliothèque de composants assemblables), K13 (contraintes sur les arêtes et liaisons), B7 (cartes Uno, Mega, Pico). Les lots du 04 au 07/12 n'avaient pas touché la recette, que tu avais modifiée sans l'enregistrer.
+
+---
+
+# R. Page de saisie de la recette (v2026.11.5.473)
+
+À quoi ça sert : répondre à la recette avec des boutons et des sections repliables, sans toucher au Markdown. Le fichier `.md` reste la référence ; la page ne fait que remplir sa colonne Résultat.
+
+| #   | Faire | Attendu | Résultat |
+| --- | ----- | ------- | -------- |
+| R.1 | Double-clic sur `Kablix-mecatronique\Recette mécatronique.html` (s'ouvre dans le navigateur par défaut ; Edge ou Chrome pour l'enregistrement direct). Bouton « 📂 Ouvrir », choisir `Kablix-mecatronique\Recette mécatronique.md`, accepter l'accès en écriture. | Titres avec une flèche ▶/▾ ; sections finies (✅) repliées, les autres dépliées ; lignes de tableau en couleurs alternées, bord gauche coloré selon l'état ; compteurs ⬜ ❌ ❓ ✅ en haut. | ⬜ |
+| R.2 | Sur cette ligne R.2 : cliquer « ✅ ok », écrire un mot dans la zone de texte, attendre une seconde. Puis ouvrir `Recette mécatronique.md` dans VS Code. | En haut à droite « Enregistré » ; dans le `.md`, la case Résultat de R.2 vaut `ok <ton mot>`, aucune autre ligne changée (`git diff` ne montre que cette ligne). | ⬜ |
+| R.3 | Recliquer « ✅ ok » sur R.2. | La ligne repasse à ⬜ ; le `.md` vaut `NN <ton mot>` (le `NN` saisi, que Claude lit comme ⬜). | ⬜ |
+| R.4 | Boutons « Tout replier », « Tout déplier », « À revoir seulement », case « masquer les ✅ ». | Replient / déplient tout ; « À revoir seulement » ne laisse ouvertes que les sections avec du ⬜, ❌ ou ❓ ; « masquer les ✅ » cache les lignes et sections finies. | ⬜ |
+| R.5 | Fermer l'onglet, rouvrir la page. | Bouton « ↻ Rouvrir le dernier fichier » proposé ; un clic (et l'accord d'accès) recharge la recette. | ⬜ |
+| R.6 | Question : le format te convient-il ? Sinon, dire quoi changer (liste déroulante plutôt que boutons, autre disposition, couleurs, largeur de la colonne Résultat…). | Ta réponse. | ⬜ |
 
 ---
 

@@ -10,7 +10,7 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
+1. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
@@ -624,6 +624,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.473 — Page de saisie de la recette (point neuf de Frank du 22/12 en tête du fichier ; nuit du 22/12/2026)
+
+1. ✅ Choix du lot : le point sans symbole en tête de fichier, le plus récent de Frank (format de la recette).
+2. ✅ Choix du format : le `.md` reste la source (règles de `CLAUDE.md`, outils et `git diff` inchangés) ; nouvelle page `Recette mécatronique.html` à la racine, autonome, ouverte par double-clic (Edge, Chrome). Elle lit le `.md` (sélecteur de fichier, poignée gardée dans IndexedDB pour « Rouvrir »), affiche chaque titre en section repliable à flèche, chaque tableau en lignes alternées avec bord gauche coloré par état, et remplace la case Résultat par trois boutons ✅ ok / ❌ nok / ❓ ?? et une zone de texte libre. Compteurs par section et en tête, « Tout replier », « Tout déplier », « À revoir seulement », « masquer les ✅ ». Thème clair et sombre.
+3. ✅ Repli automatique : sections sans ⬜/❌/❓ repliées (dont les régions ✅), les autres dépliées ; « quand tu bosses, tu replies ce qui est fini » est donc fait par la page à chaque ouverture, plus les marqueurs `#region` toujours tenus dans le `.md`.
+4. ✅ Écriture sûre : enregistrement automatique une seconde après la saisie (ou `Ctrl+S`) ; le fichier est RELU sur le disque, chaque saisie replacée par titre de section + numéro (+ rang si doublon), seule la case Résultat de la ligne est réécrite (largeur gardée si le texte tient) ; une ligne disparue entre-temps est signalée et non écrite. Jeton écrit : `ok` / `nok` / `??` / `NN` quand l'état change (lu par Claude comme d'habitude), jeton d'origine gardé sinon ; `|` → `\|`, saut de ligne → `<br>`. Firefox : téléchargement.
+5. ✅ Banc `npm run verify:recette` (19/19) : noyau extrait de la page et joué sous node sur la vraie recette (469 lignes, clés uniques, relecture à l'identique, une seule ligne changée, échappements, fichier décalé, ligne disparue, jeton gardé) + rendu Chrome headless (61 sections, 469 zones et boutons, 12 sections traitées repliées, 45 sections à revoir dépliées). Pas de contre-épreuve au `git stash` : page neuve, rien d'avant à comparer.
+6. ✅ `Recette mécatronique.md` : mode d'emploi en tête, section R (R.1 à R.6, dont la question R.6 sur le format). `CLAUDE.md` : règle de la page (numéros uniques par section, colonne « Résultat »). `.vscodeignore` : `Recette*.html` hors paquet.
+7. ℹ️ Pas d'entrée au CHANGELOG : outil de suivi interne, rien ne change pour l'utilisateur de Kablix. Pas de construction (`src/` intact).
+8. ⏳ Dans VS Code même : pas d'édition (l'aperçu Markdown n'a pas de cases cliquables, le navigateur intégré ne peut pas écrire le fichier) ; la page s'ouvre hors de VS Code. À revoir selon la réponse R.6.
 
 ---
 

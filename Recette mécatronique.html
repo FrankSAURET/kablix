@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Recette mécatronique</title>
+<!--
+  Recette mécatronique — page de saisie (Frank, 22/12/2026).
+  La SOURCE reste « Recette mécatronique.md » (Claude l'écrit, git la suit).
+  Cette page l'ouvre, l'affiche en sections repliables et tableaux lisibles,
+  et ne réécrit dans le .md QUE la case Résultat des lignes modifiées :
+  à l'enregistrement, le fichier est relu sur le disque et chaque ligne touchée
+  est retrouvée par sa section et son numéro, si bien qu'une modification faite
+  entre-temps ailleurs (VS Code, Claude) n'est pas écrasée.
+  Ouverture : double-clic (Edge ou Chrome). Firefox : pas d'écriture directe,
+  « Enregistrer » télécharge le fichier.
+-->
+<style>
+  :root {
+    --fond: #f6f7f9; --carte: #fff; --texte: #1d2430; --doux: #5d6878; --bord: #d5dae1;
+    --zebre: #f1f4f8; --survol: #e6f1fb; --code: #eef0f3;
+    --ok: #1f8a4c; --ok-fond: #e3f5ea; --nok: #c62828; --nok-fond: #fde7e7;
+    --q: #b26a00; --q-fond: #fff2dc; --af: #2f6db3; --af-fond: #e6effa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fond: #1b1e23; --carte: #23272e; --texte: #e3e6ea; --doux: #9aa4b1; --bord: #3a404a;
+      --zebre: #2a2f37; --survol: #2c3a4b; --code: #313740;
+      --ok-fond: #1d3a29; --nok-fond: #452224; --q-fond: #43341c; --af-fond: #1f3049;
+      --ok: #5fd08f; --nok: #ff7b7b; --q: #ffbf5c; --af: #79b0f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 14px; background: var(--carte); border-bottom: 1px solid var(--bord); }
+  header .titre { font-weight: 600; margin-right: 8px; }
+  header button, header label { font: inherit; }
+  button { cursor: pointer; border: 1px solid var(--bord); background: var(--carte); color: var(--texte); border-radius: 5px; padding: 3px 9px; }
+  button:hover { background: var(--survol); }
+  .etat { margin-left: auto; color: var(--doux); }
+  .etat.sale { color: var(--q); font-weight: 600; }
+  .compte { display: inline-flex; gap: 8px; }
+  .compte span { padding: 1px 7px; border-radius: 10px; }
+  main { padding: 10px 18px 60px; max-width: 1700px; }
+  .accueil { margin: 60px auto; max-width: 640px; text-align: center; color: var(--doux); }
+  .accueil button { font-size: 16px; padding: 8px 18px; margin: 6px; }
+  details { margin: 4px 0; }
+  details > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px; padding: 4px 6px; border-radius: 5px; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "▶"; font-size: 11px; color: var(--doux); transition: transform .12s; display: inline-block; width: 12px; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  details > summary:hover { background: var(--survol); }
+  .corps { margin-left: 18px; }
+  summary .h { margin: 0; font-weight: 600; }
+  summary .h1 { font-size: 20px; } summary .h2 { font-size: 17px; } summary .h3, summary .h4 { font-size: 15px; }
+  summary .badges { display: inline-flex; gap: 4px; font-size: 12px; }
+  summary .badges span { padding: 0 6px; border-radius: 9px; }
+  .traite > summary .h { color: var(--doux); }
+  p, li { max-width: 1200px; }
+  code { background: var(--code); padding: 0 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 12.5px; }
+  hr { border: 0; border-top: 1px solid var(--bord); margin: 14px 0; }
+  img { max-width: 100%; }
+  table { border-collapse: collapse; width: 100%; background: var(--carte); margin: 8px 0 14px; border: 1px solid var(--bord); }
+  th { text-align: left; background: var(--zebre); padding: 5px 8px; border-bottom: 2px solid var(--bord); position: sticky; top: 46px; z-index: 1; }
+  td { padding: 5px 8px; vertical-align: top; border-top: 1px solid var(--bord); }
+  tbody tr:nth-child(even) { background: var(--zebre); }
+  tbody tr:hover { background: var(--survol); }
+  td.num { white-space: nowrap; font-weight: 600; border-left: 4px solid transparent; }
+  tr.s-ok td.num { border-left-color: var(--ok); } tr.s-nok td.num { border-left-color: var(--nok); }
+  tr.s-q td.num { border-left-color: var(--q); } tr.s-af td.num { border-left-color: var(--af); }
+  tr.modifie td.num::after { content: " ●"; color: var(--q); }
+  td.res { width: 340px; min-width: 260px; }
+  .choix { display: flex; gap: 4px; margin-bottom: 4px; }
+  .choix button { flex: 1; padding: 2px 4px; font-size: 12.5px; }
+  .choix button.b-ok.actif { background: var(--ok-fond); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  .choix button.b-nok.actif { background: var(--nok-fond); border-color: var(--nok); color: var(--nok); font-weight: 600; }
+  .choix button.b-q.actif { background: var(--q-fond); border-color: var(--q); color: var(--q); font-weight: 600; }
+  textarea { width: 100%; min-height: 30px; resize: vertical; font: inherit; font-size: 13px; padding: 3px 5px; color: var(--texte); background: var(--carte); border: 1px solid var(--bord); border-radius: 4px; }
+  .k-ok { background: var(--ok-fond); color: var(--ok); } .k-nok { background: var(--nok-fond); color: var(--nok); }
+  .k-q { background: var(--q-fond); color: var(--q); } .k-af { background: var(--af-fond); color: var(--af); }
+  body.filtre tr.s-ok { display: none; }
+  body.filtre details.sans-afaire { display: none; }
+  .message { position: fixed; bottom: 14px; right: 14px; padding: 8px 14px; border-radius: 6px; background: var(--carte); border: 1px solid var(--bord); box-shadow: 0 2px 8px #0003; display: none; }
+  .message.vu { display: block; } .message.erreur { border-color: var(--nok); color: var(--nok); }
+</style>
+</head>
+<body>
+<header>
+  <span class="titre">Recette mécatronique</span>
+  <button id="b-ouvrir" title="Choisir « Recette mécatronique.md »">📂 Ouvrir</button>
+  <button id="b-enreg" title="Ctrl+S">💾 Enregistrer</button>
+  <label title="Enregistre une seconde après chaque saisie"><input type="checkbox" id="c-auto" checked> auto</label>
+  <button id="b-replier" title="Tout replier">▸ Tout replier</button>
+  <button id="b-deplier" title="Tout déplier">▾ Tout déplier</button>
+  <button id="b-afaire" title="Replie ce qui est fini, déplie ce qui reste">⟳ À revoir seulement</button>
+  <label title="Masque les lignes ✅ et les sections sans rien à faire"><input type="checkbox" id="c-filtre"> masquer les ✅</label>
+  <span class="compte" id="compte"></span>
+  <span class="etat" id="etat">Aucun fichier ouvert</span>
+</header>
+<main id="main">
+  <div class="accueil">
+    <p>Ouvrir <b>Recette mécatronique.md</b> (même dossier que cette page).</p>
+    <button id="b-accueil">📂 Ouvrir la recette</button>
+    <p id="accueil-rouvrir" hidden><button id="b-rouvrir">↻ Rouvrir le dernier fichier</button></p>
+    <p>On peut aussi glisser le fichier sur la page.</p>
+  </div>
+</main>
+<div class="message" id="message"></div>
+<input type="file" id="f-fichier" accept=".md" hidden>
+
+<script>
+// #core-debut — lecture et réécriture du Markdown, sans DOM (testé par scripts/verify-recette.mjs)
+const STATUTS = { '⬜': 'af', 'NN': 'af', '✅': 'ok', 'ok': 'ok', '❌': 'nok', 'nok': 'nok', '❓': 'q', '??': 'q' };
+const SAISIE = { ok: 'ok', nok: 'nok', q: '??' };
+
+// Découpe une ligne de tableau sur les « | » non échappés ; garde les espaces (réécriture à l'identique).
+function cellulesBrutes(ligne) {
+  const out = []; let cur = '';
+  for (let i = 0; i < ligne.length; i++) {
+    const c = ligne[i];
+    if (c === '\\' && ligne[i + 1] === '|') { cur += '\\|'; i++; continue; }
+    if (c === '|') { out.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  out.push(cur);
+  return out; // out[0] = avant le premier |, out[n-1] = après le dernier |
+}
+
+// Jeton de statut en tête de case : ⬜ ✅ ❌ ❓ ou saisie ok / nok / ?? / NN.
+function lireResultat(brut) {
+  const s = brut.trim();
+  const m = /^(⬜|✅|❌|❓|nok|ok|\?\?|NN)(?=$|[\s—:,.;!)-])/i.exec(s);
+  if (!m) return { jeton: '', statut: 'af', texte: s };
+  const j = m[1];
+  const cle = /^(ok|nok)$/i.test(j) ? j.toLowerCase() : j;
+  return { jeton: j, statut: STATUTS[cle], texte: s.slice(j.length).trim() };
+}
+
+// Texte de case → texte de saisie (et inverse) : <br> ↔ saut de ligne, \| ↔ |.
+const versSaisie = (t) => t.replace(/<br\s*\/?>/gi, '\n').replace(/\\\|/g, '|');
+const versCase = (t) => t.replace(/\r/g, '').trim().replace(/\|/g, '\\|').replace(/\n/g, '<br>');
+
+// Analyse le Markdown : blocs (titres, tableaux, texte) et lignes de recette repérées par clé.
+function analyser(texte) {
+  const lignes = texte.split('\n');
+  const blocs = []; const rangs = [];
+  let titre = ''; let regionTraitee = false; const vus = new Map();
+  for (let i = 0; i < lignes.length; i++) {
+    const l = lignes[i];
+    if (/^\s*<!--\s*#region\b/.test(l)) { regionTraitee = true; continue; }
+    if (/^\s*<!--\s*#endregion\b/.test(l)) { regionTraitee = false; continue; }
+    const h = /^(#{1,6})\s+(.*)$/.exec(l);
+    if (h) { titre = h[2].trim(); blocs.push({ type: 'titre', niveau: h[1].length, texte: titre, traite: regionTraitee, ligne: i }); continue; }
+    if (/^\s*\|/.test(l) && i + 1 < lignes.length && /^\s*\|[\s:|-]+\|?\s*$/.test(lignes[i + 1]) && lignes[i + 1].includes('-')) {
+      const entete = cellulesBrutes(l).slice(1, -1).map((c) => c.trim());
+      const colRes = entete.findIndex((c) => /^r[ée]sultat$/i.test(c));
+      const corps = [];
+      let j = i + 2;
+      for (; j < lignes.length && /^\s*\|/.test(lignes[j]); j++) {
+        const cel = cellulesBrutes(lignes[j]).slice(1, -1).map((c) => c.trim());
+        const rang = { ligne: j, cellules: cel };
+        if (colRes >= 0) {
+          const id = cel[0] ?? '';
+          const base = titre + '\u0001' + id; const n = (vus.get(base) ?? 0) + 1; vus.set(base, n);
+          rang.cle = base + '\u0001' + n; rang.col = colRes; rang.res = lireResultat(cel[colRes] ?? '');
+          rangs.push(rang);
+        }
+        corps.push(rang);
+      }
+      blocs.push({ type: 'tableau', entete, colRes, corps, ligne: i });
+      i = j - 1; continue;
+    }
+    if (/^\s*$/.test(l)) continue;
+    if (/^\s*(---|\*\*\*)\s*$/.test(l)) { blocs.push({ type: 'hr' }); continue; }
+    if (/^\s*<!--.*-->\s*$/.test(l)) continue;
+    blocs.push({ type: 'texte', texte: l, ligne: i });
+  }
+  return { lignes, blocs, rangs };
+}
+
+// Nouvelle case Résultat : jeton (saisie ok/nok/?? si changé, sinon l'ancien) + texte.
+function composerCase(res, statut, saisie) {
+  // Statut inchangé : on garde le jeton d'origine (✅, ⬜…, ou rien) ; sinon la saisie ok / nok / ?? / NN.
+  const jeton = statut === res.statut ? res.jeton : (SAISIE[statut] ?? 'NN');
+  return [jeton, versCase(saisie)].filter(Boolean).join(' ');
+}
+
+// Remplace la case n° col d'une ligne de tableau, en gardant la largeur si le texte tient.
+function remplacerCase(ligne, col, contenu) {
+  const brutes = cellulesBrutes(ligne);
+  const ancien = brutes[col + 1];
+  let neuf = ' ' + contenu + ' ';
+  if (neuf.length < ancien.length) neuf = neuf.padEnd(ancien.length, ' ');
+  brutes[col + 1] = neuf;
+  return brutes.join('|');
+}
+
+// Applique les modifications { cle: { statut, saisie } } au texte ACTUEL du fichier.
+// Renvoie le nouveau texte et les clés introuvables (ligne retirée entre-temps).
+function appliquer(texte, modifs) {
+  const a = analyser(texte);
+  const parCle = new Map(a.rangs.map((r) => [r.cle, r]));
+  const lignes = a.lignes.slice(); const perdues = [];
+  for (const [cle, m] of Object.entries(modifs)) {
+    const r = parCle.get(cle);
+    if (!r) { perdues.push(cle); continue; }
+    lignes[r.ligne] = remplacerCase(lignes[r.ligne], r.col, composerCase(r.res, m.statut, m.saisie));
+  }
+  return { texte: lignes.join('\n'), perdues };
+}
+// #core-fin
+
+// ---------------------------------------------------------------- Affichage
+const $ = (id) => document.getElementById(id);
+let fichier = null;     // FileSystemFileHandle (Chrome, Edge) ou null
+let nomFichier = 'Recette mécatronique.md';
+let texteCharge = '';   // dernier texte lu ou écrit
+let modele = null;      // analyser(texteCharge)
+let modifs = {};        // cle → { statut, saisie }
+let minuterie = null;
+
+const echap = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Markdown en ligne : code, gras, italique, liens, images, <br>.
+function enLigne(s) {
+  const codes = [];
+  let t = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0002' + (codes.length - 1) + '\u0003'; });
+  t = echap(t).replace(/&lt;br\s*\/?&gt;/gi, '<br>').replace(/\\\|/g, '|');
+  t = t.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => `<img alt="${alt}" src="${url}">`);
+  t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, txt, url) => `<a href="${url}" target="_blank">${txt}</a>`);
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>');
+  return t.replace(/\u0002(\d+)\u0003/g, (_, n) => `<code>${echap(codes[+n])}</code>`);
+}
+const nomStatut = { ok: '✅', nok: '❌', q: '❓', af: '⬜' };
+
+function rendre() {
+  const ouverts = new Map([...document.querySelectorAll('details[data-cle]')].map((d) => [d.dataset.cle, d.open]));
+  const main = $('main'); main.innerHTML = '';
+  const pile = [{ niveau: 0, corps: main, det: null }];
+  const sections = [];
+  for (const b of modele.blocs) {
+    if (b.type === 'titre') {
+      while (pile.length > 1 && pile[pile.length - 1].niveau >= b.niveau) pile.pop();
+      const det = document.createElement('details');
+      det.dataset.cle = b.niveau + ':' + b.texte;
+      if (b.traite) det.classList.add('traite');
+      det.innerHTML = `<summary><span class="h h${b.niveau}">${b.traite ? '✅ ' : ''}${enLigne(b.texte)}</span><span class="badges"></span></summary><div class="corps"></div>`;
+      pile[pile.length - 1].corps.appendChild(det);
+      const s = { niveau: b.niveau, corps: det.querySelector('.corps'), det, compte: { ok: 0, nok: 0, q: 0, af: 0 }, parents: pile.slice(1) };
+      pile.push(s); sections.push(s);
+      continue;
+    }
+    const ici = pile[pile.length - 1];
+    if (b.type === 'hr') { ici.corps.appendChild(document.createElement('hr')); continue; }
+    if (b.type === 'texte') {
+      const l = b.texte;
+      const el = document.createElement('p');
+      el.innerHTML = enLigne(l.replace(/^\s*[-*]\s/, '• ').replace(/^>\s?/, ''));
+      ici.corps.appendChild(el); continue;
+    }
+    ici.corps.appendChild(tableau(b, ici));
+  }
+  // Compteurs par section (avec les sous-sections), puis état replié/déplié.
+  for (const s of sections) {
+    const c = s.compte; const bad = s.det.querySelector(':scope > summary .badges');
+    bad.innerHTML = ['nok', 'q', 'af', 'ok'].filter((k) => c[k]).map((k) => `<span class="k-${k}">${nomStatut[k]} ${c[k]}</span>`).join('');
+    const total = c.ok + c.nok + c.q + c.af; const reste = c.nok + c.q + c.af;
+    s.det.classList.toggle('sans-afaire', total > 0 && reste === 0);
+    s.det.dataset.reste = String(reste); s.det.dataset.total = String(total);
+    const cle = s.det.dataset.cle;
+    s.det.open = ouverts.has(cle) ? ouverts.get(cle) : (total === 0 ? s.niveau === 1 : reste > 0);
+  }
+  compter();
+}
+
+function tableau(b, section) {
+  const t = document.createElement('table');
+  t.innerHTML = '<thead><tr>' + b.entete.map((h) => `<th>${enLigne(h)}</th>`).join('') + '</tr></thead><tbody></tbody>';
+  const tb = t.tBodies[0];
+  for (const r of b.corps) {
+    const tr = document.createElement('tr');
+    r.cellules.forEach((c, k) => {
+      const td = document.createElement('td');
+      if (k === 0 && b.colRes >= 0) td.className = 'num';
+      if (k === b.colRes) { td.className = 'res'; td.appendChild(saisie(r, tr)); } else td.innerHTML = enLigne(c);
+      tr.appendChild(td);
+    });
+    if (r.cle) {
+      const st = modifs[r.cle]?.statut ?? r.res.statut;
+      tr.className = 's-' + st + (modifs[r.cle] ? ' modifie' : '');
+      section.compte[st]++; for (const p of section.parents) if (p !== section) p.compte[st]++;
+    }
+    tb.appendChild(tr);
+  }
+  return t;
+}
+
+function saisie(r, tr) {
+  const boite = document.createElement('div');
+  const m = modifs[r.cle];
+  let statut = m?.statut ?? r.res.statut;
+  boite.innerHTML = '<div class="choix"><button class="b-ok">✅ ok</button><button class="b-nok">❌ nok</button><button class="b-q">❓ ??</button></div><textarea rows="1" placeholder="Ce qu\'on voit, réponse…"></textarea>';
+  const zone = boite.querySelector('textarea');
+  zone.value = m?.saisie ?? versSaisie(r.res.texte);
+  const ajuster = () => { zone.style.height = 'auto'; zone.style.height = Math.min(zone.scrollHeight + 2, 400) + 'px'; };
+  requestAnimationFrame(ajuster);
+  const boutons = { ok: boite.querySelector('.b-ok'), nok: boite.querySelector('.b-nok'), q: boite.querySelector('.b-q') };
+  const peindre = () => { for (const [k, bt] of Object.entries(boutons)) bt.classList.toggle('actif', k === statut); tr.className = 's-' + statut + (modifs[r.cle] ? ' modifie' : ''); };
+  const noter = () => {
+    if (statut === r.res.statut && zone.value === versSaisie(r.res.texte)) delete modifs[r.cle];
+    else modifs[r.cle] = { statut, saisie: zone.value };
+    peindre(); compter(); planifier();
+  };
+  // Reclic sur le choix actif : retour au statut d'origine (⬜ si la ligne n'était pas testée).
+  for (const [k, bt] of Object.entries(boutons)) bt.onclick = () => { statut = statut === k && k !== r.res.statut ? r.res.statut : (statut === k ? 'af' : k); noter(); };
+  zone.oninput = () => { ajuster(); noter(); };
+  peindre();
+  return boite;
+}
+
+function compter() {
+  const c = { ok: 0, nok: 0, q: 0, af: 0 };
+  for (const r of modele.rangs) c[modifs[r.cle]?.statut ?? r.res.statut]++;
+  $('compte').innerHTML = ['af', 'nok', 'q', 'ok'].map((k) => `<span class="k-${k}">${nomStatut[k]} ${c[k]}</span>`).join('');
+  const n = Object.keys(modifs).length;
+  $('etat').textContent = n ? `${n} ligne(s) non enregistrée(s) — ${nomFichier}` : `Enregistré — ${nomFichier}`;
+  $('etat').classList.toggle('sale', n > 0);
+}
+
+function message(txt, erreur) {
+  const m = $('message'); m.textContent = txt; m.className = 'message vu' + (erreur ? ' erreur' : '');
+  clearTimeout(message.t); message.t = setTimeout(() => (m.className = 'message'), erreur ? 8000 : 2500);
+}
+
+function charger(texte, nom) {
+  texteCharge = texte.replace(/\r\n/g, '\n'); nomFichier = nom ?? nomFichier; modifs = {};
+  modele = analyser(texteCharge); rendre();
+}
+
+// ---------------------------------------------------------------- Fichier
+const FS = 'showOpenFilePicker' in window;
+const base = () => new Promise((ok, ko) => { const q = indexedDB.open('recette-mecatronique', 1); q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
+async function memoriser(h) { try { const db = await base(); db.transaction('h', 'readwrite').objectStore('h').put(h, 'fichier'); } catch {} }
+async function souvenir() { try { const db = await base(); return await new Promise((ok) => { const q = db.transaction('h').objectStore('h').get('fichier'); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); }); } catch { return null; } }
+
+async function lireHandle(h) {
+  if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('Permission refusée');
+  const f = await h.getFile(); fichier = h; charger(await f.text(), f.name); memoriser(h);
+}
+async function ouvrir() {
+  if (!FS) { $('f-fichier').click(); return; }
+  try { const [h] = await window.showOpenFilePicker({ types: [{ description: 'Recette', accept: { 'text/markdown': ['.md'] } }] }); await lireHandle(h); }
+  catch (e) { if (e.name !== 'AbortError') message('Ouverture impossible : ' + e.message, true); }
+}
+
+async function enregistrer() {
+  clearTimeout(minuterie);
+  if (!modele || !Object.keys(modifs).length) return;
+  try {
+    if (fichier) {
+      // Relire le disque : les lignes sont replacées par clé dans le texte ACTUEL.
+      const actuel = (await (await fichier.getFile()).text()).replace(/\r\n/g, '\n');
+      const { texte, perdues } = appliquer(actuel, modifs);
+      const w = await fichier.createWritable(); await w.write(texte); await w.close();
+      const garde = Object.fromEntries(perdues.map((k) => [k, modifs[k]]));
+      texteCharge = texte; modele = analyser(texte); modifs = garde; rendre();
+      if (perdues.length) message(`${perdues.length} ligne(s) introuvable(s) dans le fichier (retirées entre-temps ?) : non écrites.`, true);
+      else message('Enregistré');
+    } else {
+      const { texte } = appliquer(texteCharge, modifs);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte], { type: 'text/markdown' })); a.download = nomFichier; a.click();
+      charger(texte); message('Téléchargé : remplacer le fichier d\'origine par celui-ci');
+    }
+  } catch (e) { message('Enregistrement impossible : ' + e.message, true); }
+}
+function planifier() { clearTimeout(minuterie); if ($('c-auto').checked && fichier) minuterie = setTimeout(enregistrer, 1000); }
+
+function replier(mode) {
+  for (const d of document.querySelectorAll('details[data-cle]')) {
+    const total = +d.dataset.total, reste = +d.dataset.reste;
+    d.open = mode === 'tout' ? true : mode === 'rien' ? false : (total === 0 ? d.parentElement === $('main') : reste > 0);
+  }
+}
+
+$('b-ouvrir').onclick = ouvrir; $('b-accueil').onclick = ouvrir;
+$('b-enreg').onclick = enregistrer;
+$('b-replier').onclick = () => replier('rien'); $('b-deplier').onclick = () => replier('tout'); $('b-afaire').onclick = () => replier('afaire');
+$('c-filtre').onchange = (e) => document.body.classList.toggle('filtre', e.target.checked);
+$('f-fichier').onchange = async (e) => { const f = e.target.files[0]; if (f) charger(await f.text(), f.name); };
+document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); enregistrer(); } });
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  const it = e.dataTransfer.items?.[0];
+  if (it?.getAsFileSystemHandle) { const h = await it.getAsFileSystemHandle(); if (h?.kind === 'file') { try { await lireHandle(h); return; } catch {} } }
+  const f = e.dataTransfer.files[0]; if (f) charger(await f.text(), f.name);
+});
+window.addEventListener('beforeunload', (e) => { if (Object.keys(modifs).length) { e.preventDefault(); e.returnValue = ''; } });
+// Texte fourni d'avance (banc de test) ; sinon proposer de rouvrir le dernier fichier.
+if (typeof window.RECETTE_TEXTE === 'string') charger(window.RECETTE_TEXTE);
+else if (FS) souvenir().then((h) => { if (!h) return; $('accueil-rouvrir').hidden = false; $('b-rouvrir').onclick = () => lireHandle(h).catch((e) => message(e.message, true)); });
+</script>
+</body>
+</html>
