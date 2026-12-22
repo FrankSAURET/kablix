@@ -631,6 +631,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.10.0.133 (Kompix Editor) — Compensation du trait de coupe laser (recette B3.7 ; nuit du 22/12/2026)
+
+1. ✅ Export laser (`packages/kompix-editor/src/fabrication-commands.ts`) : après le choix de la pièce, boîte « Largeur du trait de coupe du laser (mm) », virgule ou point, 0 à 2 mm (message clair si négatif ou trop grand), Échap = export annulé, 0 = cote exacte.
+2. ✅ Réglage `kompixEditor.laserKerf` (nombre, défaut 0,1, 0 à 2) : la boîte propose la dernière valeur, retenue dans les réglages utilisateur. Descriptions EN (`package.nls.json`) et FR (`package.nls.fr.json`), textes de la boîte en FR dans `l10n/bundle.l10n.fr.json`.
+3. ✅ `packages/kompix-core/src/fabrication.ts` : option `kerf` de `pieceSvg`, `pieceDxf`, `piecesSheet` ; `offsetRing` décale le contour extérieur de +kerf/2 et chaque trou de −kerf/2. Cercle facetté (12 sommets et plus, même rayon à 0,1 %) : rayon ± kerf/2, mêmes facettes. Autre polygone : côtés décalés, angles en onglet, abattus au-delà d'un rapport 4 (comme `stroke-miterlimit`). Trou plus petit que le trait : retiré. Planche : écart entre traits = écart + kerf (il reste 2 mm de matière).
+4. ✅ Trait dessiné inchangé (rouge `#ff0000`, 0,1 mm, sans remplissage). Trace en tête : `<!-- kerf 0.1 mm -->` (SVG), code `999` (DXF) ; sans option `kerf`, fichier identique à avant.
+5. ✅ Tests `packages/kompix-core/test/fabrication.test.ts` : carré 100 × 100 + trou Ø 10, kerf 0,2 → 100,2 × 100,2 et Ø 9,8 ; kerf 0 identique ; onglet, pointe abattue, trou disparu ; planche sans chevauchement ; châssis 2 roues avec 0,1. Contre-épreuve : 4 tests en échec sur l'ancien `fabrication.ts`. `npm test` : seuls échecs = les 10 déjà présents avant le lot (châssis 2 roues, barre de LED, B1.7 ; vérifié sur l'état d'avant).
+6. ✅ Recette B3.7 réécrite (renvoi à B3.8, ⬜, question LightBurn gardée), B3.8 à B3.11 ajoutées.
+7. ⏳ Textes EN de la boîte déjà dans le code ; autres langues avant publication.
+
+---
+
 # v2026.11.5.476 — Lecture des résultats de la recette : B3 et B4 réécrites, trait de coupe laser confié à Kompix Editor (nuit du 22/12/2026)
 
 1. ✅ Choix du lot : les ❓ du 21/12 (commit `4308bb9`) restés sans suite — B3.4, B3.5, B3.7, B4.2, et la demande de B4.5 (« refait moi une recette pour B4.2 à 4.5 »). Points 11 de la priorité du 15/12 et 2.2.7 de celle du 17/12 toujours ⏳ (fichiers modifiés avant le lot).
@@ -952,7 +964,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 5. ✅ Recette B1.7h — nom par défaut des exports laser et STL = nom du document (`chassis-2-roues.svg`, `chassis-2-roues.stl`), plus celui de la pièce.
 6. ✅ Point 12 — fenêtre étroite : les groupes de la barre passent à la ligne, rien ne déborde ni ne se chevauche (banc à 900 et 560 px).
 7. ⏳ Recette B1.7h — 3MF par défaut pour l'impression : Kompix Editor n'écrit pas encore de 3MF (il en lit). Lot à part : écrire le 3MF (archive zip + XML du maillage), puis le mettre en premier filtre de l'export.
-8. ⏳ Recette B1.7h — trait du laser : l'export ne le compense PAS (contour à la cote exacte). Réponse dans la recette K25.11 ; la compensation (décalage du contour, réglage de largeur de trait) attend la décision de Frank.
+8. ✅ v2026.10.0.133 (Kompix Editor) — Recette B1.7h — trait du laser : l'export ne le compensait PAS (contour à la cote exacte). Décision de Frank en B3.7 (largeur demandée, 0,1 mm par défaut) : compensation faite en v2026.10.0.133, essai en recette B3.8 à B3.11.
 9. ✅ Tests : `html.test.ts` (bascules, dessins, menu), `icones-barre.test.ts` (sortie du générateur = fichier enregistré), `file-names.test.ts` (nom par défaut). Banc section 29 : vraie souris et vrai clavier, thèmes clair et sombre, fenêtres étroites ; section 19 adaptée (Importer via le menu). Contre-épreuve faite (échec sur l'ancien code). FR. CHANGELOG.
 10. ℹ️ `npm test` : 3 échecs, ceux de `led-bar.kompix` (modifié par Frank hors lot) ; les 2 de `chassis-2-roues.kompix` du départ passent désormais. `npm run bench` : tout vert (506 ok, 483 avant).
 
