@@ -3,8 +3,9 @@
 // décodées de la chaîne WS2812) → l'anneau devenait NOIR au repos alors que le
 // dessin retouché a des LED blanches. Attendu maintenant :
 //  - LED éteinte  : fill du dessin rétabli (blanc) et AUCUN halo ;
-//  - LED allumée  : fill de la couleur + halo drop-shadow de la même couleur,
-//    d'autant plus large que la LED est lumineuse ;
+//  - LED allumée  : fill de la couleur + halo de la même couleur (dégradé radial
+//    circle.kx-halo depuis v2026.11.5.471, plus de drop-shadow), d'autant plus large
+//    et plus opaque que la LED est lumineuse ;
 //  - reset()      : tout redevient blanc sans halo.
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -28,7 +29,10 @@ async function run() {
   const px = (i) => ring.renderRoot.querySelectorAll('rect.pixel')[i];
   const st = (i) => {
     const s = getComputedStyle(px(i));
-    return { fill: s.fill, filter: s.filter };
+    const h = ring.renderRoot.querySelector('circle.kx-halo[fill="url(#kx-ring-' + i + ')"]');
+    const d = ring.renderRoot.querySelector('#kx-ring-' + i);
+    return { fill: s.fill, filter: s.filter, halo: !!h && h.style.display !== 'none',
+      r: h ? Number(h.getAttribute('r')) : 0, op: h ? Number(h.getAttribute('opacity')) : 0, coul: d?.style.color ?? '' };
   };
   // Toutes éteintes (ce que fait sim.mts hors allumage), puis 2 allumées.
   for (let i = 0; i < 16; i++) ring.setPixel(i, { r: 0, g: 0, b: 0 });
@@ -63,11 +67,9 @@ const chrome = [
 ].find(existsSync);
 let failures = 0;
 const check = (label, ok) => { console.log(`${ok ? '✅' : '❌'} ${label}`); if (!ok) failures++; };
-const halo = (s) => /drop-shadow/.test(s.filter ?? '');
-/** Rayon du halo le plus large (px) — sert à comparer LED vive / LED faible.
- *  getComputedStyle réordonne le drop-shadow (`rgb(…) 0px 0px 3px`) : on prend
- *  simplement la plus grande longueur du filtre calculé. */
-const haloRadius = (s) => Math.max(0, ...[...(s.filter ?? '').matchAll(/([\d.]+)px/g)].map((m) => Number(m[1])));
+const halo = (s) => !!s.halo;
+/** Rayon du dégradé du halo — sert à comparer LED vive / LED faible. */
+const haloRadius = (s) => s.r;
 
 if (!chrome) {
   console.log('(Chrome introuvable : banc anneau sauté)');
@@ -82,7 +84,8 @@ if (!chrome) {
   check('LED éteinte : BLANCHE (plus de rgb(0,0,0))', r && r.off.fill === 'rgb(255, 255, 255)');
   check('LED éteinte : aucun halo', r && !halo(r.off));
   check('LED allumée : fill de sa couleur', r && r.bright.fill === 'rgb(255, 0, 0)');
-  check('LED allumée : halo drop-shadow de sa couleur', r && halo(r.bright) && /rgb\(255, 0, 0\)/.test(r.bright.filter));
+  check('LED allumée : halo de sa couleur, en dégradé', r && halo(r.bright) && r.bright.coul === 'rgb(255, 0, 0)');
+  check('aucun flou CSS sur les pixels', r && [r.off, r.bright, r.dim, r.faint].every((s) => !s.filter || s.filter === 'none'));
   check('halo plus large quand la LED est plus lumineuse', r && haloRadius(r.bright) > haloRadius(r.dim));
   check('LED faible allumée : halo présent quand même', r && halo(r.dim));
   // Boîtier BLANC teinté à basse luminosité (item Frank) : un bleu à 10 % donnait
@@ -95,8 +98,8 @@ if (!chrome) {
   const dimRgb = r ? rgbOf(r.dim) : [];
   check('LED faible : plus claire qu une LED vive de la même teinte',
     dimRgb.length === 3 && rgbOf(r.bright)[1] < dimRgb[0]);
-  check('LED faible : halo atténué (rgba, pas la couleur pleine)',
-    r && /rgba\(/.test(r.faint.filter ?? ''));
+  check('LED faible : halo atténué (opacité au palier 1/32, sous celle d une LED vive)',
+    r && r.faint.op > 0 && r.faint.op < r.bright.op && Number.isInteger(r.faint.op * 32));
   check('extinction après allumage : blanche et sans halo', r && r.offAgain.fill === 'rgb(255, 255, 255)' && !halo(r.offAgain));
   check('reset() : blanche et sans halo', r && r.afterReset.fill === 'rgb(255, 255, 255)' && !halo(r.afterReset));
 }
@@ -104,15 +107,16 @@ if (!chrome) {
 // Garde-fou statique (le rendu headless ne dirait pas d'où vient la couleur).
 const src = readFileSync(join(ROOT, 'src/webview/composants/led-ring-element.mts'), 'utf8');
 check('led-ring : seuil d\'allumage PIXEL_LIT', /const PIXEL_LIT = /.test(src));
-check('led-ring : LED éteinte → fill vidé (couleur du dessin)', /lum <= PIXEL_LIT[\s\S]{0,320}applyStyle\(pixel, '', ''\)/.test(src));
-check('led-ring : halo en drop-shadow de la couleur', /const filter =[\s\S]{0,200}drop-shadow[\s\S]{0,120}\$\{glow\}/.test(src));
+check('led-ring : LED éteinte → fill vidé (couleur du dessin)', /lum <= PIXEL_LIT[\s\S]{0,320}this\.eteindre\(pixel\)/.test(src) &&
+  /eteindre\(pixel: number\)[\s\S]{0,80}applyStyle\(pixel, ''\)/.test(src));
+check('led-ring : halo en dégradé de la couleur, plus aucun drop-shadow', /poser\([\s\S]{0,160}glow, lum/.test(src) && !/drop-shadow\(/.test(src));
 check('led-ring : teinte séparée de l\'intensité (boîtier fondu vers le blanc)',
   /const hue = \{[\s\S]{0,140}\/ lum/.test(src) && /255 \+ \(c - 255\) \* tint/.test(src));
-check('led-ring : reset() vide aussi le halo', /reset\(\)[\s\S]{0,260}applyStyle\(pixel, '', ''\)/.test(src));
+check('led-ring : reset() vide aussi le halo', /reset\(\)[\s\S]{0,260}this\.eteindre\(pixel\)/.test(src));
 // Perf : la simulation repose les 16 couleurs à chaque frame. Réécrire le même
 // style invaliderait la peinture des 16 halos pour rien, à chaque frame.
 check('led-ring : le style n\'est écrit que s\'il CHANGE',
-  /if \(this\.lastStyle\[pixel\] === style\) return;/.test(src));
+  /if \(this\.lastStyle\[pixel\] === fill\) return;/.test(src));
 
 console.log(failures ? `Anneau NeoPixel : ${failures} échec(s).` : 'Anneau NeoPixel : tous les contrôles passent.');
 process.exit(failures ? 1 : 0);

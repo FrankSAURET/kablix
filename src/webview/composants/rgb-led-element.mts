@@ -5,7 +5,7 @@
 //   - DESSIN remplacé par la version retouchée (./externe/rgb-led.svg) ;
 //   - R/COM/G/B recalées sur la grille de 10 px (repère du dessin retouché) ;
 //   - halo RGB piloté nativement via `updated()` : le dessin retouché contient
-//     déjà les filtres `feGaussianBlur33/34/35` et les cercles `circle35..39`
+//     déjà les dégradés (flous `feGaussianBlur33/34/35` jusqu'en v2026.11.5.470) et les cercles `circle35..39`
 //     capturés depuis ce même rendu, il suffit de les remuter au lieu de les
 //     reconstruire.
 import { css, html, LitElement, PropertyValues } from 'lit';
@@ -80,14 +80,16 @@ export class RGBLedElement extends LitElement {
     const brightness = Math.max(r, g, b);
     const opacity = brightness ? 0.2 + brightness * 0.6 : 0;
 
-    set('feGaussianBlur33', { stdDeviation: r * 3 });
-    set('feGaussianBlur34', { stdDeviation: g * 3 });
-    set('feGaussianBlur35', { stdDeviation: b * 3 });
+    // Dégradés radiaux (v2026.11.5.471) à la place des flous : #rgRgbR/G/B pour les
+    // trois puces, #rgRgbLueur (currentColor) pour la lueur, #rgRgbCouronne pour le cercle.
     set('circle35', { r: r * 5 + 2, opacity: Math.min(r * 20, 0.3) });
     set('circle36', { r: g * 5 + 2, opacity: Math.min(g * 20, 0.3) });
     set('circle37', { r: b * 5 + 2, opacity: Math.min(b * 20, 0.3) });
-    set('circle38', { fill: `rgb(${r * 255}, ${g * 255 + b * 90}, ${b * 255})`, opacity });
+    set('circle38', { opacity });
     set('circle39', { opacity });
+    const lueur = root.querySelector('#rgRgbLueur') as SVGElement | null;
+    const couleur = `rgb(${r * 255}, ${g * 255 + b * 90}, ${b * 255})`;
+    if (lueur && lueur.getAttribute('color') !== couleur) lueur.setAttribute('color', couleur);
   }
 
   render() {

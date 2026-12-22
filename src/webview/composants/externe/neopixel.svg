@@ -4,12 +4,53 @@
   <!-- Retouche brochage neopixel : déplace chaque pastille rouge sur un CROISEMENT (lignes foncées = 50 px). Garde les id pin-<nom>. Marge 20 px. -->
   <g id="g30" transform="translate(-10,-10)">
     <g id="board" opacity="0.85" transform="matrix(3.7795,0,0,3.7795,19.338588,16.409475)">
-      <filter id="light1" x="-0.39999999" y="-0.39999999" height="1.8" width="1.8">
-        <feGaussianBlur stdDeviation="0.1" id="feGaussianBlur13"></feGaussianBlur>
-      </filter>
-      <filter id="light2" x="-0.27272727" y="-0.27272727" height="1.5454545" width="1.5454545">
-        <feGaussianBlur stdDeviation="0.5" id="feGaussianBlur14"></feGaussianBlur>
-      </filter>
+      <radialGradient id="rgNeoR">
+        <stop offset="0" stop-color="#ff0000" stop-opacity="1"></stop>
+        <stop offset="0.15" stop-color="#ff0000" stop-opacity="0.904"></stop>
+        <stop offset="0.3" stop-color="#ff0000" stop-opacity="0.667"></stop>
+        <stop offset="0.4" stop-color="#ff0000" stop-opacity="0.487"></stop>
+        <stop offset="0.5" stop-color="#ff0000" stop-opacity="0.325"></stop>
+        <stop offset="0.6" stop-color="#ff0000" stop-opacity="0.198"></stop>
+        <stop offset="0.7" stop-color="#ff0000" stop-opacity="0.11"></stop>
+        <stop offset="0.8" stop-color="#ff0000" stop-opacity="0.056"></stop>
+        <stop offset="0.9" stop-color="#ff0000" stop-opacity="0.026"></stop>
+        <stop offset="1" stop-color="#ff0000" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="rgNeoG">
+        <stop offset="0" stop-color="#008000" stop-opacity="1"></stop>
+        <stop offset="0.15" stop-color="#008000" stop-opacity="0.904"></stop>
+        <stop offset="0.3" stop-color="#008000" stop-opacity="0.667"></stop>
+        <stop offset="0.4" stop-color="#008000" stop-opacity="0.487"></stop>
+        <stop offset="0.5" stop-color="#008000" stop-opacity="0.325"></stop>
+        <stop offset="0.6" stop-color="#008000" stop-opacity="0.198"></stop>
+        <stop offset="0.7" stop-color="#008000" stop-opacity="0.11"></stop>
+        <stop offset="0.8" stop-color="#008000" stop-opacity="0.056"></stop>
+        <stop offset="0.9" stop-color="#008000" stop-opacity="0.026"></stop>
+        <stop offset="1" stop-color="#008000" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="rgNeoB">
+        <stop offset="0" stop-color="#0000ff" stop-opacity="1"></stop>
+        <stop offset="0.15" stop-color="#0000ff" stop-opacity="0.904"></stop>
+        <stop offset="0.3" stop-color="#0000ff" stop-opacity="0.667"></stop>
+        <stop offset="0.4" stop-color="#0000ff" stop-opacity="0.487"></stop>
+        <stop offset="0.5" stop-color="#0000ff" stop-opacity="0.325"></stop>
+        <stop offset="0.6" stop-color="#0000ff" stop-opacity="0.198"></stop>
+        <stop offset="0.7" stop-color="#0000ff" stop-opacity="0.11"></stop>
+        <stop offset="0.8" stop-color="#0000ff" stop-opacity="0.056"></stop>
+        <stop offset="0.9" stop-color="#0000ff" stop-opacity="0.026"></stop>
+        <stop offset="1" stop-color="#0000ff" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="rgNeoLueur">
+        <stop offset="0" stop-color="currentColor" stop-opacity="1"></stop>
+        <stop offset="0.3" stop-color="currentColor" stop-opacity="0.98"></stop>
+        <stop offset="0.4" stop-color="currentColor" stop-opacity="0.907"></stop>
+        <stop offset="0.5" stop-color="currentColor" stop-opacity="0.724"></stop>
+        <stop offset="0.6" stop-color="currentColor" stop-opacity="0.449"></stop>
+        <stop offset="0.7" stop-color="currentColor" stop-opacity="0.189"></stop>
+        <stop offset="0.8" stop-color="currentColor" stop-opacity="0.05"></stop>
+        <stop offset="0.9" stop-color="currentColor" stop-opacity="0.008"></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+      </radialGradient>
       <rect x="0.33307999" y="0" width="5" height="5" fill="#f2f2f2" id="rect14"></rect>
       <rect x="0" y="0.5" width="0.34999999" height="0.89999998" fill="#c3c2c3" id="rect15"></rect>
       <rect x="0" y="3.0999999" width="0.34999999" height="0.89999998" fill="#c3c2c3" id="rect16"></rect>
@@ -24,10 +65,10 @@
         <path d="M 2.7808,3.0828 2.6893,2.9878 H 1.72073 L 1.62923,3.1325 1.62623,3.2452 C 1.62623,3.3102 1.50515,3.3252 1.50515,3.3252 H 1.29606 C 1.85512,4.2628 2.78276,4.2407 2.78276,4.2407 2.78376,3.8562 2.78076,3.4715 2.78076,3.087 Z" id="path22"></path>
       </g>
       <path d="M 4.053,1.8619 C 3.91126,1.8619 3.23806,1.8749 3.23806,1.8749 3.23806,1.8749 2.99009,1.8989 3.0019,2.1833 3.0049,2.2603 3.0069,2.5068 3.0109,2.7347 H 4.2579 C 4.2559,2.4047 4.2539,2.0405 4.2539,2.0405 4.2539,2.0405 4.1946,1.8624 4.05288,1.8624 Z" fill="#666666" id="path23"></path>
-      <circle cx="2.5" cy="2.3" fill="#ff0000" filter="url(#light1)" opacity="0" id="ellipse23" r="0.30000001"></circle>
-      <circle cx="3.5" cy="3.2" fill="#008000" filter="url(#light1)" opacity="0" id="ellipse24" r="0.30000001"></circle>
-      <circle cx="3.3" cy="1.45" fill="#0000ff" filter="url(#light1)" opacity="0" id="ellipse25" r="0.30000001"></circle>
-      <circle cx="3" cy="2.5" filter="url(#light2)" opacity="0" fill="#ffffff" id="ellipse26" r="2.2"></circle>
+      <circle cx="2.5" cy="2.3" fill="url(#rgNeoR)" opacity="0" id="ellipse23" r="0.30000001"></circle>
+      <circle cx="3.5" cy="3.2" fill="url(#rgNeoG)" opacity="0" id="ellipse24" r="0.30000001"></circle>
+      <circle cx="3.3" cy="1.45" fill="url(#rgNeoB)" opacity="0" id="ellipse25" r="0.30000001"></circle>
+      <circle cx="3" cy="2.5" opacity="0" fill="url(#rgNeoLueur)" id="ellipse26" r="3.7"></circle>
     </g>
     <g id="g26" transform="translate(-1,-3.5)">
       

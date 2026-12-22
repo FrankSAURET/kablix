@@ -1,17 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 49.873417 69.999999">
   <defs id="defs42">
-    <filter id="ledFilter" x="-0.48" y="-0.48" height="1.96" width="1.96">
-      <feGaussianBlur stdDeviation="4" id="feGaussianBlur32"></feGaussianBlur>
-    </filter>
-    <filter id="ledFilterRed" x="0" y="0" height="1" width="1">
-      <feGaussianBlur stdDeviation="0" id="feGaussianBlur33"></feGaussianBlur>
-    </filter>
-    <filter id="ledFilterGreen" x="0" y="0" height="1" width="1">
-      <feGaussianBlur stdDeviation="0" id="feGaussianBlur34"></feGaussianBlur>
-    </filter>
-    <filter id="ledFilterBlue" x="0" y="0" height="1" width="1">
-      <feGaussianBlur stdDeviation="0" id="feGaussianBlur35"></feGaussianBlur>
-    </filter>
+    <radialGradient id="rgRgbR">
+      <stop offset="0" stop-color="#ff0000" stop-opacity="0.939"></stop>
+      <stop offset="0.15" stop-color="#ff0000" stop-opacity="0.928"></stop>
+      <stop offset="0.3" stop-color="#ff0000" stop-opacity="0.892"></stop>
+      <stop offset="0.4" stop-color="#ff0000" stop-opacity="0.854"></stop>
+      <stop offset="0.5" stop-color="#ff0000" stop-opacity="0.803"></stop>
+      <stop offset="0.6" stop-color="#ff0000" stop-opacity="0.74"></stop>
+      <stop offset="0.7" stop-color="#ff0000" stop-opacity="0.666"></stop>
+      <stop offset="0.8" stop-color="#ff0000" stop-opacity="0.583"></stop>
+      <stop offset="0.9" stop-color="#ff0000" stop-opacity="0.496"></stop>
+      <stop offset="1" stop-color="#ff0000" stop-opacity="0.417"></stop>
+    </radialGradient>
+    <radialGradient id="rgRgbG">
+      <stop offset="0" stop-color="#00ff00" stop-opacity="0.939"></stop>
+      <stop offset="0.15" stop-color="#00ff00" stop-opacity="0.928"></stop>
+      <stop offset="0.3" stop-color="#00ff00" stop-opacity="0.892"></stop>
+      <stop offset="0.4" stop-color="#00ff00" stop-opacity="0.854"></stop>
+      <stop offset="0.5" stop-color="#00ff00" stop-opacity="0.803"></stop>
+      <stop offset="0.6" stop-color="#00ff00" stop-opacity="0.74"></stop>
+      <stop offset="0.7" stop-color="#00ff00" stop-opacity="0.666"></stop>
+      <stop offset="0.8" stop-color="#00ff00" stop-opacity="0.583"></stop>
+      <stop offset="0.9" stop-color="#00ff00" stop-opacity="0.496"></stop>
+      <stop offset="1" stop-color="#00ff00" stop-opacity="0.417"></stop>
+    </radialGradient>
+    <radialGradient id="rgRgbB">
+      <stop offset="0" stop-color="#0155fd" stop-opacity="0.939"></stop>
+      <stop offset="0.15" stop-color="#0155fd" stop-opacity="0.928"></stop>
+      <stop offset="0.3" stop-color="#0155fd" stop-opacity="0.892"></stop>
+      <stop offset="0.4" stop-color="#0155fd" stop-opacity="0.854"></stop>
+      <stop offset="0.5" stop-color="#0155fd" stop-opacity="0.803"></stop>
+      <stop offset="0.6" stop-color="#0155fd" stop-opacity="0.74"></stop>
+      <stop offset="0.7" stop-color="#0155fd" stop-opacity="0.666"></stop>
+      <stop offset="0.8" stop-color="#0155fd" stop-opacity="0.583"></stop>
+      <stop offset="0.9" stop-color="#0155fd" stop-opacity="0.496"></stop>
+      <stop offset="1" stop-color="#0155fd" stop-opacity="0.417"></stop>
+    </radialGradient>
+    <radialGradient id="rgRgbLueur">
+      <stop offset="0" stop-color="currentColor" stop-opacity="0.961"></stop>
+      <stop offset="0.15" stop-color="currentColor" stop-opacity="0.912"></stop>
+      <stop offset="0.3" stop-color="currentColor" stop-opacity="0.723"></stop>
+      <stop offset="0.4" stop-color="currentColor" stop-opacity="0.535"></stop>
+      <stop offset="0.5" stop-color="currentColor" stop-opacity="0.328"></stop>
+      <stop offset="0.6" stop-color="currentColor" stop-opacity="0.164"></stop>
+      <stop offset="0.7" stop-color="currentColor" stop-opacity="0.064"></stop>
+      <stop offset="0.8" stop-color="currentColor" stop-opacity="0.02"></stop>
+      <stop offset="0.9" stop-color="currentColor" stop-opacity="0.004"></stop>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="rgRgbCouronne">
+      <stop offset="0" stop-color="#666666" stop-opacity="0.002"></stop>
+      <stop offset="0.15" stop-color="#666666" stop-opacity="0.014"></stop>
+      <stop offset="0.3" stop-color="#666666" stop-opacity="0.054"></stop>
+      <stop offset="0.4" stop-color="#666666" stop-opacity="0.09"></stop>
+      <stop offset="0.5" stop-color="#666666" stop-opacity="0.102"></stop>
+      <stop offset="0.6" stop-color="#666666" stop-opacity="0.08"></stop>
+      <stop offset="0.7" stop-color="#666666" stop-opacity="0.041"></stop>
+      <stop offset="0.8" stop-color="#666666" stop-opacity="0.014"></stop>
+      <stop offset="0.9" stop-color="#666666" stop-opacity="0.004"></stop>
+      <stop offset="1" stop-color="#666666" stop-opacity="0"></stop>
+    </radialGradient>
   </defs>
   
   <g id="g46" transform="translate(-20.000001,-19.999999)">
@@ -53,9 +101,9 @@
     <path d="M 0.76824,19.926 V 21.4459 C 1.41696,21.9751 2.20174,22.42222 3.07584,22.7628 V 21.2378 C 2.19744,20.90156 1.41914,20.45586 0.76824,19.926 Z" opacity="0.5" id="path31"></path>
     <path d="M 11.073,20.21 C 10.8174,20.3324 10.54308,20.43968 10.26732,20.53976 10.209,20.5592 10.14996,20.58008 10.08948,20.59808 9.52572,20.77736 8.92808,20.91704 8.29448,20.99264 8.2196,21.00204 8.14328,21.01136 8.06984,21.01208 7.74944,21.04232 7.42616,21.0704 7.09928,21.0704 6.95096,21.0704 6.79184,21.05528 6.62768,21.04664 5.42748,20.98976 4.29708,20.732 3.33008,20.3072 L 3.33006,11.9177 V 7.0923 C 3.33006,5.6213 4.17822,4.3628 5.40366,3.7429 L 5.38134,3.68962 4.13354,2.17762 C 2.46384,3.18062 1.34354,5.00002 1.34354,7.08942 V 18.99442 C 1.29386,18.94474 1.03538,18.68554 0.8633,18.4645 L 0.55586,19.1521 C 1.95696,20.6339 4.36466,21.6138 7.09846,21.6138 8.77826,21.6138 10.33556,21.24012 11.60996,20.6116 L 11.08292,20.20264 11.07286,20.20984 Z" opacity="0.5" id="path32"></path>
   </g>
-  <circle cx="1.7" cy="3" fill="#ff0000" filter="url(#ledFilterRed)" r="2" opacity="0" id="circle35" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
-  <circle cx="2.7" cy="5" fill="#00ff00" filter="url(#ledFilterGreen)" r="2" opacity="0" id="circle36" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
-  <circle cx="0.69999999" cy="5" fill="#0155fd" filter="url(#ledFilterBlue)" r="2" opacity="0" id="circle37" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
-  <circle cx="1.7" cy="4" r="10" filter="url(#ledFilter)" fill="#000000" opacity="0" id="circle38" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
-  <circle cx="1.7" cy="4" r="13" stroke="#666666" stroke-width="1" fill="none" filter="url(#ledFilter)" opacity="0" id="circle39" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
+  <circle cx="1.7" cy="3" fill="url(#rgRgbR)" r="2" opacity="0" id="circle35" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
+  <circle cx="2.7" cy="5" fill="url(#rgRgbG)" r="2" opacity="0" id="circle36" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
+  <circle cx="0.69999999" cy="5" fill="url(#rgRgbB)" r="2" opacity="0" id="circle37" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
+  <circle cx="1.7" cy="4" r="22" fill="url(#rgRgbLueur)" opacity="0" id="circle38" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
+  <circle cx="1.7" cy="4" r="25.5" fill="url(#rgRgbCouronne)" opacity="0" id="circle39" transform="matrix(1.1752,0,0,1.1752,21.128399,15.921999)"></circle>
 </svg>

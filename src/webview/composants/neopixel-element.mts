@@ -5,7 +5,8 @@
 // broches recalées sur la grille de 10 px. Halo RGB piloté nativement via `updated()` :
 // le dessin retouché contient déjà le flou dynamique (#feGaussianBlur13, filtre #light1),
 // le fond (#rect14) et les 3 spots + le halo (#ellipse23..26) capturés depuis ce même
-// rendu, il suffit de les remuter au lieu de les reconstruire.
+// rendu, il suffit de les remuter au lieu de les reconstruire. v2026.11.5.471 : les deux
+// flous remplacés par des dégradés radiaux (#rgNeoR/G/B, #rgNeoLueur), cf. utils/halo-pixels.mts.
 import { html, LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
@@ -67,12 +68,21 @@ export class NeoPixelElement extends LitElement {
         : 0);
     const background = `rgb(${bkgWhite}, ${bkgWhite}, ${bkgWhite})`;
 
-    set('feGaussianBlur13', { stdDeviation: Math.max(0.1, maxOpacity) });
+    // Spots R/G/B : petit disque (r 0,3) autrefois flouté d'un écart σ = max(0,1, lum),
+    // dans une zone limitée à r 0,54. Dégradé gaussien d'écart s (s² = σ² + r²/4) au
+    // rayon min(0,54, 3s), pic d'opacité r²/(2s²) : même tache, sans flou.
+    const sigma = Math.max(0.1, maxOpacity);
+    const s2 = sigma * sigma + 0.0225;
+    const spotR = Math.min(0.54, 3 * Math.sqrt(s2)).toFixed(3);
+    const pic = Math.min(1, 0.09 / (2 * s2));
     set('rect14', { fill: background });
-    set('ellipse23', { opacity: spotOpacity(r) });
-    set('ellipse24', { opacity: spotOpacity(g) });
-    set('ellipse25', { opacity: spotOpacity(b) });
-    set('ellipse26', { opacity: glowOpacity(maxOpacity), fill: cssColor });
+    set('ellipse23', { opacity: spotOpacity(r) * pic, r: spotR });
+    set('ellipse24', { opacity: spotOpacity(g) * pic, r: spotR });
+    set('ellipse25', { opacity: spotOpacity(b) * pic, r: spotR });
+    // Lueur : dégradé #rgNeoLueur en currentColor, la couleur se pose sur le dégradé.
+    set('ellipse26', { opacity: glowOpacity(maxOpacity) });
+    const lueur = root.querySelector('#rgNeoLueur') as SVGElement | null;
+    if (lueur && lueur.style.color !== cssColor) lueur.style.color = cssColor;
   }
 
   render() {

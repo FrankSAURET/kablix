@@ -6,13 +6,15 @@
 // cf. catalog.mts, donc pas de perte de fonctionnalité). Broches recalées sur la grille de
 // 10 px. Pixels pilotés nativement via les 64 groupes `.pixel` déjà présents dans le dessin
 // importé (4 cercles R/G/B/halo par pixel, ordre DOM = ordre ligne-major, identique à
-// l'ancien rendu procédural).
+// l'ancien rendu procédural). Lueur (4e cercle) : dégradé radial propre à chaque pixel,
+// couleur en `currentColor` (utils/halo-pixels.mts, v2026.11.5.471), au lieu d'un disque plein.
 import { css, html, LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { ElementPin, GND, VCC } from './pin.mjs';
 import { RGB } from './types/rgb.mjs';
 import drawing from './externe/neopixel-matrix.svg';
+import { DegradesPixels, PROFIL_NEOPIXEL } from './utils/halo-pixels.mjs';
 
 export class NeopixelMatrixElement extends LitElement {
   declare rows: number;
@@ -44,6 +46,19 @@ export class NeopixelMatrixElement extends LitElement {
   private pixelElements: Array<[SVGElement, SVGElement, SVGElement, SVGElement]> | null = null;
 
   private animationFrame: number | null = null;
+
+  /** Dégradé de la lueur de chaque pixel (créé au premier allumage). */
+  private degrades: DegradesPixels | null = null;
+  private lueurPosee: boolean[] = [];
+
+  private getDegrades(): DegradesPixels | null {
+    if (!this.degrades) {
+      const svg = this.renderRoot.querySelector('svg');
+      if (!svg) return null;
+      this.degrades = new DegradesPixels(svg, PROFIL_NEOPIXEL, 'kx-mx');
+    }
+    return this.degrades;
+  }
 
   static get styles() {
     return css`
@@ -90,7 +105,8 @@ export class NeopixelMatrixElement extends LitElement {
     if (row < 0 || col < 0 || row >= this.rows || col >= this.cols) {
       return null;
     }
-    const pixelElement = this.getPixelElements()[row * this.cols + col];
+    const index = row * this.cols + col;
+    const pixelElement = this.getPixelElements()[index];
     if (!pixelElement) return;
     const { r, g, b } = rgb;
     const spotOpacity = (value: number) => (value > 0.001 ? 0.7 + value * 0.3 : 0);
@@ -109,7 +125,16 @@ export class NeopixelMatrixElement extends LitElement {
     gElement.style.opacity = spotOpacity(g).toFixed(2);
     bElement.style.opacity = spotOpacity(b).toFixed(2);
     colorElement.style.opacity = glowOpacity(maxOpacity).toFixed(2);
-    colorElement.style.fill = cssColor;
+    if (maxOpacity <= 0.005) return; // éteint : couleur inutile
+    const degrades = this.getDegrades();
+    if (!degrades) return;
+    if (!this.lueurPosee[index]) {
+      // Disque r = 2,2 → dégradé r = 3,7 au profil du disque flouté (comme la NeoPixel seule).
+      colorElement.style.fill = degrades.url(index);
+      colorElement.setAttribute('r', '3.7');
+      this.lueurPosee[index] = true;
+    }
+    degrades.couleur(index, cssColor);
   }
 
   private animateStep = () => {

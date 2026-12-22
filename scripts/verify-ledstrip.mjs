@@ -71,7 +71,13 @@ async function run() {
   }
   // Allumage
   const px = (i) => def.renderRoot.querySelectorAll('rect.pixel')[i];
-  const st = (i) => { const s = getComputedStyle(px(i)); return { fill: s.fill, filter: s.filter }; };
+  // Halo : circle.kx-halo en dégradé radial (v2026.11.5.471, plus de drop-shadow).
+  const st = (i) => {
+    const s = getComputedStyle(px(i));
+    const h = def.renderRoot.querySelector('circle.kx-halo[fill="url(#kx-strip-' + i + ')"]');
+    const d = def.renderRoot.querySelector('#kx-strip-' + i);
+    return { fill: s.fill, filter: s.filter, halo: !!h && h.style.display !== 'none', coul: d?.style.color ?? '' };
+  };
   def.setPixel(3, { r: 1, g: 0, b: 0 });
   res.lit = st(3);
   def.setPixel(3, { r: 0, g: 0, b: 0 });
@@ -134,9 +140,11 @@ if (!chrome) {
       if (g.n >= 10) check(`${tag} : LED non voisines à ≥ 12 px (spirale sans chevauchement)`, g.minGap >= 12);
       if (g.n > 1) check(`${tag} : pas du ruban ≈ 12 px`, Math.abs(g.step - 12) < 0.6);
     }
-    check('LED allumée : rouge + halo', r.lit.fill === 'rgb(255, 0, 0)' && /drop-shadow/.test(r.lit.filter));
-    check('LED éteinte : blanche sans halo', r.off.fill === 'rgb(255, 255, 255)' && !/drop-shadow/.test(r.off.filter));
-    check('reset() : blanche sans halo', r.reset.fill === 'rgb(255, 255, 255)' && !/drop-shadow/.test(r.reset.filter));
+    const sansFlou = (s) => !s.filter || s.filter === 'none';
+    check('LED allumée : rouge + halo rouge en dégradé, sans flou', r.lit.fill === 'rgb(255, 0, 0)' && r.lit.halo &&
+      r.lit.coul === 'rgb(255, 0, 0)' && sansFlou(r.lit));
+    check('LED éteinte : blanche sans halo', r.off.fill === 'rgb(255, 255, 255)' && !r.off.halo);
+    check('reset() : blanche sans halo', r.reset.fill === 'rgb(255, 255, 255)' && !r.reset.halo);
   }
 }
 console.log(failures ? `Ruban LED : ${failures} échec(s).` : 'Ruban LED : tous les contrôles passent.');

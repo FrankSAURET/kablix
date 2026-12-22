@@ -7,13 +7,15 @@
 // recalées sur la grille de 10 px. Pixels pilotés nativement via les 16 `rect.pixel` déjà
 // présents dans le dessin importé (même ordre DOM que l'ancien rendu procédural).
 // LED éteinte : BLANCHE (fill du dessin rétabli) et non plus noire ; LED allumée :
-// halo `drop-shadow` de sa couleur, d'autant plus large que la LED est lumineuse.
+// halo de sa couleur en dégradé radial (utils/halo-pixels.mts, v2026.11.5.471), d'autant
+// plus large que la LED est lumineuse.
 import { html, LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { ElementPin } from './pin.mjs';
 import { RGB } from './types/rgb.mjs';
 import drawing from './externe/led-ring.svg';
+import { HalosPixels, PROFIL_CARRE_5, rayonCarre } from './utils/halo-pixels.mjs';
 
 /** Seuil de « LED allumée » (sous ce niveau : éteinte, donc blanche et sans halo). */
 const PIXEL_LIT = 0.004;
@@ -65,7 +67,7 @@ export class LEDRingElement extends LitElement {
     if (lum <= PIXEL_LIT) {
       // LED éteinte = BLANCHE (couleur du dessin retouché) : `rgb(0,0,0)`
       // noircissait tout l'anneau au repos, comme s'il était grillé.
-      this.applyStyle(pixel, '', '');
+      this.eteindre(pixel);
       return;
     }
     // Boîtier BLANC teinté, pas la couleur brute : le corps d'une WS2812 diffuse
@@ -79,30 +81,48 @@ export class LEDRingElement extends LitElement {
     const tint = Math.sqrt(lum);
     const mix = (c: number) => Math.round(255 + (c - 255) * tint);
     const fill = `rgb(${mix(hue.r)},${mix(hue.g)},${mix(hue.b)})`;
-    // Halo de LED allumée : deux flous concentriques, rayons en unités du dessin
-    // (le groupe #board les agrandit ×3,937 à l'écran) et intensité suivant la
-    // luminosité de la LED. Il porte la teinte pure, atténuée par l'opacité —
-    // c'est lui qui rend l'intensité, le boîtier ne fait que la couleur.
-    const glow = `rgba(${Math.round(hue.r)},${Math.round(hue.g)},${Math.round(hue.b)},${lum.toFixed(2)})`;
-    const filter =
-      `drop-shadow(0 0 ${(0.8 + lum * 0.7).toFixed(2)}px ${glow})` +
-      ` drop-shadow(0 0 ${(2 + lum * 2).toFixed(2)}px ${glow})`;
-    this.applyStyle(pixel, fill, filter);
+    // Halo : dégradé radial de la teinte pure posé SOUS le pixel (v2026.11.5.471,
+    // remplace deux drop-shadow CSS). Il rend l'intensité (opacité = luminosité),
+    // le boîtier ne fait que la couleur ; son rayon grandit avec la luminosité
+    // comme le faisait le second flou.
+    const glow = `rgb(${Math.round(hue.r)},${Math.round(hue.g)},${Math.round(hue.b)})`;
+    this.applyStyle(pixel, fill);
+    const el = pixelElements[pixel];
+    this.getHalos()?.poser(pixel, el, Number(el.getAttribute('x')) + 2.5, Number(el.getAttribute('y')) + 2.5,
+      glow, lum, (p) => rayonCarre(5, p));
+  }
+
+  /** Halos des pixels, dans un groupe posé juste avant le premier pixel (donc dessous). */
+  private halos: HalosPixels | null = null;
+
+  private getHalos(): HalosPixels | null {
+    if (!this.halos) {
+      const premier = this.getPixelElements()[0];
+      const svg = this.renderRoot.querySelector('svg');
+      if (!premier || !svg) return null;
+      const couche = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      couche.setAttribute('class', 'kx-halos');
+      premier.parentNode!.insertBefore(couche, premier);
+      this.halos = new HalosPixels(svg, PROFIL_CARRE_5, 'kx-ring', couche);
+    }
+    return this.halos;
   }
 
   /**
-   * Écrit le style d'un pixel SEULEMENT s'il change. La simulation repose les 16
-   * couleurs à chaque frame ; réécrire `fill` et `filter` à l'identique invalide
-   * quand même la peinture des 16 rects et de leurs halos `drop-shadow` — un
-   * coût permanent, y compris sur un anneau qui ne bouge pas.
+   * Écrit la couleur d'un pixel SEULEMENT si elle change. La simulation repose les 16
+   * couleurs à chaque frame ; réécrire `fill` à l'identique invalide quand même la
+   * peinture — un coût permanent, y compris sur un anneau qui ne bouge pas.
    */
-  private applyStyle(pixel: number, fill: string, filter: string): void {
-    const style = `${fill}|${filter}`;
-    if (this.lastStyle[pixel] === style) return;
-    this.lastStyle[pixel] = style;
-    const el = this.getPixelElements()[pixel];
-    el.style.fill = fill;
-    el.style.filter = filter;
+  private applyStyle(pixel: number, fill: string): void {
+    if (this.lastStyle[pixel] === fill) return;
+    this.lastStyle[pixel] = fill;
+    this.getPixelElements()[pixel].style.fill = fill;
+  }
+
+  /** LED éteinte : blanche et sans halo. */
+  private eteindre(pixel: number): void {
+    this.applyStyle(pixel, '');
+    this.halos?.poser(pixel, this.getPixelElements()[pixel], 0, 0, '', 0, () => 0);
   }
 
   /**
@@ -110,7 +130,7 @@ export class LEDRingElement extends LitElement {
    */
   reset() {
     for (let pixel = 0; pixel < this.getPixelElements().length; pixel++) {
-      this.applyStyle(pixel, '', '');
+      this.eteindre(pixel);
     }
   }
 
@@ -134,6 +154,9 @@ export class LEDRingElement extends LitElement {
     // style — le souvenir de applyStyle ne vaut plus rien.
     this.pixelElements = null;
     this.lastStyle = [];
+    this.halos?.oublier();
+    this.halos = null;
+    this.renderRoot.querySelectorAll('g.kx-halos').forEach((g) => g.remove());
     if (this.animation && !this.animationFrame) {
       this.animationFrame = requestAnimationFrame(this.animateStep);
     } else if (!this.animation && this.animationFrame) {

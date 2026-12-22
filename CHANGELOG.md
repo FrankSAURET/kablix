@@ -53,6 +53,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - Le halo d'une LED allumée est dessiné en dégradé : même aspect, mais l'affichage reste fluide avec beaucoup de LED (jusqu'à deux fois et demie plus d'images par seconde à 300 LED).
 - Les segments allumés de l'afficheur 7 segments (1, 2 et 4 chiffres) et les barres allumées du bargraphe ont désormais un halo, comme la LED, d'autant plus fort que le segment est lumineux.
+- Les halos de la LED RVB, de la NeoPixel, de l'anneau, du ruban et de la matrice NeoPixel sont eux aussi dessinés en dégradé. La matrice gagne une lueur douce à la place d'un disque plein.
 
 ### Correction
 

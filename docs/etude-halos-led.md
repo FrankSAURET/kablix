@@ -112,6 +112,10 @@ Le bargraphe et l'afficheur 7 segments (1, 2 et 4 chiffres, point décimal et de
 
 Coût non mesuré à part : un afficheur 4 chiffres compte au plus 32 halos, soit le cas « radial » à moins de 60 LED du tableau ci-dessus (60 images/s).
 
+## Suite donnée : proposition 4 livrée (v2026.11.5.471, 22/12/2026)
+
+Plus aucun flou dans la LED RVB, la NeoPixel, la matrice, l'anneau et le ruban. Utilitaire commun `src/webview/composants/utils/halo-pixels.mts` : un dégradé par pixel dont les arrêts sont en `currentColor`, donc la couleur libre d'un pixel se pose en changeant seulement `color` du dégradé. LED RVB et NeoPixel : les filtres du dessin (`externe/rgb-led.svg`, `externe/neopixel.svg`) remplacés par des dégradés calculés sur le flou d'avant, zones de filtre comprises (elles rognaient le flou). Anneau et ruban : un cercle `kx-halo` sous chaque pixel à la place des deux `drop-shadow` CSS ; Chrome prend la longueur d'un `drop-shadow` comme écart du flou, pas sa moitié : profils et rayons calculés sur cette base (`rayonCarre`). Matrice : elle n'avait en fait aucun flou (filtre `blurLight` défini mais jamais appliqué, retiré du dessin) ; sa lueur pleine devient un dégradé. Planches [avant](img/halos-pixels/avant.webp) et [après](img/halos-pixels/apres.webp), refaites par `node scripts/_capture-halo-pixels.mjs <sortie.png>`. Contrôles : `npm run verify:halo-pixels`.
+
 ## Refaire les mesures
 
 `node scripts/bench-halos-led.mjs` (rendu logiciel) et `node scripts/bench-halos-led.mjs --gpu`. Options : `--duree=3000` (ms par mesure), `--n=1,10,60,300`, `--v=none,actuel,radial,shadow,canvas`, `--m=onoff,pwm`, `--moteur=worker,principal`. Une campagne complète dure ~5 min par passe. Résultats bruts : `node_modules/.cache-bench/halos/resultats-logiciel.json` et `resultats-gpu.json`.

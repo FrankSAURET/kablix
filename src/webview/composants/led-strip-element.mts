@@ -11,6 +11,7 @@
 import { css, html, LitElement, svg } from 'lit';
 import { ElementPin, VCC } from './pin.mjs';
 import type { RGB } from './types/rgb.mjs';
+import { HalosPixels, PROFIL_CARRE_8, rayonCarre } from './utils/halo-pixels.mjs';
 
 export type LedStripProtocol = 'ws2811' | 'ws2812' | 'apa102' | 'ws2801';
 
@@ -191,40 +192,61 @@ export class LEDStripElement extends LitElement {
   setPixel(pixel: number, { r, g, b }: RGB) {
     const lum = Math.max(r, g, b);
     if (lum <= PIXEL_LIT) {
-      this.applyStyle(pixel, '', '');
+      this.eteindre(pixel);
       return;
     }
-    // Même rendu que l'anneau NeoPixel : boîtier blanc teinté + halo de la couleur pure.
+    // Même rendu que l'anneau NeoPixel : boîtier blanc teinté + halo de la couleur pure,
+    // en dégradé radial posé sous le pixel (v2026.11.5.471, remplace deux drop-shadow).
     const hue = { r: (r / lum) * 255, g: (g / lum) * 255, b: (b / lum) * 255 };
     const tint = Math.sqrt(lum);
     const mix = (c: number) => Math.round(255 + (c - 255) * tint);
     const fill = `rgb(${mix(hue.r)},${mix(hue.g)},${mix(hue.b)})`;
-    const glow = `rgba(${Math.round(hue.r)},${Math.round(hue.g)},${Math.round(hue.b)},${lum.toFixed(2)})`;
-    const filter =
-      `drop-shadow(0 0 ${(0.8 + lum * 0.7).toFixed(2)}px ${glow})` +
-      ` drop-shadow(0 0 ${(2 + lum * 2).toFixed(2)}px ${glow})`;
-    this.applyStyle(pixel, fill, filter);
+    const glow = `rgb(${Math.round(hue.r)},${Math.round(hue.g)},${Math.round(hue.b)})`;
+    if (!this.applyStyle(pixel, fill)) return;
+    this.getHalos()?.poser(pixel, this.getPixelElements()[pixel], 0, 0, glow, lum,
+      (p) => rayonCarre(LED_SIZE, p));
   }
 
-  private applyStyle(pixel: number, fill: string, filter: string): void {
+  /** Halos des pixels, dans le groupe `g.kx-halos` du gabarit (sous les pixels). */
+  private halos: HalosPixels | null = null;
+
+  private getHalos(): HalosPixels | null {
+    if (!this.halos) {
+      const couche = this.renderRoot.querySelector('g.kx-halos');
+      const svgEl = this.renderRoot.querySelector('svg');
+      if (!couche || !svgEl) return null;
+      this.halos = new HalosPixels(svgEl, PROFIL_CARRE_8, 'kx-strip', couche);
+    }
+    return this.halos;
+  }
+
+  /** Écrit la couleur du pixel si elle change ; false si le pixel n'existe pas. */
+  private applyStyle(pixel: number, fill: string): boolean {
     const els = this.getPixelElements();
-    if (pixel < 0 || pixel >= els.length) return;
-    const style = `${fill}|${filter}`;
-    if (this.lastStyle[pixel] === style) return;
-    this.lastStyle[pixel] = style;
-    els[pixel].style.fill = fill;
-    els[pixel].style.filter = filter;
+    if (pixel < 0 || pixel >= els.length) return false;
+    if (this.lastStyle[pixel] !== fill) {
+      this.lastStyle[pixel] = fill;
+      els[pixel].style.fill = fill;
+    }
+    return true;
+  }
+
+  /** LED éteinte : blanche et sans halo. */
+  private eteindre(pixel: number): void {
+    if (this.applyStyle(pixel, '')) this.halos?.poser(pixel, this.getPixelElements()[pixel], 0, 0, '', 0, () => 0);
   }
 
   /** Éteint toutes les LED. */
   reset() {
-    for (let i = 0; i < this.getPixelElements().length; i++) this.applyStyle(i, '', '');
+    for (let i = 0; i < this.getPixelElements().length; i++) this.eteindre(i);
   }
 
   updated() {
-    // Gabarit (re)rendu : les rects sont neufs, sans style.
+    // Gabarit (re)rendu : les rects sont neufs, sans style ; halos refaits à la demande.
     this.pixelElements = null;
     this.lastStyle = [];
+    this.halos?.oublier();
+    this.halos = null;
   }
 
   render() {
@@ -246,6 +268,7 @@ export class LEDStripElement extends LitElement {
             (p) => svg`<path d="M${g.tail.x},${g.tail.y} C${g.tail.x},${g.tail.y - 20} ${p.x},${headBottom + 20} ${p.x},${headBottom}"
               fill="none" stroke=${WIRE_COLOR[p.name] ?? '#888'} stroke-width="2" />`
           )}
+          <g class="kx-halos"></g>
           <rect x=${head} y=${headY} width=${headEnd - head} height="15" rx="2" fill="#2b2b2b" />
           ${g.pins.map((p) => svg`<circle cx=${p.x} cy=${p.y} r="3" fill="#d9a441" />`)}
           ${g.leds.map(
