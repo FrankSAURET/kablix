@@ -3,7 +3,7 @@
 // touchait la broche MCU était reconnu : les suivants restaient éteints, et
 // celui de tête affichait la couleur destinée à ses voisins — d'où la LED qui
 // « clignote » quand le programme fait tourner un point lumineux sur la chaîne
-// (repro Frank : testkablix/neopixel-pico.projix, 3 pixels sur GP0).
+// (repro Frank : testkablix/led-neopixel-pico.projix, 3 pixels sur GP0).
 import esbuild from 'esbuild';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -285,37 +285,37 @@ check('sim : chaque composant affiche SA tranche de la trame',
   /\.slice\(t\.offset, t\.offset \+ t\.count\)/.test(sim), 'découpage introuvable dans refreshVisuals');
 
 // --- 7. Le schéma de test de Frank, tel qu'il est sur le disque --------------
-const projix = tk('neopixel-pico.projix');
+const projix = tk('led-neopixel-pico.projix');
 if (existsSync(projix)) {
   const zip = await JSZip.loadAsync(readFileSync(projix));
   const diagram = JSON.parse(await zip.files['diagram.json'].async('string'));
   const bp = neopixelBindings(diagram);
   const offs = bp.map((b) => b.offset).sort((x, y) => x - y);
-  check('neopixel-pico.projix : les 3 pixels chaînés sont tous reconnus sur GP0',
+  check('led-neopixel-pico.projix : les 3 pixels chaînés sont tous reconnus sur GP0',
     bp.length === 3 && bp.every((b) => b.mcuPin === 'GP0') && JSON.stringify(offs) === '[0,1,2]',
     JSON.stringify(bp));
 } else {
-  console.log('ℹ️ testkablix/neopixel-pico.projix absent — contrôle du schéma réel sauté.');
+  console.log('ℹ️ testkablix/led-neopixel-pico.projix absent — contrôle du schéma réel sauté.');
 }
 
-// Même chaîne, côté ARDUINO (repro Frank : « neopixel-uno, si je chaîne 3 LED
+// Même chaîne, côté ARDUINO (repro Frank : « led-neopixel-uno, si je chaîne 3 LED
 // seule la première s'allume »). Le chaînage se résout dans `model.mts`, commun
 // aux deux moteurs : le correctif de la v202 vaut donc aussi pour l'Uno, et ce
 // contrôle l'atteste sur le vrai fichier au lieu de le supposer.
-const unoProjix = tk('neopixel-uno/neopixel-uno.projix');
+const unoProjix = tk('led-neopixel-uno/led-neopixel-uno.projix');
 if (existsSync(unoProjix)) {
   const zip = await JSZip.loadAsync(readFileSync(unoProjix));
   const diagram = JSON.parse(await zip.files['diagram.json'].async('string'));
   const bp = neopixelBindings(diagram);
   const offs = bp.map((b) => b.offset).sort((x, y) => x - y);
   const pin = bp[0]?.mcuPin;
-  check('neopixel-uno.projix : les 3 pixels chaînés sont tous reconnus sur la même broche',
+  check('led-neopixel-uno.projix : les 3 pixels chaînés sont tous reconnus sur la même broche',
     bp.length === 3 && bp.every((b) => b.mcuPin === pin) && JSON.stringify(offs) === '[0,1,2]',
     JSON.stringify(bp));
-  check('neopixel-uno.projix : la broche est bien une broche numérique de l’Uno (D6 du sketch)',
+  check('led-neopixel-uno.projix : la broche est bien une broche numérique de l’Uno (D6 du sketch)',
     pin === '6', String(pin));
 } else {
-  console.log('ℹ️ testkablix/neopixel-uno/neopixel-uno.projix absent — contrôle du schéma réel sauté.');
+  console.log('ℹ️ testkablix/led-neopixel-uno/led-neopixel-uno.projix absent — contrôle du schéma réel sauté.');
 }
 
 console.log(failures ? `npchain : ${failures} échec(s).` : 'npchain : tous les contrôles passent — chaînage DOUT → DIN suivi.');

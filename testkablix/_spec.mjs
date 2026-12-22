@@ -1472,7 +1472,7 @@ void loop() {
   }),
 
   test({
-    name: 'neopixel-uno', board: 'uno', ext: 'ino',
+    name: 'led-neopixel-uno', board: 'uno', ext: 'ino',
     parts: [MCU('uno'), { id: 'L1', type: 'neopixel', x: 620, y: 100 }],
     wires: () => [
       w('L1', 'VDD', 'U1', '5V', 'red'),
@@ -1506,7 +1506,7 @@ void loop() {
   }),
 
   test({
-    name: 'neopixel-matrix-uno', board: 'uno', ext: 'ino',
+    name: 'led-neopixel-matrix-uno', board: 'uno', ext: 'ino',
     parts: [MCU('uno'), { id: 'L1', type: 'neopixel-matrix', x: 600, y: 50, attrs: { rows: '8', cols: '8' } }],
     wires: () => [
       w('L1', 'VCC', 'U1', '5V', 'red'),
@@ -5524,7 +5524,7 @@ print("Carte SD detectee : init OK" if resultat == 0 else "ECHEC de l'init SD")
   }),
 
   test({
-    name: 'neopixel-pico', board: 'pico', ext: 'py',
+    name: 'led-neopixel-pico', board: 'pico', ext: 'py',
     parts: [MCU('pico'), { id: 'L1', type: 'neopixel', x: 680, y: 100 }],
     wires: () => [
       w('L1', 'VDD', 'U1', 'VBUS', 'red'),
@@ -5549,7 +5549,7 @@ while True:
   }),
 
   test({
-    name: 'neopixel-matrix-pico', board: 'pico', ext: 'py',
+    name: 'led-neopixel-matrix-pico', board: 'pico', ext: 'py',
     parts: [MCU('pico'), { id: 'L1', type: 'neopixel-matrix', x: 660, y: 50, attrs: { rows: '8', cols: '8' } }],
     wires: () => [
       w('L1', 'VCC', 'U1', 'VBUS', 'red'),

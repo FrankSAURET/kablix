@@ -7005,7 +7005,7 @@
    ]
   }
  ],
- "neopixel-matrix-pico2": [
+ "led-neopixel-matrix-pico2": [
   {
    "cle": "L1/VCC—U1/VBUS",
    "points": [
@@ -7058,7 +7058,7 @@
    ]
   }
  ],
- "neopixel-pico2": [
+ "led-neopixel-pico2": [
   {
    "cle": "L1/VDD—U1/VBUS",
    "points": [

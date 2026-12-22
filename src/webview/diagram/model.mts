@@ -5303,7 +5303,7 @@ function neopixelCount(part: Part): number {
  * `count` premières couleurs, le deuxième les suivantes, etc. Sans ce
  * parcours, seul le composant de tête était reconnu : les autres restaient
  * éteints et celui de tête affichait la couleur destinée à ses voisins (repro
- * `neopixel-pico.projix` : la LED de tête clignotait une fois sur trois).
+ * `led-neopixel-pico.projix` : la LED de tête clignotait une fois sur trois).
  */
 export function neopixelBindings(diagram: Diagram): NeopixelBinding[] {
   const nets = buildNets(diagram);

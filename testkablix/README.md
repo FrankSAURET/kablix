@@ -81,8 +81,8 @@ Le robot araignée n'a pas de jumeau : sa Pico W est **dans** le châssis, il n'
 | OLED SSD1306 I²C | `oled-ssd1306-uno` | `oled-ssd1306-pico` | `oled-ssd1306-pico2` | cadre + dessin |
 | TFT ILI9341 SPI | `ili9341-uno` | `ili9341-pico` | `ili9341-pico2` | aplats de couleur |
 | Carte microSD SPI | `microsd-uno` | `microsd-pico` | `microsd-pico2` | init OK (pas de FAT) |
-| NeoPixel (1 px) | `neopixel-uno` | `neopixel-pico` | `neopixel-pico2` | rouge/vert/bleu |
-| Matrice NeoPixel 8×8 | `neopixel-matrix-uno` | `neopixel-matrix-pico` | `neopixel-matrix-pico2` | diagonale + dégradé |
+| NeoPixel (1 px) | `led-neopixel-uno` | `led-neopixel-pico` | `led-neopixel-pico2` | rouge/vert/bleu |
+| Matrice NeoPixel 8×8 | `led-neopixel-matrix-uno` | `led-neopixel-matrix-pico` | `led-neopixel-matrix-pico2` | diagonale + dégradé |
 | Anneau NeoPixel 16 | `led-ring-uno` | `led-ring-pico` | `led-ring-pico2` | chenillard bleu |
 | Ruban de LED en spirale (30 LED, un fil) | `led-strip-uno` | `led-strip-pico` | `led-strip-pico2` | chenillard vert |
 | Ruban de LED APA102 (SPI, 30 LED) | `led-strip-apa102-uno` | `led-strip-apa102-pico` | `led-strip-apa102-pico2` | chenillard vert ; décodé sur le bus SPI matériel |

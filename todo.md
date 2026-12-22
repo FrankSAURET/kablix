@@ -10,7 +10,7 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
+1. ⏳ point 2.2.16 de la priorité du 17/12 (travail entamé, non enregistré) — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
 2. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
@@ -73,6 +73,8 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       13. ✅ v2026.11.5.479, recette 0.4 à 0.6 — **Kablix** — 0.4 et 0.5 ❓ (saisies du 22/12) : « je pense que ce n'est plus d'actualité » — relancer les tests cités, mettre les chiffres à jour ou retirer les lignes.
       14. ✅ v2026.10.0.134 (Kompix Editor) **Kompix Editor** — `npm test` à 10 échecs depuis les enregistrements « essais » de Frank du 21/12 (`led-bar.kompix` revenu en 2026.11.0 sans volume réel, `meca/chassis-2-roues.kompix` modifié) : remettre les paquets ou recaler les tests selon sa réponse, recette 0.6. Réponse de Frank (22/12) : **[A]**, remettre les deux paquets d'avant le 21/12. Consigne déposée en v2026.11.5.480 (`a-lancer/kompix_editor.md`).
       15. ✅ v2026.11.5.480, recette R.7 et R.13 — **Kablix** — R.7 ❓ « Permission refusée » (saisie du 22/12) : page ouverte comme fichier (double-clic, aperçu de VS Code) au lieu de l'adresse du serveur ; elle passe désormais par le serveur s'il tourne, sinon dit comment le lancer.
+      16. 🔧 **Kablix** — page de recette, trois demandes (saisies du 22/12) : point 1 en tête du fichier (bouton « ↻ Recharger », rouge quand Claude a enregistré le `.md`, fusion des saisies non enregistrées, conflit = ligne tout en haut) ; R.11 ❓ P1 (le gras ne s'enlève pas ; écrire directement ✅ ❌ ❓ ⬜ dans le `.md` au lieu de `ok` / `nok` / `??` / `NN`) ; R.13 ❌ P2 (retirer le chargement par le serveur et `npm run recette`, Frank lance la page par un raccourci du navigateur ; icône d'onglet : gros R jaune à contour orange). ⏳ Lot entamé par la session de nuit du 22/12 coupée par le quota vers 15 h 50 : `Recette mécatronique.html` modifié, non enregistré (bouton Recharger, icône R, symboles écrits). Règle de nuit : n'y pas toucher ; à reprendre une fois ce fichier enregistré ou abandonné.
+      17. ✅ v2026.11.5.481, recette A9.4 — **Kablix** — A9.3 ✅ P2 « renommer » : tests `neopixel-*` renommés `led-neopixel-*`.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -635,6 +637,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.481 — Tests NeoPixel renommés `led-neopixel-*` (recette A9.3, réponse « renommer » ; 22/12/2026)
+
+1. ✅ Choix du lot : lecture des résultats saisis par Frank le 22/12 ; point 1 en tête, R.11 (❓ P1) et R.13 (❌ P2) bloqués (point 2.2.16 : `Recette mécatronique.html` laissé non enregistré par la session de nuit coupée par le quota vers 15 h 50, elle visait déjà le numéro 481 ; son lot prendra le suivant) ; 2.2.7 et 3.11 toujours bloqués. Premier faisable : A9.3 (P2).
+2. ✅ `git mv` de six tests, aucun schéma régénéré (emplacements de Frank gardés) : `neopixel-pico` (`.py`, `.projix`, jumeau `pico2`), `neopixel-matrix-pico` (idem), `Arduino/neopixel-uno/` et `Arduino/neopixel-matrix-uno/` (dossier, `.ino`, `.projix`) → préfixe `led-`. Dans chaque `.projix`, seul `kablix.json` est réécrit (`codeFile`, `codeFileAbs`) ; `diagram.json` intact.
+3. ✅ Renvois mis à jour : noms dans `testkablix/_spec.mjs`, `testkablix/README.md`, clés de `testkablix/_routage.json`, chemins de `scripts/verify-npchain.mjs`, commentaire de `model.mts`. Le type de composant `neopixel-matrix` ne change pas.
+4. ✅ Recette : A9.4 ajoutée (ouvrir et lancer les tests renommés) ; jetons convertis (R.7, R.9, R.10, R.12 → ✅ ; R.11 → ❓ P1 ; R.13 → ❌ P2).
+5. ✅ Tests : `verify:npchain` (dont les deux `.projix` renommés), `verify:neopixel`, `verify:hygiene` OK ; `testkablix/_verify.mjs` : les `led-neopixel-*` passent, 8 échecs sans rapport et déjà là (`blink-uno`, `led-strip-uno` et `led-strip-pico` modifiés chez Frank, `patte-pico`, jumeaux `aimant-pico2` et `relais-srd-pico2` absents du dépôt). Typecheck et construction OK.
+6. ℹ️ Pas d'entrée CHANGELOG : `testkablix/` n'est pas dans l'extension publiée.
 
 ---
 
