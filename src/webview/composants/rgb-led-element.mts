@@ -10,6 +10,7 @@
 //     reconstruire.
 import { css, html, LitElement, PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { HALO_DEBORDE } from './utils/halo-pixels.mjs';
 import { ElementPin } from './pin.mjs';
 import drawing from './externe/rgb-led.svg';
 import { boumOverlay } from './utils/boum.mjs';
@@ -37,7 +38,7 @@ export class RGBLedElement extends LitElement {
   }
 
   static get styles() {
-    return css`
+    return [HALO_DEBORDE, css`
       :host {
         display: inline-block;
       }
@@ -51,7 +52,7 @@ export class RGBLedElement extends LitElement {
       .rgb-burned {
         filter: grayscale(1) brightness(0.55);
       }
-    `;
+    `];
   }
 
   // Broches : centre de chaque pastille (repère du dessin retouché, grille de 10 px).

@@ -14,6 +14,7 @@
 import { html, LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { HALO_DEBORDE } from './utils/halo-pixels.mjs';
 import { ElementPin } from './pin.mjs';
 import drawing1 from './externe/7seg.svg';
 import drawing2 from './externe/7seg-2dig.svg';
@@ -94,6 +95,9 @@ export class SevenSegmentElement extends LitElement {
   // Actif → les 4 DP disparaissent, remplacés par 2 points centraux (88:88) qui
   // s'allument dès qu'UN dp est piloté (peu importe lequel : cathode ou anode commune).
   declare colon: string;
+
+  /** Halo non coupé au bord du dessin (recette A10.3a). */
+  static styles = HALO_DEBORDE;
 
   static properties = {
     color: {},

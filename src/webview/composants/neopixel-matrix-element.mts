@@ -14,7 +14,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { ElementPin, GND, VCC } from './pin.mjs';
 import { RGB } from './types/rgb.mjs';
 import drawing from './externe/neopixel-matrix.svg';
-import { DegradesPixels, PROFIL_NEOPIXEL } from './utils/halo-pixels.mjs';
+import { DegradesPixels, PROFIL_NEOPIXEL, HALO_DEBORDE } from './utils/halo-pixels.mjs';
 
 export class NeopixelMatrixElement extends LitElement {
   declare rows: number;
@@ -61,11 +61,11 @@ export class NeopixelMatrixElement extends LitElement {
   }
 
   static get styles() {
-    return css`
+    return [HALO_DEBORDE, css`
       :host {
         display: flex;
       }
-    `;
+    `];
   }
 
   private getPixelElements() {

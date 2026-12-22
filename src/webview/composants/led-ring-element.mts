@@ -15,7 +15,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { ElementPin } from './pin.mjs';
 import { RGB } from './types/rgb.mjs';
 import drawing from './externe/led-ring.svg';
-import { HalosPixels, PROFIL_CARRE_5, rayonCarre } from './utils/halo-pixels.mjs';
+import { HalosPixels, PROFIL_CARRE_5, rayonCarre, HALO_DEBORDE } from './utils/halo-pixels.mjs';
 
 /** Seuil de « LED allumée » (sous ce niveau : éteinte, donc blanche et sans halo). */
 const PIXEL_LIT = 0.004;
@@ -25,6 +25,9 @@ export class LEDRingElement extends LitElement {
   declare animation: boolean;
 
   /** Propriétés réactives lit (remplace les décorateurs @property du code d'origine). */
+  /** Halo non coupé au bord du dessin (recette A10.3a). */
+  static styles = HALO_DEBORDE;
+
   static properties = {
     pixels: {},
     animation: {},

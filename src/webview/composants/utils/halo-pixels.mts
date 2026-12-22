@@ -9,7 +9,17 @@
 // Profils (opacité selon le rayon relatif) : calculés sur le flou d'avant, grille 2D
 // (disque, carré flouté par deux drop-shadow enchaînés), cf. todo v2026.11.5.471.
 
+import { css } from 'lit';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/**
+ * Style commun des éléments à halo (LED, segments, pixels) : un halo DÉBORDE du dessin.
+ * Le navigateur coupe par défaut tout <svg> à son cadre (`overflow: hidden`), y compris
+ * le <svg> du dessin importé, imbriqué dans celui du gabarit : sans ce style, le halo
+ * d'une LED du bord (anneau surtout) était coupé net (recette A10.3a, Frank, 22/12).
+ */
+export const HALO_DEBORDE = css`svg { overflow: visible; }`;
 
 /** Profil : [rayon relatif 0..1, opacité]. */
 export type Profil = readonly (readonly [number, number])[];

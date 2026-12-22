@@ -14,6 +14,7 @@
 //     2026.11.5.469) : 2 à 4 fois plus d'images/s à 300 LED (docs/etude-halos-led.md).
 import { css, html, LitElement, PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { HALO_DEBORDE } from './utils/halo-pixels.mjs';
 import { ElementPin } from './pin.mjs';
 import drawing from './externe/led.svg';
 import { boumOverlay } from './utils/boum.mjs';
@@ -73,7 +74,7 @@ export class LEDElement extends LitElement {
   }
 
   static get styles() {
-    return css`
+    return [HALO_DEBORDE, css`
       :host {
         display: inline-block;
       }
@@ -93,7 +94,7 @@ export class LEDElement extends LitElement {
         line-height: 1;
         top: -8px;
       }
-    `;
+    `];
   }
 
   update(changedProperties: Map<string, unknown>) {

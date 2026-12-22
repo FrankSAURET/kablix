@@ -10,6 +10,7 @@
 import { html, LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { HALO_DEBORDE } from './utils/halo-pixels.mjs';
 import { ElementPin, VCC } from './pin.mjs';
 import drawing from './externe/neopixel.svg';
 
@@ -19,6 +20,9 @@ export class NeoPixelElement extends LitElement {
   declare b: number;
 
   /** Propriétés réactives lit (remplace les décorateurs @property du code d'origine). */
+  /** Halo non coupé au bord du dessin (recette A10.3a). */
+  static styles = HALO_DEBORDE;
+
   static properties = {
     r: {},
     g: {},

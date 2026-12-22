@@ -22,6 +22,11 @@ import '../../src/webview/composants/neopixel-element.mjs';
 import '../../src/webview/composants/neopixel-matrix-element.mjs';
 import '../../src/webview/composants/led-ring-element.mjs';
 import '../../src/webview/composants/led-strip-element.mjs';
+import '../../src/webview/composants/led-element.mjs';
+import '../../src/webview/composants/7segment-element.mjs';
+import '../../src/webview/composants/led-bar-graph-element.mjs';
+const TOUS = ['kablix-led', 'kablix-7segment', 'kablix-led-bar-graph', 'kablix-rgb-led', 'kablix-neopixel',
+  'kablix-neopixel-matrix', 'kablix-led-ring', 'kablix-led-strip'];
 const flous = (el) => el.renderRoot.querySelectorAll('filter, [filter]').length +
   [...el.renderRoot.querySelectorAll('*')].filter((n) => /drop-shadow|blur/.test(n.style?.filter ?? '')).length;
 const halos = (el) => [...el.renderRoot.querySelectorAll('.kx-halo')].map((h) => ({
@@ -55,8 +60,31 @@ async function run() {
     ring1: halos(ring), strip1: halos(strip),
     ringFill: ring.renderRoot.querySelector('rect.pixel')?.style.fill,
   };
+  // Halo du pixel 0 de l'anneau (rouge plein) : il sort bien du cadre du dessin.
+  const sr = ring.renderRoot.querySelector('svg').getBoundingClientRect();
+  const hr = ring.renderRoot.querySelector('.kx-halo').getBoundingClientRect();
+  res.ringSort = hr.left < sr.left || hr.top < sr.top || hr.right > sr.right || hr.bottom > sr.bottom;
   ring.setPixel(0, { r: 0, g: 0, b: 0 });
   strip.reset();
+  // Recette A10.3a (Frank, 22/12) : le halo ne doit pas être coupé au bord du dessin.
+  // Le <svg> racine de chaque élément à halo laisse déborder (overflow visible) ; sans
+  // LED allumée, rien de VISIBLE ne déborde du cadre (aucun dessin caché ne réapparaît ;
+  // les lueurs éteintes, à opacité 0, sont écartées de la mesure).
+  const eteints = TOUS.map((t) => document.createElement(t));
+  document.body.append(...eteints);
+  await Promise.all(eteints.map((e) => e.updateComplete));
+  res.debord = eteints.map((e) => {
+    const s = e.renderRoot.querySelector('svg');
+    const invisibles = [...s.querySelectorAll('[opacity="0"]')];
+    invisibles.forEach((n) => { n.style.display = 'none'; });
+    const vb = s.viewBox.baseVal, bb = s.getBBox();
+    invisibles.forEach((n) => { n.style.display = ''; });
+    // TOUS les <svg> : celui du gabarit ET celui du dessin importé, imbriqué (il coupait aussi).
+    const ovs = [...e.renderRoot.querySelectorAll('svg')].map((n) => getComputedStyle(n).overflow);
+    return { t: e.localName, ov: ovs.every((o) => o === 'visible') ? 'visible' : ovs.join('/'),
+      dedans: bb.x >= vb.x - 0.5 && bb.y >= vb.y - 0.5 && bb.x + bb.width <= vb.x + vb.width + 0.5 && bb.y + bb.height <= vb.y + vb.height + 0.5,
+      bb: [bb.x, bb.y, bb.width, bb.height].map((v) => +v.toFixed(1)), vb: [vb.x, vb.y, vb.width, vb.height] };
+  });
   res.ring2 = halos(ring);
   res.strip2 = halos(strip);
   strip.leds = 12; // gabarit refait : halos refaits à la demande
@@ -92,6 +120,11 @@ if (r) {
     r.ring1.length === 2 && r.ring1[0].vis && r.ring1[0].op === '1' && /^rgb\(255, 0, 0\)$/.test(r.ring1[0].coul ?? '') &&
     r.ring1[1].op === '0.5' && /^rgb\(0, 255, 0\)$/.test(r.ring1[1].coul ?? ''));
   check('anneau : boîtier toujours teinté', /rgb\(255, 0, 0\)/.test(r.ringFill ?? ''));
+  check('anneau : le halo d\'une LED du bord sort du cadre du dessin', r.ringSort === true);
+  for (const d of r.debord ?? []) {
+    check(`${d.t} : halo non coupé au bord (overflow ${d.ov})`, d.ov === 'visible');
+    check(`${d.t} : éteint, rien ne déborde du cadre (dessin ${d.bb.join(' ')} / cadre ${d.vb.join(' ')})`, d.dedans);
+  }
   check('anneau : LED éteinte → son halo masqué, l\'autre reste', r.ring2.length === 2 && !r.ring2[0].vis && r.ring2[1].vis);
   check('ruban : 2 halos, bleu et jaune', r.strip1.length === 2 && r.strip1.every((h) => h.vis) &&
     /^rgb\(0, 0, 255\)$/.test(r.strip1[0].coul ?? '') && /^rgb\(255, 255, 0\)$/.test(r.strip1[1].coul ?? ''));

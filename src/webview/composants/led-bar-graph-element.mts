@@ -9,6 +9,7 @@
 //     retouché, pilotées nativement via `updated()`.
 import { html, LitElement, PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { HALO_DEBORDE } from './utils/halo-pixels.mjs';
 import { ElementPin } from './pin.mjs';
 import drawing from './externe/led-bar.svg';
 import { boumOverlay } from './utils/boum.mjs';
@@ -59,6 +60,9 @@ export class LedBarGraphElement extends LitElement {
   private halos: HalosSegments | null = null;
 
   /** Propriétés réactives lit (remplace les décorateurs @property du code d'origine). */
+  /** Halo non coupé au bord du dessin (recette A10.3a). */
+  static styles = HALO_DEBORDE;
+
   static properties = {
     color: {},
     offColor: {},

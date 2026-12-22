@@ -11,7 +11,7 @@
 import { css, html, LitElement, svg } from 'lit';
 import { ElementPin, VCC } from './pin.mjs';
 import type { RGB } from './types/rgb.mjs';
-import { HalosPixels, PROFIL_CARRE_8, rayonCarre } from './utils/halo-pixels.mjs';
+import { HalosPixels, PROFIL_CARRE_8, rayonCarre, HALO_DEBORDE } from './utils/halo-pixels.mjs';
 
 export type LedStripProtocol = 'ws2811' | 'ws2812' | 'apa102' | 'ws2801';
 
@@ -153,9 +153,9 @@ export class LEDStripElement extends LitElement {
   };
 
   static get styles() {
-    return css`
+    return [HALO_DEBORDE, css`
       :host { display: inline-block; }
-    `;
+    `];
   }
 
   constructor() {

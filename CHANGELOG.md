@@ -72,6 +72,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 **LED**
 
 - Une LED en série avec un potentiomètre monté en rhéostat (curseur et une seule extrémité branchés) s'allume enfin : le potentiomètre règle sa luminosité, et la LED grille si sa résistance devient trop faible.
+- Le halo des LED (LED, LED RVB, NeoPixel, matrice, anneau, ruban, afficheur 7 segments, bargraphe) n'est plus coupé net au bord du composant.
 
 **Projets**
 
