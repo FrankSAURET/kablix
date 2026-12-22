@@ -224,6 +224,29 @@ console.log('Serveur local :');
       verif(nz === a.rangs.length, `page servie : recette chargée sans sélecteur (${nz} zones)`);
       verif(/id="b-ouvrir"[^>]*>↻ Recharger/.test(domS), 'page servie : bouton « Recharger »');
     }
+    // Recette R.7 : la page ouverte en file:// (origine « null ») trouve le serveur et passe par lui.
+    const { request } = await import('node:http');
+    const entetes = (chemin, origine, methode = 'GET') => new Promise((ok) => {
+      const q = request({ host: '127.0.0.1', port, path: chemin, method: methode, headers: { Origin: origine, 'Access-Control-Request-Method': 'PUT' } },
+        (r) => { let c = ''; r.setEncoding('utf8'); r.on('data', (d) => (c += d)); r.on('end', () => ok({ h: r.headers, s: r.statusCode, c })); });
+      q.on('error', () => ok({ h: {}, s: 0, c: '' })); q.end();
+    });
+    const pn = await entetes('/ping', 'null');
+    const pj = JSON.parse(pn.c);
+    const norme = (s) => s.replace(/\\/g, '/').toLowerCase().replace(/\/$/, '');
+    verif(pn.h['access-control-allow-origin'] === 'null' && pj.recette === true && norme(pj.dossier) === norme(root), 'GET /ping depuis file:// : sonde accordée, dossier du dépôt');
+    const pre = await entetes('/recette.md', 'null', 'OPTIONS');
+    verif(pre.s === 204 && /PUT/.test(pre.h['access-control-allow-methods'] ?? ''), 'pré-vol PUT depuis file:// accordé');
+    const site = await entetes('/recette.md', 'https://exemple.com');
+    verif(!site.h['access-control-allow-origin'], 'un site web n\'obtient pas l\'accès (pas d\'en-tête CORS)');
+    if (chrome) {
+      const pageFichier = 'file:///' + join(root, 'Recette mécatronique.html').replace(/\\/g, '/').replace(/^\/+/, '') + `?port=${port}`;
+      const domF = await new Promise((ok, ko) => execFile(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom', encodeURI(pageFichier)],
+        { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }, (e, out) => (e ? ko(e) : ok(out))));
+      const corpsF = domF.slice(domF.indexOf('<main'), domF.indexOf('</main>'));
+      const nzF = (corpsF.match(/class="zone"/g) ?? []).length;
+      verif(nzF === a.rangs.length && /↻ Recharger/.test(domF), `page en file:// : lue par le serveur, sans permission (${nzF} zones)`, (domF.match(/id="message"[^>]*>[^<]*/) ?? [domF.slice(0, 300)])[0]);
+    }
   } catch (e) { verif(false, 'serveur', e.message); }
   finally { proc.kill(); }
 }

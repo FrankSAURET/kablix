@@ -113,7 +113,7 @@
 <main id="main">
   <div class="accueil">
     <p>Ouvrir <b>Recette mécatronique.md</b> (même dossier que cette page).</p>
-    <p>Sans sélecteur, et dans VS Code : <code>npm run recette</code>, puis <b>http://127.0.0.1:9420/</b> (Ctrl+Maj+P → « Simple Browser: Show »).</p>
+    <p>Sans sélecteur, et dans VS Code : <code>npm run recette</code>, puis <b>http://127.0.0.1:9420/</b> (Ctrl+Maj+P → « Simple Browser: Show »). Serveur lancé, cette page y bascule toute seule.</p>
     <button id="b-accueil">📂 Ouvrir la recette</button>
     <p id="accueil-rouvrir" hidden><button id="b-rouvrir">↻ Rouvrir le dernier fichier</button></p>
     <p>On peut aussi glisser le fichier sur la page.</p>
@@ -238,6 +238,7 @@ let nomFichier = 'Recette mécatronique.md';
 let texteCharge = '';   // dernier texte lu ou écrit
 let modele = null;      // analyser(texteCharge)
 let modifs = {};        // cle → { statut, saisie }
+let urlServeur = '';    // '' = même origine ; sinon http://127.0.0.1:<port>/ (page ouverte en file://)
 let serveur = false;    // page servie par scripts/recette-serveur.mjs : lecture et écriture par lui
 let parCle = new Map(); // cle → rang du modèle courant
 let lignesDom = new Map(); // cle → <tr>
@@ -489,6 +490,7 @@ function charger(texte, nom) {
 
 // ---------------------------------------------------------------- Fichier
 const FS = 'showOpenFilePicker' in window;
+const AIDE_SERVEUR = 'Accès au fichier refusé ici. Lancer « npm run recette » dans Kablix-mecatronique, puis ouvrir http://127.0.0.1:9420/ (dans VS Code : Ctrl+Maj+P → « Simple Browser: Show »).';
 const base = () => new Promise((ok, ko) => { const q = indexedDB.open('recette-mecatronique', 1); q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
 async function memoriser(h) { try { const db = await base(); db.transaction('h', 'readwrite').objectStore('h').put(h, 'fichier'); } catch {} }
 async function souvenir() { try { const db = await base(); return await new Promise((ok) => { const q = db.transaction('h').objectStore('h').get('fichier'); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); }); } catch { return null; } }
@@ -496,7 +498,9 @@ async function souvenir() { try { const db = await base(); return await new Prom
 async function lireHandle(h) {
   // requestPermission tout de suite, dans le geste du clic (recette R.5 : un « await » avant lui
   // faisait perdre l'activation du clic, d'où deux clics pour rouvrir). Déjà accordé : réponse immédiate.
-  if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('Permission refusée');
+  // Refus : les aperçus de VS Code (Simple Browser sur un .html, Live Preview) n'ont pas de fenêtre
+  // d'accord et refusent d'office (recette R.7) ; le serveur local, lui, écrit sans permission.
+  if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error(AIDE_SERVEUR);
   const f = await h.getFile(); fichier = h; charger(await f.text(), f.name); memoriser(h);
 }
 async function ouvrir() {
@@ -506,7 +510,7 @@ async function ouvrir() {
   catch (e) { if (e.name !== 'AbortError') message('Ouverture impossible : ' + e.message, true); }
 }
 async function chargerServeur() {
-  const r = await fetch('recette.md', { cache: 'no-store' });
+  const r = await fetch(urlServeur + 'recette.md', { cache: 'no-store' });
   if (!r.ok) throw new Error('serveur : ' + r.status);
   serveur = true; charger(await r.text(), 'Recette mécatronique.md');
   $('b-ouvrir').textContent = '↻ Recharger'; $('b-ouvrir').title = 'Relire le fichier sur le disque';
@@ -516,7 +520,7 @@ async function chargerServeur() {
 // Renvoie { texte, perdues } (texte en fins de ligne \n).
 async function ecrire(envoi) {
   if (serveur) {
-    const r = await fetch('recette.md', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modifs: envoi }) });
+    const r = await fetch(urlServeur + 'recette.md', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modifs: envoi }) });
     if (!r.ok) throw new Error(await r.text());
     return r.json();
   }
@@ -573,11 +577,36 @@ document.addEventListener('drop', async (e) => {
   const f = e.dataTransfer.files[0]; if (f) charger(await f.text(), f.name);
 });
 window.addEventListener('beforeunload', (e) => { if (Object.keys(modifs).length) { e.preventDefault(); e.returnValue = ''; } });
-// Texte fourni d'avance (banc de test) ; page servie : le fichier tout de suite ;
-// sinon proposer de rouvrir le dernier fichier.
+// Serveur local trouvé de loin (recette R.7) : la page ouverte en file:// (double-clic, aperçu de
+// VS Code) ou servie par un autre serveur demande à http://127.0.0.1:9420/ping s'il tourne pour CE
+// dossier ; si oui, elle lit et écrit par lui : plus de permission à donner. « ?port=N » : autre
+// port (banc de test).
+const PORT_RECETTE = Number(new URLSearchParams(location.search).get('port')) || 9420;
+async function versServeur() {
+  const cible = `http://127.0.0.1:${PORT_RECETTE}/`;
+  if (location.href.startsWith(cible)) return false;
+  try {
+    // Pas de délai maximal : port fermé = refus immédiat (et un délai compté en temps virtuel
+    // couperait la sonde dans le banc headless).
+    const r = await fetch(cible + 'ping', { cache: 'no-store' });
+    const { recette, dossier } = await r.json();
+    // file:// : même dossier exigé (un autre exemplaire du dépôt a sa propre recette).
+    const norm = (s) => decodeURIComponent(s).replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '').toLowerCase();
+    const ici = location.protocol === 'file:' ? norm(location.pathname.replace(/\/[^/]*$/, '')) : null;
+    if (!recette || (ici !== null && ici !== norm(dossier))) return false;
+    urlServeur = cible; await chargerServeur();
+    message('Lu par le serveur de recette (' + cible + ') : enregistrement sans permission');
+    return true;
+  } catch { urlServeur = ''; return false; }
+}
+// Texte fourni d'avance (banc de test) ; page servie par notre serveur : le fichier tout de suite ;
+// sinon le serveur s'il tourne, à défaut proposer de rouvrir le dernier fichier.
 if (typeof window.RECETTE_TEXTE === 'string') charger(window.RECETTE_TEXTE);
-else if (/^https?:$/.test(location.protocol)) chargerServeur().catch((e) => message('Lecture par le serveur impossible : ' + e.message, true));
-else if (FS) souvenir().then((h) => { if (!h) return; $('accueil-rouvrir').hidden = false; $('b-rouvrir').onclick = () => lireHandle(h).catch((e) => message(e.message, true)); });
+else if (/^https?:$/.test(location.protocol)) chargerServeur().catch(async () => { if (!(await versServeur())) message(AIDE_SERVEUR, true); });
+else versServeur().then((trouve) => {
+  if (trouve || !FS) return;
+  souvenir().then((h) => { if (!h) return; $('accueil-rouvrir').hidden = false; $('b-rouvrir').onclick = () => lireHandle(h).catch((e) => message(e.message, true)); });
+});
 </script>
 </body>
 </html>

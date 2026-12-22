@@ -11,7 +11,9 @@
 // PUT  /recette.md   corps JSON { modifs } : le .md est RELU sur le disque, chaque saisie replacée
 //                    par le noyau de la page (même code, extrait entre #core-debut et #core-fin),
 //                    fins de ligne gardées ; réponse { texte, perdues }
-// GET  /<chemin>     fichiers du dépôt (images de la colonne Attendu), sans sortir de la racine
+// GET  /ping         { recette, dossier } : la page ouverte en file:// cherche le serveur et passe par
+//                    lui (CORS accordé à la seule origine « null », celle d'une page file://)
+// GET  /<chemin>    fichiers du dépôt (images de la colonne Attendu), sans sortir de la racine
 // N'écoute que 127.0.0.1.
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
@@ -48,6 +50,19 @@ const serveur = createServer((req, res) => {
   const chemin = decodeURIComponent(url.pathname);
   try {
     if (chemin === '/' || chemin === '/index.html') return envoyer(res, 200, readFileSync(pageHtml), TYPES['.html']);
+    // Recette R.7 (v2026.11.5.480) : la page ouverte en file:// (origine « null ») lit et écrit par le
+    // serveur au lieu de demander une permission d'accès au fichier. Seule l'origine d'une page
+    // locale est admise : un site web a une vraie origine et ne peut pas écrire dans la recette.
+    // (« file:// » : origine envoyée par Chrome lancé avec --allow-file-access-from-files.)
+    if (req.headers.origin === 'null' || req.headers.origin === 'file://') {
+      res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+      res.setHeader('Access-Control-Allow-Methods', 'GET, PUT');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Private-Network', 'true');
+      if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+    }
+    // Sonde : le serveur tourne-t-il, et pour quel dossier ?
+    if (chemin === '/ping') return envoyer(res, 200, JSON.stringify({ recette: true, dossier: resolve(root) }), TYPES['.json']);
     if (chemin === '/recette.md' && req.method === 'GET') return envoyer(res, 200, readFileSync(fichierMd), TYPES['.md']);
     if (chemin === '/recette.md' && req.method === 'PUT') {
       let corps = '';
