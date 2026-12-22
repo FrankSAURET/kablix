@@ -3,7 +3,9 @@
 //     conduisent dans les deux sens ;
 //  2. l'affichage, dans Chrome : levier appuyé, la tige grise pivote vers le
 //     boîtier et le bouton rouge s'enfonce ; relâché, le dessin revient tel quel ;
-//     en simulation un clic sur le dessin bascule le levier, hors simulation non.
+//     en simulation le dessin s'actionne comme un poussoir (Ctrl = maintenu),
+//     hors simulation non ;
+//  3. les entrées du microcontrôleur câblées sur NO/NC suivent le levier.
 // Le manifeste et le dessin viennent du VRAI paquet, pas d'une copie.
 import esbuild from 'esbuild';
 import JSZip from 'jszip';
@@ -97,6 +99,21 @@ for (const carte of ['uno', 'pico']) {
 check('contact : sans perte et dans les deux sens',
   jouer(montage(), true).ponts.every((p) => !p.oneWay && !p.drop && !p.ohms), JSON.stringify(jouer(montage(), true).ponts));
 
+// Broches du microcontrôleur : COM à la masse, NO et NC sur deux entrées à
+// rappel au plus. Les ponts seuls ne les pilotaient pas : rien ne se passait
+// dans le programme (Frank, fin-de-course-pico, 22/12/2026).
+for (const [carte, gnd, pNo, pNc] of [['uno', 'GND.1', '2', '3'], ['pico', 'GND.8', 'GP14', 'GP15']]) {
+  const d = {
+    parts: [{ id: 'U1', type: carte, x: 0, y: 0 }, { id: 'S1', type: 'fin-de-course', x: 400, y: 0 }],
+    wires: [w(1, 'S1', 'COM', 'U1', gnd), w(2, 'S1', 'NO', 'U1', pNo), w(3, 'S1', 'NC', 'U1', pNc)],
+  };
+  const liens = model.slideSwitchBindings(d).filter((b) => b.partId === 'S1');
+  const niveau = (pin, pos) => liens.find((b) => b.mcuPin === pin)?.levels?.[pos];
+  check(`${carte} : NO et NC liés aux entrées ${pNo}/${pNc}`, liens.length === 2 && liens.every((b) => b.limit), JSON.stringify(liens));
+  check(`${carte}, repos : NO haut, NC bas`, niveau(pNo, 0) === true && niveau(pNc, 0) === false, JSON.stringify(liens));
+  check(`${carte}, appuyé : NO bas, NC haut`, niveau(pNo, 1) === false && niveau(pNc, 1) === true, JSON.stringify(liens));
+}
+
 // --- 2. Affichage ------------------------------------------------------------
 const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync);
 if (!chrome) {
@@ -146,18 +163,28 @@ try {
   ok('relâché : dessin d’origine', levier.getAttribute('transform') === t0[0] && bouton.getAttribute('transform') === t0[1],
     levier.getAttribute('transform') + ' / ' + bouton.getAttribute('transform'));
 
-  // Clic sur le dessin : bascule en simulation, et émet « input » pour sim.mts.
+  // Geste de poussoir : enfoncé = appuyé, relâché = relevé, Ctrl au relâcher =
+  // maintenu ; chaque changement émet « input » pour sim.mts. (Le geste RÉEL se
+  // prouve dans verify-souris §14 ; ici, la logique.)
   let inputs = 0;
   el.addEventListener('input', () => inputs++);
+  ok('simulation : pas de case à cocher', !el.shadowRoot.querySelector('input[type=checkbox]'));
   const cadre = el.shadowRoot.querySelector('.frame');
-  const clic = () => cadre.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 0 }));
-  clic();
-  ok('simulation, clic : levier appuyé', el.switchOn === true && inputs === 1, el.switchOn + ' / ' + inputs);
-  clic();
-  ok('simulation, second clic : levier relâché', el.switchOn === false && inputs === 2, el.switchOn + ' / ' + inputs);
+  const geste = (type, ctrlKey = false) =>
+    cadre.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, button: 0, ctrlKey, metaKey: ctrlKey }));
+  geste('pointerdown');
+  ok('simulation, bouton enfoncé : levier appuyé', el.switchOn === true && inputs === 1, el.switchOn + ' / ' + inputs);
+  geste('pointerup');
+  ok('simulation, bouton relâché : levier relevé', el.switchOn === false && inputs === 2, el.switchOn + ' / ' + inputs);
+  geste('pointerdown'); geste('pointerup', true);
+  ok('simulation, Ctrl+clic : levier maintenu', el.switchOn === true && inputs === 3, el.switchOn + ' / ' + inputs);
+  geste('pointerdown'); geste('pointerup');
+  ok('simulation, clic suivant : levier relâché', el.switchOn === false && inputs === 4, el.switchOn + ' / ' + inputs);
+  geste('pointerdown'); geste('pointerup', true);
   el.removeAttribute('simulating');
-  clic();
-  ok('hors simulation : le clic ne fait rien', el.switchOn === false && inputs === 2, el.switchOn + ' / ' + inputs);
+  ok('fin de simulation : un levier maintenu se relève', el.switchOn === false, String(el.switchOn));
+  geste('pointerdown');
+  ok('hors simulation : le clic ne fait rien', el.switchOn === false && inputs === 5, el.switchOn + ' / ' + inputs);
 } catch (e) {
   ok('exception : ' + e.message, false, String(e.stack).slice(0, 300));
 }

@@ -23,6 +23,7 @@ import { render } from 'lit';
 import { hexToRgb, pixelStyle } from './utils/pixel-style.mjs';
 import { boumOverlay } from './utils/boum.mjs';
 import { simControlStyles } from './utils/sim-control-styles.mjs';
+import { ctrlCmdPressed } from './utils/keys.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 /** Marqueurs des LED sorties d'un chemin groupé, et du chemin qu'elles remplacent. */
@@ -344,7 +345,14 @@ export class CustomPartElement extends HTMLElement {
 
   /** Attribut `simulating` (setLocked) : montre/cache le contrôle de simulation. */
   attributeChangedCallback(name: string): void {
-    if (name === 'simulating') this.renderControl();
+    if (name !== 'simulating') return;
+    // Fin de la simulation : un levier maintenu par Ctrl+clic se relève, la
+    // suivante repart du repos.
+    if (!this.hasAttribute('simulating') && this.control?.click && this.control.type === 'switch') {
+      this.switchOnRaw = false;
+      this.clicTenu = false;
+    }
+    this.renderControl();
   }
 
   /** Borne haute du curseur : figée, ou prise dans le paramètre `maxParam`. */
@@ -383,6 +391,8 @@ export class CustomPartElement extends HTMLElement {
     // Dessin cliquable en simulation (fin de course) : la main le dit.
     this.wrapper.style.cursor = this.control?.click && this.hasAttribute('simulating') ? 'pointer' : '';
     if (!this.control || !this.hasAttribute('simulating')) return;
+    // Interrupteur actionné sur le dessin : pas de case à cocher (Frank, 22/12/2026).
+    if (this.control.type === 'switch' && this.control.click) return;
     const box = document.createElement('div');
     box.className = 'sim-control';
     if (this.control.label) {
@@ -801,26 +811,47 @@ export class CustomPartElement extends HTMLElement {
   }
 
   /**
-   * `control.click` : en simulation, un clic sur le dessin bascule
-   * l'interrupteur — on appuie sur le levier du fin de course. Écouteur posé une
-   * seule fois (la définition est réaffectée à chaque retouche) ; il relit le
-   * contrôle courant à chaque clic.
+   * `control.click` : en simulation, le dessin s'actionne comme un poussoir —
+   * bouton enfoncé = levier baissé, relâché = levier relevé ; Ctrl (Cmd sur Mac)
+   * tenu au relâcher le maintient baissé, et le clic simple suivant le relâche
+   * (Frank, 22/12/2026). Écouteurs posés une seule fois (la définition est
+   * réaffectée à chaque retouche) ; ils relisent le contrôle courant.
    */
   private setupClickSwitch(): void {
     if (this.clicBranche) return;
     this.clicBranche = true;
+    const actif = (): boolean =>
+      Boolean(this.control?.click && this.control.type === 'switch' && this.hasAttribute('simulating'));
+    const poser = (v: boolean): void => {
+      if (this.switchOnRaw === v) return;
+      this.switchOn = v;
+      this.dispatchEvent(new Event('input'));
+    };
     this.wrapper.addEventListener('pointerdown', (e) => {
-      if (!this.control?.click || this.control.type !== 'switch') return;
-      if (!this.hasAttribute('simulating') || e.button !== 0) return;
-      // Le clic agit sur le composant : pas de glisser ni de sélection derrière.
+      if (!actif() || e.button !== 0) return;
+      // Le geste agit sur le composant : pas de glisser ni de sélection derrière.
       e.stopPropagation();
       e.preventDefault();
-      this.switchOn = !this.switchOnRaw;
-      this.dispatchEvent(new Event('input'));
+      this.clicTenu = true;
+      // Capturé : le relâcher arrive ici même si la souris a quitté le dessin.
+      try { this.wrapper.setPointerCapture(e.pointerId); } catch { /* pointeur déjà parti */ }
+      poser(true);
     });
+    const relacher = (e: PointerEvent): void => {
+      if (!this.clicTenu) return;
+      this.clicTenu = false;
+      if (!actif()) return;
+      // Ctrl au relâcher : le levier reste baissé.
+      if (e.type === 'pointerup' && ctrlCmdPressed(e)) return;
+      poser(false);
+    };
+    this.wrapper.addEventListener('pointerup', relacher);
+    this.wrapper.addEventListener('pointercancel', relacher);
   }
 
   private clicBranche = false;
+  /** Bouton de la souris tenu sur le dessin (appui en cours). */
+  private clicTenu = false;
 
   /** Avancement du contrôle : 0 au repos, 1 à fond (interrupteur fermé). */
   private moveRatio(): number {

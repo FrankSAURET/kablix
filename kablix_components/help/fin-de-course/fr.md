@@ -16,14 +16,15 @@ Composant de bibliothèque : il s'installe par le gestionnaire de composants, il
 
 ## En simulation
 
-Simulation fonctionnelle à partir de la **build 379**.
+Simulation fonctionnelle à partir de la **build 380**.
 
 | Levier | COM – NC | COM – NO |
 | --- | --- | --- |
 | Au repos | **Fermé** | Ouvert |
 | Appuyé | Ouvert | **Fermé** |
 
-- Un **clic sur le dessin** appuie le levier ; un second clic le relâche. La case **Appuyé** sous le composant fait la même chose.
+- Il s'actionne comme un bouton poussoir : **bouton de la souris enfoncé** sur le dessin, le levier est appuyé ; **relâché**, il se relève.
+- **Ctrl+clic** (Cmd+clic sur Mac) maintient le levier appuyé ; un clic simple le relâche.
 - Appuyé, le levier gris descend et le bouton rouge s'enfonce.
 - Le contact conduit dans les deux sens et sans perte : c'est un interrupteur parfait.
 

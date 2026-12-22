@@ -8,6 +8,15 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.380 — Fin de course : entrées de la carte, geste de poussoir (Frank, 22/12/2026)
+
+1. ✅ « Rien ne se passe » dans `fin-de-course-pico` : les ponts du fin de course n'existaient que pour le modèle résistif (LED, voltmètre) ; les entrées du microcontrôleur ne sont posées que par une liaison propre à chaque sorte d'interrupteur, et le fin de course n'en avait pas. `slideSwitchBindings` ([model.mts](src/webview/diagram/model.mts)) le traite comme l'inverseur à glissière (NC = côté 1, COM = commun, NO = côté 3, drapeau `limit`) ; [sim.mts](src/webview/sim.mts) lit la position sur `switchOn`.
+2. ✅ Geste de poussoir ([custom-part.mts](src/webview/composants/custom-part.mts)) : bouton enfoncé = levier baissé, relâché = relevé, Ctrl/Cmd au relâcher = maintenu, clic simple suivant = relâché ; pointeur capturé. Case à cocher retirée pour un `switch` à `click`. Fin de simulation : levier maintenu relevé.
+3. ✅ Bancs : `verify:souris` §14 réécrit sur le VRAI éditeur, le VRAI `.kompix` et la caméra du projet de Frank (74 contrôles ; contre-épreuve : 5 échecs sur l'ancien code). Le premier §14 montait l'élément seul, d'où un vert trompeur. [verify-fin-de-course.mjs](scripts/verify-fin-de-course.mjs) : niveaux des entrées Uno/Pico, geste, pas de case. testkablix `_verify` : niveaux des entrées par étape (3 échecs anciens seulement : led-strip-uno, patte-pico).
+4. ✅ Paquet `fin-de-course` 2026.12.1 (description FR/EN), fiche d'aide, spécification (`click`), index. Programmes de test non régénérés : `fin-de-course-pico.projix` porte une retouche de Frank.
+
+---
+
 # v2026.12.3.379 — Fin de course actionnable, Béta (Frank, 22/12/2026)
 
 1. ✅ Composant `fin-de-course` (.kompix, `experimental`) extrait de `Composants2D.svg` (groupes « FinDeCourse » / « FinDeCourse-Interne ») : pattes NO, COM, NC. La pastille NC est 0,28 px hors grille dans la planche, recalée par `build-kompix`. [_extract-composants.mjs](scripts/_extract-composants.mjs) trouve désormais un groupe par libellé Inkscape sans tenir compte de la casse.
@@ -15,7 +24,7 @@ Rien en attente côté Claude.
 3. ✅ `control.move` accepte un tableau de pièces, avec `rotate`, `scaleX`/`scaleY` et `pivot` ; `control.click` : un clic sur le dessin en simulation bascule l'interrupteur ([custom-part.mts](src/webview/composants/custom-part.mts)). Levier gris : rotation de 15° autour de sa charnière ; bouton rouge : écrasé au quart, base fixe.
 4. ✅ Bancs : [verify-fin-de-course.mjs](scripts/verify-fin-de-course.mjs) (22 contrôles, dans `verify:all:serie`) ; `verify:souris` §14, clic réel (contre-épreuve : échoue sans le clic). testkablix `fin-de-course-uno`/`-pico`/`-pico2`, attente `limit-switch` dans `_verify.mjs` (compilation .ino non jouée : arduino-cli absent du PATH du shell).
 5. ✅ Fiche d'aide FR, spécification `.kompix` (`limitSwitch`, `move` étendu, `click`), index de la bibliothèque.
-6. ℹ️ Choix fait seul : le clic BASCULE (appuyé / relâché), pas d'appui maintenu.
+6. ℹ️ Choix fait seul : le clic BASCULE (appuyé / relâché), pas d'appui maintenu. Remplacé en v380 par le geste de poussoir demandé par Frank.
 
 ---
 

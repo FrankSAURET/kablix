@@ -621,6 +621,20 @@ for (const t of TESTS) {
             ponts.length === 1 && ponts[0].a === 'COM' && ponts[0].b === s.closed && !ponts[0].oneWay,
             JSON.stringify(ponts));
         }
+        // Entrées du microcontrôleur câblées sur NO/NC : le contact fermé lit la
+        // masse du COM, l'autre son rappel au plus. Les ponts seuls ne les
+        // pilotaient pas (Frank, fin-de-course-pico, 22/12/2026).
+        const liens = model.slideSwitchBindings(diagram).filter((b) => b.partId === e.partId);
+        const brocheDe = (contact) => e.nets.find(([a]) => a === `${e.partId}/${contact}`)?.[1]?.split('/')[1];
+        for (const s of e.steps) {
+          for (const contact of ['NO', 'NC']) {
+            const pin = brocheDe(contact);
+            const lien = liens.find((b) => b.mcuPin === pin);
+            const attendu = contact !== s.closed; // fermé → masse (bas)
+            check(`${t.name} [${s.pressed ? 'appuyé' : 'repos'}] : entrée ${pin} (${contact}) ${attendu ? 'haute' : 'basse'}`,
+              !!lien?.limit && lien.levels?.[s.pressed ? 1 : 0] === attendu, JSON.stringify(liens));
+          }
+        }
         break;
       }
       case 'relay': {

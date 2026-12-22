@@ -45,6 +45,7 @@ import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild } from 'esbuild';
+import { lireKompix } from './_lire-kompix.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'node_modules', '.cache-souris');
@@ -64,6 +65,9 @@ import '../../src/webview/composants/sonde-logique-element.mjs';
 // Le composant de bibliothèque sert au contrôle du CURSEUR (§11) : c'est lui
 // qui porte la saisie au clavier, et il se monte seul, sans passer par l'atelier.
 import '../../src/webview/composants/custom-part.mjs';
+// Le fin de course (§14) se monte depuis son vrai .kompix, lu côté node.
+import { registerCustomPart } from '../../src/webview/diagram/catalog.mjs';
+window.registerCustomPart = registerCustomPart;
 // La poignée à 3 points de la console (§13) : module monté seul, sur une section
 // série factice (cachée jusqu'au contrôle, pour ne rien recouvrir avant).
 import { brancherPoignees } from '../../src/webview/poignee-hauteur.mjs';
@@ -944,46 +948,57 @@ try {
 		await glisser(400);
 		ok('la hauteur ne descend jamais sous le minimum (60 px)', (await hauteur()) >= 60, `${await hauteur()} px`);	}
 
-	// 14. Le fin de course s'actionne d'un CLIC sur son dessin (Frank, 22/12/2026 :
-	// « il doit être actionnable »). Un clic réel bascule l'état en simulation,
-	// un second le relâche, et hors simulation le clic ne fait rien.
+	// 14. Le fin de course s'actionne comme un poussoir (Frank, 22/12/2026) :
+	// « on clic le levier baisse on relache il se relève et ctrl+clic le maintien
+	// baissé », sans case à cocher. Monté dans le VRAI éditeur, depuis le VRAI
+	// .kompix, simulation verrouillée : le premier banc (élément seul, hors
+	// éditeur) passait alors que le clic était mort dans un vrai projet.
 	{
 		await ev(`(() => {
-			document.querySelectorAll('#banc-fdc').forEach((n) => n.remove());
-			const el = document.createElement('kablix-custom-part');
-			el.id = 'banc-fdc';
-			el.style.cssText = 'position:absolute;left:300px;top:600px;z-index:99';
-			el.definition = {
-				type: 'fdc-essai', label: 'FdC', kind: 'passive',
-				custom: {
-					svg: '<svg width="80" height="40" viewBox="0 0 80 40"><rect id="levier" x="0" y="0" width="80" height="40" fill="#888"/></svg>',
-					pins: [{ name: 'COM', x: 0, y: 40 }],
-					control: { type: 'switch', label: 'Pressed', click: true, move: { group: 'levier', dy: 4 } },
-				},
-			};
-			el.setAttribute('simulating', '');
-			document.body.appendChild(el);
+			window.registerCustomPart(${JSON.stringify(await lireKompix('fin-de-course'))});
+			window.editor.loadDiagram({ parts: [{ id: 'F1', type: 'fin-de-course', x: 250, y: 50 }], wires: [],
+				camera: { zoom: 3.589635269028957, panX: -405.80827601720523, panY: -41.84760161895156 } });
+			window.editor.setLocked(true);
 			return true;
 		})()`);
-		await attendre(250);
-		const p = JSON.parse(await ev(`(() => { const b = document.getElementById('banc-fdc').shadowRoot
-			.querySelector('#levier').getBoundingClientRect();
-			return JSON.stringify({ x: Math.round(b.left + b.width / 2), y: Math.round(b.top + 10) }); })()`));
-		const appuye = () => ev(`document.getElementById('banc-fdc').switchOn === true`);
+		await attendre(400);
+		const el = `window.editor.elementOf('F1')`;
+		const p = JSON.parse(await ev(`(() => { const b = ${el}.shadowRoot
+			.querySelector('#path5-7').getBoundingClientRect();
+			return JSON.stringify({ x: Math.round(b.left + b.width * 0.7), y: Math.round(b.top + b.height / 2) }); })()`));
+		const appuye = () => ev(`${el}.switchOn === true`);
+		const presser = (mod = 0) => cdp('Input.dispatchMouseEvent', { x: p.x, y: p.y, button: 'left', clickCount: 1, type: 'mousePressed', buttons: 1, modifiers: mod });
+		const relacher = (mod = 0) => cdp('Input.dispatchMouseEvent', { x: p.x, y: p.y, button: 'left', clickCount: 1, type: 'mouseReleased', buttons: 0, modifiers: mod });
+		await cdp('Input.dispatchMouseEvent', { x: p.x, y: p.y, type: 'mouseMoved', button: 'none', buttons: 0 });
 		await attendre(700);
-		await souris(p.x, p.y);
+		await presser();
 		await attendre(150);
-		ok('un VRAI clic sur le fin de course en simulation l APPUIE', (await appuye()) === true);
+		ok('fin de course dans l éditeur : bouton ENFONCÉ = levier baissé', (await appuye()) === true,
+			await ev(`(() => { const n = document.elementFromPoint(${p.x}, ${p.y}); return n ? n.tagName + '.' + n.className : 'rien'; })()`));
+		await relacher();
+		await attendre(150);
+		ok('bouton RELÂCHÉ = levier relevé', (await appuye()) === false);
 		await attendre(700);
-		await souris(p.x, p.y);
+		await presser(2);
+		await attendre(100);
+		await relacher(2);
 		await attendre(150);
-		ok('un second clic le RELÂCHE', (await appuye()) === false);
-		await ev(`document.getElementById('banc-fdc').removeAttribute('simulating')`);
+		ok('Ctrl+clic MAINTIENT le levier baissé', (await appuye()) === true);
 		await attendre(700);
-		await souris(p.x, p.y);
+		await presser();
+		await attendre(100);
+		await relacher();
 		await attendre(150);
-		ok('hors simulation, le clic ne l actionne pas', (await appuye()) === false);
-		await ev(`document.getElementById('banc-fdc').remove()`);
+		ok('un clic simple ensuite le relâche', (await appuye()) === false);
+		ok('pas de case à cocher sous le fin de course',
+			(await ev(`!${el}.shadowRoot.querySelector('input[type=checkbox]')`)) === true);
+		await ev(`window.editor.setLocked(false)`);
+		await attendre(700);
+		await presser();
+		await attendre(100);
+		const horsSim = await appuye();
+		await relacher();
+		ok('hors simulation, le clic ne l actionne pas', horsSim === false);
 	}
 } catch (e) {
 	// Sans ce filet, une exception (sélecteur disparu, éditeur non monté, page

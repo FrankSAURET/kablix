@@ -56,7 +56,7 @@ Les deux vivent dans le manifeste — un composant de bibliothèque est donc **r
 | `min`, `max`, `step` | Course du curseur |
 | `expr` | Tension de sortie en volts, `f(x, paramètres)` ; à défaut, rampe linéaire min→max vers 0→Vref |
 | `move` | Pièce (ou liste de pièces) du DESSIN que le contrôle déplace : `{ "group": "obstacle", "dx": 0, "dy": -40 }` |
-| `click` | `switch` seulement : `true` = un clic sur le dessin, en simulation, bascule l'interrupteur |
+| `click` | `switch` seulement : `true` = le dessin s'actionne comme un poussoir en simulation (bouton de la souris enfoncé = fermé, relâché = ouvert, Ctrl+clic = maintenu), sans case à cocher |
 | `fullScale` | Sans `expr` : sortie au maximum du curseur, en fraction de la tension de référence de la carte (1 par défaut). `0.928641` = 950/1023 : 950 sur un CAN 10 bits, la même proportion sur les autres résolutions |
 
 ```json

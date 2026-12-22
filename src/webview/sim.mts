@@ -4013,14 +4013,17 @@ function bindInputs(nouvelleMesure = false): void {
     inputRemovers.push(() => el.removeEventListener('input', apply));
   }
 
-  // Interrupteur à glissière : niveau lu selon la position (voir slideSwitchBindings).
+  // Interrupteur à glissière et fin de course : niveau lu selon la position
+  // (voir slideSwitchBindings).
   for (const binding of slideSwitchBindings(editor.diagram)) {
     const el = editor.elementOf(binding.partId);
     if (!el || !binding.levels) continue;
     const levels = binding.levels;
     const apply = () => {
-      // value=0 → commun relié au côté 1 ; value=1 → au côté 3.
-      engine?.setInput(binding.mcuPin, levels[Number(el.value ?? 0) === 0 ? 0 : 1]);
+      // value=0 → commun relié au côté 1 ; value=1 → au côté 3. Fin de course :
+      // levier au repos → NC (côté 1), appuyé → NO (côté 3).
+      const pos = binding.limit ? (el.switchOn ? 1 : 0) : Number(el.value ?? 0) === 0 ? 0 : 1;
+      engine?.setInput(binding.mcuPin, levels[pos]);
     };
     apply();
     el.addEventListener('input', apply);

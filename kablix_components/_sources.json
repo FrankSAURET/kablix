@@ -1012,8 +1012,8 @@
       "type": "fin-de-course",
       "experimental": true,
       "label": "Limit switch",
-      "description": "Lever micro switch (limit switch): at rest COM is connected to NC; when the lever is pressed COM is connected to NO and NC opens. The contacts conduct both ways. In simulation, click the component (or tick the box under it) to press the lever; click again to release it.",
-      "version": "2026.12.0",
+      "description": "Lever micro switch (limit switch): at rest COM is connected to NC; when the lever is pressed COM is connected to NO and NC opens. The contacts conduct both ways. In simulation, hold the mouse button on the component to press the lever, release it to let the lever up; Ctrl+click keeps it pressed.",
+      "version": "2026.12.1",
       "author": "Frank Sauret",
       "kind": "passive",
       "category": "Controls",
@@ -1030,7 +1030,7 @@
       "l10n": {
         "fr": {
           "label": "Fin de course",
-          "description": "Microrupteur à levier (fin de course) : au repos, COM est relié à NC ; levier appuyé, COM est relié à NO et NC s'ouvre. Les contacts conduisent dans les deux sens. En simulation, un clic sur le composant (ou la case sous lui) appuie sur le levier ; un second clic le relâche.",
+          "description": "Microrupteur à levier (fin de course) : au repos, COM est relié à NC ; levier appuyé, COM est relié à NO et NC s'ouvre. Les contacts conduisent dans les deux sens. En simulation, le bouton de la souris tenu sur le composant appuie le levier, relâché il se relève ; Ctrl+clic le maintient appuyé.",
           "control": { "label": "Appuyé" }
         }
       }

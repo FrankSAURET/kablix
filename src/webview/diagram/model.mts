@@ -4270,6 +4270,8 @@ export interface SwitchBinding {
   levels?: [boolean, boolean];
   /** Pour le DIP switch : numéro de canal (1..8). */
   channel?: number;
+  /** Fin de course de bibliothèque : position lue sur `switchOn` (0 = repos, 1 = appuyé). */
+  limit?: true;
 }
 
 /**
@@ -4283,6 +4285,11 @@ export interface SwitchBinding {
  *    Ce montage était ignoré : la broche n'était jamais posée et lisait 0 alors
  *    que le voltmètre montrait 3,3 V (Frank, TestChauffage).
  * `levels` = niveau lu pour chaque position (0 → côté 1, 1 → côté 3).
+ *
+ * Le fin de course de bibliothèque (`limitSwitch`) est le même inverseur : COM
+ * pour le commun, NC pour le côté 1 (repos), NO pour le côté 3 (appuyé). Sans
+ * cette liaison, ses ponts n'existaient que pour le modèle résistif : la broche
+ * du microcontrôleur ne bougeait jamais (Frank, fin-de-course-pico, 22/12/2026).
  */
 export function slideSwitchBindings(diagram: Diagram): SwitchBinding[] {
   const nets = buildNets(diagram);
@@ -4291,8 +4298,13 @@ export function slideSwitchBindings(diagram: Diagram): SwitchBinding[] {
   const rail = (netId: string): boolean | null =>
     netHasGnd(diagram, nets, netId) ? false : netHasVcc(diagram, nets, netId) ? true : null;
   for (const part of diagram.parts) {
-    if (partDef(part.type).kind !== 'slide-switch') continue;
-    const netOf = (pin: string) => nets.netOf({ partId: part.id, pin });
+    const def = partDef(part.type);
+    const fdc = def.custom?.limitSwitch;
+    if (def.kind !== 'slide-switch' && !fdc) continue;
+    // Noms des pattes : 1/2/3 pour la glissière, NC/COM/NO pour le fin de course.
+    const nom = (n: string): string => (fdc ? (n === '1' ? fdc.nc : n === '2' ? fdc.com : fdc.no) : n);
+    const netOf = (pin: string) => nets.netOf({ partId: part.id, pin: nom(pin) });
+    const extra = fdc ? { limit: true as const } : {};
     const common = netOf('2');
     const commonRail = rail(common);
     if (commonRail !== null) {
@@ -4302,7 +4314,7 @@ export function slideSwitchBindings(diagram: Diagram): SwitchBinding[] {
         // Connecté → le rail du commun ; ouvert → le rappel opposé.
         const on = commonRail;
         const levels: [boolean, boolean] = side === 1 ? [on, !on] : [!on, on];
-        bindings.push({ partId: part.id, mcuPin, side, levels });
+        bindings.push({ partId: part.id, mcuPin, side, levels, ...extra });
       }
       continue;
     }
@@ -4314,7 +4326,7 @@ export function slideSwitchBindings(diagram: Diagram): SwitchBinding[] {
     // Côté en l'air : repos = l'inverse du rail câblé de l'autre côté.
     const l1 = r1 ?? !r3!;
     const l3 = r3 ?? !r1!;
-    bindings.push({ partId: part.id, mcuPin, levels: [l1, l3] });
+    bindings.push({ partId: part.id, mcuPin, levels: [l1, l3], ...extra });
   }
   return bindings;
 }
