@@ -173,7 +173,7 @@ Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1
      4. ✅ **D6d** — pilotage pendant la simulation : `src/webview/mecanique/pilotage.mts` (rôles `servo`/`moteur`/`roue` → pivots, vitesse intégrée, `rollStep`), branché dans `renderTick` de `sim.mts`, encart des butées et problèmes, retour à la pose à l'arrêt ; banc `verify:vue3d` 50/50 (v348). ⏳ Régime nominal 200 tr/min : recette C.2.
      5. ✅ **D6e** — démonstrateurs et aide : `docs/exemples/mecanique/` (bras servo + aimant, robot deux roues, fabriqués par `scripts/_exemples-meca.mjs`), banc `verify:exemples-meca`, fiche [docs/fr/3D-view.md](docs/fr/3D-view.md), CHANGELOG (v349). ⏳ Où les utilisateurs trouvent les paquets mécaniques (dépôt officiel) : en attente de la décision de Frank, recette C.3.
      - ℹ️ Pourquoi une copie du solveur : Kompix Editor est un dépôt séparé, Kablix n'en dépend pas (même choix que `controlerRoles` pour D5). Corriger dans kompix-core puis recopier ; le banc tombe si la copie dérive.
-   - 🔧 **D7** — capteurs dans la scène 3D. Découpé le 24/11 (v350) en trois lots :
+   - ✅ **D7** — capteurs dans la scène 3D (trois lots faits, coché la nuit du 23/12). Découpé le 24/11 (v350) en trois lots :
      1. ✅ **D7a** — capteur à effet Hall : `src/webview/mecanique/capteurs.mts` (écart des boîtes monde `hall:`/`aimant:`), lu par `vue3d.mts` à chaque image, comparé au seuil `trigger` du capteur dans `sim.mts` ; banc `verify:vue3d` 60/60 (v350). ⏳ Règle de l'écart des boîtes et paquet 3D `hall` absent de la bibliothèque : voir v350.
      2. ✅ **D7b** — HC-SR04 : lancer de rayon depuis la pièce jusqu'au premier obstacle de la scène → distance lue par le moteur ultrason. Deux temps :
         - ✅ **D7b-2, partie Kablix** — rôle `ultrason` dans `src/systeme.ts`, rayon dans `capteurs.mts` + `vue3d.mts`, distance posée sur le curseur du HC-SR04 dans `sim.mts` ; banc `verify:vue3d` 77/77 (v352). ⏳ Choix faits sans Frank : voir v352.
@@ -645,6 +645,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# Nuit du 23/12/2026 : plus aucun lot faisable sans Frank (lot sans code)
+
+1. ℹ️ **Constat** : aucune saisie neuve dans la recette depuis ee211d5 ; rien de neuf sur `origin/mecatronique`. Seul 🔧 restant hors attente : 2.2.7 (`bras-servo-aimant.projix` toujours modifié chez Frank, non enregistré, pas touché). En attente de ses réponses : 2.2.19 (recette A10.4e), 2.2.21 (A10.6d, A10.6f : son dessin), 2.2.22 (A10.6e). D9 et C6 suspendus par Frank (06/12).
+2. ✅ D7 de la partie Kablix coché ✅ : D7a, D7b et D7c sont faits.
+3. ⏳ **Frank** : enregistrer ou abandonner sa copie de `bras-servo-aimant.projix` (débloque 2.2.7), répondre à A10.4e et A10.6e, fournir le dessin du fin de course (A10.6d), ou rouvrir C6.
+4. ✅ Raison écrite dans `C:/Users/Frank/.claude/nuit/etat/Kablix.2026-12-21.bloque`.
+5. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
 
 ---
 
