@@ -1103,6 +1103,7 @@ function piloterVue3d(): void {
   if (!engine || !vue3dPage.ouverte()) {
     vue3dHorloge = undefined;
     if (hallsVue3d.size) lireHallVue3d({});
+    if (fdcVue3d.size) lireFdcVue3d({});
     return;
   }
   const maintenant = engine.simulatedMs?.() ?? (engine.paused ? vue3dHorloge ?? 0 : performance.now());
@@ -1130,6 +1131,34 @@ function piloterVue3d(): void {
   const lectures = vue3dPage.simuler({ servos, moteurs, lumieres }, dt);
   lireHallVue3d(lectures?.hall ?? {});
   lireUltrasonVue3d(lectures?.ultrason ?? {});
+  lireFdcVue3d(lectures?.fdc ?? {});
+}
+// Fins de course lus dans la scène 3D (lot D7c) : une pièce `fdc:` dont le
+// levier est touché actionne le contact du schéma, par les mêmes événements
+// que la souris (`button-press` / `button-release`). Seul un CHANGEMENT de la
+// scène agit : la souris garde la main entre deux. Vue fermée : un contact
+// actionné par la scène est relâché.
+const fdcVue3d = new Map<string, boolean>();
+type FdcScene = HTMLElement & { pressed: boolean };
+function lireFdcVue3d(lectures: Record<string, boolean>): void {
+  for (const [id, avant] of fdcVue3d) {
+    if (id in lectures) continue;
+    fdcVue3d.delete(id);
+    if (avant) actionnerFdc(id, false);
+  }
+  for (const [id, touche] of Object.entries(lectures)) {
+    if (fdcVue3d.get(id) === touche) continue;
+    const part = editor.diagram.parts.find((p) => p.id === id);
+    if (!part || part.type !== 'fin-de-course') continue;
+    fdcVue3d.set(id, touche);
+    actionnerFdc(id, touche);
+  }
+}
+function actionnerFdc(id: string, actionne: boolean): void {
+  const el = editor.elementOf(id) as unknown as FdcScene | null;
+  if (!el || el.pressed === actionne) return;
+  el.pressed = actionne;
+  el.dispatchEvent(new Event(actionne ? 'button-press' : 'button-release'));
 }
 // Télémètres lus dans la scène 3D (lot D7b) : un HC-SR04 dont le repère a une
 // pièce `ultrason:` prend la distance du rayon (bornée par sa plage, borne
@@ -2233,6 +2262,8 @@ function clearRelayFaults(): void {
   hallTargets = [];
   hallFaults.clear();
   hallsVue3d.clear();
+  for (const [id, a] of fdcVue3d) if (a) actionnerFdc(id, false);
+  fdcVue3d.clear();
   montage.reset();
   openDrainTargets = [];
   openDrainFaults.clear();
@@ -4076,6 +4107,8 @@ function bindInputs(nouvelleMesure = false): void {
   hallTargets = [];
   hallFaults.clear();
   hallsVue3d.clear();
+  for (const [id, a] of fdcVue3d) if (a) actionnerFdc(id, false);
+  fdcVue3d.clear();
   for (const binding of hallBindings(editor.diagram)) {
     const el = editor.elementOf(binding.partId);
     if (el) hallTargets.push({ binding, el });

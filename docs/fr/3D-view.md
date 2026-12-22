@@ -46,6 +46,9 @@ Le **nom** d'une pièce lui donne son rôle, sous la forme `rôle:repère`, où 
 | `moteur:Act1` | fait tourner ce qui est monté sur son arbre selon la vitesse du moteur `Act1` |
 | `roue:Act1` | tourne avec le moteur `Act1` ; posée sur le sol, elle fait rouler le châssis |
 | `aimant:A1` | représente l'aimant `A1` du schéma |
+| `hall:U1` | le capteur à effet Hall `U1` : détecte l'aimant qui s'approche de lui |
+| `ultrason:U4` | le capteur à ultrasons `U4` : mesure la distance de la pièce devant lui |
+| `fdc:S1` | le fin de course `S1` : actionné par la pièce qui touche son levier |
 | `sol` | le sol sur lequel roulent les roues |
 
 Une pièce sans rôle (châssis, décor) suit les pièces auxquelles elle est fixée, sans être pilotée.
@@ -65,6 +68,7 @@ Un STEP ne décrit aucune liaison : le montage importé reste **fixe** dans la v
 - **Deux roues sur le même axe** : vitesses égales, le robot va tout droit ; vitesses différentes, il tourne.
 - **Capteur à effet Hall** (pièce nommée `hall:U1`) : il détecte l'aimant le plus proche du montage (pièce `aimant:A1`) quand l'écart entre les deux pièces ne dépasse pas son seuil de déclenchement (10 mm par défaut, propriété du capteur dans le schéma). Tant que la vue est ouverte, c'est la scène 3D qui décide : l'aimant de la feuille et l'aimant glissant ne comptent plus pour ce capteur. Vue fermée, il revient à la feuille.
 - **Capteur à ultrasons HC-SR04** (pièce nommée `ultrason:U4`) : il mesure la distance jusqu'à la première pièce du montage devant ses transducteurs, sol compris. Cette distance règle le curseur du capteur dans le schéma, dans les bornes de sa plage (2 à 400 cm par défaut) ; sans rien devant lui, il lit sa distance maximale. Le programme la lit comme d'habitude, par TRIG et ECHO. Vue fermée, la dernière distance reste et le curseur reprend la main.
+- **Fin de course** (pièce nommée `fdc:S1`) : il est actionné dès qu'une autre pièce du montage touche son levier ou son galet (à 0,5 mm près), et relâché quand elle s'en écarte. Toucher le boîtier ne l'actionne pas. Le contact du schéma suit, NO ou NF selon la propriété du composant, et le levier s'abaisse sur la feuille ; dans la vue 3D, il ne bouge pas. La souris peut toujours l'actionner sur la feuille. Vue fermée, il est relâché et seule la souris l'actionne. Dans un composant 3D, le levier est l'ensemble des sous-pièces dont le nom commence par `levier`.
 
 Pendant la simulation, un encart reste affiché au bas de la vue. Il signale ce qui cloche, cadre jaune : pièce **en butée** (angle hors des bornes de sa liaison), pièce **non pilotée par la simulation** (son composant n'est pas dans le schéma), défaut du montage. Quand rien ne cloche, il affiche « Simulation en cours : aucun défaut », cadre vert. À l'arrêt de la simulation, l'encart disparaît et toutes les pièces reviennent à leur position de départ.
 
@@ -81,11 +85,13 @@ Une pièce en défaut reste immobile en simulation ; le reste du montage fonctio
 
 ## Projets d'exemple
 
-Quatre projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `docs/exemples/mecanique/` :
+Six projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `docs/exemples/mecanique/` :
 
 - **bras-servo-aimant** : un servo fait tourner un aimant devant un capteur à effet Hall ; dans la vue 3D, l'aimant tourne avec le palonnier et passe devant le capteur à 90°, qui le détecte.
 - **robot-deux-roues** : deux moteurs, chacun commandé par un transistor PN2222A avec sa diode de roue libre ; dans la vue 3D, le robot roule tout droit puis tourne.
 - **robot-step** : un montage importé du fichier `robot-mini.step` fourni à côté (châssis, servo, aimant, capteur à effet Hall) ; ses pièces sont rangées dans le projet, il s'ouvre sans rien ajouter à la bibliothèque. Le servo balaie sur la feuille, le montage reste fixe en 3D. L'aimant est à 17 mm du capteur : « rien » avec la distance de déclenchement par défaut (10 mm), « AIMANT » en la portant à 20 mm.
 - **radar-ultrason** : un servo fait pivoter un télémètre HC-SR04 devant une boîte et un mur ; pendant la simulation, le curseur « distance » du capteur suit tout seul ce que voit son rayon (environ 10 cm à 0°, 23 cm à 90°, 400 cm à 180°, côté dégagé) et le moniteur série affiche chaque mesure.
+- **fin-de-course-3d** : un servo fait tourner une came ; à 90°, elle pousse le galet d'un fin de course, la LED de la carte s'allume et le moniteur série affiche « ACTIONNE ».
+- **led-3d** : deux LED s'allument dans la vue 3D, l'une clignote, l'autre varie en luminosité.
 
-Les pièces des projets bras, robot deux roues et radar sont les composants mécaniques de Kompix Editor (`servo`, `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`, `hcsr04`) : déposez-les dans la bibliothèque de composants (**Kablix : Ouvrir la bibliothèque de composants**) avant d'ouvrir la vue, sinon les pièces restent des boîtes rouges.
+Les pièces de ces projets, sauf robot-step, sont des composants 3D de Kompix Editor (`servo`, `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`, `hcsr04`, `fin-de-course`, `led`…) : déposez-les dans la bibliothèque de composants (**Kablix : Ouvrir la bibliothèque de composants**) avant d'ouvrir la vue, sinon les pièces restent des boîtes rouges.

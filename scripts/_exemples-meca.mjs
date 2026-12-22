@@ -323,6 +323,74 @@ void loop() {
 `,
 });
 
+// ------------------------------------------------ fin de course en 3D (D7c)
+// Une came (paquet `aimant`, sans rôle : simple obstacle) sur le palonnier,
+// comme l'aimant de bras-servo-aimant : au repos en (0, 13), à 90° en
+// (13, 0), de x = 8 à 18. Le fin de course S1 est retourné (rot Z = 180°),
+// levier vers le servo : son galet (x local 8,1 à 12,9, z local 12 à 16,8)
+// est à x = 17,8 à 22,6 et à la hauteur de la came (z = 29,8 à 34,6) ; la
+// came le touche à 90° seulement.
+await ecrire('fin-de-course-3d', {
+  diagram: {
+    parts: [
+      { id: 'U1', type: 'uno', x: 40, y: 60 },
+      { id: 'Act1', type: 'servo', x: 620, y: 80, attrs: { horn: 'single', pulsemin: '500', pulsemax: '2500' } },
+      { id: 'S1', type: 'fin-de-course', x: 620, y: 250, attrs: { contact: 'no' } },
+    ],
+    wires: [
+      fil('w1', 'Act1', 'V+', 'U1', '5V', 'red'),
+      fil('w2', 'Act1', 'GND', 'U1', 'GND.1', 'black'),
+      fil('w3', 'Act1', 'PWM', 'U1', '9', 'orange'),
+      fil('w4', 'S1', '1', 'U1', '2', 'yellow'),
+      fil('w5', 'S1', '2', 'U1', 'GND.1', 'black'),
+    ],
+    customParts: [],
+  },
+  system: {
+    format: 'kablix-system',
+    version: 1,
+    pieces: [
+      { id: 'servo', nom: 'servo:Act1', source: SERVO, pose: pose(0, 0, 0) },
+      { id: 'came', nom: 'came', source: { kind: 'kompix', type: 'aimant' }, pose: pose(0, 13, 30.7) },
+      { id: 'fdc', nom: 'fdc:S1', source: { kind: 'kompix', type: 'fin-de-course' }, pose: pose(30.7, 0, 17.8, 180) },
+    ],
+    liaisons: [
+      { id: 'Palonnier', type: 'pivot', a: { piece: 'came', axe: 'pose' }, b: { piece: 'servo', axe: 'horn' }, params: { min: 0, max: 180 } },
+    ],
+  },
+  code: `// Démonstrateur de la vue 3D : fin de course actionné par une came.
+// Ouvrir la vue 3D (bouton « 3D ») puis lancer la simulation : le palonnier
+// emporte la came ; à 90 degrés elle pousse le galet du fin de course S1, le
+// contact se ferme et la LED de la carte s'allume.
+#include <Servo.h>
+
+const int FDC = 2;
+Servo servo;
+
+void mesure(int angle) {
+  servo.write(angle);
+  delay(1000);
+  bool actionne = digitalRead(FDC) == LOW;  // contact NO vers GND, rappel interne
+  digitalWrite(LED_BUILTIN, actionne ? HIGH : LOW);
+  Serial.print(angle);
+  Serial.println(actionne ? " degres : ACTIONNE" : " degres : repos");
+}
+
+void setup() {
+  pinMode(FDC, INPUT_PULLUP);
+  pinMode(LED_BUILTIN, OUTPUT);
+  servo.attach(9);
+  Serial.begin(115200);
+}
+
+void loop() {
+  mesure(0);
+  mesure(90);
+  mesure(180);
+}
+`,
+});
+
 // ------------------------------------------------ LED allumées en 3D
 // Recette A10.4 (halo3d.mts) : deux LED de 5 mm (paquet `led` de Kompix
 // Editor) reliées au schéma par leur repère (`ref`) ; L1 rouge clignote sur

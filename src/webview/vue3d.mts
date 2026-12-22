@@ -22,10 +22,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { bulleDePiece, vue3D, type DonneesVue3D, type TextesBulle } from './mecanique/vue3d-donnees.mjs';
-import { construireScene, matricePiece, type SceneMontage } from './mecanique/scene3d.mjs';
+import { construireScene, matricePiece, type ObjetPiece, type SceneMontage } from './mecanique/scene3d.mjs';
 import { axesDuModele, montageCinematique } from './mecanique/volumes.mjs';
 import { Pilotage, type EtatSimulation, type ImagePilotee, type PiecePilotee } from './mecanique/pilotage.mjs';
-import { lireCapteurs, piecesCapteurs, rayonLocal, type LecturesCapteurs } from './mecanique/capteurs.mjs';
+import { levierTouche, lireCapteurs, piecesCapteurs, rayonLocal, type Boite, type LecturesCapteurs } from './mecanique/capteurs.mjs';
 import { lumieresDuMontage } from './mecanique/halo3d.mjs';
 import {
   createNavCube, dragOrbit, orthoHalfHeight, setOrbitUp, setOrthoAspect, setOrthoFrustum, Z_UP,
@@ -91,7 +91,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       etat: () => ({ pieces: 0, enDefaut: [], camera: [0, 0, 0], cible: [0, 0, 0], projection: 'perspective' }),
       cube: () => null,
       pieceSous: () => null,
-      simuler: () => ({ hall: {}, ultrason: {} }),
+      simuler: () => ({ hall: {}, ultrason: {}, fdc: {} }),
       arreter: () => undefined,
       pose: () => null,
       palonnier: () => null,
@@ -317,6 +317,24 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     const touche = rayonCapteur.intersectObjects(montage.objets, false).find((t) => (t.object.userData as { piece?: string }).piece !== id);
     return touche ? touche.distance : Infinity;
   };
+  // Fins de course (D7c) : maillages `levier…` du paquet ; actionné quand un
+  // maillage d'une AUTRE pièce touche l'un d'eux (boîtes monde par maillage).
+  const leviers = new Map<string, ObjetPiece[]>();
+  for (const f of capteurs.fdc) {
+    const ms = montage.objets.filter((o) => o.userData.piece === f.piece && /^levier/i.test(o.userData.sous ?? ''));
+    if (ms.length) leviers.set(f.piece, ms);
+  }
+  const boiteMaillage = (o: THREE.Object3D): Boite | null => {
+    boiteMonde.setFromObject(o);
+    return boiteMonde.isEmpty() ? null : { min: boiteMonde.min.toArray(), max: boiteMonde.max.toArray() };
+  };
+  const toucher = (id: string): boolean | null => {
+    const ms = leviers.get(id);
+    if (!ms) return null;
+    const bl = ms.map(boiteMaillage).filter((b): b is Boite => b !== null);
+    const autres = montage.objets.filter((o) => o.userData.piece !== id).map(boiteMaillage).filter((b): b is Boite => b !== null);
+    return levierTouche(bl, autres);
+  };
   const parIdVue = new Map(vue.pieces.map((p) => [p.id, p]));
   // Palonnier des servos (recette A5.1) : sous-pièces `palonnier*` du paquet,
   // tournées autour de l'axe `horn` du modèle, repère du composant.
@@ -418,7 +436,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     pieceSous,
     simuler: (etat, dt) => {
       appliquer(pilotage.pas(etat, dt), true, etat);
-      return lireCapteurs(capteurs, boiteDe, lancer);
+      return lireCapteurs(capteurs, boiteDe, lancer, toucher);
     },
     arreter: () => appliquer(pilotage.remettre(), false),
     pose: (id) => {

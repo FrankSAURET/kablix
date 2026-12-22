@@ -36,4 +36,12 @@ Câblage le plus courant, comme un bouton-poussoir : patte 1 vers une entrée nu
 - **Maintenez le clic** sur le fin de course → le levier s'abaisse (galet jaune) : il est actionné. **Relâchez** → il revient au repos.
 - **Ctrl+clic** → levier **maintenu** actionné. Un clic simple le relâche.
 
-Exemples : `testkablix/Arduino/fin-de-course-uno/` (contact NO) et `testkablix/fin-de-course-pico.py` (contact NF).
+## Dans la vue 3D
+
+Dans un montage 3D, une pièce nommée `fdc:S1` représente le fin de course `S1` du schéma. Pendant la simulation, vue 3D ouverte, une autre pièce qui touche son levier l'actionne ; elle s'écarte, il est relâché. Voir la [fiche de la vue 3D](../3D-view.md).
+
+## Exemples
+
+- `testkablix/Arduino/fin-de-course-uno/` : contact NO, à la souris.
+- `testkablix/fin-de-course-pico.py` : contact NF, à la souris.
+- `docs/exemples/mecanique/fin-de-course-3d/` : contact NO, actionné dans la vue 3D par une came montée sur un servo.

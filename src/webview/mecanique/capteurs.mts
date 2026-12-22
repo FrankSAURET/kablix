@@ -1,4 +1,5 @@
-// Capteurs lus dans la scène 3D (piste 11, lots D7a : effet Hall, D7b : HC-SR04).
+// Capteurs lus dans la scène 3D (piste 11, lots D7a : effet Hall, D7b : HC-SR04,
+// D7c : fin de course).
 //
 // Module pur (ni DOM, ni three.js). La vue 3D mesure la boîte englobante de
 // chaque pièce dans le repère du monde, et lance les rayons des télémètres, à
@@ -15,6 +16,11 @@
 // `faisceau` (point = départ, sens POSITIF de `dir`, `z` par défaut) ; la
 // lecture est la distance au premier obstacle de la scène, en cm (`Infinity`
 // sans obstacle). Pièce sans axe `faisceau` : inerte.
+//
+// Fin de course : une pièce `fdc:S1` est ACTIONNÉE quand une AUTRE pièce touche
+// son levier (sous-pièces `levier…` du paquet) : écart des boîtes ≤
+// CONTACT_FDC_MM. Les boîtes sont celles des maillages, pas des pièces
+// entières : un bras qui tourne ne grossit pas. Pièce sans levier : inerte.
 
 import type { PiecePilotee } from './pilotage.mjs';
 
@@ -38,6 +44,11 @@ export interface LecturesCapteurs {
    * Repère absent = pas de pièce `ultrason:` utilisable pour lui.
    */
   ultrason: Record<string, number>;
+  /**
+   * Fin de course actionné (une autre pièce touche son levier) ou non. Repère
+   * absent = pas de pièce `fdc:` à levier pour lui.
+   */
+  fdc: Record<string, boolean>;
 }
 
 /** Pièces qui comptent pour les capteurs : capteurs (par repère) et aimants. */
@@ -45,24 +56,29 @@ export interface PiecesCapteurs {
   hall: Array<{ piece: string; repere: string }>;
   aimants: string[];
   ultrason: Array<{ piece: string; repere: string }>;
+  fdc: Array<{ piece: string; repere: string }>;
 }
+
+/** Jeu toléré entre le levier et la pièce qui l'actionne (mm) : choix sans Frank. */
+export const CONTACT_FDC_MM = 0.5;
 
 /** Trie les pièces : un seul capteur par repère (le premier), pièces inertes écartées. */
 export function piecesCapteurs(pieces: readonly PiecePilotee[]): PiecesCapteurs {
   const hall: PiecesCapteurs['hall'] = [];
   const ultrason: PiecesCapteurs['ultrason'] = [];
+  const fdc: PiecesCapteurs['fdc'] = [];
   const aimants: string[] = [];
   const vus = new Set<string>();
   for (const p of pieces) {
     if (!p.role || p.inerte) continue;
     const repere = p.repere ?? p.role.repere;
     if (p.role.nom === 'aimant') aimants.push(p.id);
-    else if ((p.role.nom === 'hall' || p.role.nom === 'ultrason') && !vus.has(repere)) {
+    else if ((p.role.nom === 'hall' || p.role.nom === 'ultrason' || p.role.nom === 'fdc') && !vus.has(repere)) {
       vus.add(repere);
-      (p.role.nom === 'hall' ? hall : ultrason).push({ piece: p.id, repere });
+      (p.role.nom === 'hall' ? hall : p.role.nom === 'ultrason' ? ultrason : fdc).push({ piece: p.id, repere });
     }
   }
-  return { hall, aimants, ultrason };
+  return { hall, aimants, ultrason, fdc };
 }
 
 /** Plus courte distance entre deux boîtes (0 si elles se touchent). */
@@ -73,6 +89,15 @@ export function ecartBoites(a: Boite, b: Boite): number {
     s += d * d;
   }
   return Math.sqrt(s);
+}
+
+/**
+ * Le levier est-il touché ? `leviers` = boîtes des sous-pièces du levier,
+ * `autres` = boîtes des maillages des AUTRES pièces (jamais la sienne : le
+ * levier touche toujours son propre boîtier).
+ */
+export function levierTouche(leviers: readonly Boite[], autres: readonly Boite[], jeu = CONTACT_FDC_MM): boolean {
+  return leviers.some((l) => autres.some((o) => ecartBoites(l, o) <= jeu));
 }
 
 /** Axe nommé d'une pièce (repère local, mm). */
@@ -89,12 +114,15 @@ export function rayonLocal(axe: AxeLocal): { origine: Point3; direction: Point3 
 /**
  * Lectures d'une image. `boite(id)` rend la boîte monde d'une pièce, ou null ;
  * `lancer(id)` rend la distance (mm) du faisceau de la pièce au premier
- * obstacle (`Infinity` sans obstacle), ou null si elle n'a pas de faisceau.
+ * obstacle (`Infinity` sans obstacle), ou null si elle n'a pas de faisceau ;
+ * `toucher(id)` dit si le levier du fin de course est touché, ou null s'il
+ * n'a pas de levier.
  */
 export function lireCapteurs(
   pc: PiecesCapteurs,
   boite: (id: string) => Boite | null,
   lancer: (id: string) => number | null = () => null,
+  toucher: (id: string) => boolean | null = () => null,
 ): LecturesCapteurs {
   const hall: Record<string, number> = {};
   const ultrason: Record<string, number> = {};
@@ -110,7 +138,12 @@ export function lireCapteurs(
     const mm = lancer(u.piece);
     if (mm !== null) ultrason[u.repere] = mm / 10;
   }
-  return { hall, ultrason };
+  const fdc: Record<string, boolean> = {};
+  for (const f of pc.fdc) {
+    const t = toucher(f.piece);
+    if (t !== null) fdc[f.repere] = t;
+  }
+  return { hall, ultrason, fdc };
 }
 
 /**

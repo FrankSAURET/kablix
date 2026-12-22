@@ -27,12 +27,13 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - La vue 3D suit la simulation : les servos (palonnier compris) et les moteurs à courant continu font tourner les pièces liées par leur rôle, et un robot à roues roule sur le sol. Un encart au bas de la vue signale les butées et les pièces non pilotées, ou « aucun défaut » quand tout va bien. À l'arrêt, le montage revient à sa position de départ.
 - Dans la vue 3D, un capteur à effet Hall du montage détecte l'aimant qui passe devant lui pendant la simulation.
 - Dans la vue 3D, un capteur à ultrasons HC-SR04 du montage mesure la distance jusqu'à la première pièce devant lui ; le programme la lit comme d'habitude.
+- Dans la vue 3D, un fin de course du montage s'actionne quand une autre pièce touche son levier.
 - Cube de navigation dans la vue 3D, dessiné comme celui de FreeCAD (faces octogonales, arêtes et coins coupés) : un clic sur une face, une arête ou un coin oriente la vue ; des flèches la font pivoter ou tourner d'un quart de tour ; le bouton cible recadre le montage.
 - La vue 3D montre un montage importé d'un assemblage STEP (SolidWorks, FreeCAD) par Kompix Editor : chaque pièce à sa place, dans sa couleur d'origine.
 - La vue 3D montre le volume réel des composants mis à jour par Kompix Editor (roue, roulement, HC-SR04, capteur à effet Hall, afficheurs…) au lieu d'une boîte grise. Un montage qui nomme encore un `palier` le trouve sous son nouveau nom, `roulement`.
 - Dans la vue 3D, la carte du schéma (Uno, Mega, Pico, Pico W, Pico 2) prend le volume de la carte 3D de Kompix Editor, avec ses trous de fixation pour l'assembler sur un châssis.
 - Dans la vue 3D, les LED du montage s'allument pendant la simulation : la LED s'éclaire de sa couleur avec un halo, à la luminosité de la feuille (PWM compris). Vaut pour la LED simple, la LED RVB et les NeoPixel (anneau, ruban, matrice : chaque LED à sa couleur).
-- Fiche d'aide de la vue 3D, et cinq projets d'exemple dans le dépôt : un bras servo + aimant, un robot à deux roues, un montage importé d'un STEP, un radar à ultrasons (un servo fait pivoter un HC-SR04 dont la distance suit la scène 3D) et deux LED allumées en 3D.
+- Fiche d'aide de la vue 3D, et six projets d'exemple dans le dépôt : un bras servo + aimant, un robot à deux roues, un montage importé d'un STEP, un radar à ultrasons (un servo fait pivoter un HC-SR04 dont la distance suit la scène 3D), un fin de course actionné par une came et deux LED allumées en 3D.
 
 **Éditeur**
 

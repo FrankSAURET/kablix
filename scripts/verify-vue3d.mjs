@@ -22,6 +22,9 @@
 //   F. télémètres (lot D7b) : tri, conversion, bornage sous Node ; dans
 //      Chrome, le rayon du paquet `hcsr04` (axe `faisceau`) touche un
 //      roulement à 8,9 cm, et rien sans obstacle ;
+//   F2. fins de course (lot D7c) : tri, contact du levier sous Node (vrai
+//      paquet `fin-de-course`, maillages `levier…`) ; dans Chrome, un aimant
+//      posé sur le galet l'actionne, au-dessus ou sous le boîtier non ;
 //   G. montage importé d'un STEP (lot D8c) : le démonstrateur robot-step,
 //      pièces `fichier` à leur place du STEP (non recentrées), rôles, Hall
 //      lu, couleur `extra.couleur` ;
@@ -108,6 +111,7 @@ if (editeur) {
 let donnees;
 let donneesHall;
 const donneesTele = {};
+const donneesFdc = {};
 if (editeur && existsSync(join(editeur, 'components/meca'))) {
   console.log('B. robot à deux roues, scène three.js sous Node');
   const sortie = join(tmp, 'vue3d.mjs');
@@ -294,12 +298,12 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
     { id: 'a2', role: { nom: 'aimant', repere: 'A2' }, repere: 'A2', inerte: false },
     { id: 'a3', inerte: false },
   ]);
-  check(JSON.stringify(pcs) === '{"hall":[{"piece":"h1","repere":"U1"}],"aimants":["a1","a2"],"ultrason":[]}', 'tri des pièces : un Hall par repère, inertes écartés', JSON.stringify(pcs));
+  check(JSON.stringify(pcs) === '{"hall":[{"piece":"h1","repere":"U1"}],"aimants":["a1","a2"],"ultrason":[],"fdc":[]}', 'tri des pièces : un Hall par repère, inertes écartés', JSON.stringify(pcs));
   const bts = { h1: bx(0, 0, 0), a1: bx(40, 0, 0), a2: bx(0, 18, 0) };
   const lu = M.lireCapteurs(pcs, (id) => bts[id] ?? null);
-  check(JSON.stringify(lu) === '{"hall":{"U1":8},"ultrason":{}}', 'Hall : l\'aimant le plus proche l\'emporte', JSON.stringify(lu));
+  check(JSON.stringify(lu) === '{"hall":{"U1":8},"ultrason":{},"fdc":{}}', 'Hall : l\'aimant le plus proche l\'emporte', JSON.stringify(lu));
   check(M.lireCapteurs({ ...pcs, aimants: [] }, (id) => bts[id] ?? null).hall.U1 === Infinity, 'sans aimant : écart infini (la scène pilote quand même)');
-  check(JSON.stringify(M.lireCapteurs({ hall: [], aimants: ['a1'], ultrason: [] }, () => bx(0, 0, 0))) === '{"hall":{},"ultrason":{}}', 'sans pièce Hall : rien n\'est lu');
+  check(JSON.stringify(M.lireCapteurs({ hall: [], aimants: ['a1'], ultrason: [], fdc: [] }, () => bx(0, 0, 0))) === '{"hall":{},"ultrason":{},"fdc":{}}', 'sans pièce Hall : rien n\'est lu');
 
   // ---------------------------------------------- F. télémètres (lot D7b)
   console.log('F. télémètres HC-SR04 lus dans la scène (Node)');
@@ -310,10 +314,10 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
     { id: 'u6', role: { nom: 'ultrason', repere: 'U6' }, repere: 'U6', inerte: false },
     { id: 'h1', role: { nom: 'hall', repere: 'U4' }, repere: 'U4', inerte: false },
   ]);
-  check(JSON.stringify(pcu) === '{"hall":[],"aimants":[],"ultrason":[{"piece":"u1","repere":"U4"},{"piece":"u6","repere":"U6"}]}', 'tri : un télémètre par repère, inertes écartés, un Hall ne double pas le repère', JSON.stringify(pcu));
+  check(JSON.stringify(pcu) === '{"hall":[],"aimants":[],"ultrason":[{"piece":"u1","repere":"U4"},{"piece":"u6","repere":"U6"}],"fdc":[]}', 'tri : un télémètre par repère, inertes écartés, un Hall ne double pas le repère', JSON.stringify(pcu));
   const lancers = { u1: 965, u6: null };
   const luU = M.lireCapteurs(pcu, () => null, (id) => lancers[id] ?? null);
-  check(JSON.stringify(luU) === '{"hall":{},"ultrason":{"U4":96.5}}', 'distance du rayon en cm ; pièce sans faisceau : non lue', JSON.stringify(luU));
+  check(JSON.stringify(luU) === '{"hall":{},"ultrason":{"U4":96.5},"fdc":{}}', 'distance du rayon en cm ; pièce sans faisceau : non lue', JSON.stringify(luU));
   check(M.lireCapteurs(pcu, () => null, (id) => (id === 'u1' ? Infinity : null)).ultrason.U4 === Infinity, 'sans obstacle : distance infinie');
   check(JSON.stringify(M.lireCapteurs(pcu, () => null).ultrason) === '{}', 'sans lanceur : aucun télémètre lu');
   check(JSON.stringify(M.rayonLocal({ x: 0, y: 0, z: 13.6, dir: 'z' })) === '{"origine":[0,0,13.6],"direction":[0,0,1]}', 'rayon local : départ au point de l\'axe, sens +dir');
@@ -358,6 +362,69 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   const dh = M.lireSysteme(hallBrut('aimant:A1', 'hall:U1')).systeme;
   check(!!dh, 'montage servo + aimant + Hall lu');
   donneesHall = { doc: dh, volumes: await M.volumesDuSysteme(dh, (t) => paquets.get(t), []), problemes: [] };
+
+  // ---------------------------------------------- F2. fins de course (lot D7c)
+  {
+  console.log('F2. fins de course lus dans la scène (Node)');
+  check(M.lireRole('fdc:S1')?.role === 'fdc' && M.lireRole('fdc:S1')?.sorte === 'propre', 'rôle fdc reconnu (propre)');
+  const pcf = M.piecesCapteurs([
+    { id: 'f1', role: { nom: 'fdc', repere: 'S1' }, repere: 'S1', inerte: false },
+    { id: 'f2', role: { nom: 'fdc', repere: 'S1' }, repere: 'S1', inerte: false },
+    { id: 'f3', role: { nom: 'fdc', repere: 'S3' }, repere: 'S3', inerte: true },
+    { id: 'f4', role: { nom: 'fdc', repere: 'S4' }, repere: 'S4', inerte: false },
+  ]);
+  check(JSON.stringify(pcf.fdc) === '[{"piece":"f1","repere":"S1"},{"piece":"f4","repere":"S4"}]', 'tri : un fin de course par repère, inertes écartés', JSON.stringify(pcf.fdc));
+  const luF = M.lireCapteurs(pcf, () => null, () => null, (id) => (id === 'f1' ? true : null));
+  check(JSON.stringify(luF.fdc) === '{"S1":true}', 'levier touché lu ; pièce sans levier : non lue', JSON.stringify(luF.fdc));
+  check(M.levierTouche([bx(0, 0, 0)], [bx(10.4, 0, 0)]) && !M.levierTouche([bx(0, 0, 0)], [bx(10.6, 0, 0)]), 'contact : jeu de 0,5 mm entre levier et pièce');
+  check(!M.levierTouche([bx(0, 0, 0)], []) && !M.levierTouche([], [bx(0, 0, 0)]), 'rien à toucher, ou pas de levier : non actionné');
+  check(!!paquets.get('fin-de-course'), 'paquet fin-de-course présent dans la bibliothèque mécanique de Kompix Editor');
+  // Montage pour Chrome : fin de course seul, puis un aimant posé SUR le galet
+  // du levier (actionné), 5 mm au-dessus (non) ou contre le dessous du boîtier
+  // (non : seul le levier compte, pas la pièce qui porte le fin de course).
+  const { Box3 } = await import('three');
+  const fdcBrut = (aimantZ) => ({
+    format: 'kablix-system', version: 1,
+    pieces: [
+      { id: 'f', nom: 'fdc:S1', source: { kind: 'kompix', type: 'fin-de-course' }, pose: { pos: { x: 0, y: 0, z: 0 }, rot: { x: 0, y: 0, z: 0 } } },
+      ...(aimantZ === undefined ? [] : [{ id: 'a', nom: 'obstacle', source: { kind: 'kompix', type: 'aimant' }, pose: { pos: { x: aimantZ.x, y: 0, z: aimantZ.z }, rot: { x: 0, y: 0, z: 0 } } }]),
+    ],
+    liaisons: [],
+  });
+  const charger = async (brut) => {
+    const d = M.lireSysteme(brut).systeme;
+    return { doc: d, volumes: await M.volumesDuSysteme(d, (t) => paquets.get(t), []), problemes: [] };
+  };
+  // Boîtes mesurées dans la vraie scène : levier du paquet, aimant à l'origine.
+  const seul = await charger(fdcBrut(undefined));
+  const scF = await M.construireScene(M.vue3D(seul));
+  scF.racine.updateMatrixWorld(true);
+  const sousLevier = scF.objets.filter((o) => o.userData.piece === 'f' && /^levier/i.test(o.userData.sous ?? '')).map((o) => o.userData.sous);
+  check(sousLevier.length >= 2 && sousLevier.includes('levier') && sousLevier.includes('levier-galet'), 'paquet : maillages du levier et du galet repérés', JSON.stringify(sousLevier));
+  // Le galet : c'est lui que la pièce mobile vient pousser.
+  const bL = new Box3();
+  for (const o of scF.objets) if (o.userData.piece === 'f' && o.userData.sous === 'levier-galet') bL.expandByObject(o);
+  const bF = new Box3().setFromObject(scF.pieces.get('f'));
+  scF.dispose();
+  const avecA = await charger(fdcBrut({ x: 0, z: 0 }));
+  const scA = await M.construireScene(M.vue3D(avecA));
+  scA.racine.updateMatrixWorld(true);
+  const bA = new Box3().setFromObject(scA.pieces.get('a'));
+  scA.dispose();
+  const cx = (bL.min.x + bL.max.x) / 2;
+  // Aimant centré sur le galet en X, son dessous 0,2 mm sous le haut du galet.
+  const pose = (dessous) => ({ x: cx - (bA.min.x + bA.max.x) / 2, z: dessous - bA.min.z });
+  donneesFdc.sur = await charger(fdcBrut(pose(bL.max.z - 0.2)));
+  donneesFdc.loin = await charger(fdcBrut(pose(bL.max.z + 5)));
+  // Sous le boîtier : le haut de l'aimant contre le dessous du fin de course.
+  donneesFdc.dessous = await charger(fdcBrut({ x: -(bA.min.x + bA.max.x) / 2, z: bF.min.z - bA.max.z }));
+  // Démonstrateur fin-de-course-3d (_exemples-meca.mjs) : came sur le palonnier.
+  const JSZipF = (await import('jszip')).default;
+  const zf = await JSZipF.loadAsync(readFileSync(join(ROOT, 'docs/exemples/mecanique/fin-de-course-3d/fin-de-course-3d.projix')));
+  const dDemo = M.lireSysteme(JSON.parse(await zf.file('system.json').async('string'))).systeme;
+  check(!!dDemo, 'démonstrateur fin-de-course-3d lu');
+  if (dDemo) donneesFdc.demo = { doc: dDemo, volumes: await M.volumesDuSysteme(dDemo, (t) => paquets.get(t), []), problemes: [] };
+  }
 
   // ---------------------------------------------- G. montage importé d'un STEP (D8c)
   // Démonstrateur robot-step (fabriqué par _exemple-step.mjs avec le vrai
@@ -745,6 +812,23 @@ if (!donnees) {
         const d = await ev('String(window.vue.simuler({ servos: {}, moteurs: {} }, 0.02).ultrason.U4)');
         if (cle === 'avec') check(Math.abs(Number(d) - 8.9) < 0.1, 'télémètre : 8,9 cm jusqu\'au roulement', d);
         else check(d === 'Infinity', 'télémètre sans obstacle : distance infinie', d);
+        await ev('window.vue.fermer()');
+      }
+
+      // F2. fin de course dans la vraie scène : aimant sur le levier, ou pas.
+      for (const [cle, attendu] of [['sur', true], ['loin', false], ['dessous', false]]) {
+        if (!donneesFdc[cle]) continue;
+        await ev(`KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), ${JSON.stringify(donneesFdc[cle]).replace(/</g, '<')}, ${JSON.stringify(textes)}).then((v) => { window.vue = v; })`, true);
+        const t = await ev('String(window.vue.simuler({ servos: {}, moteurs: {} }, 0.02).fdc.S1)');
+        check(t === String(attendu), `fin de course, aimant ${cle === 'sur' ? 'posé sur le galet : actionné' : cle === 'loin' ? '5 mm au-dessus du galet : non actionné' : 'contre le dessous du boîtier : non actionné'}`, t);
+        await ev('window.vue.fermer()');
+      }
+      // Démonstrateur : la came ne pousse le galet qu'à 90°.
+      if (donneesFdc.demo) {
+        await ev(`KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), ${JSON.stringify(donneesFdc.demo).replace(/</g, '<')}, ${JSON.stringify(textes)}).then((v) => { window.vue = v; })`, true);
+        const lu = async (a) => ev(`String(window.vue.simuler({ servos: { Act1: ${a} }, moteurs: {} }, 0.02).fdc.S1)`);
+        const r = [await lu(0), await lu(90), await lu(180), await lu(90)];
+        check(r.join() === 'false,true,false,true', 'démonstrateur fin-de-course-3d : actionné à 90° seulement (0°, 90°, 180°, 90°)', r.join());
         await ev('window.vue.fermer()');
       }
 

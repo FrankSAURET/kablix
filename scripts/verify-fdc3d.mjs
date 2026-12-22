@@ -1,0 +1,240 @@
+// Banc : fin de course actionné par la vue 3D, de BOUT EN BOUT (lot D7c).
+//
+// `verify:vue3d` prouve que la scène SAIT dire « levier touché ». Ce banc-ci
+// prouve le reste de la chaîne : vraie page (HTML, CSS, sim.mts), vraie vue 3D
+// du démonstrateur `fin-de-course-3d`, vrai simulateur AVR. Le programme,
+// assemblé ici, met le servo 2 s à 0° puis 2 s à 90° et recopie le contact
+// (D2, contact NO vers GND) sur la LED de la carte. Contrôlé :
+//   - à 90° la came actionne le contact et la LED s'allume ; à 0° non ;
+//   - la VRAIE souris actionne toujours le fin de course, vue ouverte ;
+//   - vue fermée, ou simulation arrêtée : contact relâché.
+//
+// Contre-épreuve : `COUPE=1` neutralise la liaison scène → feuille dans le
+// paquet chargé — le banc DOIT échouer.
+import esbuild from 'esbuild';
+import JSZip from 'jszip';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = 9453;
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+const fails = [];
+let n = 0;
+const check = (cond, nom, detail = '') => {
+	n++;
+	console.log(`  ${cond ? '✅' : '❌'} ${nom}${cond || !detail ? '' : ` — ${detail}`}`);
+	if (!cond) fails.push(nom);
+};
+
+const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+	'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome',
+	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((c) => c && existsSync(c));
+const editeur = [process.env.KOMPIX_EDITOR, join(ROOT, '../Kablix/kompix_editor'), join(ROOT, 'kompix_editor')]
+	.filter(Boolean).find((d) => existsSync(join(d, 'components/meca')));
+if (!chrome || !editeur) {
+	console.log(`⚠ ${chrome ? 'dépôt de Kompix Editor' : 'Chrome'} absent : banc sauté`);
+	process.exit(0);
+}
+const tmp = mkdtempSync(join(tmpdir(), 'kablix-fdc3d-'));
+
+// ------------------------------------------------ programme AVR (mots de 16 bits)
+const ldi = (d, k) => 0xe000 | ((k & 0xf0) << 4) | ((d - 16) << 4) | (k & 0xf);
+const out = (a, r) => 0xb800 | ((a & 0x30) << 5) | (r << 4) | (a & 0xf);
+const brne = (k) => 0xf401 | ((k & 0x7f) << 3);
+const charge = (v) => [ldi(24, v & 0xff), ldi(25, v >> 8)]; // r25:r24, boucle de 4 cycles
+function programme() {
+	const mots = [
+		ldi(16, 0xff), out(0x3d, 16), ldi(16, 0x08), out(0x3e, 16), // pile
+		0x9a25, 0x9a21, 0x9a5a, // D13 et D9 en sortie, rappel sur D2
+	];
+	const debut = mots.length;
+	const appels = [];
+	for (const impulsion of [2000, 6000]) { // 500 µs = 0°, 1500 µs = 90°
+		mots.push(ldi(20, 120));
+		const tour = mots.length;
+		mots.push(...charge(impulsion));
+		appels.push(mots.length);
+		mots.push(0, 0x940a | (20 << 4)); // rcall (complété plus bas), dec r20
+		mots.push(brne(tour - mots.length - 1));
+	}
+	mots.push(0xc000 | ((debut - mots.length - 1) & 0xfff));
+	const trame = mots.length;
+	for (const a of appels) mots[a] = 0xd000 | ((trame - a - 1) & 0xfff);
+	mots.push(0x9a29, 0x9701, brne(-2), 0x9829); // impulsion sur D9
+	mots.push(0x9b4a, 0x9a2d, 0x994a, 0x982d); // LED = contact fermé (D2 à 0)
+	mots.push(...charge(65000), 0x9701, brne(-2), 0x9508); // repos ~16 ms, retour
+	return mots;
+}
+
+// ------------------------------------------------ données de la vue (comme l'extension)
+const p = (f) => JSON.stringify(join(ROOT, f).replace(/\\/g, '/'));
+await esbuild.build({
+	stdin: {
+		contents: `export { lireSysteme } from ${p('src/systeme.ts')}; export { volumesDuSysteme } from ${p('src/systemeVolumes.ts')};`,
+		resolveDir: ROOT, loader: 'ts',
+	},
+	bundle: true, platform: 'node', format: 'esm', outfile: join(tmp, 'donnees.mjs'), logLevel: 'error', external: ['lit', 'lit/*'],
+});
+const M = await import(pathToFileURL(join(tmp, 'donnees.mjs')).href);
+const zip = await JSZip.loadAsync(readFileSync(join(ROOT, 'docs/exemples/mecanique/fin-de-course-3d/fin-de-course-3d.projix')));
+const lire = async (f) => JSON.parse(await zip.file(f).async('string'));
+const diagram = await lire('diagram.json');
+const doc = M.lireSysteme(await lire('system.json')).systeme;
+const meca = join(editeur, 'components/meca');
+const paquets = new Map(readdirSync(meca).filter((f) => f.endsWith('.kompix')).map((f) => [f.slice(0, -7), readFileSync(join(meca, f))]));
+const donnees = { doc, volumes: await M.volumesDuSysteme(doc, (t) => paquets.get(t), []), problemes: [] };
+
+// ------------------------------------------------ vraie page
+const fauxVscode = {
+	name: 'faux-vscode',
+	setup(build) {
+		build.onResolve({ filter: /^vscode$/ }, () => ({ path: 'vscode', namespace: 'faux' }));
+		build.onLoad({ filter: /.*/, namespace: 'faux' }, () => ({
+			contents: [
+				'export const l10n = { t: (s, ...a) => String(s).replace(/\\{(\\d+)\\}/g, (_, i) => a[i]) };',
+				'export const Uri = { joinPath: (...p) => p.join("/") };',
+				'export const workspace = { getConfiguration: () => ({ get: () => undefined }) };',
+				'export const env = { language: "en" };',
+				'export const extensions = { getExtension: () => ({ packageJSON: {} }) };',
+				'export const ExtensionMode = { Production: 1, Development: 2, Test: 3 };',
+			].join('\n'),
+			loader: 'js',
+		}));
+	},
+};
+await esbuild.build({
+	entryPoints: [join(ROOT, 'src', 'webview-html.ts')], bundle: true, format: 'esm', platform: 'node',
+	outfile: join(tmp, 'html.mjs'), external: ['node:crypto'], plugins: [fauxVscode], absWorkingDir: ROOT, logLevel: 'error',
+});
+const loader = { '.svg': 'text', '.webp': 'dataurl', '.png': 'dataurl', '.gif': 'dataurl', '.mp4': 'dataurl', '.ico': 'dataurl' };
+const sim = await esbuild.build({
+	entryPoints: [join(ROOT, 'src', 'webview', 'sim.mts')], bundle: true, format: 'iife', write: false, logLevel: 'silent',
+	define: { __BUILD_NUMBER__: JSON.stringify('test') }, loader, absWorkingDir: ROOT,
+});
+await esbuild.build({
+	entryPoints: [join(ROOT, 'src/webview/vue3d.mts')], bundle: true, format: 'iife', platform: 'browser',
+	outfile: join(tmp, 'vue3d.js'), logLevel: 'error',
+});
+let code = sim.outputFiles[0].text;
+if (process.env.COUPE) {
+	const coupe = code.replace(/lireFdcVue3d\(lectures\?\.fdc \?\? \{\}\);/, '');
+	if (coupe === code) throw new Error('COUPE : appel de lireFdcVue3d introuvable');
+	code = coupe;
+}
+writeFileSync(join(tmp, 'bundle.js'), code);
+writeFileSync(join(tmp, 'pont.js'), `
+window.__msgs = []; window.__err = [];
+window.KABLIX_VUE3D_URL = 'vue3d.js';
+window.addEventListener('error', (e) => window.__err.push('ERR ' + e.message));
+window.acquireVsCodeApi = () => ({ postMessage: (m) => window.__msgs.push(m), getState: () => undefined, setState: () => {} });
+`);
+const { buildWebviewHtml } = await import(pathToFileURL(join(tmp, 'html.mjs')).href);
+const html = buildWebviewHtml({ asWebviewUri: (u) => String(u), cspSource: 'file:' }, pathToFileURL(ROOT).href)
+	.replace(/<script[^>]*src="[^"]*webview\.js"[^>]*>[\s\S]*?<\/script>/, '<script src="pont.js"></script><script src="bundle.js"></script>')
+	.replace(/<link[^>]*styles\.css[^>]*>/, () => `<style>${readFileSync(join(ROOT, 'media', 'styles.css'), 'utf8')}</style>`)
+	.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
+writeFileSync(join(tmp, 'p.html'), html);
+
+const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+	'--allow-file-access-from-files', `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(tmp, 'profil')}`,
+	'--window-size=1500,1000', pathToFileURL(join(tmp, 'p.html')).href], { stdio: 'ignore' });
+let ws;
+try {
+	let cible;
+	for (let i = 0; i < 120 && !cible; i++) {
+		try { cible = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find((x) => x.type === 'page'); } catch { /* pas prêt */ }
+		if (!cible) await attendre(250);
+	}
+	if (!cible) throw new Error('Chrome ne répond pas');
+	ws = new WebSocket(cible.webSocketDebuggerUrl);
+	let id = 0;
+	const attentes = new Map();
+	ws.addEventListener('message', (e) => {
+		const m = JSON.parse(e.data);
+		if (m.id && attentes.has(m.id)) { attentes.get(m.id)(m); attentes.delete(m.id); }
+	});
+	await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+	const cdp = (method, params = {}) => new Promise((res) => {
+		const k = ++id; attentes.set(k, res); ws.send(JSON.stringify({ id: k, method, params }));
+	});
+	const ev = async (expression) => {
+		const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+		if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails));
+		return r.result?.result?.value;
+	};
+	/** Attend qu'une expression de la page soit vraie ; rend false au délai dépassé. */
+	const jusqua = async (expression, ms = 20000) => {
+		for (const fin = Date.now() + ms; Date.now() < fin; await attendre(50)) if (await ev(`!!(${expression})`)) return true;
+		return false;
+	};
+	const FDC = `document.querySelector('.part kablix-fin-de-course')`;
+	const LED = `document.querySelector('.part kablix-arduino-uno')?.led13`;
+	const ANGLE = `Number(document.querySelector('.part kablix-servo')?.shown ?? document.querySelector('.part kablix-servo')?.angle)`;
+	// Échantillons { angle, contact, LED } pris dans la page toutes les 20 ms.
+	const relever = (ms) => ev(`new Promise((fin) => { const l = []; const t = setInterval(() => l.push([${ANGLE}, ${FDC}.pressed === true, !!${LED}]), 20); setTimeout(() => { clearInterval(t); fin(l); }, ${ms}); })`);
+
+	await jusqua('(window.__msgs || []).some((m) => m && m.type === "ready")');
+	await ev(`window.postMessage(${JSON.stringify({ type: 'loadProject', diagram, board: 'uno', customParts: [], hasSystem: true })}, '*')`);
+	check(await jusqua(`${FDC} && !document.getElementById('view-3d').hidden`), 'projet chargé, bouton « 3D » visible');
+	const ouvrirVue = async () => {
+		await ev(`window.postMessage(${JSON.stringify({ type: 'vue3d', donnees })}, '*')`);
+		return jusqua(`document.querySelector('#vue3d-scene canvas')`);
+	};
+	check(await ouvrirVue(), 'vue 3D ouverte');
+	await ev(`window.postMessage(${JSON.stringify({ type: 'runProgram', board: 'uno', bytes: programme() })}, '*')`);
+
+	check(await jusqua(`${FDC}.pressed`), 'la came actionne le fin de course de la feuille');
+	const r = await relever(9000);
+	// Paliers établis seulement (angle inchangé depuis 0,8 s) : sur une machine
+	// chargée, la LED de la carte suit le contact avec quelques images de retard.
+	const etabli = r.filter(([a], i) => i >= 40 && r.slice(i - 40, i).every(([b]) => Math.abs(a - b) < 0.5));
+	const a0 = etabli.filter(([a]) => a < 5), a90 = etabli.filter(([a]) => a > 88 && a < 92);
+	check(a0.length > 5 && a90.length > 5, 'le servo passe par 0° et 90°', `${a0.length} / ${a90.length} relevés`);
+	check(a0.every(([, c]) => !c) && a90.every(([, c]) => c), 'contact : au repos à 0°, actionné à 90°');
+	check(a0.every(([, , l]) => !l) && a90.every(([, , l]) => l), 'le programme lit le contact : LED de la carte éteinte à 0°, allumée à 90°');
+
+	// Vraie souris, vue ouverte, servo revenu à 0° (la scène ne touche rien).
+	await jusqua(`${ANGLE} > 80`);
+	await jusqua(`${ANGLE} < 5 && !${FDC}.pressed`);
+	// Panneau réduit dans le coin : il s'ouvre par-dessus le composant.
+	await ev(`Object.assign(document.getElementById('vue3d').style, { left: '10px', top: '10px', width: '260px', height: '200px' })`);
+	const [x, y, dessus] = await ev(`(() => { const b = ${FDC}.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
+		return [x, y, !!document.elementFromPoint(x, y)?.closest('.part')?.querySelector('kablix-fin-de-course')]; })()`);
+	check(dessus, 'fin de course accessible à la souris (pas caché par la vue)');
+	const souris = (type, buttons) => cdp('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', buttons, clickCount: 1 });
+	await souris('mouseMoved', 0);
+	await souris('mousePressed', 1);
+	await attendre(200);
+	const tenu = await ev(`[${FDC}.pressed === true, ${ANGLE}]`);
+	check(tenu[0] && tenu[1] < 5, 'clic maintenu : actionné et tenu, la scène ne le relâche pas', JSON.stringify(tenu));
+	await souris('mouseReleased', 0);
+	check(await jusqua(`!${FDC}.pressed`, 500), 'clic relâché : au repos');
+
+	// Vue fermée pendant que la came touche : relâché, puis plus jamais actionné.
+	await jusqua(`${FDC}.pressed`);
+	await ev(`document.getElementById('vue3d-close').click()`);
+	check(await jusqua(`!${FDC}.pressed`, 500), 'vue fermée : le contact est relâché');
+	const f = await relever(2500);
+	check(f.some(([a]) => a > 88) && f.every(([, c]) => !c), 'vue fermée : le servo ne l\'actionne plus');
+
+	// Simulation arrêtée pendant que la came touche.
+	await ouvrirVue();
+	check(await jusqua(`${FDC}.pressed`), 'vue rouverte en simulation : la came agit de nouveau');
+	await ev(`document.getElementById('stop').click()`);
+	check(await jusqua(`!${FDC}.pressed`, 1000), 'simulation arrêtée : le contact est relâché');
+	const err = await ev('window.__err');
+	check(err.length === 0, 'aucune erreur dans la page', JSON.stringify(err));
+} catch (e) {
+	check(false, 'banc interrompu', e.stack ?? String(e));
+} finally {
+	try { ws?.close(); } catch { /* déjà fermé */ }
+	proc.kill();
+	await attendre(300);
+	try { rmSync(tmp, { recursive: true, force: true }); } catch { /* profil encore tenu par Chrome */ }
+}
+console.log(fails.length ? `\n❌ ${fails.length} échec(s) sur ${n}` : `\n✅ ${n}/${n}`);
+process.exit(fails.length ? 1 : 0);

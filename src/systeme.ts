@@ -122,7 +122,7 @@ export type CleRole =
   | 'role-type'
   | 'role-repere-absent';
 
-export type NomRole = 'servo' | 'moteur' | 'aimant' | 'hall' | 'ultrason' | 'roue' | 'sol';
+export type NomRole = 'servo' | 'moteur' | 'aimant' | 'hall' | 'ultrason' | 'fdc' | 'roue' | 'sol';
 /** Propre : le repère est la pièce elle-même ; entraîné : un autre composant. */
 export type SorteRole = 'propre' | 'entraine' | 'sol';
 
@@ -133,6 +133,9 @@ export const ROLES: Readonly<Record<NomRole, { sorte: SorteRole; types: readonly
   hall: { sorte: 'propre', types: ['hall'] },
   // Télémètre HC-SR04 (D7b, Kompix Editor v2026.10.0.20) : rayon le long de l'axe `faisceau`.
   ultrason: { sorte: 'propre', types: ['hcsr04'] },
+  // Fin de course (D7c, Kablix v2026.11.5.484) : contact actionné quand une
+  // autre pièce touche son levier. Pas encore dans `roles.ts` de kompix-core.
+  fdc: { sorte: 'propre', types: ['fin-de-course'] },
   roue: { sorte: 'entraine', types: ['moteur-dc', 'servo'] },
   sol: { sorte: 'sol', types: [] },
 };

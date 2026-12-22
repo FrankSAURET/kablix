@@ -84,6 +84,8 @@ const ATTENDUS = {
   'radar-ultrason': { pieces: 4, commandes: 'Palonnier<Act1' },
   // Deux LED allumées en 3D (recette A10.4) : aucune liaison.
   'led-3d': { pieces: 2, commandes: '' },
+  // Fin de course actionné par une came sur le palonnier (recette A10.7).
+  'fin-de-course-3d': { pieces: 3, commandes: 'Palonnier<Act1' },
 };
 const projets = {};
 console.log('A. projets lus');
