@@ -10,6 +10,8 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
+1. le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
+
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
 1. ✅ v2026.10.0.130 (Kompix Editor) — Les fond des boutons de kompix editordoivent tjs être clair. Blanc si desactivé et bleu clair (E6FBFD) si activé. Le contour (1px) est de la couleur du theme. L'icone est à l'interieur de taille max saons toucher le contour.
