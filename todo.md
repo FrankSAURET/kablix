@@ -65,7 +65,11 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       6. ✅ v2026.11.5.474, recette A10.3c — **Kablix** — A10.3a ❓ : les halos en dégradé sont coupés net au bord du composant (anneau surtout), sans agrandir les composants.
       7. 🔧 **Kablix** — A5.1 ❓ et A5.5 ❓ (saisies du 21/12) : aimant mal placé et collision (image `docs/exemples/mecanique/bras-servo-aimant/bras-servo-aimant.png`) ; position initiale et sens de rotation du bras différents entre feuille et 3D (image `bras-servo-aimant initial.png`). ⏳ `bras-servo-aimant.projix` et `_exemples-meca.mjs` modifiés chez Frank, non enregistrés : intouchables tant qu'ils ne sont pas enregistrés.
       8. ✅ v2026.11.5.476 — B3.4, B3.5, B3.7, B4.2 ❓ et B4.5 (saisies du 21/12) : étapes réécrites dans la recette.
-      9. 🔧 **Kompix Editor** — B3.7 (décision de Frank : demander la largeur du trait de coupe, 0,1 mm par défaut) : compensation du trait à l'export laser. Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), essai en recette B3.8 à écrire par ce lot.
+      9. ✅ v2026.10.0.133 (Kompix Editor), recette B3.8 à B3.11 — **Kompix Editor** — B3.7 (décision de Frank : demander la largeur du trait de coupe, 0,1 mm par défaut) : compensation du trait à l'export laser. Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), essai en recette B3.8 à écrire par ce lot.
+      10. ✅ v2026.11.5.477 — **Kablix** — R.1 ❓ (« priorité N°1 », saisie du 22/12) et R.5 ❌ : page de recette ouverte sans sélecteur et dans VS Code (`npm run recette`), enregistrement au clic ou à la sortie de la zone sans perte du focus ; « Rouvrir » en un seul clic.
+      11. 🔧 **Kablix** — lignes de la recette du lot v2026.11.5.477, non écrites : `Recette mécatronique.md` était en cours de saisie par Frank (modifié au départ du lot). Réécrire R.1 (remise à ⬜) et R.5 (⬜, « corrigé v477 ») ; ajouter R.7 (`npm run recette` ou tâche VS Code « Recette mécatronique », puis Ctrl+Maj+P → « Simple Browser: Show » → `http://127.0.0.1:9420/` : la recette s'affiche sans sélecteur, dans VS Code), R.8 (écrire dans une zone, attendre : rien ne bouge, le curseur reste ; cliquer ailleurs : « Enregistré », `git diff` ne montre que cette ligne), R.9 (clic ok/nok/?? : enregistré aussitôt, focus et défilement gardés).
+      12. 🔧 **Kablix** — R.6 ❓ (saisie du 22/12) : « rajoute une case (liste) pour mettre une priorité de 1 à 10. 1 le plus prio et 10 le moins. 5 par défaut. » Liste par ligne dans la page ; à stocker dans la case Résultat (jeton du type `P2` après le statut, rien écrit pour 5) pour ne pas toucher aux tableaux ; Claude traite les ❌/❓ par priorité croissante. Règle à inscrire dans `CLAUDE.md`.
+      13. 🔧 **Kablix** — 0.4 et 0.5 ❓ (saisies du 22/12) : « je pense que ce n'est plus d'actualité » — relancer les tests cités, mettre les chiffres à jour ou retirer les lignes.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -628,6 +632,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.477 — Page de recette : ouverture directe, aussi dans VS Code, et enregistrement sans perte du focus (recette R.1 et R.5 ; 22/12/2026)
+
+1. ✅ Choix du lot : réponse R.1 de Frank, la plus récente et marquée « priorité N°1 ». Points 2.7 et 11 de la priorité toujours bloqués (fichiers modifiés chez Frank, non enregistrés).
+2. ✅ Ouverture directe : nouveau serveur local `scripts/recette-serveur.mjs` (`npm run recette`, tâche VS Code « Recette mécatronique ») sur `http://127.0.0.1:9420/`, sans dépendance, n'écoute que la machine. Il sert la page, le `.md` et les images du dépôt (rien hors de la racine). Page servie : le `.md` se charge tout seul (bouton « ↻ Recharger ») et s'écrit par le serveur, qui relit le disque et replace les saisies avec le noyau de la page (même code, extrait entre `#core-debut` et `#core-fin`), fins de ligne CRLF gardées. Dans VS Code : Ctrl+Maj+P → « Simple Browser: Show » → l'adresse. Double-clic sur la page : sélecteur comme avant.
+3. ✅ Enregistrement sans perte du focus : au clic ok / nok / ?? et à la sortie d'une zone de texte (« change »), plus jamais une seconde après la frappe ; après écriture la page est repeinte (états, compteurs) sans être reconstruite. Si le fichier a changé ailleurs entre-temps, elle est redessinée en rendant le focus, la sélection et le défilement. Enregistrements mis en file ; une saisie retouchée pendant l'écriture reste à enregistrer.
+4. ✅ R.5 ❌ (« 2 fois pour que ça marche ») : « Rouvrir » demandait l'accès après un premier `await` (`queryPermission`), qui faisait perdre l'activation du clic ; `requestPermission` est désormais appelé directement. Non prouvé au banc (sélecteur et permission impossibles en headless) : recette R.5.
+5. ✅ Banc `npm run verify:recette` 32/32 (19 avant) : scénario Chrome avec poignée de fichier factice (clic ok écrit aussitôt ; frappe puis 1,5 s : focus et texte gardés ; sortie de la zone avec le fichier modifié ailleurs : écrit, focus rendu à la ligne suivante) ; serveur (GET page et fichier tel quel, PUT d'une seule ligne, CRLF, ligne disparue signalée, images, rien hors du dépôt, page servie chargée sans sélecteur dans Chrome). Contre-épreuve sur la page d'avant (`RECETTE_HTML=<ancienne page>`) : 3 échecs (clic non écrit, focus perdu après la frappe, focus non rendu).
+6. ✅ `CLAUDE.md` (piste mécatronique) : ouverture par `npm run recette` et règle d'enregistrement.
+7. ⏳ Lignes de la recette non écrites (fichier en cours de saisie par Frank au départ) : point 2.11 de la priorité.
+8. ℹ️ Pas d'entrée au CHANGELOG (outil de suivi interne), pas de construction (`src/` intact).
 
 ---
 

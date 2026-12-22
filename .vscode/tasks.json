@@ -15,6 +15,14 @@
       "isBackground": true,
       "label": "npm: watch",
       "detail": "Recompile à chaque modification"
+    },
+    {
+      "type": "npm",
+      "script": "recette",
+      "problemMatcher": [],
+      "isBackground": true,
+      "label": "Recette mécatronique",
+      "detail": "Sert la page de recette sur http://127.0.0.1:9420/ (puis Ctrl+Maj+P → Simple Browser: Show)"
     }
   ]
 }

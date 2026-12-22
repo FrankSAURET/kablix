@@ -11,8 +11,14 @@
   à l'enregistrement, le fichier est relu sur le disque et chaque ligne touchée
   est retrouvée par sa section et son numéro, si bien qu'une modification faite
   entre-temps ailleurs (VS Code, Claude) n'est pas écrasée.
-  Ouverture : double-clic (Edge ou Chrome). Firefox : pas d'écriture directe,
-  « Enregistrer » télécharge le fichier.
+  Ouverture directe (sans sélecteur, v2026.11.5.477) : « npm run recette » lance un petit
+  serveur local (scripts/recette-serveur.mjs) ; la page servie sur http://127.0.0.1:9420/
+  charge le .md toute seule et l'écrit par le serveur. Marche aussi dans VS Code :
+  Ctrl+Maj+P → « Simple Browser: Show » → l'adresse.
+  Double-clic sur ce fichier (Edge ou Chrome) : sélecteur de fichier comme avant.
+  Firefox sans serveur : pas d'écriture directe, « Enregistrer » télécharge le fichier.
+  Enregistrement : au clic sur ok / nok / ?? et en quittant une zone de texte (ou Ctrl+S),
+  sans redessiner la page, donc sans perdre la saisie en cours ni sa position.
 -->
 <style>
   :root {
@@ -88,7 +94,7 @@
   <span class="titre">Recette mécatronique</span>
   <button id="b-ouvrir" title="Choisir « Recette mécatronique.md »">📂 Ouvrir</button>
   <button id="b-enreg" title="Ctrl+S">💾 Enregistrer</button>
-  <label title="Enregistre une seconde après chaque saisie"><input type="checkbox" id="c-auto" checked> auto</label>
+  <label title="Enregistre au clic sur ok / nok / ?? et en quittant une zone de texte"><input type="checkbox" id="c-auto" checked> auto</label>
   <button id="b-replier" title="Tout replier">▸ Tout replier</button>
   <button id="b-deplier" title="Tout déplier">▾ Tout déplier</button>
   <button id="b-afaire" title="Replie ce qui est fini, déplie ce qui reste">⟳ À revoir seulement</button>
@@ -99,6 +105,7 @@
 <main id="main">
   <div class="accueil">
     <p>Ouvrir <b>Recette mécatronique.md</b> (même dossier que cette page).</p>
+    <p>Sans sélecteur, et dans VS Code : <code>npm run recette</code>, puis <b>http://127.0.0.1:9420/</b> (Ctrl+Maj+P → « Simple Browser: Show »).</p>
     <button id="b-accueil">📂 Ouvrir la recette</button>
     <p id="accueil-rouvrir" hidden><button id="b-rouvrir">↻ Rouvrir le dernier fichier</button></p>
     <p>On peut aussi glisser le fichier sur la page.</p>
@@ -216,7 +223,15 @@ let nomFichier = 'Recette mécatronique.md';
 let texteCharge = '';   // dernier texte lu ou écrit
 let modele = null;      // analyser(texteCharge)
 let modifs = {};        // cle → { statut, saisie }
-let minuterie = null;
+let serveur = false;    // page servie par scripts/recette-serveur.mjs : lecture et écriture par lui
+let parCle = new Map(); // cle → rang du modèle courant
+let lignesDom = new Map(); // cle → <tr>
+let enCours = Promise.resolve(); // enregistrements mis en file, jamais deux à la fois
+
+const indexer = () => { parCle = new Map(modele.rangs.map((r) => [r.cle, r])); };
+const statutDe = (cle) => modifs[cle]?.statut ?? parCle.get(cle)?.res.statut ?? 'af';
+// Même texte une fois écrit dans la case (espaces de bord et retours chariot ignorés) ?
+const memeTexte = (a, b) => versCase(a) === versCase(b);
 
 const echap = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Markdown en ligne : code, gras, italique, liens, images, <br>.
@@ -232,93 +247,121 @@ function enLigne(s) {
 const nomStatut = { ok: '✅', nok: '❌', q: '❓', af: '⬜' };
 
 function rendre() {
+  // Saisie en cours et position gardées : un nouveau rendu ne doit rien faire perdre.
+  const actif = document.activeElement;
+  const trActif = actif?.tagName === 'TEXTAREA' ? actif.closest('tr') : null;
+  const garde = trActif ? { cle: [...lignesDom].find(([, tr]) => tr === trActif)?.[0], debut: actif.selectionStart, fin: actif.selectionEnd } : null;
+  const defile = window.scrollY;
   const ouverts = new Map([...document.querySelectorAll('details[data-cle]')].map((d) => [d.dataset.cle, d.open]));
   const main = $('main'); main.innerHTML = '';
-  const pile = [{ niveau: 0, corps: main, det: null }];
-  const sections = [];
+  lignesDom = new Map();
+  const pile = [{ niveau: 0, corps: main }];
   for (const b of modele.blocs) {
     if (b.type === 'titre') {
       while (pile.length > 1 && pile[pile.length - 1].niveau >= b.niveau) pile.pop();
       const det = document.createElement('details');
-      det.dataset.cle = b.niveau + ':' + b.texte;
+      det.dataset.cle = b.niveau + ':' + b.texte; det.dataset.niveau = String(b.niveau);
       if (b.traite) det.classList.add('traite');
       det.innerHTML = `<summary><span class="h h${b.niveau}">${b.traite ? '✅ ' : ''}${enLigne(b.texte)}</span><span class="badges"></span></summary><div class="corps"></div>`;
       pile[pile.length - 1].corps.appendChild(det);
-      const s = { niveau: b.niveau, corps: det.querySelector('.corps'), det, compte: { ok: 0, nok: 0, q: 0, af: 0 }, parents: pile.slice(1) };
-      pile.push(s); sections.push(s);
+      pile.push({ niveau: b.niveau, corps: det.querySelector('.corps') });
       continue;
     }
     const ici = pile[pile.length - 1];
     if (b.type === 'hr') { ici.corps.appendChild(document.createElement('hr')); continue; }
     if (b.type === 'texte') {
-      const l = b.texte;
       const el = document.createElement('p');
-      el.innerHTML = enLigne(l.replace(/^\s*[-*]\s/, '• ').replace(/^>\s?/, ''));
+      el.innerHTML = enLigne(b.texte.replace(/^\s*[-*]\s/, '• ').replace(/^>\s?/, ''));
       ici.corps.appendChild(el); continue;
     }
-    ici.corps.appendChild(tableau(b, ici));
+    ici.corps.appendChild(tableau(b));
   }
-  // Compteurs par section (avec les sous-sections), puis état replié/déplié.
-  for (const s of sections) {
-    const c = s.compte; const bad = s.det.querySelector(':scope > summary .badges');
-    bad.innerHTML = ['nok', 'q', 'af', 'ok'].filter((k) => c[k]).map((k) => `<span class="k-${k}">${nomStatut[k]} ${c[k]}</span>`).join('');
-    const total = c.ok + c.nok + c.q + c.af; const reste = c.nok + c.q + c.af;
-    s.det.classList.toggle('sans-afaire', total > 0 && reste === 0);
-    s.det.dataset.reste = String(reste); s.det.dataset.total = String(total);
-    const cle = s.det.dataset.cle;
-    s.det.open = ouverts.has(cle) ? ouverts.get(cle) : (total === 0 ? s.niveau === 1 : reste > 0);
+  badges();
+  // État replié / déplié : celui de l'utilisateur s'il existe, sinon ce qui reste à faire.
+  for (const d of document.querySelectorAll('details[data-cle]')) {
+    const total = +d.dataset.total, reste = +d.dataset.reste;
+    d.open = ouverts.has(d.dataset.cle) ? ouverts.get(d.dataset.cle) : (total === 0 ? d.dataset.niveau === '1' : reste > 0);
   }
   compter();
+  if (garde?.cle && lignesDom.has(garde.cle)) {
+    const z = lignesDom.get(garde.cle).querySelector('textarea');
+    z.focus({ preventScroll: true }); z.setSelectionRange(garde.debut, garde.fin);
+  }
+  window.scrollTo(0, defile);
 }
 
-function tableau(b, section) {
+// Compteurs de chaque section (sous-sections comprises), lus sur les lignes affichées.
+function badges() {
+  for (const d of document.querySelectorAll('details[data-cle]')) {
+    const c = { ok: 0, nok: 0, q: 0, af: 0 };
+    for (const tr of d.querySelectorAll('tr[data-st]')) c[tr.dataset.st]++;
+    d.querySelector(':scope > summary .badges').innerHTML = ['nok', 'q', 'af', 'ok'].filter((k) => c[k]).map((k) => `<span class="k-${k}">${nomStatut[k]} ${c[k]}</span>`).join('');
+    const total = c.ok + c.nok + c.q + c.af; const reste = c.nok + c.q + c.af;
+    d.classList.toggle('sans-afaire', total > 0 && reste === 0);
+    d.dataset.reste = String(reste); d.dataset.total = String(total);
+  }
+}
+
+function peindreLigne(cle) {
+  const tr = lignesDom.get(cle); if (!tr) return;
+  const st = statutDe(cle);
+  tr.dataset.st = st; tr.className = 's-' + st + (modifs[cle] ? ' modifie' : '');
+  if (tr._boutons) for (const [k, bt] of Object.entries(tr._boutons)) bt.classList.toggle('actif', k === st);
+}
+
+// Après un enregistrement sans changement venu d'ailleurs : on repeint, on ne reconstruit pas.
+function rafraichir() { for (const cle of lignesDom.keys()) peindreLigne(cle); badges(); compter(); }
+
+function tableau(b) {
   const t = document.createElement('table');
   t.innerHTML = '<thead><tr>' + b.entete.map((h) => `<th>${enLigne(h)}</th>`).join('') + '</tr></thead><tbody></tbody>';
   const tb = t.tBodies[0];
   for (const r of b.corps) {
     const tr = document.createElement('tr');
+    if (r.cle) lignesDom.set(r.cle, tr);
     r.cellules.forEach((c, k) => {
       const td = document.createElement('td');
       if (k === 0 && b.colRes >= 0) td.className = 'num';
       if (k === b.colRes) { td.className = 'res'; td.appendChild(saisie(r, tr)); } else td.innerHTML = enLigne(c);
       tr.appendChild(td);
     });
-    if (r.cle) {
-      const st = modifs[r.cle]?.statut ?? r.res.statut;
-      tr.className = 's-' + st + (modifs[r.cle] ? ' modifie' : '');
-      section.compte[st]++; for (const p of section.parents) if (p !== section) p.compte[st]++;
-    }
+    if (r.cle) peindreLigne(r.cle);
     tb.appendChild(tr);
   }
   return t;
 }
 
 function saisie(r, tr) {
+  const cle = r.cle;
+  const res = () => (parCle.get(cle) ?? r).res; // état du fichier, à jour après chaque enregistrement
   const boite = document.createElement('div');
-  const m = modifs[r.cle];
-  let statut = m?.statut ?? r.res.statut;
   boite.innerHTML = '<div class="choix"><button class="b-ok">✅ ok</button><button class="b-nok">❌ nok</button><button class="b-q">❓ ??</button></div><textarea rows="1" placeholder="Ce qu\'on voit, réponse…"></textarea>';
   const zone = boite.querySelector('textarea');
-  zone.value = m?.saisie ?? versSaisie(r.res.texte);
+  zone.value = modifs[cle]?.saisie ?? versSaisie(r.res.texte);
   const ajuster = () => { zone.style.height = 'auto'; zone.style.height = Math.min(zone.scrollHeight + 2, 400) + 'px'; };
   requestAnimationFrame(ajuster);
-  const boutons = { ok: boite.querySelector('.b-ok'), nok: boite.querySelector('.b-nok'), q: boite.querySelector('.b-q') };
-  const peindre = () => { for (const [k, bt] of Object.entries(boutons)) bt.classList.toggle('actif', k === statut); tr.className = 's-' + statut + (modifs[r.cle] ? ' modifie' : ''); };
-  const noter = () => {
-    if (statut === r.res.statut && zone.value === versSaisie(r.res.texte)) delete modifs[r.cle];
-    else modifs[r.cle] = { statut, saisie: zone.value };
-    peindre(); compter(); planifier();
+  tr._boutons = { ok: boite.querySelector('.b-ok'), nok: boite.querySelector('.b-nok'), q: boite.querySelector('.b-q') };
+  const noter = (statut) => {
+    const f = res();
+    if (statut === f.statut && memeTexte(zone.value, versSaisie(f.texte))) delete modifs[cle];
+    else modifs[cle] = { statut, saisie: zone.value };
+    peindreLigne(cle); badges(); compter();
   };
-  // Reclic sur le choix actif : retour au statut d'origine (⬜ si la ligne n'était pas testée).
-  for (const [k, bt] of Object.entries(boutons)) bt.onclick = () => { statut = statut === k && k !== r.res.statut ? r.res.statut : (statut === k ? 'af' : k); noter(); };
-  zone.oninput = () => { ajuster(); noter(); };
-  peindre();
+  // Reclic sur le choix actif : retour au statut du fichier (⬜ si la ligne n'était pas testée).
+  for (const [k, bt] of Object.entries(tr._boutons)) bt.onclick = () => {
+    const actuel = statutDe(cle), origine = res().statut;
+    noter(actuel === k && k !== origine ? origine : (actuel === k ? 'af' : k));
+    planifier();
+  };
+  // Le texte s'enregistre en quittant la zone (« change »), jamais pendant la frappe.
+  zone.oninput = () => { ajuster(); noter(statutDe(cle)); };
+  zone.onchange = () => planifier();
   return boite;
 }
 
 function compter() {
   const c = { ok: 0, nok: 0, q: 0, af: 0 };
-  for (const r of modele.rangs) c[modifs[r.cle]?.statut ?? r.res.statut]++;
+  for (const r of modele.rangs) c[statutDe(r.cle)]++;
   $('compte').innerHTML = ['af', 'nok', 'q', 'ok'].map((k) => `<span class="k-${k}">${nomStatut[k]} ${c[k]}</span>`).join('');
   const n = Object.keys(modifs).length;
   $('etat').textContent = n ? `${n} ligne(s) non enregistrée(s) — ${nomFichier}` : `Enregistré — ${nomFichier}`;
@@ -332,7 +375,7 @@ function message(txt, erreur) {
 
 function charger(texte, nom) {
   texteCharge = texte.replace(/\r\n/g, '\n'); nomFichier = nom ?? nomFichier; modifs = {};
-  modele = analyser(texteCharge); rendre();
+  modele = analyser(texteCharge); indexer(); rendre();
 }
 
 // ---------------------------------------------------------------- Fichier
@@ -342,38 +385,63 @@ async function memoriser(h) { try { const db = await base(); db.transaction('h',
 async function souvenir() { try { const db = await base(); return await new Promise((ok) => { const q = db.transaction('h').objectStore('h').get('fichier'); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); }); } catch { return null; } }
 
 async function lireHandle(h) {
-  if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('Permission refusée');
+  // requestPermission tout de suite, dans le geste du clic (recette R.5 : un « await » avant lui
+  // faisait perdre l'activation du clic, d'où deux clics pour rouvrir). Déjà accordé : réponse immédiate.
+  if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('Permission refusée');
   const f = await h.getFile(); fichier = h; charger(await f.text(), f.name); memoriser(h);
 }
 async function ouvrir() {
+  if (serveur) { await enregistrer(); return chargerServeur(); }
   if (!FS) { $('f-fichier').click(); return; }
   try { const [h] = await window.showOpenFilePicker({ types: [{ description: 'Recette', accept: { 'text/markdown': ['.md'] } }] }); await lireHandle(h); }
   catch (e) { if (e.name !== 'AbortError') message('Ouverture impossible : ' + e.message, true); }
 }
+async function chargerServeur() {
+  const r = await fetch('recette.md', { cache: 'no-store' });
+  if (!r.ok) throw new Error('serveur : ' + r.status);
+  serveur = true; charger(await r.text(), 'Recette mécatronique.md');
+  $('b-ouvrir').textContent = '↻ Recharger'; $('b-ouvrir').title = 'Relire le fichier sur le disque';
+}
 
-async function enregistrer() {
-  clearTimeout(minuterie);
+// Écrit les saisies : par le serveur, par la poignée de fichier, ou en téléchargement.
+// Renvoie { texte, perdues } (texte en fins de ligne \n).
+async function ecrire(envoi) {
+  if (serveur) {
+    const r = await fetch('recette.md', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modifs: envoi }) });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  }
+  // Relire le disque : les lignes sont replacées par clé dans le texte ACTUEL.
+  // Fins de ligne du fichier gardées (CRLF si Git les a mises à l'extraction).
+  const brut = await (await fichier.getFile()).text();
+  const crlf = brut.includes('\r\n');
+  const sortie = appliquer(brut.replace(/\r\n/g, '\n'), envoi);
+  const w = await fichier.createWritable(); await w.write(crlf ? sortie.texte.replace(/\n/g, '\r\n') : sortie.texte); await w.close();
+  return sortie;
+}
+
+function enregistrer() { enCours = enCours.then(enregistrerMaintenant, enregistrerMaintenant); return enCours; }
+async function enregistrerMaintenant() {
   if (!modele || !Object.keys(modifs).length) return;
+  if (!serveur && !fichier) {
+    const { texte } = appliquer(texteCharge, modifs);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte], { type: 'text/markdown' })); a.download = nomFichier; a.click();
+    charger(texte); message('Téléchargé : remplacer le fichier d\'origine par celui-ci');
+    return;
+  }
+  const envoi = { ...modifs };
   try {
-    if (fichier) {
-      // Relire le disque : les lignes sont replacées par clé dans le texte ACTUEL.
-      // Fins de ligne du fichier gardées (CRLF si Git les a mises à l'extraction).
-      const brut = await (await fichier.getFile()).text();
-      const crlf = brut.includes('\r\n');
-      const { texte, perdues } = appliquer(brut.replace(/\r\n/g, '\n'), modifs);
-      const w = await fichier.createWritable(); await w.write(crlf ? texte.replace(/\n/g, '\r\n') : texte); await w.close();
-      const garde = Object.fromEntries(perdues.map((k) => [k, modifs[k]]));
-      texteCharge = texte; modele = analyser(texte); modifs = garde; rendre();
-      if (perdues.length) message(`${perdues.length} ligne(s) introuvable(s) dans le fichier (retirées entre-temps ?) : non écrites.`, true);
-      else message('Enregistré');
-    } else {
-      const { texte } = appliquer(texteCharge, modifs);
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte], { type: 'text/markdown' })); a.download = nomFichier; a.click();
-      charger(texte); message('Téléchargé : remplacer le fichier d\'origine par celui-ci');
-    }
+    const { texte, perdues } = await ecrire(envoi);
+    const attendu = appliquer(texteCharge, envoi).texte; // ce que serait le fichier sans changement venu d'ailleurs
+    texteCharge = texte; modele = analyser(texte); indexer();
+    // Saisie retouchée pendant l'écriture : elle reste à enregistrer ; ligne introuvable aussi.
+    for (const cle of Object.keys(envoi)) if (modifs[cle] === envoi[cle] && !perdues.includes(cle)) delete modifs[cle];
+    if (texte === attendu) rafraichir(); else rendre(); // fichier modifié ailleurs : on le réaffiche, saisie gardée
+    if (perdues.length) message(`${perdues.length} ligne(s) introuvable(s) dans le fichier (retirées entre-temps ?) : non écrites.`, true);
+    else message('Enregistré');
   } catch (e) { message('Enregistrement impossible : ' + e.message, true); }
 }
-function planifier() { clearTimeout(minuterie); if ($('c-auto').checked && fichier) minuterie = setTimeout(enregistrer, 1000); }
+function planifier() { if ($('c-auto').checked && (fichier || serveur)) enregistrer(); }
 
 function replier(mode) {
   for (const d of document.querySelectorAll('details[data-cle]')) {
@@ -392,12 +460,14 @@ document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', async (e) => {
   e.preventDefault();
   const it = e.dataTransfer.items?.[0];
-  if (it?.getAsFileSystemHandle) { const h = await it.getAsFileSystemHandle(); if (h?.kind === 'file') { try { await lireHandle(h); return; } catch {} } }
+  if (it?.getAsFileSystemHandle) { const h = await it.getAsFileSystemHandle(); if (h?.kind === 'file') { try { serveur = false; await lireHandle(h); return; } catch {} } }
   const f = e.dataTransfer.files[0]; if (f) charger(await f.text(), f.name);
 });
 window.addEventListener('beforeunload', (e) => { if (Object.keys(modifs).length) { e.preventDefault(); e.returnValue = ''; } });
-// Texte fourni d'avance (banc de test) ; sinon proposer de rouvrir le dernier fichier.
+// Texte fourni d'avance (banc de test) ; page servie : le fichier tout de suite ;
+// sinon proposer de rouvrir le dernier fichier.
 if (typeof window.RECETTE_TEXTE === 'string') charger(window.RECETTE_TEXTE);
+else if (/^https?:$/.test(location.protocol)) chargerServeur().catch((e) => message('Lecture par le serveur impossible : ' + e.message, true));
 else if (FS) souvenir().then((h) => { if (!h) return; $('accueil-rouvrir').hidden = false; $('b-rouvrir').onclick = () => lireHandle(h).catch((e) => message(e.message, true)); });
 </script>
 </body>
