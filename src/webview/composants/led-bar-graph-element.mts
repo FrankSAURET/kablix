@@ -12,6 +12,7 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { ElementPin } from './pin.mjs';
 import drawing from './externe/led-bar.svg';
 import { boumOverlay } from './utils/boum.mjs';
+import { HalosSegments } from './utils/halo-segments.mjs';
 
 const green = '#9eff3c';
 const blue = '#2c95fa';
@@ -54,6 +55,8 @@ export class LedBarGraphElement extends LitElement {
   ];
 
   declare burned: boolean;
+  private bars: SVGElement[] | null = null;
+  private halos: HalosSegments | null = null;
 
   /** Propriétés réactives lit (remplace les décorateurs @property du code d'origine). */
   static properties = {
@@ -77,7 +80,15 @@ export class LedBarGraphElement extends LitElement {
     // Inkscape) : en SVG, ce style inline l'emporte toujours sur l'attribut de
     // présentation `fill`. `setAttribute('fill', …)` serait donc sans effet visuel
     // (barres figées dans leur couleur d'origine) — on doit passer par `style.fill`.
-    const bars = this.renderRoot.querySelectorAll('#g53 rect') as NodeListOf<SVGElement>;
+    // Barres relevées une fois : les halos sont des <rect> eux aussi, posés à côté
+    // du groupe #g53 (même repère, il n'a pas de transformation) et non dedans.
+    if (!this.bars) {
+      this.bars = Array.from(this.renderRoot.querySelectorAll('#g53 rect')) as SVGElement[];
+      const svg = this.renderRoot.querySelector('svg');
+      if (svg) this.halos = new HalosSegments(svg);
+    }
+    const bars = this.bars;
+    const hote = bars[0]?.parentElement?.parentElement ?? null;
     const { values, color, offColor } = this;
     const palette = colorPalettes[color];
     bars.forEach((el, i) => {
@@ -91,6 +102,8 @@ export class LedBarGraphElement extends LitElement {
           : level <= 0.001
             ? offColor
             : `color-mix(in srgb, ${lit} ${Math.round(level * 100)}%, ${offColor})`;
+      // Lueur autour de la barre (dégradé radial, cf. utils/halo-segments.mts).
+      this.halos?.poser(el, level, lit, hote);
     });
   }
 

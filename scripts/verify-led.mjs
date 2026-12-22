@@ -265,13 +265,29 @@ async function run() {
 	const boumRect = boumG ? boumG.getBoundingClientRect() : null;
 	const boumScreenW = boumRect ? Math.round(boumRect.width) : 0;
 	const segPolys = seg.renderRoot.querySelectorAll('polygon');
+	// Halos des segments (dégradé radial, utils/halo-segments.mts) : relevé après
+	// un second passage (barre 1 éteinte) pour vérifier qu'il se masque et que
+	// les halos ne sont pas pris pour des barres.
+	const halosInfo = (el) => [...el.renderRoot.querySelectorAll('.kx-halo')].map((h) => ({
+		op: h.getAttribute('opacity'), vis: h.style.display !== 'none', fill: h.getAttribute('fill'),
+	}));
+	const segHalos = halosInfo(seg);
+	const segDegrades = [...seg.renderRoot.querySelectorAll('radialGradient stop')].map((s) => s.getAttribute('stop-color'));
+	const barHalos1 = halosInfo(bar);
+	const barFull0 = bar.renderRoot.querySelector('#g53 rect')?.style.fill;
+	bar.values = [0, 0.4, 0, 0, 0, 0, 0, 0, 0, 0];
+	await bar.updateComplete;
+	const barHalos2 = halosInfo(bar);
 	const barRects = bar.renderRoot.querySelectorAll('#g53 rect');
 	const res = {
 		segFull: segPolys[0]?.style.fill,
 		segDim: segPolys[1]?.style.fill,
 		segOff: segPolys[2]?.style.fill,
 		segFlame: !!segBurned.renderRoot.querySelector('[class^="boum-"]'),
-		barFull: barRects[0]?.style.fill,
+		barFull: barFull0,
+		barCount: barRects.length,
+		segHalos, segDegrades, barHalos1, barHalos2,
+		segFiltres: seg.renderRoot.querySelectorAll('filter, [filter]').length,
 		barDim: barRects[1]?.style.fill,
 		barFlame: !!barBurned.renderRoot.querySelector('[class^="boum-"]'),
 		okFlame: !!ok.renderRoot.querySelector('[class^="boum-"]'),
@@ -322,6 +338,15 @@ if (chrome) {
   check('rendu : 7 segments grillé — flamme affichée', r && r.segFlame);
   check('rendu : barre — plein, 40 % en color-mix, flamme si grillée',
     r && r.barFull !== '' && String(r.barDim).includes('color-mix') && r.barFlame);
+  // Halos des segments (priorité du 15/12, point 6) : seg.values = [1, 0.4, 0…]
+  // → 2 halos (A plein, B à 40 %), aucun pour les segments jamais allumés.
+  check('rendu : 7 segments — halo en dégradé radial sur les segments allumés, sans flou',
+    r && r.segFiltres === 0 && r.segHalos.length === 2 && r.segHalos.every((h) => h.vis && /^url\(#/.test(h.fill)) &&
+    r.segHalos[0].op === '1' && Number(r.segHalos[1].op) > 0.35 && Number(r.segHalos[1].op) < 0.45 &&
+    r.segDegrades.length > 0 && r.segDegrades.every((c) => c === 'red'));
+  check('rendu : barre — halo par barre allumée, masqué quand elle s\'éteint, barres non confondues avec les halos',
+    r && r.barHalos1.length === 2 && r.barHalos1.every((h) => h.vis) &&
+    r.barHalos2.length === 2 && !r.barHalos2[0].vis && r.barHalos2[1].vis && r.barCount === 10);
   check('rendu : explosion « boum » VISIBLE au repos (scale 1, opaque) sans animation',
     r && r.boumRestTransform === 'matrix(1, 0, 0, 1, 0, 0)' && r.boumRestOpacity === '1');
   check('rendu : explosion « boum » à taille écran voulue (~50 px, pas clippée à ~13 px)',

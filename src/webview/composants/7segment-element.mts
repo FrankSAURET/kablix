@@ -19,6 +19,7 @@ import drawing1 from './externe/7seg.svg';
 import drawing2 from './externe/7seg-2dig.svg';
 import drawing4 from './externe/7seg-4dig.svg';
 import { boumOverlay } from './utils/boum.mjs';
+import { HalosSegments } from './utils/halo-segments.mjs';
 
 interface Variant {
   drawing: string;
@@ -125,6 +126,8 @@ export class SevenSegmentElement extends LitElement {
   private dps: SVGElement[] | null = null;
   private colonGroup: SVGElement | null = null;
   private colonDots: SVGElement[] | null = null;
+  // Lueur des segments allumés (dégradé radial, cf. utils/halo-segments.mts).
+  private halos: HalosSegments | null = null;
 
   update(changed: PropertyValues) {
     if (changed.has('digits')) this.dispatchEvent(new CustomEvent('pininfo-change'));
@@ -138,6 +141,11 @@ export class SevenSegmentElement extends LitElement {
       this.dps = null;
       this.colonGroup = null;
       this.colonDots = null;
+      this.halos = null; // nouveau dessin : les anciens halos sont partis avec l'ancien <svg>
+    }
+    if (!this.halos) {
+      const svg = this.renderRoot.querySelector('svg');
+      if (svg) this.halos = new HalosSegments(svg);
     }
     if (!this.polys) {
       this.polys = Array.from(this.renderRoot.querySelectorAll('polygon'));
@@ -177,6 +185,8 @@ export class SevenSegmentElement extends LitElement {
       // d'anti-aliasing entre segments adjacents, sans épaissir le tracé.
       el.style.stroke = fill;
       el.style.strokeWidth = '0.05';
+      // Lueur autour du segment, opacité = niveau (masquée en mode horloge avec le DP).
+      this.halos?.poser(el, el.style.display === 'none' ? 0 : level, color);
     };
     // Horloge : uniquement sur le 4 chiffres. Les DP laissent la place à 2 points
     // centraux qui s'allument dès qu'un dp (n'importe lequel) est piloté.
@@ -191,10 +201,12 @@ export class SevenSegmentElement extends LitElement {
         // En mode horloge les DP sont masqués (remplacés par le colon central).
         dps[d].style.display = clockMode ? 'none' : '';
         if (!clockMode) setSeg(dps[d], dpLevel);
+        else this.halos?.poser(dps[d], 0, color);
       }
     }
     if (this.colonGroup) {
       this.colonGroup.style.display = clockMode ? '' : 'none';
+      if (!clockMode) for (const dot of this.colonDots ?? []) this.halos?.poser(dot, 0, color);
       if (clockMode && this.colonDots) {
         // Les 2 points suivent le dp le plus fort de tout l'afficheur.
         let level = 0;

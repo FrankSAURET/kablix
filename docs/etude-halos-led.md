@@ -106,6 +106,12 @@ Mesure refaite (rendu logiciel, Worker, variante « actuel » = halo livré) :
 
 Le banc pose la luminosité sans passer par `sim.mts` : le gain de l'arrondi au 1/32 (fondu `analogWrite` redessiné 8 fois moins souvent) s'ajoute à ces chiffres.
 
+## Suite donnée : proposition 2 livrée (v2026.11.5.470, 22/12/2026)
+
+Le bargraphe et l'afficheur 7 segments (1, 2 et 4 chiffres, point décimal et deux-points d'horloge compris) ont un halo. Utilitaire commun `src/webview/composants/utils/halo-segments.mts` : au premier allumage d'un segment, un rectangle est posé sur lui, dans le même groupe (donc avec la même inclinaison), débordant de 0,8 fois son petit côté, rempli par un dégradé radial en unités de boîte (lueur en ellipse calée sur le segment). Un dégradé par couleur, partagé par les segments de l'élément ; seule l'opacité du rectangle suit la luminosité, réécrite au changement de palier (1/32). Aucun flou. Planches [avant](img/halos-segments/avant.webp) et [après](img/halos-segments/apres.webp), refaites par `node scripts/_capture-halo-segments.mjs <sortie.png>`.
+
+Coût non mesuré à part : un afficheur 4 chiffres compte au plus 32 halos, soit le cas « radial » à moins de 60 LED du tableau ci-dessus (60 images/s).
+
 ## Refaire les mesures
 
 `node scripts/bench-halos-led.mjs` (rendu logiciel) et `node scripts/bench-halos-led.mjs --gpu`. Options : `--duree=3000` (ms par mesure), `--n=1,10,60,300`, `--v=none,actuel,radial,shadow,canvas`, `--m=onoff,pwm`, `--moteur=worker,principal`. Une campagne complète dure ~5 min par passe. Résultats bruts : `node_modules/.cache-bench/halos/resultats-logiciel.json` et `resultats-gpu.json`.
