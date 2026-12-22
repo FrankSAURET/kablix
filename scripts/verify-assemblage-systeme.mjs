@@ -60,6 +60,8 @@ if (editeur) {
     ['insert.ts', 'export function componentOrigin('],
     ['insert.ts', 'export function systemFromAssembly('],
     ['constraints.ts', 'const SOLVER_TYPE:'],
+    ['constraints.ts', 'export function linkFrameWorld('],
+    ['constraints.ts', 'export function linkPosition('],
   ]) {
     const a = bloc(src(fichier), debut);
     const b = bloc(copie, debut);
@@ -79,7 +81,7 @@ await esbuild.build({
       `export { lireSysteme } from ${p('src/systeme.ts')};`,
       `export { volumesDuSysteme } from ${p('src/systemeVolumes.ts')};`,
       `export { montageCinematique, axesDePiece } from ${p('src/webview/mecanique/volumes.mts')};`,
-      `export { solve, poseToMat, matPoint, matDir } from ${p('src/webview/mecanique/cinematique.mts')};`,
+      `export { solve, buildKinematics, poseToMat, matPoint, matDir } from ${p('src/webview/mecanique/cinematique.mts')};`,
       `export { axisVector } from ${p('src/webview/mecanique/socle.mts')};`,
     ].join('\n'),
     resolveDir: ROOT, loader: 'ts',
@@ -153,6 +155,62 @@ console.log('B. ensemble fabriqué : tri des pièces, liaisons et contraintes');
   let erreur = '';
   try { M.systemeDeLAssemblage(model, 'absent'); } catch (e) { erreur = String(e.message); }
   check(/unknown assembly/.test(erreur), 'ensemble inconnu : erreur', erreur);
+}
+
+// ------------------------------------------------ B2. butées des liaisons
+// Proposition 7 (Kompix Editor v2026.10.0.119) : `min`/`max` passent dans
+// `params`, avec `zero` = valeur de la pose actuelle ; le solveur sature.
+console.log('B2. butées des liaisons : params gardés, solveur saturé');
+{
+  const piece = (name, pos) => ({
+    name, plan: 'dessus', mat: 'alu', ep: 10, w: 10, h: 10, pos, poly: [],
+    kompix: { type: name, center: { x: 0, y: 0, z: 0 }, axes: { axe: `${name}_axe` } },
+  });
+  const model = {
+    assemblies: {
+      e: {
+        axes: {
+          socle_axe: { x: 0, y: 0, z: 0, dir: 'z', piece: 'socle' },
+          bras_axe: { x: 0, y: 0, z: 0, dir: 'z', piece: 'bras' },
+          rail_axe: { x: 100, y: 0, z: 0, dir: 'x', piece: 'rail' },
+          chariot_axe: { x: 112.5, y: 0, z: 0, dir: 'x', piece: 'chariot' },
+          libre_axe: { x: 0, y: 50, z: 0, dir: 'z', piece: 'libre' },
+        },
+        pieces: [
+          piece('socle', { x: 0, y: 0, z: 0 }),
+          piece('bras', { x: 0, y: 0, z: 0 }),
+          piece('rail', { x: 100, y: 0, z: 0 }),
+          piece('chariot', { x: 112.5, y: 0, z: 0 }),
+          piece('libre', { x: 0, y: 50, z: 0 }),
+        ],
+        liaisons: [
+          { id: 'l-pivot', type: 'pivot', a: { piece: 'bras', axe: 'bras_axe' }, b: { piece: 'socle', axe: 'socle_axe' }, angle: 30, min: 0, max: 90 },
+          { id: 'l-glis', type: 'glissiere', a: { piece: 'chariot', axe: 'chariot_axe' }, b: { piece: 'rail', axe: 'rail_axe' }, min: 0, max: 40 },
+          { id: 'l-libre', type: 'pivot', a: { piece: 'libre', axe: 'libre_axe' }, b: { piece: 'socle', axe: 'socle_axe' }, angle: 45 },
+        ],
+      },
+    },
+  };
+  const r = M.systemeDeLAssemblage(model, 'e');
+  const par = Object.fromEntries(r.doc.liaisons.map((l) => [l.id, l]));
+  check(JSON.stringify(par['l-pivot']?.params) === '{"min":0,"max":90,"zero":30}', 'pivot borné : min, max et zero = angle actuel', JSON.stringify(par['l-pivot']?.params));
+  check(JSON.stringify(par['l-glis']?.params) === '{"min":0,"max":40,"zero":12.5}', 'glissière bornée : zero = course actuelle (12,5 mm)', JSON.stringify(par['l-glis']?.params));
+  check(par['l-libre'] && par['l-libre'].params === undefined, 'liaison sans butée : pas de params', JSON.stringify(par['l-libre']?.params));
+  const lu = M.lireSysteme(JSON.parse(JSON.stringify(r.doc)));
+  check(lu.systeme && lu.problemes.length === 0, 'document relu sans problème, params gardés',
+    JSON.stringify(lu.problemes) + JSON.stringify(lu.systeme?.liaisons.find((l) => l.id === 'l-pivot')?.params));
+  // Axes des paquets dans le repère de la pièce : toutes à l'origine.
+  const axes = { socle: { axe: { x: 0, y: 0, z: 0, dir: 'z' } }, bras: { axe: { x: 0, y: 0, z: 0, dir: 'z' } },
+    rail: { axe: { x: 0, y: 0, z: 0, dir: 'x' } }, chariot: { axe: { x: 0, y: 0, z: 0, dir: 'x' } }, libre: { axe: { x: 0, y: 0, z: 0, dir: 'z' } } };
+  const { tree, problems } = M.buildKinematics(lu.systeme, (q) => axes[q.id]);
+  check(problems.length === 0, 'arbre cinématique sans problème', JSON.stringify(problems));
+  const s = M.solve(tree, { 'l-pivot': 120, 'l-glis': 55, 'l-libre': 300 });
+  check(s.saturated['l-pivot'] === 'max' && s.values['l-pivot'] === 90, 'pivot 0..90 demandé à 120° : saturé à 90', JSON.stringify(s.saturated) + JSON.stringify(s.values));
+  check(s.saturated['l-glis'] === 'max' && s.values['l-glis'] === 40, 'glissière 0..40 demandée à 55 mm : arrêtée à 40', JSON.stringify(s.values));
+  check(Math.abs(s.poses.chariot.pos.x - 140) < 1e-6, 'chariot posé à sa butée (x = 100 + 40)', JSON.stringify(s.poses.chariot.pos));
+  check(s.saturated['l-libre'] === undefined && s.values['l-libre'] === 300, 'pivot sans butée : libre', JSON.stringify(s.values));
+  const repos = M.solve(tree, {});
+  check(Math.abs(repos.poses.chariot.pos.x - 112.5) < 1e-6 && repos.saturated['l-pivot'] === undefined, 'sans consigne : poses du document', JSON.stringify(repos.poses.chariot.pos));
 }
 
 // ------------------------------------------------ C. araignée de Kompix Editor

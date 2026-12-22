@@ -19,13 +19,14 @@
 // Module pur : ni DOM, ni `vscode`. `npm run verify:assemblage-systeme`
 // compare les fonctions copiées à celles de kompix-core.
 
-import type { AssemblyPiece, LinkType, Model3D, Vec3 } from './modele3d.mjs';
-import { rotXYZ, sub, type SystemLink, type SystemPiece } from './socle.mjs';
+import type { Assembly, AssemblyLink, AssemblyPiece, LinkFrame, LinkType, Model3D, Vec3 } from './modele3d.mjs';
+import { add, axisVector, dot, rotXYZ, scale, sub, type SystemLink, type SystemPiece } from './socle.mjs';
 import type { BoutLiaison, DocumentSysteme, LiaisonSysteme } from '../../systeme.js';
 
 // Kablix : COPIE de `roundMm` (`pose.ts`) et de `round3`, `componentOrigin`,
-// Kablix : `systemFromAssembly` (`insert.ts`), `SOLVER_TYPE` (`constraints.ts`)
-// Kablix : de kompix-core (v2026.10.0.108). Corriger dans kompix-core, puis recopier.
+// Kablix : `systemFromAssembly` (`insert.ts`), `SOLVER_TYPE`, `linkFrameWorld`,
+// Kablix : `linkPosition` (`constraints.ts`) de kompix-core (v2026.10.0.132).
+// Kablix : Corriger dans kompix-core, puis recopier.
 export const roundMm = (v: number): number => Math.round(v * 1000) / 1000 || 0;
 
 const round3 = (v: Vec3): Vec3 => ({ x: roundMm(v.x), y: roundMm(v.y), z: roundMm(v.z) });
@@ -52,6 +53,32 @@ const SOLVER_TYPE: Record<LinkType, SystemLink['type'] | undefined> = {
   'pivot-glissant': 'pivot',
   rotule: undefined,
 };
+
+/** Repère monde d'un bout de liaison : repère local rangé, sinon l'axe de l'ensemble. */
+export function linkFrameWorld(A: Assembly, l: AssemblyLink, end: 'a' | 'b'): LinkFrame | undefined {
+  const p = A.pieces.find((q) => q.name === l[end].piece);
+  if (!p) return undefined;
+  const f = l.repere?.[end];
+  if (f) {
+    const d = rotXYZ(f.d, p.rot);
+    const n = Math.hypot(d.x, d.y, d.z);
+    return { p: add(p.pos, rotXYZ(f.p, p.rot)), d: n > 0 ? scale(d, 1 / n) : d };
+  }
+  const ax = A.axes[l[end].axe];
+  if (!ax) return undefined;
+  return { p: { x: ax.x, y: ax.y, z: ax.z }, d: ax.dir ? axisVector(ax.dir, ax.inverse) : { x: 0, y: 0, z: 1 } };
+}
+
+/** Position d'une glissière (proposition 7) : course en mm du point de l'axe
+ *  de `a` le long de l'axe de `b`, depuis la pose de la liaison (0 = axes
+ *  superposés). `undefined` : pas une glissière, ou axe absent. */
+export function linkPosition(A: Assembly, l: AssemblyLink): number | undefined {
+  if (l.type !== 'glissiere') return undefined;
+  const fa = linkFrameWorld(A, l, 'a');
+  const fb = linkFrameWorld(A, l, 'b');
+  if (!fa || !fb) return undefined;
+  return Math.round(dot(sub(fa.p, fb.p), fb.d) * 1000) / 1000 || 0;
+}
 // Kablix : fin des copies.
 
 /** Document système d'un ensemble, et ce qui n'a pas pu y entrer. */
@@ -99,7 +126,17 @@ export function systemeDeLAssemblage(model: Model3D, assembly: string): SystemeA
       liaisonsSautees.push(l.id);
       continue;
     }
-    liaisons.push({ id: l.id, type, a: { ...a }, b: { ...b } });
+    const liaison: LiaisonSysteme = { id: l.id, type, a: { ...a }, b: { ...b } };
+    // Butées (proposition 7, même règle qu'`assemblySystem` de kompix-core) :
+    // `min`/`max` tels quels, `zero` = valeur de la pose actuelle, puisque les
+    // poses du document valent le `zero` de chaque variable du solveur.
+    const params: Record<string, number> = {};
+    if (l.min !== undefined) params.min = l.min;
+    if (l.max !== undefined) params.max = l.max;
+    const zero = type === 'pivot' ? l.angle ?? 0 : type === 'glissiere' ? linkPosition(A, l) ?? 0 : 0;
+    if (Object.keys(params).length && zero) params.zero = zero;
+    if (Object.keys(params).length) liaison.params = params;
+    liaisons.push(liaison);
   }
 
   // Contraintes : `a` = pièce qui a bougé, `b` = pièce restée fixe. La
