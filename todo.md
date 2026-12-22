@@ -77,7 +77,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       17. ✅ v2026.11.5.481, recette A9.4 — **Kablix** — A9.3 ✅ P2 « renommer » : tests `neopixel-*` renommés `led-neopixel-*`.
       18. ✅ v2026.11.5.482, recette A10.4c à A10.4e — **Kablix** — A10.4 ❌ P1 (saisie du 22/12, cadres rouges dans la vue 3D de `led-3d`) : « Ouvrir la bibliothèque de composants » ouvrait le dossier parent, `led.kompix` n'était donc pas installé. Corrigé ; les paquets égarés restent à déplacer par Frank (A10.4d).
       19. ⏳ **Kablix** — A10.4e : paquets 3D embarqués dans Kablix, publiés, ou emportés par chaque exemple ? Attend la réponse de Frank.
-      20. 🔧 **Kompix Editor** — A10.6b ❌ P8 : « vue Kablix » du fin de course, galet déplacé, dessous invisible. Consigne `a-lancer/kompix_editor.md` à écrire (un lot de nuit à part) ; à peser avec 21 (Frank redessine le volume).
+      20. 🔧 **Kompix Editor** — A10.6b ❌ P8 : « vue Kablix » du fin de course, galet déplacé, dessous invisible. Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`) : défaut de la vue (rotation `rot` ignorée par iso3d, élévation fixe), pas du volume ; le paquet n'est pas retouché (Frank le redessine, point 21).
       21. ⏳ **Kompix Editor** — A10.6d et A10.6f : boîtier calé sur le dessin 2D de Frank, volume redessiné par Frank ; le paquet reste Béta. Attend son dessin.
       22. ⏳ **Kablix** — A10.6c ❌ (pas de bouton 3D : le test n'a pas de montage 3D) et A10.6e réécrite : montage 3D dans les tests [A] ou exemple à part [B]. Attend la réponse ; [B] est le travail entamé du point 11 de la priorité du 15/12 (fichiers non enregistrés, intouchables).
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
@@ -642,6 +642,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# Nuit du 22/12/2026 : consigne Kompix Editor pour A10.6b (lot sans code)
+
+1. ✅ Choix du lot : point 2.2.20, seul 🔧 faisable (2.2.7, 2.2.16 et 3.11 bloqués par des fichiers modifiés chez Frank, non enregistrés) ; aucune saisie neuve dans la recette depuis v2026.11.5.482.
+2. ✅ Piste relevée dans le code : la « vue Kablix » de Kompix Editor (`kablix-view.ts`, copie d'iso3d) dessine sans `rot` et à élévation fixe ; la vue 3D de Kablix (three.js, `modele3d.mts`) applique `rot`. D'où galet déplacé et dessous invisible.
+3. ✅ Consigne `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` : diagnostic, correction de la vue (pas du paquet, que Frank redessine), banc avec contre-épreuve, A10.6b remise à ⬜ par ce lot.
+4. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
 
 ---
 
