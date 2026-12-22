@@ -158,6 +158,8 @@ export const PART_PINS = {
   'batterie-lipo': ['+', '-'],
   // Relais SANYOU SRD (paquet de Kompix Editor) : bobine B1/B2, UN seul commun.
   'relais-srd': ['B1', 'B2', 'Com', 'NF', 'NO'],
+  // Fin de course (Béta) : deux pattes, le contact NO / NF est une propriété.
+  'fin-de-course': ['1', '2'],
 };
 
 // --- Grove Shield (Uno) : la carte fille qui se pose sur l'Arduino Uno ---------
@@ -587,6 +589,30 @@ void loop() {
   bool appuye = (digitalRead(2) == LOW);
   digitalWrite(13, appuye ? HIGH : LOW);
   Serial.println(appuye ? "APPUYE" : "relache");
+  delay(200);
+}
+`,
+  }),
+
+  // Fin de course réglé sur NO (normalement ouvert) : câblé comme le poussoir,
+  // entre D2 (rappel interne) et la masse — actionné = LOW.
+  test({
+    name: 'fin-de-course-uno', board: 'uno', ext: 'ino',
+    parts: [MCU('uno'), { id: 'FC1', type: 'fin-de-course', x: 620, y: 100, attrs: { contact: 'no' } }],
+    wires: () => [w('FC1', '1', 'U1', '2', 'yellow'), w('FC1', '2', 'U1', 'GND.1', 'black')],
+    expect: { kind: 'button', partId: 'FC1', mcuPin: '2' },
+    code: `// Test fin de course, contact NO : actionné = LOW (pull-up interne), recopié sur la LED D13.
+// Cliquer sur le levier pour l'actionner, Ctrl+clic pour le laisser actionné.
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  bool actionne = (digitalRead(2) == LOW);
+  digitalWrite(13, actionne ? HIGH : LOW);
+  Serial.println(actionne ? "ACTIONNE" : "repos");
   delay(200);
 }
 `,
@@ -4595,6 +4621,28 @@ while True:
     appuye = bouton.value() == 0
     led.value(1 if appuye else 0)
     print("APPUYE" if appuye else "relache")
+    time.sleep(0.2)
+`,
+  }),
+
+  // Fin de course réglé sur NF (normalement fermé) : même câblage que le
+  // poussoir, mais le contact conduit AU REPOS — repos = 0, actionné = 1.
+  test({
+    name: 'fin-de-course-pico', board: 'pico', ext: 'py',
+    parts: [MCU('pico'), { id: 'FC1', type: 'fin-de-course', x: 680, y: 100, attrs: { contact: 'nc' } }],
+    wires: () => [w('FC1', '1', 'U1', 'GP14', 'yellow'), w('FC1', '2', 'U1', 'GND.5', 'black')],
+    expect: { kind: 'button', partId: 'FC1', mcuPin: 'GP14' },
+    code: `# Test fin de course, contact NF : fermé au repos (0), ouvert actionné (1, pull-up interne).
+# Cliquer sur le levier pour l'actionner, Ctrl+clic pour le laisser actionné.
+from machine import Pin
+import time
+
+fdc = Pin(14, Pin.IN, Pin.PULL_UP)
+led = Pin(25, Pin.OUT)
+while True:
+    actionne = fdc.value() == 1
+    led.value(1 if actionne else 0)
+    print("ACTIONNE" if actionne else "repos")
     time.sleep(0.2)
 `,
   }),

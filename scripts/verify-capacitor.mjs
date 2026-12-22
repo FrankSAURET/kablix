@@ -118,6 +118,26 @@ console.log('Bouton + condensateur d’antirebond :');
     appuye.target < 0.1 && appuye.tau < 0.001);
   check('relâché : aucun contact fermé', model.manualContacts(bp, { pressed: () => false }).length === 0);
   model.setActiveBridges([]);
+
+  // Fin de course (v2026.11.5.472) : poussoir à DEUX pattes 1 et 2. Contact NO
+  // = fermé actionné ; contact NF = fermé AU REPOS, ouvert actionné.
+  for (const contact of ['no', 'nc']) {
+    const fc = {
+      parts: [
+        { id: 'mcu1', type: 'mega', x: 0, y: 0 },
+        { id: 'f1', type: 'fin-de-course', x: 200, y: 0, attrs: { contact } },
+      ],
+      wires: [wire('w1', 'f1', '1', 'mcu1', '7'), wire('w2', 'f1', '2', 'mcu1', 'GND.1')],
+    };
+    const repos = model.manualContacts(fc, { pressed: () => false });
+    const actionne = model.manualContacts(fc, { pressed: (id) => id === 'f1' });
+    const ferme = (l) => l.length === 1 && l[0].a === '1' && l[0].b === '2';
+    check(`fin de course ${contact.toUpperCase()} : repos ${contact === 'nc' ? 'fermé' : 'ouvert'}, actionné ${contact === 'nc' ? 'ouvert' : 'fermé'}`,
+      contact === 'nc' ? ferme(repos) && actionne.length === 0 : repos.length === 0 && ferme(actionne),
+      JSON.stringify({ repos, actionne }));
+    const b = model.buttonBindings(fc).find((x) => x.partId === 'f1');
+    check(`fin de course ${contact.toUpperCase()} : patte 1 → broche 7, patte 2 à la masse`, b?.mcuPin === '7' && !b.activeHigh, JSON.stringify(b));
+  }
 }
 
 // --- 2. Échantillonnage à l'instant de la conversion (AVR) -------------------

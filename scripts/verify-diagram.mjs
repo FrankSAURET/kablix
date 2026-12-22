@@ -130,9 +130,13 @@ check('bouton vers la MASSE avec rappel externe au plus : appui = niveau bas (co
 // Côté simulation, le repos doit être l'INVERSE de l'appui, jamais « haut » en dur.
 {
   const src = readFileSync(join(root, 'src/webview/sim.mts'), 'utf8');
-  check("sim : le niveau d'appui suit activeHigh", /niveauAppui = bind\?\.activeHigh === true/.test(src));
+  // Depuis le fin de course (v2026.11.5.472) : `niveauFerme` = niveau contact
+  // fermé ; `niveau(actionne)` le rend ou son inverse, et le contact NF inverse
+  // le rapport repos / actionné.
+  check("sim : le niveau d'appui suit activeHigh", /niveauFerme = bind\?\.activeHigh === true/.test(src));
   check("sim : au repos, la broche prend l'inverse de l'appui",
-    /setInput\(mcuPin, !niveauAppui\)/.test(src) && /setInput\(mcuPin, niveauAppui\)/.test(src));
+    /niveau = \(actionne: boolean\) => \(actionne !== nf \? niveauFerme : !niveauFerme\)/.test(src) &&
+    /setInput\(mcuPin, niveau\(false\)\)/.test(src) && /setInput\(mcuPin, niveau\(true\)\)/.test(src));
 }
 
 // Schéma Pico : GP25 -> résistance -> LED(A) ; LED(C) -> GND ; bouton GP13 <-> GND ;

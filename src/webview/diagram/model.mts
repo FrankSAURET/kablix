@@ -375,8 +375,10 @@ function computeNets(diagram: Diagram, joinResistors: boolean): Nets {
       }
     } else if (kind === 'pushbutton') {
       // Les deux pastilles d'une même borne (gauche/droite) sont reliées en interne.
-      dsu.union(`${part.id}/1.l`, `${part.id}/1.r`);
-      dsu.union(`${part.id}/2.l`, `${part.id}/2.r`);
+      // rolePin : un poussoir à deux pattes (fin de course) ramène les quatre
+      // rôles sur ses pattes 1 et 2.
+      dsu.union(`${part.id}/${rolePin(part.type, '1.l')}`, `${part.id}/${rolePin(part.type, '1.r')}`);
+      dsu.union(`${part.id}/${rolePin(part.type, '2.l')}`, `${part.id}/${rolePin(part.type, '2.r')}`);
     } else if (kind === 'relay') {
       // Le commun sort des DEUX côtés du boîtier (Com.1 et Com.2) : c'est la
       // même lame, donc le même nœud, quel que soit le côté câblé.
@@ -3644,6 +3646,15 @@ export interface ManualContactState {
 }
 
 /**
+ * Contact normalement FERMÉ (fin de course réglé sur NF) : il conduit au repos
+ * et s'ouvre quand on l'actionne — l'inverse d'un bouton-poussoir. Absent ou
+ * `no` = normalement ouvert, comme tous les poussoirs.
+ */
+export function contactNF(part: { attrs?: Record<string, string> }): boolean {
+  return part.attrs?.contact === 'nc';
+}
+
+/**
  * Contacts fermés à la main : bouton enfoncé, interrupteur basculé. Ce sont des
  * ponts comme ceux des relais — sans eux le modèle ne voyait PAS le circuit se
  * fermer, et un condensateur d'antirebond restait chargé par la pull-up alors
@@ -3658,7 +3669,8 @@ export function manualContacts(diagram: Diagram, state: ManualContactState): Act
     const kind = partDef(part.type).kind;
     if (kind === 'pushbutton') {
       // Les pastilles jumelles (.r) sont déjà reliées aux .l par la netlist.
-      if (state.pressed?.(part.id)) {
+      // Contact NF (fin de course) : fermé au repos, ouvert une fois actionné.
+      if (!!state.pressed?.(part.id) !== contactNF(part)) {
         out.push({ partId: part.id, a: rolePin(part.type, '1.l'), b: rolePin(part.type, '2.l') });
       }
     } else if (kind === 'slide-switch') {

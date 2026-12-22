@@ -43,6 +43,7 @@ import './composants/led-ring-element.mjs';
 import './composants/led-strip-element.mjs';
 import type { NeopixelStripSpec } from './engines/ws2812.mjs';
 import './composants/pushbutton-6mm-element.mjs';
+import './composants/fin-de-course-element.mjs';
 import './composants/ntc-temperature-sensor-element.mjs';
 import './composants/gas-sensor-element.mjs';
 import './composants/heart-beat-sensor-element.mjs';
@@ -107,6 +108,7 @@ import {
   sevenSegmentDigit,
   ledBarState,
   buttonBindings,
+  contactNF,
   potBindings,
   slideSwitchBindings,
   dipSwitchBindings,
@@ -3920,18 +3922,21 @@ function bindInputs(nouvelleMesure = false): void {
     // émis), ce qui permet de le laisser dans cet état pour déboguer.
     const bind = buttonBind.get(part.id);
     const mcuPin = bind?.mcuPin;
-    const niveauAppui = bind?.activeHigh === true;
-    if (mcuPin) engine.setInput(mcuPin, !niveauAppui); // au repos = l'inverse de l'appui
+    const niveauFerme = bind?.activeHigh === true;
+    // Fin de course réglé sur NF : contact FERMÉ au repos, ouvert actionné.
+    const nf = contactNF(part);
+    const niveau = (actionne: boolean) => (actionne !== nf ? niveauFerme : !niveauFerme);
+    if (mcuPin) engine.setInput(mcuPin, niveau(false)); // au repos
     // Appui prolongé d'au moins MIN_PRESS_MS : un clic bref reste vu par le firmware.
     const { press, release, cancel } = minHoldPress(
       () => {
         heldButtons.add(part.id);
-        if (mcuPin) engine?.setInput(mcuPin, niveauAppui);
+        if (mcuPin) engine?.setInput(mcuPin, niveau(true));
         queueRefresh(); // le contact fermé change le circuit dès maintenant
       },
       () => {
         heldButtons.delete(part.id);
-        if (mcuPin) engine?.setInput(mcuPin, !niveauAppui);
+        if (mcuPin) engine?.setInput(mcuPin, niveau(false));
         queueRefresh();
       }
     );

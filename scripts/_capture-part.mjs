@@ -37,6 +37,8 @@ const PARTS = {
   pico2: { module: 'pico-board.mjs', tag: 'kablix-pico-board', height: 360, attrs: { variant: 'pico2' } },
   pico2w: { module: 'pico-board.mjs', tag: 'kablix-pico-board', height: 360, attrs: { variant: 'pico2w' } },
   diode: { module: 'diode-element.mjs', tag: 'kablix-diode' },
+  // Fin de course (Béta) : illustré au repos, contact NO.
+  'fin-de-course': { module: 'fin-de-course-element.mjs', tag: 'kablix-fin-de-course', width: 240 },
   // Les deux boîtiers de PUISSANCE de la résistance (attribut `rtype`) : même
   // élément que la petite résistance à anneaux, mais un dessin chacun, avec leur
   // inscription d'atelier. Valeurs choisies pour montrer les deux écritures de

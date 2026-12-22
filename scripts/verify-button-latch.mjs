@@ -23,6 +23,7 @@ const SRC = (ROOT + '/src/webview').replace(/\\/g, '/');
 const entry = `
 import '${SRC}/composants/pushbutton-element.mjs';
 import '${SRC}/composants/pushbutton-6mm-element.mjs';
+import '${SRC}/composants/fin-de-course-element.mjs';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function mesure(tag) {
@@ -41,7 +42,8 @@ async function mesure(tag) {
     btn.dispatchEvent(new PointerEvent('pointerleave', { ctrlKey: !!ctrl, bubbles: false, cancelable: true }));
   /** Le capuchon enfoncé est-il dessiné ? (le retour VISUEL de l'appui) */
   const enfonce = () => {
-    const c = b.renderRoot.querySelector('.button-active-circle');
+    // Poussoirs : capuchon enfoncé ; fin de course (v2026.11.5.472) : levier abaissé.
+    const c = b.renderRoot.querySelector('.button-active-circle, .levier-actionne');
     return !!c && c.style.display !== 'none';
   };
 
@@ -112,6 +114,7 @@ async function run() {
   const res = {
     'kablix-pushbutton': await mesure('kablix-pushbutton'),
     'kablix-pushbutton-6mm': await mesure('kablix-pushbutton-6mm'),
+    'kablix-fin-de-course': await mesure('kablix-fin-de-course'),
   };
   const pre = document.createElement('pre'); pre.id = 'm';
   pre.textContent = JSON.stringify(res); document.body.appendChild(pre);
@@ -146,7 +149,8 @@ if (!chrome) {
   const m = dom.match(/<pre id="m"[^>]*>([^<]+)<\/pre>/);
   const tout = m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')) : null;
   check('mesures relevées dans le rendu', !!tout);
-  for (const [tag, nom] of [['kablix-pushbutton', 'poussoir'], ['kablix-pushbutton-6mm', 'bouton 6 mm']]) {
+  for (const [tag, nom] of [['kablix-pushbutton', 'poussoir'], ['kablix-pushbutton-6mm', 'bouton 6 mm'],
+    ['kablix-fin-de-course', 'fin de course']]) {
     const r = tout?.[tag];
     if (!r) { check(`${nom} : mesures présentes`, false, tag); continue; }
     check(`${nom} : appui — le bouton s'enfonce, dessin compris`,
@@ -179,6 +183,7 @@ if (!chrome) {
 for (const [f, nom] of [
   ['pushbutton-element.mts', 'poussoir'],
   ['pushbutton-6mm-element.mts', 'bouton 6 mm'],
+  ['fin-de-course-element.mts', 'fin de course'],
 ]) {
   const src = readFileSync(join(ROOT, 'src/webview/composants', f), 'utf8');
   check(`${nom} : la sortie de survol passe par leave(), pas par up()`,
@@ -193,4 +198,4 @@ if (failures) {
   console.log(`\nbutton-latch : ${failures} ÉCHEC(S) sur ${ok + failures} contrôles.`);
   process.exit(1);
 }
-console.log(`\nbutton-latch : ${ok} contrôles OK — Ctrl+clic maintient les deux poussoirs, même quand la souris s'en va.`);
+console.log(`\nbutton-latch : ${ok} contrôles OK — Ctrl+clic maintient les deux poussoirs et le fin de course, même quand la souris s'en va.`);

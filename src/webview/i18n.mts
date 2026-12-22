@@ -378,7 +378,7 @@ const FR: Record<string, string> = {
   'S (output) pin': 'Patte S (sortie)',
   'Trigger distance (mm)': 'Distance de déclenchement (mm)',
   // Aimant (piste 7) : pièce sans broche, fixée sur un servo.
-  Magnet: 'Aimant',
+  'Magnet': 'Aimant',
   'Mounted on (servo reference)': 'Fixé sur (repère du servo)',
   'Magnet {0}: no component named "{1}" to mount it on.': 'Aimant {0} : aucun composant « {1} » sur lequel le fixer.',
   'Magnet {0}: "{1}" cannot carry it — only a servo can, for now.': "Aimant {0} : « {1} » ne peut pas le porter — seul un servo le peut, pour l'instant.",
@@ -546,6 +546,13 @@ const FR: Record<string, string> = {
   'NeoPixel matrix': 'Matrice NeoPixel',
   'NeoPixel ring': 'Anneau NeoPixel',
   'Pushbutton (6mm)': 'Bouton poussoir (6 mm)',
+  // Fin de course (Béta) : contact NO / NF, marqué sur le boîtier.
+  'Limit switch': 'Fin de course',
+  'Contact': 'Contact',
+  'NO (normally open)': 'NO (normalement ouvert)',
+  'NC (normally closed)': 'NF (normalement fermé)',
+  'NO': 'NO',
+  'NC': 'NF',
   'NTC temperature sensor': 'Capteur de température (NTC)',
   'LDR (photoresistor)': 'Photorésistance (LDR)',
   'NTC thermistor': 'Thermistance CTN',

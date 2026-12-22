@@ -1259,6 +1259,23 @@ export const CATALOG: readonly PartDef[] = [
     props: [{ attr: 'color', label: 'Color', kind: 'select', options: ['green', 'red', 'blue', 'yellow', 'black', 'white'] }],
   },
 
+  // Fin de course (micro-rupteur à levier, lot D7c en 2D), Béta tant que Frank
+  // ne l'a pas validé. Simulé comme un bouton-poussoir à DEUX pattes (rôles
+  // 1.l/2.l du poussoir → pattes 1 et 2) ; `contact` = NO (conduit actionné) ou
+  // NF (conduit au repos), lu par contactNF (model.mts) et sim.mts.
+  {
+    type: 'fin-de-course', label: 'Limit switch', tag: 'kablix-fin-de-course', kind: 'pushbutton',
+    interactive: true,
+    pinRoles: { '1.l': '1', '1.r': '1', '2.l': '2', '2.r': '2' },
+    attrs: { contact: 'no' },
+    props: [
+      {
+        attr: 'contact', label: 'Contact', kind: 'select', options: ['no', 'nc'],
+        optionLabels: { no: 'NO (normally open)', nc: 'NC (normally closed)' },
+      },
+    ],
+  },
+
   // Capteurs analogiques : la sortie pilote l'entrée ADC reliée (valeur en %).
   {
     type: 'ntc-temp', label: 'NTC temperature sensor', tag: 'kablix-ntc-temperature-sensor', kind: 'analog-source',

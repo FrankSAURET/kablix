@@ -40,6 +40,7 @@ Le robot araignée n'a pas de jumeau : sa Pico W est **dans** le châssis, il n'
 | LED (+ résistance) | `led-uno` | `led-pico` | `led-pico2` | clignote 1 Hz |
 | LED RGB | `rgb-led-uno` | `rgb-led-pico` | `rgb-led-pico2` | fondu R, V, B puis blanc |
 | Bouton poussoir | `button-uno` | `button-pico` | `button-pico2` | appui → « APPUYE » + LED |
+| Fin de course (Béta) | `fin-de-course-uno` (contact NO) | `fin-de-course-pico` (contact NF) | `fin-de-course-pico2` | levier actionné → « ACTIONNE » + LED ; NO conduit actionné, NF au repos |
 | Bouton 6 mm | — (retiré) | — (retiré) | — | couvert par `npm run verify:button-latch`, qui éprouve les DEUX poussoirs (souris, clavier, capuchon enfoncé, maintien Ctrl) |
 | Résistance | — (retiré) | — | — | en série dans la moitié des autres montages |
 | Résistances de puissance | `resistance-puissance-uno` | `resistance-puissance-pico` | `resistance-puissance-pico2` | les deux boîtiers 10 W en direct sur une alim de labo 12 V : celui de 4,7 Ω dissipe 30 W et part en fumée, l'autre tient (une sortie de carte, avec ses ~25 Ω, ne peut pas en griller une) |

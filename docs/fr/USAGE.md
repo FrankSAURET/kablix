@@ -212,6 +212,7 @@ La palette compte **>200 composants intégrés** (variantes comprises : condensa
 | Composant                                     | Comportement simulé                                                                                                  |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Bouton poussoir (standard, 6 mm)              | Tire la broche MCU à LOW à l'appui (câblé broche ↔ GND)                                                              |
+| Fin de course (Béta)                          | Interrupteur à levier, contact NO (conduit actionné) ou NF (conduit au repos) ; clic sur le levier = actionné         |
 | Interrupteur à glissière                      | Connecte le commun (2) au côté 1 ou 3                                                                                |
 | DIP switch ×8                                 | 8 canaux indépendants (na ↔ MCU, nb ↔ GND)                                                                           |
 | Clavier matriciel (3×4, 4×4)                  | Matrice lignes/colonnes : la touche cliquée relie sa ligne à sa colonne                                              |
