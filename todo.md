@@ -77,7 +77,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       17. ✅ v2026.11.5.481, recette A9.4 — **Kablix** — A9.3 ✅ P2 « renommer » : tests `neopixel-*` renommés `led-neopixel-*`.
       18. ✅ v2026.11.5.482, recette A10.4c à A10.4e — **Kablix** — A10.4 ❌ P1 (saisie du 22/12, cadres rouges dans la vue 3D de `led-3d`) : « Ouvrir la bibliothèque de composants » ouvrait le dossier parent, `led.kompix` n'était donc pas installé. Corrigé ; les paquets égarés restent à déplacer par Frank (A10.4d).
       19. ⏳ **Kablix** — A10.4e : paquets 3D embarqués dans Kablix, publiés, ou emportés par chaque exemple ? Attend la réponse de Frank.
-      20. 🔧 **Kompix Editor** — A10.6b ❌ P8 : « vue Kablix » du fin de course, galet déplacé, dessous invisible. Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`) : défaut de la vue (rotation `rot` ignorée par iso3d, élévation fixe), pas du volume ; le paquet n'est pas retouché (Frank le redessine, point 21).
+      20. ✅ v2026.10.0.135 (Kompix Editor), recette A10.6b et A10.6g — **Kompix Editor** — A10.6b ❌ P8 : « vue Kablix » du fin de course, galet déplacé, dessous invisible. Cause réelle : l'empilement des pièces du dessin à plat iso3d (le paquet n'a aucun `rot`) et l'œil fixe. Vue refaite sur le montage de la vue 3D de Kablix, avec élévation réglable et glisser ; paquet non retouché (Frank le redessine, point 21).
       21. ⏳ **Kompix Editor** — A10.6d et A10.6f : boîtier calé sur le dessin 2D de Frank, volume redessiné par Frank ; le paquet reste Béta. Attend son dessin.
       22. ⏳ **Kablix** — A10.6c ❌ (pas de bouton 3D : le test n'a pas de montage 3D) et A10.6e réécrite : montage 3D dans les tests [A] ou exemple à part [B]. Attend la réponse ; [B] est le travail entamé du point 11 de la priorité du 15/12 (fichiers non enregistrés, intouchables).
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
@@ -642,6 +642,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.135 (Kompix Editor) — vue Kablix : galet à sa place, vue par-dessous (recette A10.6b ; nuit du 22/12/2026)
+
+1. ✅ Diagnostic : `fin-de-course.kompix` n'a aucune pièce tournée (`rot`) ; le galet passait derrière le levier à cause de l'empilement des pièces d'iso3d (dessin à plat de Kablix, `araignee-element.mts`), et l'œil était fixe. Kablix ne dessine les volumes `.kompix` que dans sa vue 3D three.js (`vue3d.mts`, `montage3d.mts`), qui applique `rot`. Code de Kablix non touché.
+2. ✅ `kablix-view.ts` refait : pièces posées par le montage de kompix-core (celui de la vue 3D de Kablix, `rot` compris), facettes d'iso3d pièce par pièce (copie d'iso3d inchangée), tri global des faces ; lacet et élévation (−89° à 89°, 35° par défaut). Curseur « Élévation (°) » et glisser dans la vue (de côté = lacet, vers le haut = par-dessous). Avertissement « pièces tournées » retiré (elles sont posées tournées) ; texte des pièces maillées précisé. Paquet non retouché.
+3. ✅ Tests : galet au bout du levier et peint devant (boîtes écran comparées au montage de kompix-core), dessous visible à −40°, glisser et butées, pièce tournée posée tournée. Contre-épreuve sur une copie de l'ancien fichier : galet et élévation échouent. `npm test` : kompix-core 513/513, kompix-editor 386/386 ; typecheck propre.
+4. ✅ Banc (vraie souris, CDP) : curseur d'élévation, glisser vers le haut → élévation < 0, glisser de côté → lacet ; contre-épreuve sur l'ancien code : échec (pas de curseur d'élévation). Captures section 16 → image [a10-6b-vue-kablix.webp](docs/img/recette/a10-6b-vue-kablix.webp) (par-dessus 35°, par-dessous −40°).
+5. ✅ Recette A10.6b remise à ⬜ (Attendu réécrit), A10.6g ajoutée (explication). Point 2.2.20 ✅. CHANGELOG de Kompix Editor complété (Nouveauté et Correction, « Aperçu Kablix »).
+6. ℹ️ Banc : échec PRÉEXISTANT, sans rapport, aussi sur l'ancien code (HEAD) : « châssis : plaque → inspecteur 3 + 3, six flèches, « 6 degrees of freedom » » (inspecteur vide). Une fois aussi « animation : glissière, la bague suit » (instable, passé aux autres passages).
+7. ℹ️ Limite du tri par faces : vue par-dessous, une patte coplanaire au dessous du boîtier peut se dessiner en « L ». Sans effet sur le galet.
+8. ℹ️ Chaînes neuves : EN dans le code, FR fait. Pas de `.vsix` (mode nuit).
 
 ---
 
