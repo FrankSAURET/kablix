@@ -10,7 +10,8 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
+1. Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
+2. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
@@ -637,7 +638,6 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
-# v2026.11.5.480 — Page de recette ouverte comme fichier : lecture et écriture par le serveur s'il tourne (recette R.7) ; réponse [A] de Frank à 0.6, consigne Kompix Editor (22/12/2026)
 # v2026.10.0.134 (Kompix Editor) — Barre de LED et châssis 2 roues remis dans leur état d'avant les essais du 21/12 (recette 0.6, réponse [A]) (22/12/2026)
 
 1. ✅ `components/led-bar.kompix` et `components/meca/chassis-2-roues.kompix` réécrits depuis `5e67862^` (= `c7a21ed`, v2026.10.0.129, dernier état d'avant les essais) : barre de LED 2026.12.0 avec le vrai bargraphe (115 Ko), châssis 2026.12.0 (3,7 Ko). Aucun autre fichier des enregistrements « essais » touché (`.model3d.json`, `.stl`, `.dxf`, `.svg`, fixtures de Frank).
@@ -646,6 +646,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 4. ✅ Bibliothèque Kablix de Frank : seules des copies anciennes du châssis (2026.11.0) y sont, aucune barre de LED ; le châssis d'essai et le châssis remis portent tous deux 2026.12.0 → recette 0.7 (⬜) : recopier les deux paquets à la main.
 5. ✅ Recette 0.4 (Attendu à jour, phrase « 10 échecs » retirée), 0.6 (« fait en v2026.10.0.134 »), 0.7 ajoutée ; marqueurs de région de la section 0 retirés (0.7 à ⬜). Point 2.2.14 de la priorité du 17/12 → ✅. CHANGELOG de Kompix Editor (Correction, Bibliothèque de composants).
 
+# v2026.11.5.480 — Page de recette ouverte comme fichier : lecture et écriture par le serveur s'il tourne (recette R.7) ; réponse [A] de Frank à 0.6, consigne Kompix Editor (22/12/2026)
 
 1. ✅ Lecture des saisies du 22/12 (`3807a1f`) : R.1 à R.6, R.8 et 0.4 `ok` → ✅ ; R.7 `??` « Permission refusée » → réécrite, ⬜ ; 0.6 `?? A` lue comme le choix [A] → ✅ avec renvoi à la consigne. Section 0 entièrement ✅ : marqueurs de région posés. Aucun ❌ ; aucun jeton de priorité (tout à P5).
 2. ✅ Cause de R.7 : « Permission refusée » n'est écrit que par la page ouverte comme FICHIER (`file://`, bouton « Rouvrir » ou glisser-déposer), quand `requestPermission` est refusée ; l'aperçu de VS Code n'a pas de fenêtre d'accord et refuse d'office. Page servie par `http://127.0.0.1:9420/`, ce chemin n'existe pas.
