@@ -128,6 +128,27 @@
       }
     },
     {
+      "type": "fin-de-course",
+      "label": "Limit switch",
+      "version": "2026.12.0",
+      "author": "Frank Sauret",
+      "description": "Lever micro switch (limit switch): at rest COM is connected to NC; when the lever is pressed COM is connected to NO and NC opens. The contacts conduct both ways. In simulation, click the component (or tick the box under it) to press the lever; click again to release it.",
+      "category": "Controls",
+      "kind": "passive",
+      "file": "fin-de-course.kompix",
+      "thumbnail": "data:image/webp;base64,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",
+      "l10n": {
+        "fr": {
+          "label": "Fin de course",
+          "description": "Microrupteur à levier (fin de course) : au repos, COM est relié à NC ; levier appuyé, COM est relié à NO et NC s'ouvre. Les contacts conduisent dans les deux sens. En simulation, un clic sur le composant (ou la case sous lui) appuie sur le levier ; un second clic le relâche.",
+          "control": {
+            "label": "Appuyé"
+          }
+        }
+      },
+      "experimental": true
+    },
+    {
       "type": "grove-light-sensor",
       "label": "Grove light sensor",
       "version": "2026.9.2",
@@ -556,5 +577,5 @@
       }
     }
   ],
-  "generated": "2026-12-21T13:11:50.671Z"
+  "generated": "2026-12-22T12:40:31.333Z"
 }

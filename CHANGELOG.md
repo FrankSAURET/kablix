@@ -19,6 +19,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Ruban LED horticole 12 V (Béta) : ses LED rouges et bleues s'allument et s'éteignent ensemble. Longueur réglable de 1 à 5 m, 1 A par mètre. Il grille au-dessus de 15 V. Simulation fonctionnelle à partir de la build 371.
 - Relais Grove : module alimenté par VCC et GND. Un état haut sur SIG, en 3,3 V ou en 5 V, ferme le contact entre 1 et 2, dans les deux sens. Simulation fonctionnelle à partir de la build 361.
 - Capteur d'humidité du sol Grove : le capteur d'humidité du sol avec une prise Grove. Sa sortie SIG monte avec l'humidité, réglée par un curseur de 0 à 100 %. À 100 %, elle atteint 950 sur un convertisseur 10 bits, comme le vrai module dans l'eau. Simulation fonctionnelle à partir de la build 375.
+- Fin de course (Béta) : microrupteur à levier, COM relié à NC au repos et à NO appuyé, dans les deux sens. Un clic sur le dessin, en simulation, appuie ou relâche le levier : la tige descend et le bouton s'enfonce. Simulation fonctionnelle à partir de la build 379.
 
 **Afficheurs**
 

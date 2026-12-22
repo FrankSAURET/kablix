@@ -116,6 +116,7 @@ export async function lireKompix(ref) {
     pump: manifest.pump,
     lightStrip: manifest.lightStrip,
     relayModule: manifest.relayModule,
+    limitSwitch: manifest.limitSwitch,
     category: manifest.category,
     hasHelp: helpLangs.length > 0 || undefined,
     behaviorScript,

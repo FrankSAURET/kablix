@@ -324,6 +324,7 @@ export class CustomPartElement extends HTMLElement {
       this.controlValue = (min + this.sliderMax()) / 2;
     }
     this.applyMove();
+    this.setupClickSwitch();
     // Écouteurs posés UNE fois : `definition` est réaffectée à chaque retouche du
     // composant, et chaque passage en empilait trois de plus (N appuis par clic).
     this.poussoir = def.kind === 'pushbutton';
@@ -379,6 +380,8 @@ export class CustomPartElement extends HTMLElement {
     // Hors simulation, la pièce mobile revient là où elle est dessinée : le
     // schéma au repos doit être celui de la planche, pas celui du dernier essai.
     this.applyMove();
+    // Dessin cliquable en simulation (fin de course) : la main le dit.
+    this.wrapper.style.cursor = this.control?.click && this.hasAttribute('simulating') ? 'pointer' : '';
     if (!this.control || !this.hasAttribute('simulating')) return;
     const box = document.createElement('div');
     box.className = 'sim-control';
@@ -750,6 +753,12 @@ export class CustomPartElement extends HTMLElement {
    * matrice courante : le composant bouge de la bonne distance quelle que soit
    * l'origine du dessin.
    *
+   * Plusieurs pièces possibles (tableau), chacune translatée, tournée ou
+   * écrasée autour d'un pivot : le levier d'un fin de course pivote pendant que
+   * son bouton s'enfonce. Le mouvement voulu est écrit dans le repère du dessin
+   * puis ramené dans celui du parent de la pièce (matrice M des groupes
+   * traversés, lue dans leurs attributs `transform` : exacte même hors rendu).
+   *
    * Au repos (hors simulation, interrupteur ouvert) l'attribut `transform` est
    * RETIRÉ plutôt que mis à zéro : le dessin revient exactement à ce qu'il est
    * dans le fichier.
@@ -757,26 +766,61 @@ export class CustomPartElement extends HTMLElement {
   private applyMove(): void {
     const mv = this.control?.move;
     if (!mv) return;
-    const cible = this.wrapper.querySelector(`#${CSS.escape(mv.group)}`);
-    if (!(cible instanceof SVGElement)) return;
-    if (!this.moveBase.has(cible)) this.moveBase.set(cible, cible.getAttribute('transform'));
-    const base = this.moveBase.get(cible) ?? null;
     const k = this.moveRatio();
-    if (k === 0) {
-      if (base === null) cible.removeAttribute('transform');
-      else cible.setAttribute('transform', base);
-      return;
+    for (const piece of Array.isArray(mv) ? mv : [mv]) {
+      const cible = this.wrapper.querySelector(`#${CSS.escape(piece.group)}`);
+      if (!(cible instanceof SVGGraphicsElement)) continue;
+      if (!this.moveBase.has(cible)) this.moveBase.set(cible, cible.getAttribute('transform'));
+      const base = this.moveBase.get(cible) ?? null;
+      if (k === 0) {
+        if (base === null) cible.removeAttribute('transform');
+        else cible.setAttribute('transform', base);
+        continue;
+      }
+      // M : repère du parent → repère du dessin (viewBox).
+      let m = new DOMMatrix();
+      for (let n = cible.parentNode; n instanceof SVGGraphicsElement && !(n instanceof SVGSVGElement); n = n.parentNode) {
+        const t = n.transform.baseVal.consolidate();
+        if (t) m = new DOMMatrix([t.matrix.a, t.matrix.b, t.matrix.c, t.matrix.d, t.matrix.e, t.matrix.f]).multiply(m);
+      }
+      const [px, py] = piece.pivot ?? [0, 0];
+      const voulu = new DOMMatrix()
+        .translate((piece.dx ?? 0) * k, (piece.dy ?? 0) * k)
+        .translate(px, py)
+        .rotate((piece.rotate ?? 0) * k)
+        .scale(1 + ((piece.scaleX ?? 1) - 1) * k, 1 + ((piece.scaleY ?? 1) - 1) * k)
+        .translate(-px, -py);
+      // Dans le repère du parent : M⁻¹ · voulu · M, posé EN TÊTE du transform d'origine.
+      const r = m.inverse().multiply(voulu).multiply(m);
+      const f = (v: number): string => (Math.abs(v) < 1e-9 ? '0' : v.toFixed(6));
+      cible.setAttribute(
+        'transform',
+        `matrix(${f(r.a)},${f(r.b)},${f(r.c)},${f(r.d)},${f(r.e)},${f(r.f)})${base ? ` ${base}` : ''}`
+      );
     }
-    const parent = cible.parentNode as SVGGraphicsElement | null;
-    const m = parent?.getCTM?.() ?? null;
-    const sx = m ? Math.hypot(m.a, m.b) || 1 : 1;
-    const sy = m ? Math.hypot(m.c, m.d) || 1 : 1;
-    const dx = ((mv.dx ?? 0) * k) / sx;
-    const dy = ((mv.dy ?? 0) * k) / sy;
-    // Le translate vient EN TÊTE : il s'applique dans le repère du parent, celui
-    // où l'échelle vient d'être mesurée.
-    cible.setAttribute('transform', `translate(${dx.toFixed(4)},${dy.toFixed(4)})${base ? ` ${base}` : ''}`);
   }
+
+  /**
+   * `control.click` : en simulation, un clic sur le dessin bascule
+   * l'interrupteur — on appuie sur le levier du fin de course. Écouteur posé une
+   * seule fois (la définition est réaffectée à chaque retouche) ; il relit le
+   * contrôle courant à chaque clic.
+   */
+  private setupClickSwitch(): void {
+    if (this.clicBranche) return;
+    this.clicBranche = true;
+    this.wrapper.addEventListener('pointerdown', (e) => {
+      if (!this.control?.click || this.control.type !== 'switch') return;
+      if (!this.hasAttribute('simulating') || e.button !== 0) return;
+      // Le clic agit sur le composant : pas de glisser ni de sélection derrière.
+      e.stopPropagation();
+      e.preventDefault();
+      this.switchOn = !this.switchOnRaw;
+      this.dispatchEvent(new Event('input'));
+    });
+  }
+
+  private clicBranche = false;
 
   /** Avancement du contrôle : 0 au repos, 1 à fond (interrupteur fermé). */
   private moveRatio(): number {

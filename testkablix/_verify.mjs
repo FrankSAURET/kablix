@@ -610,6 +610,19 @@ for (const t of TESTS) {
         model.setActiveBridges([]); // pas de fuite d'état d'un test au suivant
         break;
       }
+      case 'limit-switch': {
+        // Fin de course (.kompix) : câblage d'abord, puis le contact manuel du
+        // modèle, levier au repos et appuyé — un seul contact fermé à la fois.
+        checkNets(t, diagram, e.nets);
+        for (const s of e.steps) {
+          const ponts = model.manualContacts(diagram, { limitPressed: (id) => id === e.partId && s.pressed })
+            .filter((b) => b.partId === e.partId);
+          check(`${t.name} [${s.pressed ? 'appuyé' : 'repos'}] : COM relié à ${s.closed} seulement`,
+            ponts.length === 1 && ponts[0].a === 'COM' && ponts[0].b === s.closed && !ponts[0].oneWay,
+            JSON.stringify(ponts));
+        }
+        break;
+      }
       case 'relay': {
         const vcc = catalog.isPicoBoard(t.board) ? 3.3 : 5;
         for (const s of e.steps) {

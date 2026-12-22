@@ -8,6 +8,17 @@ Rien en attente côté Claude.
 
 ---
 
+# v2026.12.3.379 — Fin de course actionnable, Béta (Frank, 22/12/2026)
+
+1. ✅ Composant `fin-de-course` (.kompix, `experimental`) extrait de `Composants2D.svg` (groupes « FinDeCourse » / « FinDeCourse-Interne ») : pattes NO, COM, NC. La pastille NC est 0,28 px hors grille dans la planche, recalée par `build-kompix`. [_extract-composants.mjs](scripts/_extract-composants.mjs) trouve désormais un groupe par libellé Inkscape sans tenir compte de la casse.
+2. ✅ Nouveau bloc de manifeste `limitSwitch {com, no, nc}` : `manualContacts` ([model.mts](src/webview/diagram/model.mts)) ferme COM–NC au repos, COM–NO appuyé, dans les deux sens et sans perte. Repère « SW ».
+3. ✅ `control.move` accepte un tableau de pièces, avec `rotate`, `scaleX`/`scaleY` et `pivot` ; `control.click` : un clic sur le dessin en simulation bascule l'interrupteur ([custom-part.mts](src/webview/composants/custom-part.mts)). Levier gris : rotation de 15° autour de sa charnière ; bouton rouge : écrasé au quart, base fixe.
+4. ✅ Bancs : [verify-fin-de-course.mjs](scripts/verify-fin-de-course.mjs) (22 contrôles, dans `verify:all:serie`) ; `verify:souris` §14, clic réel (contre-épreuve : échoue sans le clic). testkablix `fin-de-course-uno`/`-pico`/`-pico2`, attente `limit-switch` dans `_verify.mjs` (compilation .ino non jouée : arduino-cli absent du PATH du shell).
+5. ✅ Fiche d'aide FR, spécification `.kompix` (`limitSwitch`, `move` étendu, `click`), index de la bibliothèque.
+6. ℹ️ Choix fait seul : le clic BASCULE (appuyé / relâché), pas d'appui maintenu.
+
+---
+
 # v2026.12.3.378 — Transistor ancien : Vgs(th) et Pmax vides (Frank, 21/12/2026)
 
 1. ✅ Cause : pièce posée avant v2026.9.8.194, sans attributs `vgsth`/`pmax`. Ligne des propriétés « Vgs(th) max  V, Pmax ? » ; pire, la simulation prenait le seuil générique 2,1 V (un IRF530 s'ouvrait sous 3,3 V).

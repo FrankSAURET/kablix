@@ -943,6 +943,48 @@ try {
 		ok('la tirer vers le bas la réduit de ~30 px', Math.abs(h1 - h2 - 30) <= 2, `${h1} → ${h2}`);
 		await glisser(400);
 		ok('la hauteur ne descend jamais sous le minimum (60 px)', (await hauteur()) >= 60, `${await hauteur()} px`);	}
+
+	// 14. Le fin de course s'actionne d'un CLIC sur son dessin (Frank, 22/12/2026 :
+	// « il doit être actionnable »). Un clic réel bascule l'état en simulation,
+	// un second le relâche, et hors simulation le clic ne fait rien.
+	{
+		await ev(`(() => {
+			document.querySelectorAll('#banc-fdc').forEach((n) => n.remove());
+			const el = document.createElement('kablix-custom-part');
+			el.id = 'banc-fdc';
+			el.style.cssText = 'position:absolute;left:300px;top:600px;z-index:99';
+			el.definition = {
+				type: 'fdc-essai', label: 'FdC', kind: 'passive',
+				custom: {
+					svg: '<svg width="80" height="40" viewBox="0 0 80 40"><rect id="levier" x="0" y="0" width="80" height="40" fill="#888"/></svg>',
+					pins: [{ name: 'COM', x: 0, y: 40 }],
+					control: { type: 'switch', label: 'Pressed', click: true, move: { group: 'levier', dy: 4 } },
+				},
+			};
+			el.setAttribute('simulating', '');
+			document.body.appendChild(el);
+			return true;
+		})()`);
+		await attendre(250);
+		const p = JSON.parse(await ev(`(() => { const b = document.getElementById('banc-fdc').shadowRoot
+			.querySelector('#levier').getBoundingClientRect();
+			return JSON.stringify({ x: Math.round(b.left + b.width / 2), y: Math.round(b.top + 10) }); })()`));
+		const appuye = () => ev(`document.getElementById('banc-fdc').switchOn === true`);
+		await attendre(700);
+		await souris(p.x, p.y);
+		await attendre(150);
+		ok('un VRAI clic sur le fin de course en simulation l APPUIE', (await appuye()) === true);
+		await attendre(700);
+		await souris(p.x, p.y);
+		await attendre(150);
+		ok('un second clic le RELÂCHE', (await appuye()) === false);
+		await ev(`document.getElementById('banc-fdc').removeAttribute('simulating')`);
+		await attendre(700);
+		await souris(p.x, p.y);
+		await attendre(150);
+		ok('hors simulation, le clic ne l actionne pas', (await appuye()) === false);
+		await ev(`document.getElementById('banc-fdc').remove()`);
+	}
 } catch (e) {
 	// Sans ce filet, une exception (sélecteur disparu, éditeur non monté, page
 	// morte) sortait par le `finally` SANS le moindre ❌ : le banc rendait 0

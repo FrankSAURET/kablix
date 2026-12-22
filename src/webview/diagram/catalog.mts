@@ -188,6 +188,35 @@ export interface CustomParam {
 }
 
 /**
+ * Une pièce mobile du dessin, à sa position « à fond » (interrupteur fermé,
+ * curseur au maximum). Translation `dx`/`dy`, rotation `rotate` (degrés, sens
+ * horaire) et écrasement `scaleX`/`scaleY` autour de `pivot` — tout en pixels du
+ * repère du dessin (viewBox). Le levier d'un fin de course pivote, son bouton
+ * s'écrase contre le boîtier.
+ */
+export interface ControlMove {
+  group: string;
+  dx?: number;
+  dy?: number;
+  rotate?: number;
+  scaleX?: number;
+  scaleY?: number;
+  /** Centre de la rotation et de l'écrasement (px du dessin) ; défaut 0,0. */
+  pivot?: [number, number];
+}
+
+/**
+ * Fin de course : un commun et deux contacts. Au repos `com`–`nc` est fermé ;
+ * levier appuyé (interrupteur de simulation à ON), c'est `com`–`no`. Le
+ * courant passe dans les deux sens.
+ */
+export interface CustomLimitSwitch {
+  com: string;
+  no: string;
+  nc: string;
+}
+
+/**
  * Contrôle de simulation d'un composant personnalisé, affiché SUR le composant
  * pendant la simulation (comme les capteurs intégrés) :
  * - slider (source analogique) : x ∈ [min,max] ; la sortie AO vaut `expr` en
@@ -213,7 +242,13 @@ export interface CustomControl {
    * atteint quand l'interrupteur est fermé (ou le curseur au maximum). Déclaratif :
    * un composant qui bouge n'a pas besoin d'une ligne de code.
    */
-  move?: { group: string; dx?: number; dy?: number };
+  move?: ControlMove | ControlMove[];
+  /**
+   * Un clic sur le dessin, en simulation, bascule l'interrupteur (`switch`) :
+   * on actionne un fin de course en appuyant sur son levier, pas en cochant
+   * une case.
+   */
+  click?: boolean;
   /**
    * La borne haute du curseur n'est pas figée : elle vaut le PARAMÈTRE de ce nom
    * (déclaré dans `params`, réglable dans l'inspecteur). Le capteur de lumière
@@ -599,6 +634,8 @@ export interface PartDef {
     lightStrip?: CustomLightStrip;
     /** Module relais : alimentation, commande, contact (voir CustomRelayModule). */
     relayModule?: CustomRelayModule;
+    /** Fin de course : commun, NO, NC (voir CustomLimitSwitch). */
+    limitSwitch?: CustomLimitSwitch;
   };
   /**
    * Variante d'un composant déjà listé : le type reste parfaitement valide
@@ -670,6 +707,8 @@ export interface CustomPartData {
   lightStrip?: CustomLightStrip;
   /** Module relais (voir CustomRelayModule). */
   relayModule?: CustomRelayModule;
+  /** Fin de course (voir CustomLimitSwitch). */
+  limitSwitch?: CustomLimitSwitch;
   /** Script behavior.mjs embarqué (optionnel) : comportement de simulation. */
   behaviorScript?: string;
   /** Métadonnées provenance + confiance (kompix uniquement, Lot 2). */
@@ -1999,6 +2038,7 @@ export function registerCustomPart(data: CustomPartData): PartDef {
       pump: data.pump,
       lightStrip: data.lightStrip,
       relayModule: data.relayModule,
+      limitSwitch: data.limitSwitch,
     },
     analogPin: data.kind === 'analog-source' ? data.pinRoles?.['AO'] ?? 'AO' : undefined,
     digitalPin: data.kind === 'digital-source' ? data.pinRoles?.['OUT'] ?? 'OUT' : undefined,

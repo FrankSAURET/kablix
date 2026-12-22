@@ -372,6 +372,8 @@ async function main() {
       lightStrip: comp.lightStrip,
       // Module relais : alimentation, commande et contact (bobine embarquée).
       relayModule: comp.relayModule,
+      // Fin de course : commun, contact à fermeture, contact à ouverture.
+      limitSwitch: comp.limitSwitch,
       // Traductions des libellés du composant : le catalogue de Kablix ne
       // connaît que ses composants natifs, un composant de bibliothèque emporte
       // donc les siennes dans son paquet (voir kompix_specification.md).

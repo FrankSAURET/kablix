@@ -3957,6 +3957,8 @@ export interface ManualContactState {
   slideSide?(partId: string): 1 | 3;
   /** DIP switch : canal (1..8) fermé. */
   dipOn?(partId: string, channel: number): boolean;
+  /** Fin de course de bibliothèque (`limitSwitch`) : levier appuyé. */
+  limitPressed?(partId: string): boolean;
 }
 
 /**
@@ -3971,8 +3973,14 @@ export interface ManualContactState {
 export function manualContacts(diagram: Diagram, state: ManualContactState): ActiveBridge[] {
   const out: ActiveBridge[] = [];
   for (const part of diagram.parts) {
-    const kind = partDef(part.type).kind;
-    if (kind === 'pushbutton') {
+    const def = partDef(part.type);
+    const kind = def.kind;
+    const fdc = def.custom?.limitSwitch;
+    if (fdc) {
+      // Toujours un contact fermé : NC au repos, NO levier appuyé.
+      const appuye = !!state.limitPressed?.(part.id);
+      out.push({ partId: part.id, a: fdc.com, b: appuye ? fdc.no : fdc.nc });
+    } else if (kind === 'pushbutton') {
       // Les pastilles jumelles (.r) sont déjà reliées aux .l par la netlist.
       if (state.pressed?.(part.id)) {
         out.push({ partId: part.id, a: rolePin(part.type, '1.l'), b: rolePin(part.type, '2.l') });

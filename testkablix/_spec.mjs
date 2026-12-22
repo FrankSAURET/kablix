@@ -33,6 +33,8 @@ export const PART_PINS = {
   'ruban-horticole': ['-', '+'],
   // Relais Grove (.kompix) : prise Grove à gauche, contact sur le bornier.
   'relais-grove': ['GND', 'VCC', 'NC', 'SIG', '1', '2'],
+  // Fin de course (.kompix) : microrupteur à levier, COM au milieu.
+  'fin-de-course': ['NO', 'COM', 'NC'],
   // Transistors : la référence figée nomme ses pattes d'après les électrodes,
   // les prototypes génériques les numérotent (l'affectation e/b/c est une
   // propriété — changer d'affectation ne doit orphéliner aucun fil).
@@ -2437,6 +2439,55 @@ void loop() {
   digitalWrite(RELAIS, LOW);
   Serial.println("contacts ouverts : LED eteintes");
   delay(1000);
+}
+`,
+  }),
+
+  // Fin de course (.kompix) : COM à la masse, NO et NC sur deux entrées en
+  // pull-up. Un clic sur le dessin (en simulation) appuie le levier.
+  test({
+    name: 'fin-de-course-uno', board: 'uno', ext: 'ino',
+    kompix: ['fin-de-course'],
+    parts: [
+      MCU('uno'),
+      { id: 'F1', type: 'fin-de-course', x: 460, y: 60 },
+    ],
+    wires: () => [
+      w('F1', 'COM', 'U1', 'GND.1', 'black'),
+      w('F1', 'NO', 'U1', '2', 'green'),
+      w('F1', 'NC', 'U1', '3', 'orange'),
+    ],
+    expect: {
+      kind: 'limit-switch', partId: 'F1',
+      nets: [['F1/COM', 'U1/GND.1'], ['F1/NO', 'U1/2'], ['F1/NC', 'U1/3']],
+      steps: [{ pressed: false, closed: 'NC' }, { pressed: true, closed: 'NO' }],
+    },
+    code: `// Test fin de course. COM a la masse, NO sur 2, NC sur 3 (pull-up internes).
+// Cliquer sur le fin de course pendant la simulation : la LED de la carte
+// s'allume quand le levier est appuye, et la console affiche l'etat des contacts.
+const int NO_PIN = 2;
+const int NC_PIN = 3;
+int dernier = -1;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(NO_PIN, INPUT_PULLUP);
+  pinMode(NC_PIN, INPUT_PULLUP);
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+
+void loop() {
+  int appuye = digitalRead(NO_PIN) == LOW;
+  if (appuye != dernier) {
+    dernier = appuye;
+    digitalWrite(LED_BUILTIN, appuye ? HIGH : LOW);
+    Serial.print(appuye ? "appuye" : "repos");
+    Serial.print(" : NO=");
+    Serial.print(digitalRead(NO_PIN));
+    Serial.print(" NC=");
+    Serial.println(digitalRead(NC_PIN));
+  }
+  delay(20);
 }
 `,
   }),
@@ -6535,6 +6586,45 @@ while True:
     relais.value(0)
     print("contacts ouverts : LED eteintes")
     time.sleep(1)
+`,
+  }),
+
+  // Fin de course (.kompix) : même montage qu'avec la Uno.
+  test({
+    name: 'fin-de-course-pico', board: 'pico', ext: 'py',
+    kompix: ['fin-de-course'],
+    parts: [
+      MCU('pico'),
+      { id: 'F1', type: 'fin-de-course', x: 460, y: 60 },
+    ],
+    wires: () => [
+      w('F1', 'COM', 'U1', 'GND.8', 'black'),
+      w('F1', 'NO', 'U1', 'GP14', 'green'),
+      w('F1', 'NC', 'U1', 'GP15', 'orange'),
+    ],
+    expect: {
+      kind: 'limit-switch', partId: 'F1',
+      nets: [['F1/COM', 'U1/GND.8'], ['F1/NO', 'U1/GP14'], ['F1/NC', 'U1/GP15']],
+      steps: [{ pressed: false, closed: 'NC' }, { pressed: true, closed: 'NO' }],
+    },
+    code: `# Test fin de course. COM a la masse, NO sur GP14, NC sur GP15 (pull-up).
+# Cliquer sur le fin de course pendant la simulation : la LED de la carte
+# s'allume quand le levier est appuye, et la console affiche l'etat des contacts.
+from machine import Pin
+import time
+
+no = Pin(14, Pin.IN, Pin.PULL_UP)
+nc = Pin(15, Pin.IN, Pin.PULL_UP)
+led = Pin("LED", Pin.OUT)
+dernier = None
+
+while True:
+    appuye = no.value() == 0
+    if appuye != dernier:
+        dernier = appuye
+        led.value(1 if appuye else 0)
+        print("appuye" if appuye else "repos", ": NO =", no.value(), "NC =", nc.value())
+    time.sleep(0.02)
 `,
   }),
 

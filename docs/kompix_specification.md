@@ -55,7 +55,8 @@ Les deux vivent dans le manifeste — un composant de bibliothèque est donc **r
 | `label`, `unit` | Libellé et unité affichés à côté du contrôle |
 | `min`, `max`, `step` | Course du curseur |
 | `expr` | Tension de sortie en volts, `f(x, paramètres)` ; à défaut, rampe linéaire min→max vers 0→Vref |
-| `move` | Pièce du DESSIN que le contrôle déplace : `{ "group": "obstacle", "dx": 0, "dy": -40 }` |
+| `move` | Pièce (ou liste de pièces) du DESSIN que le contrôle déplace : `{ "group": "obstacle", "dx": 0, "dy": -40 }` |
+| `click` | `switch` seulement : `true` = un clic sur le dessin, en simulation, bascule l'interrupteur |
 | `fullScale` | Sans `expr` : sortie au maximum du curseur, en fraction de la tension de référence de la carte (1 par défaut). `0.928641` = 950/1023 : 950 sur un CAN 10 bits, la même proportion sur les autres résolutions |
 
 ```json
@@ -77,6 +78,22 @@ Un composant peut avoir une pièce mobile : l'obstacle d'une barrière optique 
 - Le déplacement est en **pixels du dessin** (repère du `viewBox`) : Kablix divise par l'échelle du groupe parent, donc la distance est la même quelle que soit la planche d'origine.
 - Hors simulation, la pièce revient **exactement** là où elle est dessinée.
 - C'est déclaratif par nécessité : un `behavior.mjs` ne voit que les pattes, jamais le dessin.
+
+Une pièce peut aussi tourner ou s'écraser, et `move` peut en animer plusieurs à la fois (tableau) :
+
+| Champ | Rôle |
+|-------|------|
+| `group` | Id de la pièce dans `schema.svg` |
+| `dx`, `dy` | Translation, en pixels du dessin |
+| `rotate` | Rotation en degrés (sens horaire) |
+| `scaleX`, `scaleY` | Facteur d'échelle atteint (`0.25` = écrasée au quart) |
+| `pivot` | `[x, y]` du point fixe de la rotation et de l'échelle, en pixels du dessin (repère du `viewBox`) |
+
+```json
+"control": { "type": "switch", "label": "Pressed", "click": true,
+             "move": [ { "group": "levier", "rotate": 15, "pivot": [7.3, 12.3] },
+                       { "group": "bouton", "scaleY": 0.25, "pivot": [11.3, 12.3] } ] }
+```
 
 ### `openDrain` — la sortie ne sait que tirer à la masse
 
@@ -146,6 +163,21 @@ Un module relais porte sa bobine, son transistor de commande et sa diode de roue
 | `vcc`, `gnd` | Noms des pattes d'alimentation |
 | `sig` | Nom de la patte de commande ; en l'air, le contact reste ouvert |
 | `contact` | Les deux pattes reliées quand le relais colle ; le courant y passe dans les deux sens |
+
+### `limitSwitch` — un inverseur à levier (fin de course)
+
+Un microrupteur à trois pattes : au repos, `com` est relié à `nc` ; levier appuyé, il est relié à `no`. Le contact conduit dans les deux sens, sans perte. L'état appuyé est celui du `control` de type `switch` du composant.
+
+```json
+"kind": "passive",
+"limitSwitch": { "com": "COM", "no": "NO", "nc": "NC" }
+```
+
+| Champ | Rôle |
+|-------|------|
+| `com` | Patte commune |
+| `nc` | Patte reliée à `com` au repos |
+| `no` | Patte reliée à `com` quand le levier est appuyé |
 
 ### `experimental` — le composant est encore à l'essai
 

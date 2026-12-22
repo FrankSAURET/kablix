@@ -32,7 +32,7 @@ Deux scénarios de bout en bout, dessin compris :
 Composants de cette bibliothèque, à installer depuis Kablix (**⚙ Gérer les composants**).
 
 <details>
-<summary><strong>19 composant(s) à télécharger</strong></summary>
+<summary><strong>20 composant(s) à télécharger</strong></summary>
 
 | | Type | Label | Version | Catégorie | Description |
 |---|------|-------|---------|-----------|-------------|
@@ -40,6 +40,7 @@ Composants de cette bibliothèque, à installer depuis Kablix (**⚙ Gérer les 
 | <img src="thumbnails/dmx-grove.webp" alt="Grove DMX512" width="64"> | `dmx-grove` | Grove DMX512 | 2026.9.5 | Misc | Grove DMX512 shield (SP3485 line driver): turns the board UART into a DMX512 output on a 3-pin XLR socket. |
 | <img src="thumbnails/ds18b20.webp" alt="Temperature sensor DS18B20 (TO-92)" width="64"> | `ds18b20` | Temperature sensor DS18B20 (TO-92) | 2026.11.0 | Sensors | Dallas DS18B20 digital temperature sensor (-55 to +125 °C, ±0.5 °C): it talks over a single data wire… |
 | <img src="thumbnails/ds18b20-etanche.webp" alt="Temperature sensor DS18B20 (waterproof probe)" width="64"> | `ds18b20-etanche` | Temperature sensor DS18B20 (waterproof probe) | 2026.9.3 | Sensors | Dallas DS18B20 digital temperature sensor (-55 to +125 °C, ±0.5 °C): it talks over a single data wire… |
+| <img src="thumbnails/fin-de-course.webp" alt="Limit switch" width="64"> | `fin-de-course` | Limit switch **(expérimental)** | 2026.12.0 | Controls | Lever micro switch (limit switch): at rest COM is connected to NC; when the lever is pressed COM is connected… |
 | <img src="thumbnails/grove-light-sensor.webp" alt="Grove light sensor" width="64"> | `grove-light-sensor` | Grove light sensor | 2026.9.2 | Sensors | Grove ambient light sensor (LS06-S phototransistor): the analog output rises with the light falling on it. In… |
 | <img src="thumbnails/grove-rfid.webp" alt="Grove 125 kHz RFID reader" width="64"> | `grove-rfid` | Grove 125 kHz RFID reader | 2026.9.2 | Sensors | Grove 125 kHz RFID reader (EM4100 tags): while a tag sits in the antenna loop the module keeps sending its… |
 | <img src="thumbnails/grove-soil-moisture.webp" alt="Grove soil moisture sensor" width="64"> | `grove-soil-moisture` | Grove soil moisture sensor | 2026.12.2 | Sensors | Grove soil moisture sensor (two prongs): wet soil conducts, so the analog output on SIG rises with moisture… |
@@ -165,7 +166,7 @@ Pour proposer un composant :
 
 La question se pose : un dépôt séparé ne serait-il pas plus propre ? **Non, pas au volume actuel.**
 
-Ce dossier **n'est pas livré dans l'extension** (il est écarté par `.vscodeignore`) : il est servi directement depuis GitHub, en `raw`, et l'extension le télécharge à la demande. Il ne pèse donc rien pour l'utilisateur, et ses 19 composants tiennent dans quelques centaines de kilo-octets.
+Ce dossier **n'est pas livré dans l'extension** (il est écarté par `.vscodeignore`) : il est servi directement depuis GitHub, en `raw`, et l'extension le télécharge à la demande. Il ne pèse donc rien pour l'utilisateur, et ses 20 composants tiennent dans quelques centaines de kilo-octets.
 
 | Ce qu'un dépôt dédié apporterait | Ce qu'il coûterait |
 |---|---|
@@ -180,4 +181,4 @@ Le point décisif est le dernier : tant qu'un composant de bibliothèque peut d�
 
 ---
 
-Généré le 21/12/2026 14:11:51 — Kablix v2026.12.3
+Généré le 22/12/2026 13:40:32 — Kablix v2026.12.3

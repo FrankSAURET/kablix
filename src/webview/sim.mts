@@ -1809,6 +1809,7 @@ const contactState: ManualContactState = {
   pressed: (partId) => heldButtons.has(partId),
   slideSide: (partId) => (Number(editor.elementOf(partId)?.value ?? 0) === 0 ? 1 : 3),
   dipOn: (partId, channel) => !!((editor.elementOf(partId)?.values as number[] | undefined) ?? [])[channel - 1],
+  limitPressed: (partId) => Boolean(editor.elementOf(partId)?.switchOn),
 };
 
 /**

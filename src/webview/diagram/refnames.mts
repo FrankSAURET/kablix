@@ -111,6 +111,7 @@ export function refFamily(type: string): RefFamily {
   try {
     const def = partDef(type);
     if (def.custom?.relayModule) return 'relay'; // kind « passive », mais c'est un relais
+    if (def.custom?.limitSwitch) return 'switch'; // fin de course
     if (def.custom?.lightStrip) return 'led'; // kind « motor », mais ce sont des LED
     return BY_KIND[def.kind] ?? 'module';
   } catch {

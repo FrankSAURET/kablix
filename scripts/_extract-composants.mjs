@@ -92,6 +92,9 @@ function findGroup(id) {
   // (Grove-Soil-Moisture → id g3290-3) : un seul groupe portant ce libellé.
   const parLibelle = [...root.querySelectorAll('g')].filter((g) => g.getAttribute('inkscape:label') === id);
   if (parLibelle.length === 1) return parLibelle[0];
+  // Même libellé à la casse près (FinDeCourse-Interne pour FinDeCourse-interne).
+  const parCasse = [...root.querySelectorAll('g')].filter((g) => (g.getAttribute('inkscape:label') || '').toLowerCase() === id.toLowerCase());
+  if (parCasse.length === 1) return parCasse[0];
   return null;
 }
 function collect(name, ids, parent, host) {

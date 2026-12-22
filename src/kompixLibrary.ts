@@ -112,6 +112,12 @@ interface KompixShield {
   };
 }
 
+/** Une pièce mobile du dessin (voir ControlMove, catalog.mts). */
+interface ControlMoveManifest {
+  group: string; dx?: number; dy?: number;
+  rotate?: number; scaleX?: number; scaleY?: number; pivot?: [number, number];
+}
+
 /** Contenu du manifest.json d'un .kompix. */
 interface KompixManifest {
   kompixVersion: number;
@@ -132,8 +138,11 @@ interface KompixManifest {
   params?: Array<{ name: string; label: string; value: number }>;
   control?: {
     type: string; label?: string; unit?: string; min?: number; max?: number; step?: number; expr?: string;
-    /** Pièce du dessin déplacée par le contrôle (obstacle d'une barrière optique). */
-    move?: { group: string; dx?: number; dy?: number };
+    /** Pièce(s) du dessin déplacée(s) par le contrôle (obstacle d'une barrière
+     *  optique, levier d'un fin de course). Voir ControlMove (catalog.mts). */
+    move?: ControlMoveManifest | ControlMoveManifest[];
+    /** Un clic sur le dessin bascule l'interrupteur (fin de course). */
+    click?: boolean;
     /** Nom du paramètre qui donne la borne haute du curseur (capteur de lumière). */
     maxParam?: string;
     /** Sortie au maximum du curseur, en fraction de la tension de référence (1 par défaut). */
@@ -217,6 +226,9 @@ interface KompixManifest {
   /** Module relais : pattes d'alimentation et de commande, contact. Voir
    *  CustomRelayModule (catalog.mts). */
   relayModule?: { vcc: string; gnd: string; sig: string; contact: [string, string] };
+  /** Fin de course : commun, contact à fermeture, contact à ouverture. Voir
+   *  CustomLimitSwitch (catalog.mts). */
+  limitSwitch?: { com: string; no: string; nc: string };
   /** Lecteur de badges : code envoyé au microcontrôleur quand le badge passe.
    *  Détaillé dans src/webview/diagram/catalog.mts (CustomRfid). */
   rfid?: {
@@ -287,6 +299,8 @@ interface CustomPartData {
   lightStrip?: KompixManifest['lightStrip'];
   /** Module relais (voir KompixManifest.relayModule). */
   relayModule?: KompixManifest['relayModule'];
+  /** Fin de course (voir KompixManifest.limitSwitch). */
+  limitSwitch?: KompixManifest['limitSwitch'];
   category?: string;
   /** Le .kompix embarque une fiche d'aide : l'inspecteur montre alors son
    *  bouton « Aide du composant ». Le texte, lui, reste dans le paquet — il est
@@ -581,6 +595,7 @@ export class KompixLibrary {
         pump: manifest.pump,
         lightStrip: manifest.lightStrip,
         relayModule: manifest.relayModule,
+        limitSwitch: manifest.limitSwitch,
         category: manifest.category,
         hasHelp: langs.length > 0 || undefined,
         behaviorScript: behaviorScript,
@@ -1031,6 +1046,7 @@ export class KompixLibrary {
       pump: data.pump,
       lightStrip: data.lightStrip,
       relayModule: data.relayModule,
+      limitSwitch: data.limitSwitch,
       innerOffset: data.innerOffset ?? null,
       extAnchor: data.extAnchor ?? null,
       intAnchor: data.intAnchor ?? null,
