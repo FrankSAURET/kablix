@@ -80,7 +80,8 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       20. ✅ v2026.10.0.135 (Kompix Editor), recette A10.6b et A10.6g — **Kompix Editor** — A10.6b ❌ P8 : « vue Kablix » du fin de course, galet déplacé, dessous invisible. Cause réelle : l'empilement des pièces du dessin à plat iso3d (le paquet n'a aucun `rot`) et l'œil fixe. Vue refaite sur le montage de la vue 3D de Kablix, avec élévation réglable et glisser ; paquet non retouché (Frank le redessine, point 21).
       21. ⏳ **Kompix Editor** — A10.6d et A10.6f : boîtier calé sur le dessin 2D de Frank, volume redessiné par Frank ; le paquet reste Béta. Attend son dessin.
       22. ⏳ **Kablix** — A10.6c ❌ (pas de bouton 3D : le test n'a pas de montage 3D) et A10.6e réécrite : montage 3D dans les tests [A] ou exemple à part [B]. [B] fait en v2026.11.5.484 (recette A10.7) ; [A] attend la réponse de Frank à A10.6e.
-      23. 🔧 **Kompix Editor** — rôle `fdc` à ajouter à `roles.ts` de kompix-core, comme dans Kablix (v2026.11.5.484) : type `fin-de-course`, sorte « propre ». Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), lot v2026.10.0.136 attendu, essai en recette K32.
+      23. ✅ v2026.10.0.136 (Kompix Editor), recette K32 — **Kompix Editor** — rôle `fdc` à ajouter à `roles.ts` de kompix-core, comme dans Kablix (v2026.11.5.484) : type `fin-de-course`, sorte « propre ». Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), lot v2026.10.0.136 attendu, essai en recette K32.
+      24. 🔧 **Kablix** — mettre à jour commentaire et spécification après le rôle `fdc` de kompix-core (v2026.10.0.136) : `src/systeme.ts`, commentaire « Pas encore dans `roles.ts` de kompix-core » de l'entrée `fdc` ; `docs/systeme_specification.md` ligne 89, phrase « Le fin de course (D7c) ajoutera son rôle à ce tableau le moment venu ». Les deux sont désormais faux.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -646,6 +647,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.10.0.136 (Kompix Editor) — Rôle `fdc` (fin de course) dans `roles.ts` de kompix-core (point 2.2.23 de la priorité du 17/12, recette K32 ; nuit du 22/12/2026)
+
+1. ✅ `packages/kompix-core/src/roles.ts` : `fdc` ajouté à `RoleName` et à `ROLES` (sorte `propre`, type accepté `fin-de-course`), avant `roue`, même ordre que Kablix ; commentaire de tête mis à jour. Kompix Editor ne signale plus `fdc:S1` en rôle inconnu.
+2. ✅ `roles.test.ts` : table du contrat ; `fdc:S1` sur un `fin-de-course` → aucun problème ; sur un `servo` → `role-type` ; `fdc:` → `role-sans-repere` ; doublon → `role-doublon`. Contre-épreuve sur une copie de l'ancien `roles.ts` : 5 rouges (22/27) ; nouveau : 27/27.
+3. ✅ Autres listes de rôles : aucune dans l'interface (messages génériques par code de problème, sans liste) ; docs `nommage.md` et `step.md` complétées. Aucune chaîne neuve à traduire.
+4. ✅ `components/meca/fin-de-course.kompix` porte bien le type `fin-de-course`.
+5. ✅ `npm test` : 517 + 386 verts ; typecheck et construction sans erreur. CHANGELOG (Nouveauté, Projets Kablix).
+6. ✅ Côté Kablix : commentaire de `src/systeme.ts` et phrase de `docs/systeme_specification.md` devenus faux, notés en 🔧 au point 2.2.24, non modifiés d'ici.
+
+---
+
 # v2026.11.5.484 — Fin de course actionné dans la vue 3D (D7c, point 11 de la priorité du 15/12, recette A10.7 ; 22/12/2026)
 
 1. ✅ Travail entamé par la session de nuit (coupée par le quota), repris et fini.
@@ -654,7 +666,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 4. ✅ Exemple `docs/exemples/mecanique/fin-de-course-3d/` (came sur un servo, contact à 90°), image de recette, fiches FR `3D-view` et `fin-de-course`, CHANGELOG.
 5. ✅ Banc neuf `verify:fdc3d` : vraie page, vraie vue 3D, vrai simulateur AVR, vraie souris, 14/14 ; contre-épreuve `COUPE=1` : échoue bien. `verify:vue3d` complété.
 6. ℹ️ Choix faits sans Frank : jeu de 0,5 mm, levier immobile en 3D (recette A10.7b). La boîte d'une pièce tournée est droite dans le repère du monde, donc un peu plus grande qu'elle.
-7. ⏳ Rôle `fdc` absent de `roles.ts` de kompix-core (**Kompix Editor**) : à ajouter là-bas, depuis une session de ce projet.
+7. ✅ Rôle `fdc` absent de `roles.ts` de kompix-core (**Kompix Editor**) : ajouté en v2026.10.0.136 (Kompix Editor).
 8. ⏳ Fiches `3D-view` et `fin-de-course` en EN, ES, ZH : avant la publication.
 
 ---

@@ -902,6 +902,15 @@ Points neufs 2, 4 et 5 du todo. Glisser gauche : rotation sans butée en haut ni
 | 9 | Question : un mouvement oblique (ni X, ni Y, ni Z) garde l'ancienne couleur (cyan pour une translation, magenta pour une rotation). Ça te va ? | Ta réponse. | ⬜ |
 | 10 | Question : la vue 3D de Kablix a la même butée en haut et en bas (même outil de rotation). Faut-il y reporter le tour complet ? | Ta réponse. | ⬜ |
 
+## K32. Rôle fin de course (v2026.10.0.136, Kompix Editor)
+
+Le rôle `fdc:` (fin de course, celui de Kablix v2026.11.5.484) est désormais connu de Kompix Editor.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir un `.model3d.json` (ou un `.projix`), y ajouter `kompix_editor\components\meca\fin-de-course.kompix`, puis renommer la pièce `fdc:S1` dans l'inspecteur. | Rôle « fdc », repère S1 affiché ; aucun avertissement de rôle. | ⬜ |
+| 2 | Renommer la même pièce `fdc:` (sans repère). | Avertissement « repère manquant » (rôle écrit sans repère valable) ; la pièce reste sans rôle. | ⬜ |
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
