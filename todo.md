@@ -64,6 +64,8 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       5. ✅ (v2026.10.0.129, Kompix Editor, essai en recette K29) **Kompix Editor** — K6.13 ❌ : clic droit sur un `.step` (ou `.stl`, `.3mf`, `.scad`) dans l'explorateur → « Importer dans l'éditeur Kompix ouvert » doit importer CE fichier dans l'onglet Kompix actif, sans ouvrir de sélecteur de fichier. Consigne déposée le 20/12 (`a-lancer/kompix_editor.md`).
       6. ✅ v2026.11.5.474, recette A10.3c — **Kablix** — A10.3a ❓ : les halos en dégradé sont coupés net au bord du composant (anneau surtout), sans agrandir les composants.
       7. 🔧 **Kablix** — A5.1 ❓ et A5.5 ❓ (saisies du 21/12) : aimant mal placé et collision (image `docs/exemples/mecanique/bras-servo-aimant/bras-servo-aimant.png`) ; position initiale et sens de rotation du bras différents entre feuille et 3D (image `bras-servo-aimant initial.png`). ⏳ `bras-servo-aimant.projix` et `_exemples-meca.mjs` modifiés chez Frank, non enregistrés : intouchables tant qu'ils ne sont pas enregistrés.
+      8. ✅ v2026.11.5.476 — B3.4, B3.5, B3.7, B4.2 ❓ et B4.5 (saisies du 21/12) : étapes réécrites dans la recette.
+      9. 🔧 **Kompix Editor** — B3.7 (décision de Frank : demander la largeur du trait de coupe, 0,1 mm par défaut) : compensation du trait à l'export laser. Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), essai en recette B3.8 à écrire par ce lot.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -288,7 +290,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 37. ⏳ D3 : `roue` et `engrenage` sont des formes calculées : pas de volume dans Kablix avant le point 19.
 38. ⏳ D3 : aucune fiche d'aide (`help/fr.md`) dans les paquets méca ; le document système ne porte pas les propriétés d'une pièce (diamètre de roue, nombre de dents) : rayon et dents se recopient à la main dans les liaisons.
 39. ⏳ D3 : libellés et descriptions des paquets méca en ES/ZH avant publication (EN et FR faits).
-40. ⏳ Convention de trait laser (rouge `#ff0000`, 0,1 mm, sans remplissage ; couleur 1 en DXF) : validation en attente selon la découpeuse et le logiciel de Frank, recette B3.7.
+40. ⏳ Convention de trait laser (rouge `#ff0000`, 0,1 mm, sans remplissage ; couleur 1 en DXF) : validation en attente selon la découpeuse et le logiciel de Frank, recette B3.7. Largeur du trait de coupe : décision de Frank du 21/12 (demandée à l'export, 0,1 mm par défaut), lot Kompix Editor déposé le 22/12 (priorité du 17/12, point 2.2.9).
 41. ⏳ D4 : recette B3 — export laser d'une pièce et d'une planche (SVG puis DXF, ouverts dans Inkscape/LightBurn à la bonne taille), export STL d'une pièce et de l'ensemble (ouverts dans Bambu Studio), import d'un `.scad` (avec et sans OpenSCAD trouvé).
 42. ⏳ D4 : ~~pièces maillées absentes du STL de l'ensemble~~ (fait en v2026.10.0.81) ; ~~le `.scad` source n'est pas gardé dans le paquet~~ (gardé sous `sources/` depuis v2026.10.0.82, sans ses `include`) ; la pièce à exporter se choisit dans une liste, pas par la sélection de la visionneuse.
 43. ⏳ D4 : chaînes des commandes de fabrication en ES/ZH avant publication (base anglaise et FR faites).
@@ -626,6 +628,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.476 — Lecture des résultats de la recette : B3 et B4 réécrites, trait de coupe laser confié à Kompix Editor (nuit du 22/12/2026)
+
+1. ✅ Choix du lot : les ❓ du 21/12 (commit `4308bb9`) restés sans suite — B3.4, B3.5, B3.7, B4.2, et la demande de B4.5 (« refait moi une recette pour B4.2 à 4.5 »). Points 11 de la priorité du 15/12 et 2.2.7 de celle du 17/12 toujours ⏳ (fichiers modifiés avant le lot).
+2. ✅ Recette B3.4 : chemin complet du châssis, plaque seule puis ensemble entier ; constat de Frank gardé (araignée faite).
+3. ✅ Recette B3.5 : il n'y a pas de `.scad` d'essai, n'importe lequel convient (`C:\- VS Code\3D paramétrique\Ratelier fil.scad`). OpenSCAD est installé chez Frank (`C:\Program Files\OpenSCAD (Nightly)`) et `findOpenscad` (`kompix-editor/src/scad.ts`) cherche ce dossier même si `KOMPIX_OPENSCAD` est faux : l'étape fait renommer le dossier le temps de l'essai.
+4. ✅ Recette B3.7 : « point 40 » expliqué (partie Kablix, convention de trait) ; reste une question à Frank (son logiciel de découpe reconnaît-il le trait rouge de 0,1 mm ?).
+5. ✅ Décision de Frank dans B3.7 : « demander la largeur du trait de coupe, 0,1 mm par défaut ». Elle débloque le point 8 du journal v2026.10.0.125 (compensation du trait). Lot **Kompix Editor** : consigne déposée dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` (boîte de saisie à l'export laser, réglage retenu, contour décalé vers l'extérieur et trous vers l'intérieur de la moitié du trait, trait dessiné inchangé, tests, recette B3.8).
+6. ✅ Recette B4.2 à B4.5 refaites en une suite ordonnée : mise de côté du cache d'OpenCascade (`%APPDATA%\Code\User\globalStorage\electropol-fr.kompix-editor\occt\0.0.23` renommé en `0.0.23-copie`), téléchargement, refus, réseau coupé, puis remise en état. Constats de Frank gardés mot pour mot, résultats remis à ⬜.
+7. ✅ Jetons bruts de la page de saisie convertis (21 cases : `ok` → ✅, `??` → ❓) ; A10.3a passée à ✅ (réglée par A10.3c, ✅ de Frank) ; sections A3 et A4 entièrement ✅ entourées de leurs marqueurs de région. `verify:recette` 19/19.
+8. ℹ️ Lot sans code : ni construction, ni CHANGELOG (rien de visible pour l'utilisateur), ni `.vsix`.
 
 ---
 
