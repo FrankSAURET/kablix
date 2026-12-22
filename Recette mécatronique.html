@@ -357,9 +357,11 @@ async function enregistrer() {
   try {
     if (fichier) {
       // Relire le disque : les lignes sont replacées par clé dans le texte ACTUEL.
-      const actuel = (await (await fichier.getFile()).text()).replace(/\r\n/g, '\n');
-      const { texte, perdues } = appliquer(actuel, modifs);
-      const w = await fichier.createWritable(); await w.write(texte); await w.close();
+      // Fins de ligne du fichier gardées (CRLF si Git les a mises à l'extraction).
+      const brut = await (await fichier.getFile()).text();
+      const crlf = brut.includes('\r\n');
+      const { texte, perdues } = appliquer(brut.replace(/\r\n/g, '\n'), modifs);
+      const w = await fichier.createWritable(); await w.write(crlf ? texte.replace(/\n/g, '\r\n') : texte); await w.close();
       const garde = Object.fromEntries(perdues.map((k) => [k, modifs[k]]));
       texteCharge = texte; modele = analyser(texte); modifs = garde; rendre();
       if (perdues.length) message(`${perdues.length} ligne(s) introuvable(s) dans le fichier (retirées entre-temps ?) : non écrites.`, true);
