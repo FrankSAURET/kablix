@@ -75,6 +75,11 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       15. ✅ v2026.11.5.480, recette R.7 et R.13 — **Kablix** — R.7 ❓ « Permission refusée » (saisie du 22/12) : page ouverte comme fichier (double-clic, aperçu de VS Code) au lieu de l'adresse du serveur ; elle passe désormais par le serveur s'il tourne, sinon dit comment le lancer.
       16. 🔧 **Kablix** — page de recette, trois demandes (saisies du 22/12) : point 1 en tête du fichier (bouton « ↻ Recharger », rouge quand Claude a enregistré le `.md`, fusion des saisies non enregistrées, conflit = ligne tout en haut) ; R.11 ❓ P1 (le gras ne s'enlève pas ; écrire directement ✅ ❌ ❓ ⬜ dans le `.md` au lieu de `ok` / `nok` / `??` / `NN`) ; R.13 ❌ P2 (retirer le chargement par le serveur et `npm run recette`, Frank lance la page par un raccourci du navigateur ; icône d'onglet : gros R jaune à contour orange). ⏳ Lot entamé par la session de nuit du 22/12 coupée par le quota vers 15 h 50 : `Recette mécatronique.html` modifié, non enregistré (bouton Recharger, icône R, symboles écrits). Règle de nuit : n'y pas toucher ; à reprendre une fois ce fichier enregistré ou abandonné.
       17. ✅ v2026.11.5.481, recette A9.4 — **Kablix** — A9.3 ✅ P2 « renommer » : tests `neopixel-*` renommés `led-neopixel-*`.
+      18. ✅ v2026.11.5.482, recette A10.4c à A10.4e — **Kablix** — A10.4 ❌ P1 (saisie du 22/12, cadres rouges dans la vue 3D de `led-3d`) : « Ouvrir la bibliothèque de composants » ouvrait le dossier parent, `led.kompix` n'était donc pas installé. Corrigé ; les paquets égarés restent à déplacer par Frank (A10.4d).
+      19. ⏳ **Kablix** — A10.4e : paquets 3D embarqués dans Kablix, publiés, ou emportés par chaque exemple ? Attend la réponse de Frank.
+      20. 🔧 **Kompix Editor** — A10.6b ❌ P8 : « vue Kablix » du fin de course, galet déplacé, dessous invisible. Consigne `a-lancer/kompix_editor.md` à écrire (un lot de nuit à part) ; à peser avec 21 (Frank redessine le volume).
+      21. ⏳ **Kompix Editor** — A10.6d et A10.6f : boîtier calé sur le dessin 2D de Frank, volume redessiné par Frank ; le paquet reste Béta. Attend son dessin.
+      22. ⏳ **Kablix** — A10.6c ❌ (pas de bouton 3D : le test n'a pas de montage 3D) et A10.6e réécrite : montage 3D dans les tests [A] ou exemple à part [B]. Attend la réponse ; [B] est le travail entamé du point 11 de la priorité du 15/12 (fichiers non enregistrés, intouchables).
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -637,6 +642,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.482 — « Ouvrir la bibliothèque de composants » ouvre enfin la bibliothèque (recette A10.4 ❌ P1 ; 22/12/2026)
+
+1. ✅ Choix du lot : résultats saisis par Frank le 22/12 (30a3ec7) ; A10.4 ❌ P1 traité d'abord. A10.6b (P8, Kompix Editor), A10.6c à A10.6f relevés : points 2.2.19 à 2.2.22.
+2. ✅ Cause des cadres rouges : `led.kompix` posé par Frank dans `globalStorage/electropol-fr.kablix/`, pas dans `kablix_components/`. `revealFileInOS` sur un dossier ouvre son PARENT (dossier sélectionné), sous Windows comme sous macOS et Linux. Douze paquets égarés là (les plus anciens du 24/11), jamais lus.
+3. ✅ `src/dossierOs.ts` : `cibleRevelation(dossier)` rend un fichier du dossier (premier `.kompix`, sinon un autre fichier, sinon le dossier), dossier créé s'il manque. `kablix.openComponentsFolder` révèle ce fichier.
+4. ✅ Banc `verify:ouvrir-dossier` (4 contrôles, dans `verify:all`) ; contre-épreuve (cible = dossier, ancien comportement) : 3 échecs.
+5. ✅ Recette : A10.4 remise à ⬜ ; A10.4c (explication), A10.4d (déplacer les paquets égarés, Claude n'y touche pas : fichiers de Frank), A10.4e (question A/B/C sur les paquets 3D) ; A10.6c expliquée ; A10.6e réécrite (A/B) ; A10.6d et A10.6f notées.
+6. ✅ Tests : `typecheck`, `build`, `verify:ouvrir-dossier`, `verify:hygiene`, `verify:kompix` OK ; `verify:all` : 183/190, rouges déjà connus `verify:proprietes` (accordéon du robot), `verify:linter` (ruban Pico, `led-strip-pico.py` modifié chez Frank), `verify:i18n` et `verify:help-bars` (ES/ZH/EN avant publication) ; `analyseur-sans-declenchement`, `analyseur-marqueurs`, `ascenseur` verts rejoués seuls (charge). `verify:recette` 33/46 : page `.html` modifiée hors lot (travail entamé du point 2.2.16), sans rapport.
+7. ℹ️ Construction faite avec les fichiers non enregistrés du travail entamé (fin de course 3D), non enregistrés ici. Pas de `.vsix` (nuit).
 
 ---
 

@@ -68,6 +68,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Projet d'exemple du montage importé d'un STEP : le servo balaie sans fin au lieu de ne bouger qu'une fois, et le moniteur série affiche l'angle et l'état du capteur à effet Hall. Ses pièces sont en couleurs (le STEP n'en porte aucune) au lieu d'un bloc tout gris.
 - Les composants mécaniques de Kompix Editor copiés dans la bibliothèque (capteur à effet Hall, aimant, servo…) n'apparaissent plus en double dans la bibliothèque à côté des composants de Kablix du même nom.
 - Un composant de bibliothèque retouché puis réenregistré depuis l'atelier garde son volume 3D ; il le perdait jusqu'ici.
+- « Ouvrir la bibliothèque de composants » ouvre l'explorateur dans la bibliothèque ; il ouvrait le dossier au-dessus, et les composants copiés là n'étaient jamais chargés.
 
 **LED**
 

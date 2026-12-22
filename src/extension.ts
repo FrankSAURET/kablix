@@ -21,6 +21,7 @@ import { AnalyseurJournal } from './analyseur-journal';
 import { AnalyseurPanel } from './analyseur-panel';
 import { commande, initialiserSuivi, trace } from './suivi';
 import { SignalerPanel } from './signaler';
+import { cibleRevelation } from './dossierOs';
 
 const l10n = vscode.l10n;
 
@@ -260,10 +261,12 @@ export function activate(context: vscode.ExtensionContext): void {
       void chooseSvgEditor();
     }),
     commande('kablix.openComponentsFolder', () => {
-      const folder = vscode.Uri.file(kompixLibrary.getLibraryPath?.() ?? context.globalStorageUri.fsPath);
+      const dossier = kompixLibrary.getLibraryPath?.() ?? context.globalStorageUri.fsPath;
       // revealFileInOS et pas openExternal : openExternal sur une URI « file: »
       // passe par le navigateur et n'ouvre pas l'explorateur de fichiers.
-      void vscode.commands.executeCommand('revealFileInOS', folder);
+      // Révéler un FICHIER du dossier : sur le dossier lui-même, l'explorateur
+      // ouvrait son parent (recette A10.4, `dossierOs.ts`).
+      void vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(cibleRevelation(dossier)));
     }),
     commande('kablix.openComponentManager', () => {
       void ComponentManagerPanel.show(kompixLibrary);
