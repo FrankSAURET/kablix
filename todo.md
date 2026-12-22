@@ -651,6 +651,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 2. ⏳ **Frank** : mêmes options qu'au lot « Nuit du 22/12 (suite) » ci-dessous, plus les réponses A10.4e et A10.6e.
 3. ✅ Raison écrite dans `C:/Users/Frank/.claude/nuit/etat/Kablix.2026-12-21.bloque`.
 4. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
+5. ℹ️ Relance de 21:20 : rien de neuf (recette, distant, fichiers de Frank inchangés) ; fichier `.bloque` disparu, réécrit.
 
 ---
 
