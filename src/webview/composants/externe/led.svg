@@ -1,11 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 50">
   <defs id="defs32">
-    <filter id="light1" x="-1.2" y="-1.2" height="3.4" width="3.4">
-      <feGaussianBlur stdDeviation="2" id="feGaussianBlur18"></feGaussianBlur>
-    </filter>
-    <filter id="light2" x="-0.48" y="-0.48" height="1.96" width="1.96">
-      <feGaussianBlur stdDeviation="4" id="feGaussianBlur19"></feGaussianBlur>
-    </filter>
+    <!-- Halo en DÉGRADÉ RADIAL (priorité du 15/12, point 5) : remplace les anciens
+         flous feGaussianBlur (écart 4 sur #ellipse28 r=13, écart 2 sur #ellipse29 r=3
+         et #ellipse30 r=4.5). Arrêts = profil calculé d'un disque flouté, pour garder
+         l'aspect ; plus de flou à refaire à chaque changement de luminosité.
+         La couleur des arrêts de #rg28 est posée par led-element.mts. -->
+    <radialGradient id="rg28">
+      <stop offset="0" stop-color="#ff8080" stop-opacity="0.995"></stop>
+      <stop offset="0.15" stop-color="#ff8080" stop-opacity="0.979"></stop>
+      <stop offset="0.3" stop-color="#ff8080" stop-opacity="0.879"></stop>
+      <stop offset="0.4" stop-color="#ff8080" stop-opacity="0.716"></stop>
+      <stop offset="0.5" stop-color="#ff8080" stop-opacity="0.486"></stop>
+      <stop offset="0.6" stop-color="#ff8080" stop-opacity="0.259"></stop>
+      <stop offset="0.7" stop-color="#ff8080" stop-opacity="0.104"></stop>
+      <stop offset="0.8" stop-color="#ff8080" stop-opacity="0.03"></stop>
+      <stop offset="0.9" stop-color="#ff8080" stop-opacity="0.006"></stop>
+      <stop offset="1" stop-color="#ff8080" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="rg29">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.675"></stop>
+      <stop offset="0.15" stop-color="#ffffff" stop-opacity="0.596"></stop>
+      <stop offset="0.3" stop-color="#ffffff" stop-opacity="0.404"></stop>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0.264"></stop>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.15"></stop>
+      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.072"></stop>
+      <stop offset="0.7" stop-color="#ffffff" stop-opacity="0.03"></stop>
+      <stop offset="0.8" stop-color="#ffffff" stop-opacity="0.01"></stop>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="rg30">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.92"></stop>
+      <stop offset="0.15" stop-color="#ffffff" stop-opacity="0.856"></stop>
+      <stop offset="0.3" stop-color="#ffffff" stop-opacity="0.654"></stop>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0.464"></stop>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.279"></stop>
+      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.137"></stop>
+      <stop offset="0.7" stop-color="#ffffff" stop-opacity="0.055"></stop>
+      <stop offset="0.8" stop-color="#ffffff" stop-opacity="0.017"></stop>
+      <stop offset="0.9" stop-color="#ffffff" stop-opacity="0.004"></stop>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop>
+    </radialGradient>
   </defs>
   
   <!-- Retouche brochage led : déplace chaque pastille rouge sur un CROISEMENT (lignes foncées = 50 px). Garde les id pin-<nom>. Marge 20 px. -->
@@ -39,8 +73,8 @@
   </g>
   <!-- Halo lumineux PAR-DESSUS le corps (z-order après #g33), plus brillant. -->
   <g class="light" style="display:none;opacity:1" id="g30" transform="matrix(1.1282,0,0,1.1282,5.954726,5.917867)">
-    <circle cx="8" cy="10" filter="url(#light2)" fill="#ff8080" style="opacity:1" id="ellipse28" r="13"></circle>
-    <circle cx="8" cy="10" fill="#ffffff" filter="url(#light1)" id="ellipse29" r="3"></circle>
-    <circle cx="8" cy="10" fill="#ffffff" filter="url(#light1)" style="opacity:1" id="ellipse30" r="4.5"></circle>
+    <circle cx="8" cy="10" fill="url(#rg28)" style="opacity:1" id="ellipse28" r="25"></circle>
+    <circle cx="8" cy="10" fill="url(#rg29)" id="ellipse29" r="9"></circle>
+    <circle cx="8" cy="10" fill="url(#rg30)" style="opacity:1" id="ellipse30" r="10.5"></circle>
   </g>
 </svg>

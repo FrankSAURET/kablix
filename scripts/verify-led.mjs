@@ -21,7 +21,7 @@ await esbuild.build({
   format: 'esm',
   logLevel: 'silent',
 });
-const { ledSeriesOhms, ledElectrical, rgbSeriesOhms, sevenSegSeriesOhms, ledBarSeriesOhms, ledOn, ledPowerCircuit } =
+const { ledSeriesOhms, ledElectrical, rgbSeriesOhms, sevenSegSeriesOhms, ledBarSeriesOhms, ledOn, ledPowerCircuit, lumPalier } =
   await import(pathToFileURL(out).href);
 
 let failures = 0;
@@ -46,6 +46,13 @@ const s1 = {
   ],
 };
 check('R 220 en série côté anode → 220 Ω', near(ledSeriesOhms(s1, 'led'), 220));
+
+// Luminosité arrondie au 1/32 (halos : proposition 3), jamais éteinte par l'arrondi.
+check('lumPalier : 0 → 0, 1 → 1, 0,5 → 0,5', lumPalier(0) === 0 && lumPalier(1) === 1 && lumPalier(0.5) === 0.5);
+check('lumPalier : 0,001 → 1/32 (faible mais allumée)', lumPalier(0.001) === 1 / 32);
+check('lumPalier : 0,505 et 0,515 → même palier 16/32 (pas de redessin)', lumPalier(0.505) === 0.5 && lumPalier(0.515) === 0.5);
+check('lumPalier : fondu de 256 pas → 32 paliers', new Set(Array.from({ length: 256 }, (_, i) => lumPalier((i + 1) / 256))).size === 32);
+check('lumPalier : NaN ou négatif → 0', lumPalier(NaN) === 0 && lumPalier(-0.2) === 0);
 
 // Deux résistances en série (220 + 330).
 const s2 = {
@@ -270,6 +277,11 @@ async function run() {
 		okFlame: !!ok.renderRoot.querySelector('[class^="boum-"]'),
 		okBody: ok.renderRoot.querySelector('#path25')?.getAttribute('fill'),
 		okLight: (ok.renderRoot.querySelector('#g30') || {}).style?.display ?? 'absent',
+		// Halo en dégradé radial : aucun filtre (flou) dans le dessin, la couleur
+		// de la lueur est dans les arrêts de #rg28.
+		haloFiltres: ok.renderRoot.querySelectorAll('filter, [filter]').length,
+		haloFill: ok.renderRoot.querySelector('#ellipse28')?.getAttribute('fill'),
+		haloStops: [...ok.renderRoot.querySelectorAll('#rg28 stop')].map((s) => s.getAttribute('stop-color')),
 		burnedFlame: !!burned.renderRoot.querySelector('[class^="boum-"]'),
 		burnedBody: burned.renderRoot.querySelector('#path25')?.getAttribute('fill'),
 		burnedLight: (burned.renderRoot.querySelector('#g30') || {}).style?.display ?? 'absent',
@@ -297,6 +309,9 @@ if (chrome) {
   const r = m ? JSON.parse(m[1].replace(/&quot;/g, '"')) : null;
   check('rendu : LED saine sans flamme, verre coloré, halo allumé',
     r && !r.okFlame && r.okBody === 'red' && r.okLight === '');
+  check('rendu : halo en dégradé radial, sans flou SVG, lueur rouge dans les arrêts',
+    r && r.haloFiltres === 0 && r.haloFill === 'url(#rg28)' && r.haloStops.length > 0 &&
+    r.haloStops.every((c) => c === '#ff8080'));
   check('rendu : LED grillée avec flamme, verre noirci, halo éteint',
     r && r.burnedFlame && r.burnedBody === '#3a3a3a' && r.burnedLight === 'none');
   check('rendu : RGB grillée — flamme + corps carbonisé + halo à zéro',

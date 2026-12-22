@@ -91,6 +91,21 @@ Classées par rapport gain visuel / coût / risque. Rien n'est décidé.
 
 **Recommandation** : 3 tout de suite (gain gratuit), puis 1 et 2 ensemble (un seul dessin de halo, réutilisé), 4 ensuite si les bandeaux longs sont utilisés, 5 en réserve.
 
+## Suite donnée : propositions 1 et 3 livrées (v2026.11.5.469, 22/12/2026)
+
+Frank a choisi le dégradé. La LED simple n'a plus de flou : ses trois cercles sont remplis par des dégradés radiaux (`#rg28`, `#rg29`, `#rg30` dans `externe/led.svg`) dont les arrêts reprennent le profil calculé d'un disque flouté (même rayon, même écart), d'où un aspect identique à l'œil : planches [avant](img/halos-led/avant.webp) et [après](img/halos-led/apres.webp), refaites par `node scripts/_capture-halo-led.mjs <sortie.png>`. La luminosité posée sur la LED est arrondie au 1/32 (`lumPalier`, `model.mts`), jamais à 0 pour une LED allumée.
+
+Mesure refaite (rendu logiciel, Worker, variante « actuel » = halo livré) :
+
+| LED | Mode | avant (flou) | après (dégradé) |
+|---|---|---|---|
+| 60 | tout-ou-rien | 60 | 60 |
+| 60 | PWM | 60 | 60 |
+| 300 | tout-ou-rien | 29 | 51 |
+| 300 | PWM | 17 | 44 |
+
+Le banc pose la luminosité sans passer par `sim.mts` : le gain de l'arrondi au 1/32 (fondu `analogWrite` redessiné 8 fois moins souvent) s'ajoute à ces chiffres.
+
 ## Refaire les mesures
 
 `node scripts/bench-halos-led.mjs` (rendu logiciel) et `node scripts/bench-halos-led.mjs --gpu`. Options : `--duree=3000` (ms par mesure), `--n=1,10,60,300`, `--v=none,actuel,radial,shadow,canvas`, `--m=onoff,pwm`, `--moteur=worker,principal`. Une campagne complète dure ~5 min par passe. Résultats bruts : `node_modules/.cache-bench/halos/resultats-logiciel.json` et `resultats-gpu.json`.

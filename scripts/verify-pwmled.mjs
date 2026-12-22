@@ -299,9 +299,10 @@ console.log('Rendu (sim.mts) :');
   const sim = readFileSync(join(root, 'src/webview/sim.mts'), 'utf8');
   check('sim.mts confie la liste des broches mesurées au modèle',
     /setPulseMonitors\?\.\(\s*\n?\s*pulseMonitorPins\(/.test(sim));
-  // Le rendu d'une LED doit utiliser le rapport cyclique comme LUMINOSITÉ.
+  // Le rendu d'une LED doit utiliser le rapport cyclique comme LUMINOSITÉ
+  // (arrondie au 1/32 par lumPalier depuis la v2026.11.5.469).
   check('sim.mts affiche le rapport cyclique en luminosité de la LED',
-    /el\.brightness = duty \* lum;/.test(sim));
+    /el\.brightness = (?:lumPalier\()?duty \* lum\)?;/.test(sim));
 }
 
 console.log(failures === 0 ? '\nTous les contrôles passent.' : `\n${failures} contrôle(s) en échec.`);

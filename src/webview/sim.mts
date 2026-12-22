@@ -93,6 +93,7 @@ import {
   ledGbfFeed,
   ledGbfBrightness,
   ledElectrical,
+  lumPalier,
   psuLoadAmps,
   psuCourtCircuit,
   alimentationDeLaCarte,
@@ -2675,7 +2676,7 @@ function refreshVisualsInner(): void {
           markBurned(part.id, el, false);
           const lumG = ledLumFactor.get(part.id) ?? 0;
           el.value = lumG > 0;
-          el.brightness = lumG;
+          el.brightness = lumPalier(lumG);
           break;
         }
         const on = ledOn(editor.diagram, part.id, read);
@@ -2718,10 +2719,10 @@ function refreshVisualsInner(): void {
         const lum = ledLumFactor.get(part.id) ?? 1;
         if (duty !== undefined) {
           el.value = duty > 0.001 && lum > 0;
-          el.brightness = duty * lum;
+          el.brightness = lumPalier(duty * lum);
         } else {
           el.value = on && lum > 0;
-          el.brightness = lum;
+          el.brightness = lumPalier(lum);
         }
         break;
       }
@@ -4690,7 +4691,7 @@ function applyPca9685(): void {
           else if (c.targetPin === 'patella.PWM') el.patellaAngle = angle;
         }
       } else if (c.targetKind === 'led') {
-        el.brightness = duty;
+        el.brightness = lumPalier(duty);
         el.value = duty > 0.04 ? 1 : 0;
       } else {
         el.hasSignal = duty > 0.04; // buzzer

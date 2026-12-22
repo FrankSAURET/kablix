@@ -49,6 +49,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Le glisser gauche fait tourner la vue sans butée : on passe par-dessus ou par-dessous le montage et on peut faire un tour complet, comme dans Kompix Editor.
 - Dans la vue 3D, une pièce dont le composant de bibliothèque est plus ancien que celui qu'attend le projet est signalée dans sa bulle, avec le conseil de copier le dernier dans la bibliothèque. Les projets d'exemple à servo attendent le servo qui tourne dans le sens de la feuille.
 
+**LED**
+
+- Le halo d'une LED allumée est dessiné en dégradé : même aspect, mais l'affichage reste fluide avec beaucoup de LED (jusqu'à deux fois et demie plus d'images par seconde à 300 LED).
+
 ### Correction
 
 **Capteurs et mécanique**

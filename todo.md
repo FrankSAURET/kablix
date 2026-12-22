@@ -93,7 +93,7 @@ Réponses de Frank du 15/12 aux points bloqués. Un point = un lot. Les points 1
    2. Champ `com` du paquet (`'Com'`) : un seul commun, pas de Com.1/Com.2. `relayPins` trouve déjà la patte `Com` par `rolePin` : rien à changer, juste le vérifier par un test.
    3. Tests `testkablix` `relais-srd-uno` et `relais-srd-pico` via `_spec.mjs` + `_generate.mjs`, ligne dans `testkablix/README.md` ; essai à 5 V : collage au-dessus de 3,75 V.
    4. Si le SRD entre au catalogue Kablix : fiche `docs/fr/composants/relais-srd.md` et image par `node scripts/_capture-part.mjs relais-srd`.
-5. 🔧 **Kablix** — halos des LED en **dégradé** (choix de Frank, [étude](docs/etude-halos-led.md)), lot 1 : propositions 1 et 3. Dégradé radial à la place du flou SVG dans `externe/led.svg` et `led-element.mts`, aspect le plus proche possible de l'actuel ; luminosité arrondie au 1/32 dans `sim.mts`, sans qu'une LED faiblement allumée passe à 0. Images avant / après pour Frank, mesure refaite avec `scripts/bench-halos-led.mjs`. Recette A10.1.
+5. ✅ v2026.11.5.469, recette A10.1 — **Kablix** — halos des LED en **dégradé** (choix de Frank, [étude](docs/etude-halos-led.md)), lot 1 : propositions 1 et 3. Dégradé radial à la place du flou SVG dans `externe/led.svg` et `led-element.mts`, aspect le plus proche possible de l'actuel ; luminosité arrondie au 1/32 dans `sim.mts`, sans qu'une LED faiblement allumée passe à 0. Images avant / après pour Frank, mesure refaite avec `scripts/bench-halos-led.mjs`. Recette A10.1.
 6. 🔧 **Kablix** — halos, lot 2 : proposition 2, le même dégradé pour le bargraphe et l'afficheur 7 segments, qui n'ont pas de halo (constaté par Frank le 16/12 sur `7seg-pico`, `7seg-pico-grove`, `led-bar-pico`). Recette A10.2.
 7. 🔧 **Kablix** — halos, lot 3 : proposition 4, dégradé pour la LED RGB, la NeoPixel, la matrice, l'anneau et le bandeau. Aujourd'hui ce sont des flous (réponse dans la recette A10.3).
 8. ✅ v2026.11.5.464 (mesures et décision dans le journal), recette A10.4 — **Kablix** — **halo dans la vue 3D** : « voir pour le halo 3D. Si peu coûteux, le mettre ». Mesurer d'abord (1, 10, 60 et 300 LED, vue 3D ouverte, avec et sans halo) : matière qui s'éclaire + image de halo en dégradé face à la caméra (`Sprite` three.js, texture partagée, mélange additif), ni source de lumière par LED ni post-traitement. Règle de décision : 60 LED sans perte visible d'images/s et vitesse de simulation inchangée → le livrer ; sinon noter les mesures et laisser ⏳. Vérifier d'abord que les LED du schéma ont une pièce dans la scène 3D et que leur état y arrive ; ce qui manque fait partie du lot. Recette A10.4 (étapes à écrire avec le lot). Même sujet que le point 5 de la priorité du 17/12.
@@ -622,6 +622,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.469 — Halos des LED en dégradé, lot 1 (priorité du 15/12, point 5 ; nuit du 22/12/2026)
+
+1. ✅ Choix du lot : premier 🔧 de la priorité du 15/12 (points 12 et 4 faits) ; rien de neuf rempli par Frank dans la recette depuis la v.468.
+2. ✅ `externe/led.svg` : les deux filtres `feGaussianBlur` remplacés par trois `radialGradient` (`#rg28`, `#rg29`, `#rg30`). Arrêts = profil calculé d'un disque flouté (disque r=13 écart 4 → dégradé r=25 ; r=3 écart 2 → r=9 ; r=4,5 écart 2 → r=10,5), donc même aspect. `led-element.mts` : couleur de la lueur posée sur les arrêts de `#rg28`, seulement quand elle change ; la luminosité ne touche que l'opacité des cercles.
+3. ✅ `lumPalier` (`model.mts`) : luminosité arrondie au 1/32, au moins 1/32 si allumée ; appliquée aux trois poses de `sim.mts` (LED normale, LED sur générateur BF, voie PCA9685 → LED).
+4. ✅ Planches avant / après : `docs/img/halos-led/avant.webp` et `apres.webp`, par le nouveau `scripts/_capture-halo-led.mjs` (vrai élément, 6 couleurs × 6 luminosités, fonds sombre et clair). Identiques à l'œil. PNG intermédiaires rangés dans `node_modules/.cache-bench/capture-halo/` (hors dépôt).
+5. ✅ Mesure (`bench-halos-led.mjs`, rendu logiciel, Worker) : 300 LED tout-ou-rien 29 → 51 img/s, PWM 17 → 44 ; 60 LED inchangé (60). Écrite dans `docs/etude-halos-led.md` (section « Suite donnée »). En-tête du banc mis à jour : la variante « radial » est désormais à ignorer.
+6. ✅ `verify-led.mjs` : 5 contrôles `lumPalier` + « halo sans flou SVG, lueur dans les arrêts ». Contre-épreuve : l'ancien dessin a 2 filtres et 3 attributs `filter`, le contrôle `haloFiltres === 0` tombe dessus. `verify-pwmled.mjs` : le contrôle textuel de `sim.mts` accepte `lumPalier(duty * lum)`. Typecheck et construction OK. `verify:all` : 177/188 ; rouges connus `verify:proprietes`, `verify:linter`, `verify:i18n`, `verify:help-bars` ; `analyseur-onewire-glisse`, `analyseur-sans-declenchement`, `clipboard`, `vue3d`, `ascenseur`, `rfid:e2e` verts rejoués seuls (charge du lancement parallèle) ; `pwmled` vert après adaptation.
+7. ℹ️ Risque : réextraire `led` depuis la planche Inkscape réécrirait `externe/led.svg` avec les flous. Le dessin de la LED n'est pas dans `Composants2D.svg` aujourd'hui.
+8. ✅ Recette A10.1, A10.1a, A10.1b.
 
 ---
 

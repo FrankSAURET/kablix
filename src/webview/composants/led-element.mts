@@ -9,7 +9,9 @@
 //   - halo lumineux (`.light`) piloté nativement via `updated()` : le dessin
 //     retouché contient déjà le groupe `#g30` (ellipses `#ellipse28/29/30`)
 //     capturé depuis ce même rendu, il suffit de le montrer/masquer et de
-//     recolorer/opaciser au lieu de le reconstruire.
+//     recolorer/opaciser au lieu de le reconstruire ;
+//   - halo en dégradé radial (#rg28/29/30) au lieu du flou SVG (Kablix
+//     2026.11.5.469) : 2 à 4 fois plus d'images/s à 300 LED (docs/etude-halos-led.md).
 import { css, html, LitElement, PropertyValues } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import { ElementPin } from './pin.mjs';
@@ -34,6 +36,8 @@ export class LEDElement extends LitElement {
   declare label: string;
   declare flip: boolean;
   declare burned: boolean;
+  /** Couleur déjà posée sur les arrêts du dégradé du halo (non réactive). */
+  private haloColor = '';
 
   /** Propriétés réactives lit (remplace les décorateurs @property du code d'origine). */
   static properties = {
@@ -114,7 +118,13 @@ export class LEDElement extends LitElement {
     const lightOn = !this.burned && this.value && this.brightness > Number.EPSILON;
 
     light.style.display = lightOn ? '' : 'none';
-    root.querySelector('#ellipse28')?.setAttribute('fill', lightColorActual);
+    // Halo en dégradé radial (#rg28) : sa couleur vit dans les arrêts, réécrits
+    // seulement quand elle change — un changement de luminosité ne touche que
+    // l'opacité des cercles.
+    if (this.haloColor !== lightColorActual) {
+      this.haloColor = lightColorActual;
+      for (const stop of root.querySelectorAll('#rg28 stop')) stop.setAttribute('stop-color', lightColorActual);
+    }
     (root.querySelector('#ellipse28') as SVGElement | null)?.style.setProperty(
       'opacity',
       String(opacity),

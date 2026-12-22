@@ -1911,6 +1911,17 @@ function touchesPotentiometer(
 }
 
 /**
+ * Luminosité posée sur une LED, arrondie au 1/32 : lit ne redessine le halo que
+ * sur un vrai palier (un fondu analogWrite de 256 pas redessine 8 fois moins
+ * souvent, écart invisible). Une LED faiblement allumée garde au moins 1/32 :
+ * jamais éteinte par l'arrondi (docs/etude-halos-led.md, proposition 3).
+ */
+export function lumPalier(b: number): number {
+  if (!(b > 0)) return 0;
+  return Math.min(1, Math.max(1 / 32, Math.round(b * 32) / 32));
+}
+
+/**
  * État électrique d'une LED alimentée sous `vsupply` volts à travers `ohms` :
  *  - `amps` : courant direct (I = (Vs − Vf) / R ; Infinity si R = 0) ;
  *  - `overCurrent` : courant de crête destructeur (> 35 mA) — LED grillée ;

@@ -13,8 +13,10 @@
 //
 // Variantes :
 //   none     : halo jamais montré (#g30 masqué) — le témoin du dessin seul ;
-//   actuel   : halo livré (3 cercles, deux filtres feGaussianBlur) ;
-//   radial   : mêmes cercles, flou remplacé par un dégradé radial (sans filtre) ;
+//   actuel   : halo livré — deux filtres feGaussianBlur jusqu'à la v2026.11.5.468,
+//              dégradé radial calé sur le flou (#rg28/29/30) depuis la v.469 ;
+//   radial   : variante d'étude du 11/12 (dégradé plus grossier) ; depuis la
+//              v.469 elle s'applique par-dessus le dégradé livré : à ignorer ;
 //   shadow   : #g30 masqué, CSS `filter: drop-shadow()` sur le dessin allumé ;
 //   canvas   : #g30 masqué, un SEUL <canvas> par-dessus le schéma, lueurs
 //              additives (globalCompositeOperation 'lighter') redessinées à l'image.
