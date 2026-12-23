@@ -655,6 +655,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 3. ⏳ **Frank** : enregistrer ou abandonner sa copie de `bras-servo-aimant.projix` (débloque 2.2.7), répondre à A10.4e et A10.6e, fournir le dessin du fin de course (A10.6d), ou rouvrir C6.
 4. ✅ Raison écrite dans `C:/Users/Frank/.claude/nuit/etat/Kablix.2026-12-21.bloque`.
 5. ℹ️ Lot sans code : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
+6. ℹ️ Relance du lanceur après 02:38 : même constat (recette inchangée depuis le 22/12 23:27, rien sur `origin/mecatronique`), fichier `.bloque` réécrit.
 
 ---
 
