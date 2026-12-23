@@ -14,12 +14,14 @@
 // 3. Sauvegarde sans perte de focus (v2026.11.5.477), scénario joué dans Chrome.
 // 4. Bouton Recharger, fusion des saisies et conflits (v2026.11.5.483), joués dans Chrome ;
 //    réouverture sans clic quand l'accès au fichier est resté accordé ; plus de serveur local.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import vm from 'node:vm';
 import { poserLiens } from './recette-liens.mjs';
+import { mettreEnForme } from './recette-forme.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 // RECETTE_HTML : autre page à éprouver (contre-épreuve sur l'ancienne version).
@@ -30,8 +32,31 @@ const mdVrai = readFileSync(join(root, 'Recette mécatronique.md'), 'utf8').repl
 const sansConflits = (t) => t.replace(/^# ⚠ Conflits à régler[\s\S]*?(?=^(?:# |<!-- #region))/m, '');
 const md = sansConflits(mdVrai);
 
-let ok = 0, ko = 0;
-const verif = (cond, nom, detail = '') => { if (cond) { ok++; console.log('  ✅ ' + nom); } else { ko++; console.log('  ❌ ' + nom + (detail ? ' — ' + detail : '')); } };
+// Noyau et quatre parties Chrome indépendantes, joués en même temps (v2026.11.5.496), chacune avec son profil Chrome.
+// PARTIE=noyau|rendu|focus|fusion|recents : n'en jouer qu'une.
+const PARTIES = ['rendu', 'focus', 'fusion', 'recents'], PARTIE = process.env.PARTIE;
+if (!PARTIE) {
+  let bons = 0, total = 0, echec = false;
+  await Promise.all(['noyau', ...PARTIES].map((nom) => new Promise((fini) => {
+    const p = spawn(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, PARTIE: nom } }); let txt = '';
+    p.stdout.on('data', (d) => { txt += d; }); p.stderr.on('data', (d) => { txt += String(d).replace(/^.*external_registry_loader.*\n?/gm, ''); });
+    p.on('close', (code) => {
+      const bilan = /verify:recette — (\d+)\/(\d+)/.exec(txt);
+      if (code !== 0 || !bilan) echec = true;
+      bons += +(bilan?.[1] ?? 0); total += +(bilan?.[2] ?? 0);
+      console.log(txt.replace(/\n\S+ verify:recette — .*\n/, '').trimEnd()); fini();
+    });
+  })));
+  console.log(`\n${echec ? '❌' : '✅'} verify:recette — ${bons}/${total}`);
+  process.exit(echec ? 1 : 0);
+}
+if (PARTIE !== 'noyau' && !PARTIES.includes(PARTIE)) { console.error('PARTIE inconnue : ' + PARTIE); process.exit(1); }
+const profil = mkdtempSync(join(tmpdir(), 'recette-')); // profil Chrome jetable
+process.on('exit', () => { try { rmSync(profil, { recursive: true, force: true }); } catch { /* encore tenu par Chrome */ } });
+
+let ok = 0, ko = 0, partie = 'noyau';
+const titre = (nom, t) => { partie = nom; if (PARTIE === nom) console.log(t); };
+const verif = (cond, nom, detail = '') => { if (PARTIE !== partie) return; if (cond) { ok++; console.log('  ✅ ' + nom); } else { ko++; console.log('  ❌ ' + nom + (detail ? ' — ' + detail : '')); } };
 
 // --- 1. Noyau
 const m = /\/\/ #core-debut[^\n]*\n([\s\S]*?)\/\/ #core-fin/.exec(html);
@@ -40,7 +65,7 @@ const ctx = {};
 vm.runInNewContext(m[1] + '\nthis.k = { analyser, appliquer, lireResultat, cellulesBrutes };', ctx);
 const { analyser, appliquer, lireResultat } = ctx.k;
 
-console.log('Noyau :');
+titre('noyau', 'Noyau :');
 const a = analyser(md);
 const cles = new Set(a.rangs.map((r) => r.cle));
 verif(a.rangs.length > 300, `lignes de recette relevées (${a.rangs.length})`);
@@ -127,16 +152,26 @@ verif(casDe(t7, cible.cle) === '❓ P2 texte changé', 'priorité non fournie : 
   verif(poserLiens(nu).poses > 200 && pose.length === avant.length && pose.every((r, i) => r.cle === avant[i].cle && r.res.brut === avant[i].res.brut), 'pose des liens : titres et cases Résultat intacts');
 }
 
+// Mise en forme (v2026.11.5.496) : options et étapes une par ligne, pas de pavé ; saisies intactes.
+{
+  const { change } = mettreEnForme(mdVrai);
+  verif(change === 0, 'recette mise en forme', `${change} ligne(s) en pavé : node scripts/recette-forme.mjs`);
+  const pave = md.replace(/<br>/g, ' '), av = analyser(pave).rangs, f = mettreEnForme(pave), ap = analyser(f.texte).rangs;
+  verif(f.change > 100 && ap.length === av.length && ap.every((r, i) => r.cle === av[i].cle && r.res.brut === av[i].res.brut), 'mise en forme : titres, numéros et cases Résultat intacts');
+  const essai = mettreEnForme('# T\n\n| # | Faire | Résultat |\n| - | - | - |\n| 1 | Choisir : [A] rouge ; [B] vert ou [C] bleu. | [A] x [B] y |\n| 2 | Essai : (1) ouvrir ; (2) fermer. | |\n').texte;
+  verif(/<br>\*\*\[A\]\*\* rouge<br>\*\*\[B\]\*\* vert<br>\*\*\[C\]\*\* bleu\./.test(essai) && essai.includes('| [A] x [B] y |') && /<br>\*\*1\.\*\* ouvrir<br>\*\*2\.\*\* fermer/.test(essai), 'options et étapes : une par ligne', essai);
+}
+
 // --- 2. Rendu Chrome
-console.log('Rendu Chrome :');
+titre('rendu', 'Rendu Chrome :');
 const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(existsSync);
-if (!chrome) console.log('  Chrome introuvable — rendu sauté');
-else {
-  const cache = join(root, 'node_modules', '.cache-recette'); mkdirSync(cache, { recursive: true });
-  const page = html.replace('<script>', `<script>window.RECETTE_TEXTE = ${JSON.stringify(md).replace(/</g, '\\u003c')};</script>\n<script>`);
+if (!chrome && PARTIE !== 'noyau') console.log('  Chrome introuvable — rendu sauté');
+const cache = join(root, 'node_modules', '.cache-recette'); mkdirSync(cache, { recursive: true });
+const page = html.replace('<script>', `<script>window.RECETTE_TEXTE = ${JSON.stringify(md).replace(/</g, '\\u003c')};</script>\n<script>`);
+if (chrome && PARTIE === 'rendu') {
   writeFileSync(join(cache, 'p.html'), page);
-  const dom = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=5000', '--dump-dom',
+  const dom = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=5000', '--dump-dom',
     `file:///${join(cache, 'p.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   // Compter dans <main> seulement : le texte du script de la page figure aussi dans le DOM.
   const corps = dom.slice(dom.indexOf('<main'), dom.indexOf('</main>'));
@@ -159,23 +194,36 @@ else {
   verif(lotMd === lot(html, /const PAGE = (\d+);/), 'lot de la page = lot attendu par la recette');
   const caché = (d) => /<button id="b-perimee"[^>]* hidden/.test(d);
   const futur = join(cache, 'v.html'); writeFileSync(futur, html.replace('<script>', `<script>window.RECETTE_TEXTE = '\\u003c!-- page-recette: 99999 -->';</script>\n<script>`));
-  verif(caché(dom) && !caché(execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=1000', '--dump-dom', `file:///${futur.replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })), 'bouton « Page périmée » : caché à jour, visible sinon');
+  verif(caché(dom) && !caché(execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=1000', '--dump-dom', `file:///${futur.replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })), 'bouton « Page périmée » : caché à jour, visible sinon');
   const vsc = [...corps.matchAll(/<a class="ouvrir vsc" href="([^"]*)"/g)].map((x) => x[1]);
   verif(vsc.length > 100 && vsc.every((u) => /^vscode:\/\/file\/[^/]/.test(u)) && vsc.some((u) => /\.projix$/.test(u)) && vsc.some((u) => /\.kompix$/.test(u)), `liens vers VS Code (${vsc.length})`);
-  verif(n(/<a class="ouvrir" href="[^"]*\.webp" target="_blank"/g) > 0 && !vsc.some((u) => /\.(webp|png|svg)$|\/$/.test(u)), 'images et dossiers : onglet du navigateur');
+  verif(n(/<a class="ouvrir" href="[^"]*\.webp" target="_blank"/g) > 0 && !vsc.some((u) => /\.(webp|png|svg)$|\/$/.test(u)), 'images : onglet du navigateur');
+  verif(n(/<a class="ouvrir dossier" [^>]*data-chemin="/g) > 3 && !/<a class="ouvrir" href="file:[^"]*\/"/.test(corps), `dossiers : chemin à copier (${n(/<a class="ouvrir dossier"/g)})`);
+  verif(n(/<div class="ligne item"><b>\[A\]<\/b>/g) > 0 && n(/<div class="ligne item"><b>1\.<\/b>/g) > 0, 'options et étapes en retrait dans la page');
+  verif(!/&amp;(lt|gt);/.test(corps.replace(/<div class="zone"[^]*?<\/div>/g, '')), '« <projet> » affiché en clair');
+  // Clic sur un dossier : chemin du disque remis au presse-papiers (remplacé ici par un témoin), pas de navigation.
+  writeFileSync(join(cache, 'd.html'), page.replace('</body>', () => `<script>setTimeout(async () => { let recu = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { recu = t; } } });
+    const l = document.createElement('p'); l.innerHTML = enLigne('[\`x\`](file:///C:/a%20b/c%C3%A9/)'); document.querySelector('main').append(l); const a = l.querySelector('a'), va = a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 50)); document.body.dataset.essai = [recu, va, a.classList.contains('copie'), getComputedStyle(a).color !== getComputedStyle(document.querySelector('a.vsc')).color].join(';'); }, 300);</script></body>`));
+  const domD = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=1000', '--dump-dom', `file:///${join(cache, 'd.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const essaiD = /<body[^>]*data-essai="([^"]*)"/.exec(domD)?.[1];
+  verif(essaiD === 'C:\\a b\\cé;false;true;true', 'clic sur un dossier : chemin copié, autre couleur', essaiD);
   writeFileSync(join(cache, 'l.html'), page.replace('</body>', () => `<script>setTimeout(() => { const a = document.querySelector('main a.ouvrir.vsc'), c = a?.querySelector('code');
     document.body.dataset.essai = a ? [getComputedStyle(a).color, c && getComputedStyle(c).color, getComputedStyle(document.body).color].join(';') : ''; }, 300);</script></body>`));
-  const domL = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=3000', '--dump-dom',
+  const domL = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=3000', '--dump-dom',
     `file:///${join(cache, 'l.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const [lien, codeLien, texteNormal] = (/data-essai="([^"]*)"/.exec(domL)?.[1] ?? '').split(';');
   verif(!!lien && lien === codeLien && lien !== texteNormal, `liens en couleur (${lien}, texte ${texteNormal})`);
+
+}
 
   // 3. Sauvegarde sans perte de focus (réponse R.1 de Frank, v2026.11.5.477). Fichier simulé
   //    (poignée factice posée dans la variable « fichier » de la page) : clic ok sur A → écrit ;
   //    frappe dans B puis 1,5 s d'attente → B garde le focus (l'ancienne page redessinait tout
   //    une seconde après la frappe) ; sortie de B vers C avec le fichier modifié ailleurs →
   //    écrit, page réaffichée, focus rendu à C.
-  console.log('Sauvegarde sans perte de focus (Chrome) :');
+titre('focus', 'Sauvegarde sans perte de focus (Chrome) :');
+if (chrome && PARTIE === 'focus') {
   const essai = `<script>
 (async () => {
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -233,7 +281,7 @@ else {
 })();
 </script>`;
   writeFileSync(join(cache, 'f.html'), page.replace('</body>', essai + '\n</body>'));
-  const domF = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom',
+  const domF = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom',
     `file:///${join(cache, 'f.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const brutEssai = /data-essai="([^"]*)"/.exec(domF)?.[1];
   const r = brutEssai ? JSON.parse(brutEssai.replace(/&quot;/g, '"').replace(/&amp;/g, '&')) : {};
@@ -250,11 +298,10 @@ else {
 }
 
 // --- 4. Bouton Recharger, fusion et conflits ; réouverture sans clic ; plus de serveur.
-console.log('Rechargement, fusion et conflits :');
+titre('fusion', 'Rechargement, fusion et conflits :');
 verif(!/127\.0\.0\.1|npm run recette|recette\.md'/.test(html) && !existsSync(join(root, 'scripts', 'recette-serveur.mjs')) && !JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts.recette, 'plus de serveur local ni de commande « npm run recette »');
 verif(/<link rel="icon" href="data:image\/svg\+xml,[^"]*%23FFD400[^"]*%23FF7A00[^"]*%3ER%3C/.test(html), 'icône d\'onglet : R jaune à contour orange');
-if (chrome) {
-  const cache = join(root, 'node_modules', '.cache-recette');
+if (chrome && PARTIE === 'fusion') {
   const essai = `<script>
 (async () => {
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -292,7 +339,7 @@ if (chrome) {
 })().catch((e) => { document.body.dataset.essai = JSON.stringify({ erreur: String(e.stack) }); });
 </script>`;
   writeFileSync(join(cache, 'c.html'), html.replace('<script>', `<script>window.RECETTE_TEXTE0 = ${JSON.stringify(md).replace(/</g, '\\u003c')};</script>\n<script>`).replace('</body>', () => essai + '\n</body>'));
-  const domC = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=20000', '--dump-dom',
+  const domC = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=20000', '--dump-dom',
     `file:///${join(cache, 'c.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const brut = /data-essai="([^"]*)"/.exec(domC)?.[1];
   const c = brut ? JSON.parse(brut.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')) : {};
@@ -308,10 +355,9 @@ if (chrome) {
 }
 
 // --- 5. Récents sur la page d'accueil (todo point 1 du 23/12) et script d'essai du conflit (R.15).
-console.log('Récents et essai du conflit :');
-{
+titre('recents', 'Récents et essai du conflit :');
+if (PARTIE === 'recents') {
   // Script recette-conflit.mjs sur une copie (CRLF, comme une extraction Git) : seule R.12 change.
-  const cache = join(root, 'node_modules', '.cache-recette'); mkdirSync(cache, { recursive: true });
   const copie = join(cache, 'conflit.md'); writeFileSync(copie, md.replace(/\n/g, '\r\n'));
   execFileSync(process.execPath, [join(root, 'scripts', 'recette-conflit.mjs'), 'R.12', 'écrit par le script', '0'], { env: { ...process.env, RECETTE_MD: copie }, encoding: 'utf8' });
   const apres = readFileSync(copie, 'utf8');
@@ -320,8 +366,7 @@ console.log('Récents et essai du conflit :');
   verif(apres.includes('\r\n') && changees.length === 1 && changees[0] === 'R.12' && analyser(apres.replace(/\r\n/g, '\n')).rangs.find((r) => r.cellules[0] === 'R.12').res.texte.endsWith('écrit par le script'),
     'recette-conflit.mjs : seule la case de R.12 change, fins de ligne gardées', changees.join(', '));
 }
-if (chrome) {
-  const cache = join(root, 'node_modules', '.cache-recette');
+if (chrome && PARTIE === 'recents') {
   const essai = `<script>
 (async () => {
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -350,7 +395,7 @@ if (chrome) {
 })().catch((e) => { document.body.dataset.essai = JSON.stringify({ erreur: String(e.stack) }); });
 </script>`;
   writeFileSync(join(cache, 'r.html'), html.replace('<script>', `<script>window.RECETTE_TEXTE0 = ${JSON.stringify(md).replace(/</g, '\\u003c')};</script>\n<script>`).replace('</body>', () => essai + '\n</body>'));
-  const domR = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom',
+  const domR = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom',
     `file:///${join(cache, 'r.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const brut = /data-essai="([^"]*)"/.exec(domR)?.[1];
   const c = brut ? JSON.parse(brut.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')) : {};

@@ -666,6 +666,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.11.5.496 — Recette : mise en forme lisible, dossiers à copier (demande de Frank, réponse R.21, recette R.21 et R.25 ; 23/12/2026)
+
+1. ✅ Recette remise en forme : options [A] [B] [C] et étapes 1. 2. 3. une par ligne, textes longs coupés phrase par phrase, introductions en puces. Titres, numéros et saisies de Frank inchangés.
+2. ✅ `scripts/recette-forme.mjs` (neuf) : fait cette mise en forme pour les lignes à venir. Rejouable, `--verifier` pour contrôler sans écrire. Règle ajoutée à `CLAUDE.md`.
+3. ✅ Page : lignes d'une case espacées, options et étapes en retrait.
+4. ✅ Réponse R.21 : dossier en bleu-vert avec ⧉, le clic copie son chemin au lieu d'ouvrir un onglet.
+5. ✅ `verify:recette` : 74/74, dont 7 contrôles neufs (forme, saisies intactes, options et étapes en retrait, copie du chemin). Banc découpé en cinq parties jouées en même temps (`PARTIE=rendu` pour une seule).
+6. ℹ️ Aucun code d'extension modifié : pas de `.vsix`, pas d'entrée au CHANGELOG.
+
+---
+
 # v2026.11.5.495 — Recette : alerte « page périmée » (retour de Frank sur A10.6e, recette R.24 ; 23/12/2026)
 
 1. ✅ Retour de Frank : lien de A10.6e = onglet about:blank et téléchargement. Cause la plus probable : page HTML d'avant la v494 restée ouverte, avec le `.md` neuf relu par « ↻ Recharger » (qui ne recharge pas la page). La page v494 donne bien `vscode://file/…`, sans onglet. À confirmer par Frank : R.24.
