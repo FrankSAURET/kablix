@@ -16,14 +16,19 @@
 //    réouverture sans clic quand l'accès au fichier est resté accordé ; plus de serveur local.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
+import { poserLiens } from './recette-liens.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 // RECETTE_HTML : autre page à éprouver (contre-épreuve sur l'ancienne version).
 const html = readFileSync(process.env.RECETTE_HTML ?? join(root, 'Recette mécatronique.html'), 'utf8');
-const md = readFileSync(join(root, 'Recette mécatronique.md'), 'utf8').replace(/\r\n/g, '\n');
+const mdVrai = readFileSync(join(root, 'Recette mécatronique.md'), 'utf8').replace(/\r\n/g, '\n');
+// Les scénarios de conflit attendent une recette sans conflit en cours : la section
+// « ⚠ Conflits à régler » de la vraie recette, s'il y en a une, est retirée de la copie du banc.
+const sansConflits = (t) => t.replace(/^# ⚠ Conflits à régler[\s\S]*?(?=^(?:# |<!-- #region))/m, '');
+const md = sansConflits(mdVrai);
 
 let ok = 0, ko = 0;
 const verif = (cond, nom, detail = '') => { if (cond) { ok++; console.log('  ✅ ' + nom); } else { ko++; console.log('  ❌ ' + nom + (detail ? ' — ' + detail : '')); } };
@@ -107,6 +112,21 @@ verif(casDe(t6, cible.cle) === '❓ pas compris', 'priorité remise à 5 : jeton
 const { texte: t7 } = appliquer(t5, { [cible.cle]: { statut: 'q', saisie: 'texte changé' } });
 verif(casDe(t7, cible.cle) === '❓ P2 texte changé', 'priorité non fournie : celle du fichier gardée', casDe(t7, cible.cle));
 
+// Liens d'ouverture (v2026.11.5.494) : tout chemin existant est un lien, tout lien mène à un fichier,
+// et la pose ne touche ni les titres ni la case Résultat (saisies de Frank).
+{
+  const { poses } = poserLiens(mdVrai);
+  verif(poses === 0, 'tous les chemins existants sont des liens', `${poses} sans lien : node scripts/recette-liens.mjs`);
+  const base = pathToFileURL(root);
+  const locaux = [...mdVrai.matchAll(/(?<!!)\[[^\]]*\]\(([^)\s]+)\)/g)].map((x) => x[1]).filter((u) => !/^(https?:|#)/.test(u));
+  // Un lien vers un dossier propre à la machine de Frank ne se juge que sous Windows.
+  const morts = locaux.filter((u) => !/^file:/.test(u) || process.platform === 'win32').filter((u) => !existsSync(fileURLToPath(new URL(u, base))));
+  verif(locaux.length > 200 && morts.length === 0, `liens vers des fichiers présents (${locaux.length})`, morts.join(', '));
+  const nu = md.replace(/\[(`[^`]+`)\]\([^)]*\)/g, '$1');
+  const pose = analyser(poserLiens(nu).texte).rangs, avant = analyser(nu).rangs;
+  verif(poserLiens(nu).poses > 200 && pose.length === avant.length && pose.every((r, i) => r.cle === avant[i].cle && r.res.brut === avant[i].res.brut), 'pose des liens : titres et cases Résultat intacts');
+}
+
 // --- 2. Rendu Chrome
 console.log('Rendu Chrome :');
 const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -133,6 +153,16 @@ else {
   const restants = [...dom.matchAll(/<details ([^>]*)>/g)].map((x) => x[0]).filter((d) => /data-reste="[1-9]/.test(d));
   verif(restants.length > 0 && restants.every((d) => /\sopen/.test(d)), `sections avec du reste à faire dépliées (${restants.length})`);
   verif(/id="compte"><span class="k-af">⬜ \d+/.test(dom), 'compteurs en tête');
+  // Liens d'ouverture : fichiers vers VS Code, le reste dans un onglet, couleur propre aux liens.
+  const vsc = [...corps.matchAll(/<a class="ouvrir vsc" href="([^"]*)"/g)].map((x) => x[1]);
+  verif(vsc.length > 100 && vsc.every((u) => /^vscode:\/\/file\/[^/]/.test(u)) && vsc.some((u) => /\.projix$/.test(u)) && vsc.some((u) => /\.kompix$/.test(u)), `liens vers VS Code (${vsc.length})`);
+  verif(n(/<a class="ouvrir" href="[^"]*\.webp" target="_blank"/g) > 0 && !vsc.some((u) => /\.(webp|png|svg)$|\/$/.test(u)), 'images et dossiers : onglet du navigateur');
+  writeFileSync(join(cache, 'l.html'), page.replace('</body>', () => `<script>setTimeout(() => { const a = document.querySelector('main a.ouvrir.vsc'), c = a?.querySelector('code');
+    document.body.dataset.essai = a ? [getComputedStyle(a).color, c && getComputedStyle(c).color, getComputedStyle(document.body).color].join(';') : ''; }, 300);</script></body>`));
+  const domL = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=3000', '--dump-dom',
+    `file:///${join(cache, 'l.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const [lien, codeLien, texteNormal] = (/data-essai="([^"]*)"/.exec(domL)?.[1] ?? '').split(';');
+  verif(!!lien && lien === codeLien && lien !== texteNormal, `liens en couleur (${lien}, texte ${texteNormal})`);
 
   // 3. Sauvegarde sans perte de focus (réponse R.1 de Frank, v2026.11.5.477). Fichier simulé
   //    (poignée factice posée dans la variable « fichier » de la page) : clic ok sur A → écrit ;

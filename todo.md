@@ -10,12 +10,13 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. ✅ v2026.11.5.492, recette A5.7 — Faire en sorte qu'un déplacement dans kablix soit reproduit dans 3D. Par exemple bouger l'aimant.
-2. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — Améliorer les composant 3D 
+1. ✅ v2026.11.5.494, recette R.20 à R.23 — Reprend la recette quand je dois ouvir un fichier tu me mets un lien directe qui l'ouvre (dans vscode ou avec l'outil par défaut)
+2. ✅ v2026.11.5.492, recette A5.7 — Faire en sorte qu'un déplacement dans kablix soit reproduit dans 3D. Par exemple bouger l'aimant.
+3. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — Améliorer les composant 3D 
    1. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — **Kompix Editor** (paquets `led.kompix`, `rgb-led.kompix`, générés par `packages/kompix-core/scripts/convert-*.ts`) — faire un dome aux led et ajouter l'intérieur
-3. ✅ v2026.11.5.488, recette R.16 à R.19 — Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
-4. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
-5. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
+4. ✅ v2026.11.5.488, recette R.16 à R.19 — Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
+5. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
+6. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
@@ -83,7 +84,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       19. ⏳ **Kablix** — A10.4e : paquets 3D embarqués dans Kablix, publiés, ou emportés par chaque exemple ? Attend la réponse de Frank.
       20. ✅ v2026.10.0.135 (Kompix Editor), recette A10.6b et A10.6g — **Kompix Editor** — A10.6b ❌ P8 : « vue Kablix » du fin de course, galet déplacé, dessous invisible. Cause réelle : l'empilement des pièces du dessin à plat iso3d (le paquet n'a aucun `rot`) et l'œil fixe. Vue refaite sur le montage de la vue 3D de Kablix, avec élévation réglable et glisser ; paquet non retouché (Frank le redessine, point 21).
       21. ⏳ **Kompix Editor** — A10.6d et A10.6f : boîtier calé sur le dessin 2D de Frank, volume redessiné par Frank ; le paquet reste Béta. Attend son dessin.
-      22. ⏳ **Kablix** — A10.6c ❌ (pas de bouton 3D : le test n'a pas de montage 3D) et A10.6e réécrite : montage 3D dans les tests [A] ou exemple à part [B]. [B] fait en v2026.11.5.484 (recette A10.7) ; [A] attend la réponse de Frank à A10.6e.
+      22. ✅ réponse de Frank le 23/12 : [B], les tests restent en 2D ; sa question « comment ajouter une vue 3D à un projet ? » a sa réponse en recette A10.6e — **Kablix** — A10.6c ❌ (pas de bouton 3D : le test n'a pas de montage 3D) et A10.6e réécrite : montage 3D dans les tests [A] ou exemple à part [B]. [B] fait en v2026.11.5.484 (recette A10.7) ; [A] attend la réponse de Frank à A10.6e.
       23. ✅ v2026.10.0.136 (Kompix Editor), recette K32 — **Kompix Editor** — rôle `fdc` à ajouter à `roles.ts` de kompix-core, comme dans Kablix (v2026.11.5.484) : type `fin-de-course`, sorte « propre ». Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), lot v2026.10.0.136 attendu, essai en recette K32.
       24. ✅ v2026.11.5.485 — **Kablix** — mettre à jour commentaire et spécification après le rôle `fdc` de kompix-core (v2026.10.0.136) : `src/systeme.ts`, commentaire « Pas encore dans `roles.ts` de kompix-core » de l'entrée `fdc` ; `docs/systeme_specification.md` ligne 89, phrase « Le fin de course (D7c) ajoutera son rôle à ce tableau le moment venu ». Les deux sont désormais faux.
       26. ✅ v2026.10.0.137 (Kompix Editor), recette K33 — **Kompix Editor** — B1.7a ❓ (fin de la saisie du 21/12, jamais relevée) : « Impossible sur le modele en cours. Il dit que la contrainte (milieur d'arrête) demande une rotation d'un quart de tours. Ca doit s'applique qqs l'angle initial des plaques. » Le solveur (`kompix-core/src/constraints.ts`) ne tourne la pièce que des 24 rotations du cube : contrainte à appliquer quel que soit l'angle de départ. Consigne déposée le 23/12 (`a-lancer/kompix_editor.md`), lot v2026.10.0.137 attendu, essai en recette K33.
@@ -94,7 +95,9 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       30. ✅ v2026.11.5.493, recette A11.6 — **Kablix** — A11.5, réponse de Frank (saisie du 23/12) : « oui on fait suivre ». Sur le dessin du relais SRD (`relais-srd`), l'inscription « 5VDC » suit la tension de bobine choisie (3, 5, 6, 9, 12, 24 V), comme dans Kompix Editor (K21.3). Tests `relais-srd-uno` / `relais-srd-pico` : ne pas écraser leurs `.projix` (modifiés chez Frank au 23/12).
       31. ⏳ **Kompix Editor** — liste des tensions de bobine du relais SRD élargie (3, 5, 6, 9, 12, 15, 18, 24, 48, 60 V) : c'est la seconde version de la réponse A11.5, en conflit dans la recette (ligne X.1). Attend que Frank tranche X.1 ; ensuite, `choices` du paramètre `voltage` dans le paquet `relais-srd` (script `convert-relais-srd.ts` de Kompix Editor). Côté Kablix, l'inscription suit déjà n'importe quelle valeur.
       32. ⏳ **Kablix / Kompix Editor** — B2.16, réponse de Frank : « On refera les composants pas beaux plus tard ». Rien à faire maintenant.
-      33. 🔧 **Kablix** — `npm run verify:recette` : 5 échecs sur 59 (scénarios de conflit) dès que la vraie recette porte une section « ⚠ Conflits à régler » (X.1, au 23/12). Le banc doit partir d'une copie de la recette sans cette section (fonction `ote` déjà écrite, ligne 73), pas du fichier tel quel.
+      33. ✅ v2026.11.5.494 — **Kablix** — `npm run verify:recette` : 5 échecs sur 59 (scénarios de conflit) dès que la vraie recette porte une section « ⚠ Conflits à régler » (X.1, au 23/12). Le banc part maintenant d'une copie de la recette sans cette section.
+      34. 🔧 **Kompix Editor** — B3.4, demande de Frank (saisie du 23/12) : nom proposé à l'export STL. Ensemble entier = le nom de l'ensemble (`chassis-2-roues.stl`) ; une pièce seule = nom de l'ensemble, tiret, nom de la pièce (`chassis-2-roues-plaque.stl`).
+      35. 🔧 **Kompix Editor** — B3.8, constat de Frank (saisie du 23/12) : à l'export laser, le nom proposé ne porte pas la largeur du trait de coupe. Proposer le suffixe `-kerf-01` pour 0,1 mm, `-kerf-0` pour 0, après le nom de l'ensemble et de la pièce (même règle que le point 34).
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -659,6 +662,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.494 — Recette : liens directs vers les fichiers à ouvrir, en couleur (point 1 de Frank en tête du fichier, recette R.20 à R.23 ; 23/12/2026)
+
+1. ✅ `scripts/recette-liens.mjs` (neuf) : tout chemin existant entre accents graves dans la recette devient un lien Markdown (239 posés). Case Résultat et titres jamais touchés ; sous un titre qui cite des fichiers, une ligne « À ouvrir : ». Rejouable, `--verifier` pour contrôler sans écrire.
+2. ✅ Page `Recette mécatronique.html` : clic = fichier ouvert par `vscode://file/…` (donc avec l'éditeur associé, `.projix` et `.kompix` compris) ; images, dossiers et pages web dans un nouvel onglet. Pas de question « Quitter le site ? » après un clic avec une saisie en cours.
+3. ✅ Couleur (demande de Frank) : violet, gras, souligné, fond mauve, flèche ↗ ; variantes claire et sombre.
+4. ℹ️ Six chemins sans lien, fichiers absents du disque : `neopixel-pico.projix`, `neopixel-matrix-pico.projix`, `kompix_editor\Tests.md`, `palier.kompix`, et les deux exports `chassis-kerf-*.svg` à créer pendant l'essai.
+5. ✅ `verify:recette` : 65/65, dont 6 contrôles neufs (liens présents et vivants, titres et Résultat intacts, cibles, couleur). La section X.1 ne le fait plus échouer (point 2.2.33). Contre-épreuve sur l'ancienne page : 3 échecs.
+6. ⏳ Ouverture réelle par `vscode://` dans VS Code non essayée (Chrome sans fenêtre ne lance pas d'application) : recette R.20.
+7. ✅ Saisies relevées : B3.4 → point 2.2.34 ; B3.8 → point 2.2.35 ; B3.6 étape corrigée, remise à ⬜ ; A10.6e réponse écrite, point 2.2.22 soldé. B3.5, B3.7, B3.9 à B3.11 ✅, rien à faire.
+8. ℹ️ Aucun code d'extension modifié : pas de `.vsix`, pas d'entrée au CHANGELOG (outil interne). Les `.projix` modifiés par Frank et `arduino.yaml` laissés hors enregistrement.
 
 ---
 
