@@ -653,6 +653,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# Nuit du 23/12/2026 (quatrième relance) : rien de faisable sans Frank (lot sans code)
+
+1. ℹ️ **Constat** : saisies neuves de Frank (8de4304, 39ded4b) : R.16 à R.18 ✅ enregistrées ; copie de travail : R.19 ✅, non enregistrée. Recette modifiée chez Frank, pas touchée.
+2. 🔧 Ménage de la recette dès qu'elle est enregistrée : retirer « ⚠ Conflits à régler » (X.1 déjà reporté dans R.12), entourer la section R de ses marqueurs ✅ (R.1 à R.19 toutes ✅ une fois R.19 enregistrée).
+3. ✅ Vieux 🔧 des lots v2026.11.1.292 et .293 (traces du .projix gris) : soldés, traces retirées en v2026.11.2.305, vérifié dans `src`.
+4. ⏳ Toujours en attente de Frank : 2.2.19 (A10.4e), 2.2.21 (A10.6d/f), 2.2.22 (A10.6e), choix du fin de course pour la fusion de `main`, suite de C6. Raison dans `C:\Users\Frank\.claude\nuit\etat\Kablix.2026-12-22.bloque`.
+
+---
+
 # Nuit du 23/12/2026 (troisième relance) : rien de faisable sans Frank (lot sans code)
 
 1. ℹ️ **Constat** : saisies neuves de Frank (532fbd8, 41754b7) : R.12 « ✅ page » et R.15 ✅ enregistrées ; copie de travail : R.16 ✅ (essai des récents en cours, non enregistré). Section « ⚠ Conflits à régler » (X.1) toujours en tête de la recette.
@@ -3452,15 +3461,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 # v2026.11.1.293 — trace de la page (.projix gris)
 
 3. ℹ️ Repéré au passage (+163,66 s) : .projix rouvert dans la colonne du code → `revealPendingCodeFile` y montre le code par-dessus, puis le remet devant 60 ms après ; `lockSimulatorGroup` verrouille alors la colonne du code. Garde de la 291 à étendre à ce chemin.
-5. 🔧 Frank reproduit ; corriger d'après la trace.
-6. 🔧 Retirer les traces 292 et 293 (`trace(`, `trace-focus.ts`, `TRACE_DOM_SCRIPT`, `__kablixApi`, cas `traceDom`).
+5. ✅ Sans objet : plus reproduit depuis le 06/11 (v2026.11.1.294, point 4).
+6. ✅ Traces retirées en v2026.11.2.305 (ab1ddd9) ; vérifié le 23/12 : plus aucune trace dans `src`.
 
 ---
 
 # v2026.11.1.292 — trace temporaire du focus (.projix gris)
 
-3. 🔧 Frank reproduit, copie le canal ; corriger d'après la trace.
-4. 🔧 Retirer la trace (tout appel `trace(`, le fichier, l'appel dans `activate`).
+3. ✅ Sans objet : plus reproduit depuis le 06/11 (v2026.11.1.294, point 4).
+4. ✅ Trace retirée en v2026.11.2.305 (ab1ddd9).
 
 ---
 
