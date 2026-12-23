@@ -35,7 +35,7 @@ Ta saisie et le fichier ont changé la même case pendant que la page était ouv
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| X.1 | Conflit sur la ligne **R.12** de « R. Page de saisie de la recette (v2026.11.5.473, v477, v478, v480, v483, v488) » : le fichier contient « ✅ fichier » ; ta saisie « ✅ page ». | Recopier la bonne version dans la ligne R.12 (ou écrire ici laquelle garder), puis ✅ ici. | ⬜ |
+| X.1 | Conflit sur la ligne **R.12** de « R. Page de saisie de la recette (v2026.11.5.473, v477, v478, v480, v483, v488) » : le fichier contient « ✅ fichier » ; ta saisie « ✅ page ». | Recopier la bonne version dans la ligne R.12 (ou écrire ici laquelle garder), puis ✅ ici. | ✅ page |
 
 
 # R. Page de saisie de la recette (v2026.11.5.473, v477, v478, v480, v483, v488)
