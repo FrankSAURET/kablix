@@ -29,13 +29,7 @@ Sections traitées : une section dont toutes les lignes sont ✅ est entourée d
 
 ---
 
-# ⚠ Conflits à régler (page de recette)
-
-Ta saisie et le fichier ont changé la même case pendant que la page était ouverte. Rien n'est perdu : la ligne garde la version du fichier, les deux versions sont ici. Claude retire la section quand tout est ✅.
-
-| # | Faire | Attendu | Résultat |
-| --- | --- | --- | --- |
-| X.1 | Conflit sur la ligne **R.12** de « R. Page de saisie de la recette (v2026.11.5.473, v477, v478, v480, v483, v488) » : le fichier contient « ✅ fichier » ; ta saisie « ✅ page ». | Recopier la bonne version dans la ligne R.12 (ou écrire ici laquelle garder), puis ✅ ici. | ✅ page |
+<!-- #region ✅ R. Page de saisie de la recette : traité -->
 
 # R. Page de saisie de la recette (v2026.11.5.473, v477, v478, v480, v483, v488)
 
@@ -62,6 +56,8 @@ Ta saisie et le fichier ont changé la même case pendant que la page était ouv
 | R.17 | Avec « 📂 Ouvrir », ouvrir deux ou trois autres fichiers `.md` (par exemple `Kablix-mecatronique\README.md`, juste l'ouvrir sans rien saisir), en revenant à « ⌂ Accueil » entre chaque. Puis rouvrir `Recette mécatronique.md`.                                                                                                                                                                  | Récents en plusieurs colonnes, le dernier ouvert en tête. Un fichier rouvert remonte en tête, sans doublon. 20 fichiers au plus (les plus anciens sortent). Deux fichiers de même nom (la recette de `Kablix` et celle de `Kablix-mecatronique`) ne se distinguent que par la date : le navigateur ne donne pas le dossier. | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | R.18 | Sur la page d'accueil, cliquer le nom d'un récent.                                                                                                                                                                                                                                                                                                                                                | Le fichier s'ouvre en un clic (accord d'accès demandé si le navigateur l'a oublié).                                                                                                                                                                                                                                         | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | R.19 | Cliquer la croix × d'un récent, puis recharger la page (F5) et revenir à l'accueil.                                                                                                                                                                                                                                                                                                               | Le fichier sort de la liste et n'y revient pas après F5. Le fichier lui-même n'est pas touché.                                                                                                                                                                                                                              | ✅                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+<!-- #endregion -->
 
 ---
 

@@ -653,10 +653,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# Nuit du 23/12/2026 (cinquième relance) : ménage de la recette (lot sans code)
+
+1. ℹ️ **Constat** : saisies neuves de Frank (4da8f3e, d362288) : R.19 ✅ et 0.7 ✅ enregistrées. Recette propre au départ du lot.
+2. ✅ Section « ⚠ Conflits à régler » retirée (X.1 « ✅ page » déjà dans R.12). Section R (R.1 à R.19, toutes ✅) entourée de ses marqueurs ✅. Relevé de toutes les sections : aucune autre à marquer ni à démarquer. `npm run verify:recette` 59/59.
+3. ⏳ Restent à Frank : recette 0.8 et 0.9 (⬜), et les attentes de la relance précédente (point 4 ci-dessous).
+
+---
+
 # Nuit du 23/12/2026 (quatrième relance) : rien de faisable sans Frank (lot sans code)
 
 1. ℹ️ **Constat** : saisies neuves de Frank (8de4304, 39ded4b) : R.16 à R.18 ✅ enregistrées ; copie de travail : R.19 ✅, non enregistrée. Recette modifiée chez Frank, pas touchée.
-2. 🔧 Ménage de la recette dès qu'elle est enregistrée : retirer « ⚠ Conflits à régler » (X.1 déjà reporté dans R.12), entourer la section R de ses marqueurs ✅ (R.1 à R.19 toutes ✅ une fois R.19 enregistrée).
+2. ✅ (cinquième relance) Ménage de la recette dès qu'elle est enregistrée : retirer « ⚠ Conflits à régler » (X.1 déjà reporté dans R.12), entourer la section R de ses marqueurs ✅ (R.1 à R.19 toutes ✅ une fois R.19 enregistrée).
 3. ✅ Vieux 🔧 des lots v2026.11.1.292 et .293 (traces du .projix gris) : soldés, traces retirées en v2026.11.2.305, vérifié dans `src`.
 4. ⏳ Toujours en attente de Frank : 2.2.19 (A10.4e), 2.2.21 (A10.6d/f), 2.2.22 (A10.6e), choix du fin de course pour la fusion de `main`, suite de C6. Raison dans `C:\Users\Frank\.claude\nuit\etat\Kablix.2026-12-22.bloque`.
 
