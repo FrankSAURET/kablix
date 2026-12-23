@@ -651,6 +651,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.11.5.491 — Paquet transistor : caractéristiques lues dans le bloc `sim` (D9ao côté Kablix, écart 5 de v490 ; 23/12/2026)
+
+1. ✅ **Choix du lot** : point 40 de la partie Kablix (D9ao), seul 🔧 faisable sans Frank ; aucune saisie neuve dans la recette depuis 95f39ab.
+2. ✅ `model.mts` : `simAttr`, `transistorAttr`, `transistorNum` — ordre de lecture instance → attributs du paquet → bloc `sim` → repli. Utilisés par `transistorPins` (famille, donc MOSFET ou non) et `transistorStates` (`symbol`, `vcesat`, `rdson`, `vgsth`, `icmax`, `gain`). Darlington : le Vce(sat) du paquet prime sur le 0,9 V par défaut. Types `CustomSim` (`catalog.mts`) et `KompixManifest.sim` (`kompixLibrary.ts`) complétés.
+3. ✅ `verify:transistor` : 5 contrôles neufs (paquets fabriqués `essai-bjt-npn` gain 35 / Vce(sat) 0,3 et `essai-bjt-pnp`) : gain, Vce(sat), lecture du voltmètre, gain d'instance prioritaire, famille PNP. 198/198. Contre-épreuve sur l'ancien `model.mts` : 4 échecs (gain 100, 0,2 V, PNP lu NPN).
+4. ✅ Typecheck et construction OK. `verify:all` 186/191 : rouges connus `verify:linter`, `verify:i18n`, `verify:help-bars` ; `verify:analyseur-sans-declenchement` et `verify:ascenseur` rouges sous charge, verts rejoués seuls.
+5. ✅ Spécification (`docs/systeme_specification.md`, modèle `bjt`) et CHANGELOG (Relais et transistors).
+6. ℹ️ Le type `pn2222a` reste pris par l'élément intégré (`partDef` le préfère) : rien ne change pour le paquet de Kompix Editor tant que Frank ne demande pas le remplacement. Pas de ligne de recette : rien à essayer sans paquet transistor de type neuf.
+7. ⏳ Suite de D9ao (consigne Kompix Editor du `transistor` générique) : C6 suspendu la nuit par Frank (06/12). Mode nuit : pas de `.vsix`.
+
+---
+
 # v2026.11.5.490 — D9an relu (transistor PN2222A en 3D, Kompix Editor v2026.10.0.71 ; nuit du 23/12/2026)
 
 1. ✅ **Ordre** : priorités du 17/12 et du 15/12 soldées (reste ⏳ en attente de Frank) ; recette relue, aucun ❌ ni ❓ sans point ici. Point 3 de la partie « Kablix » (recette du 02/12) périmé : A3.3 à A7.2 sont ✅, A5.1 réécrite en v487 ; coché. Lot suivant pris : la relecture de D9an, attendue depuis v447.
