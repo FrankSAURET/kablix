@@ -768,7 +768,9 @@ if (!donnees) {
       await ev('window.vue.arreter()');
       const p2 = JSON.parse(await ev('JSON.stringify(window.vue.pose("chassis"))'));
       check(near(p2[0], p0[0]) && near(p2[1], p0[1]) && near(p2[2], p0[2]), 'arreter : retour à la pose du document', `${p2}`);
-      check(await ev('document.querySelector(".vue3d__etat").hidden'), 'arreter : encart d\'état masqué');
+      // Ce robot a une pièce en rouge : l'encart garde son défaut, sans les constats de la simulation.
+      const la = JSON.parse(await ev('JSON.stringify(window.vue.lignesEtat())'));
+      check(la.length > 0 && la.every((l) => l.startsWith('⚠')) && la.length < lg.length, 'arreter : l\'encart ne garde que les défauts du montage', JSON.stringify([lg, la]));
 
       await ev('window.vue.fermer()');
       check(await ev('document.getElementById("vue3d-scene").childElementCount === 0'), 'fermer vide la scène');
@@ -802,6 +804,25 @@ if (!donnees) {
           check(pa.every((c, i) => near(c, p0[i], 1e-6)), 'arreter : palonnier revenu à la pose du document', JSON.stringify(pa));
           check(await ev('document.querySelector(".vue3d__etat").hidden'), 'arreter (montage sain) : encart masqué');
         }
+        await ev('window.vue.fermer()');
+
+        // Recette A5.1 : servo de la bibliothèque plus ancien que celui du projet.
+        // Le cadre rouge ne doit jamais côtoyer « sans défaut » : l'encart dit la
+        // cause et la pièce, dès l'ouverture, pendant et après la simulation.
+        const vieux = structuredClone(donneesHall);
+        const ps = vieux.doc.pieces.find((q) => q.id === 's');
+        ps.source.version = '2099.1.0';
+        await ev(`KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), ${JSON.stringify(vieux).replace(/</g, '\u003c')}, ${JSON.stringify({ ...textes, defauts: { ...textes.defauts, 'paquet-ancien': 'Paquet trop ancien' } })}).then((v) => { window.vue = v; })`, true);
+        const lu = async () => JSON.parse(await ev(`JSON.stringify((() => { const e = document.querySelector('.vue3d__etat'); return { vu: !e.hidden && e.getBoundingClientRect().height > 0, texte: e.textContent, sain: e.classList.contains('vue3d__etat--sain') }; })())`));
+        const bon = (e) => e.vu && !e.sain && e.texte === `⚠ Paquet trop ancien (${ps.nom ?? ps.id})`;
+        const avant = await lu();
+        check(bon(avant), 'paquet ancien : l\'encart le dit dès l\'ouverture', JSON.stringify(avant));
+        await lit(90);
+        const pendant = await lu();
+        check(bon(pendant), 'paquet ancien : l\'encart le dit en simulation, pas « sans défaut »', JSON.stringify(pendant));
+        await ev('window.vue.arreter()');
+        const apres = await lu();
+        check(bon(apres), 'paquet ancien : l\'encart reste après l\'arrêt', JSON.stringify(apres));
         await ev('window.vue.fermer()');
       }
 

@@ -64,7 +64,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       4. ✅ (v2026.10.0.128, Kompix Editor, recette K28 : non reproduit sur le code actuel, déjà couvert par la v.104 ; tests de non-régression) **Kompix Editor** — B7.3 ❌ : supprimer une carte (Uno, Mega, Pico) dans un `.model3d.json` laisse ses axes et ses billes dans la vue. Supprimer avec la pièce ses billes, pointillés et entrées de la liste des axes (et les contraintes ou liaisons qui la citent, comme pour toute pièce) ; vérifier aussi une pièce de bibliothèque quelconque. Banc à vraie souris, contre-épreuve. Consigne déposée le 20/12 (`a-lancer/kompix_editor.md`).
       5. ✅ (v2026.10.0.129, Kompix Editor, essai en recette K29) **Kompix Editor** — K6.13 ❌ : clic droit sur un `.step` (ou `.stl`, `.3mf`, `.scad`) dans l'explorateur → « Importer dans l'éditeur Kompix ouvert » doit importer CE fichier dans l'onglet Kompix actif, sans ouvrir de sélecteur de fichier. Consigne déposée le 20/12 (`a-lancer/kompix_editor.md`).
       6. ✅ v2026.11.5.474, recette A10.3c — **Kablix** — A10.3a ❓ : les halos en dégradé sont coupés net au bord du composant (anneau surtout), sans agrandir les composants.
-      7. 🔧 **Kablix** — A5.1 ❓ et A5.5 ❓ (saisies du 21/12) : aimant mal placé et collision (image `docs/exemples/mecanique/bras-servo-aimant/bras-servo-aimant.png`) ; position initiale et sens de rotation du bras différents entre feuille et 3D (image `bras-servo-aimant initial.png`). ⏳ `bras-servo-aimant.projix` et `_exemples-meca.mjs` modifiés chez Frank, non enregistrés : intouchables tant qu'ils ne sont pas enregistrés.
+      7. ✅ v2026.11.5.487, recette A5.1, A5.5, A5.6 — cause : servo 2026.11.0 resté dans la bibliothèque de Frank, comme A8.2 ; le projet était juste. **Kablix** — A5.1 ❓ et A5.5 ❓ (saisies du 21/12) : aimant mal placé et collision (image `docs/exemples/mecanique/bras-servo-aimant/bras-servo-aimant.png`) ; position initiale et sens de rotation du bras différents entre feuille et 3D (image `bras-servo-aimant initial.png`).
       8. ✅ v2026.11.5.476 — B3.4, B3.5, B3.7, B4.2 ❓ et B4.5 (saisies du 21/12) : étapes réécrites dans la recette.
       9. ✅ v2026.10.0.133 (Kompix Editor), recette B3.8 à B3.11 — **Kompix Editor** — B3.7 (décision de Frank : demander la largeur du trait de coupe, 0,1 mm par défaut) : compensation du trait à l'export laser. Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), essai en recette B3.8 à écrire par ce lot.
       10. ✅ v2026.11.5.477 — **Kablix** — R.1 ❓ (« priorité N°1 », saisie du 22/12) et R.5 ❌ : page de recette ouverte sans sélecteur et dans VS Code (`npm run recette`), enregistrement au clic ou à la sortie de la zone sans perte du focus ; « Rouvrir » en un seul clic.
@@ -658,6 +658,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 6. ℹ️ Relance du lanceur après 02:38 : même constat (recette inchangée depuis le 22/12 23:27, rien sur `origin/mecatronique`), fichier `.bloque` réécrit.
 7. ℹ️ Relance de 04:40 : même constat, fichier `.bloque` réécrit (il avait disparu).
 8. ℹ️ Relance de 06:40 : même constat (recette inchangée, rien sur `origin/mecatronique`), fichier `.bloque` réécrit (disparu à nouveau).
+
+---
+
+# v2026.11.5.487 — Vue 3D : l'encart dit la cause des pièces en rouge (point 2.2.7 de la priorité du 17/12, recette A5.1 et A5.5 ; 23/12/2026)
+
+1. ✅ Cause d'A5.1 et A5.5 : `servo.kompix` 2026.11.0 dans la bibliothèque de Frank, le projet attend 2026.12.0. L'ancien palonnier part à l'opposé : l'aimant flotte, le sens paraît inversé. Reproduit par captures à 0° et 90° avec les deux paquets ; projet inchangé.
+2. ✅ Défaut de Kablix corrigé (`src/webview/vue3d.mts`) : cadre rouge sur le servo, mais encart « aucun défaut ». L'encart donne maintenant les défauts du montage (texte et nom de la pièce) dès l'ouverture, pendant et après la simulation.
+3. ✅ `verify:vue3d` : 4 contrôles neufs, 138/138 ; contre-épreuve sur l'ancien code : 4 échecs. `verify:exemples-meca` 91/91, `verify:halo3d`, `verify:fdc3d` 17/17.
+4. ✅ `verify:proprietes` réparé : le champ « Référence », toujours visible, faussait le compte des contrôles affichés. 48/48.
+5. ✅ Recette : A5.1, A5.5 et A8.2 réécrites (chemins complets de la copie des paquets) et remises à ⬜ ; A5.6 ajoutée. Fiche `docs/fr/3D-view.md` et CHANGELOG complétés.
+6. ⏳ `docs/en/3D-view.md` : mêmes phrases, avant publication.
+7. ⏳ `verify:linter` rouge à cause de `testkablix/led-strip-pico.py` (version de Frank, enregistrée le 23/12) : pas touché.
 
 ---
 

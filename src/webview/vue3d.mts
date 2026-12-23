@@ -364,7 +364,31 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
   const lumieres = lumieresDuMontage(montage.pieces, montage.objets, reperesLed, options.halo !== false);
   const rotPalonnier = new THREE.Matrix4();
   const versCentre = new THREE.Matrix4();
+  // Défauts connus dès l'ouverture (cadres rouges) : dits par l'encart, en
+  // simulation comme à l'arrêt (recette A5.1 : cadre rouge et « aucun défaut »).
+  const codesFixes = new Set([...vue.generaux, ...vue.pieces.flatMap((p) => p.defauts)]);
+  const lignesFixes = [
+    ...vue.pieces.flatMap((p) => p.defauts.map((c) => `⚠ ${textes.defauts[c] ?? c} (${p.nom ?? p.id})`)),
+    ...vue.generaux.map((c) => `⚠ ${textes.defauts[c] ?? c}`),
+  ];
   let lignes: string[] = [];
+  const montrerEtat = (enCours: boolean): void => {
+    // En simulation, l'encart reste visible : défauts s'il y en a, sinon « aucun défaut ».
+    const sain = enCours && lignes.length === 0;
+    const affichees = sain ? [textes.sansDefaut ?? 'Simulation running: no issue'] : lignes;
+    const texte = affichees.join('|');
+    if (etatSim.dataset.texte === texte) return;
+    etatSim.dataset.texte = texte;
+    etatSim.replaceChildren(...affichees.map((l) => {
+      const d = document.createElement('div');
+      d.textContent = l;
+      return d;
+    }));
+    etatSim.hidden = affichees.length === 0;
+    etatSim.classList.toggle('vue3d__etat--sain', sain);
+  };
+  lignes = [...lignesFixes];
+  montrerEtat(false);
   const appliquer = (image: ImagePilotee, enCours: boolean, etat?: EtatSimulation): void => {
     lumieres.appliquer(enCours ? etat?.lumieres : undefined);
     for (const [id, pose] of Object.entries(image.solution.poses)) {
@@ -390,24 +414,12 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     lignes = enCours
       ? [
           ...Object.keys(image.saturees).map((l) => `${textes.butee} : ${l}`),
-          ...image.problemes.map((pb) => `⚠ ${textes.defauts[pb.code] ?? pb.code}${pb.target ? ` (${pb.target})` : ''}`),
+          ...lignesFixes,
+          ...image.problemes.filter((pb) => !codesFixes.has(pb.code)).map((pb) => `⚠ ${textes.defauts[pb.code] ?? pb.code}${pb.target ? ` (${pb.target})` : ''}`),
           ...image.sansSource.map((l) => `${textes.sansSource} : ${l}`),
         ]
-      : [];
-    // En simulation, l'encart reste visible : défauts s'il y en a, sinon « aucun défaut ».
-    const sain = enCours && lignes.length === 0;
-    const affichees = sain ? [textes.sansDefaut ?? 'Simulation running: no issue'] : lignes;
-    const texte = affichees.join('|');
-    if (etatSim.dataset.texte !== texte) {
-      etatSim.dataset.texte = texte;
-      etatSim.replaceChildren(...affichees.map((l) => {
-        const d = document.createElement('div');
-        d.textContent = l;
-        return d;
-      }));
-      etatSim.hidden = affichees.length === 0;
-      etatSim.classList.toggle('vue3d__etat--sain', sain);
-    }
+      : [...lignesFixes];
+    montrerEtat(enCours);
     rendre();
   };
 
