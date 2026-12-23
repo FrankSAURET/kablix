@@ -148,9 +148,12 @@ else {
     createWritable: async () => ({ write: async (t) => { disque = t; }, close: async () => { ecritures++; } }),
     queryPermission: async () => 'granted' };
   await dormir(100);
-  const libres = [...document.querySelectorAll('tr.s-af')].filter((tr) => tr.querySelector('.zone') && /^\\s*$/.test(tr.querySelector('.zone').textContent));
-  let [A, B, C, D] = [libres[0], libres[5], libres[10], libres[15]];
   const num = (tr) => tr.cells[0].textContent.trim(); const zone = (tr) => tr.querySelector('.zone');
+  // Lignes relues ensuite par leur seul numéro (DOM redessiné, ligne du fichier) :
+  // un numéro présent dans plusieurs sections (« 6 ») désignerait une autre ligne.
+  const compte = {}; for (const tr of document.querySelectorAll('tr')) if (tr.cells[0]) compte[num(tr)] = (compte[num(tr)] ?? 0) + 1;
+  const libres = [...document.querySelectorAll('tr.s-af')].filter((tr) => tr.querySelector('.zone') && /^\\s*$/.test(tr.querySelector('.zone').textContent) && compte[num(tr)] === 1);
+  let [A, B, C, D] = [libres[0], libres[5], libres[10], libres[15]];
   res.lignes = [num(A), num(B), num(C), num(D)];
   const taper = (z, t) => { z.focus(); z.textContent = t; z.dispatchEvent(new Event('input', { bubbles: true })); };
   taper(zone(A), 'essai-a'); A.querySelector('.b-ok').click(); await dormir(300);
