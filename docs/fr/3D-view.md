@@ -53,6 +53,12 @@ Le **nom** d'une pièce lui donne son rôle, sous la forme `rôle:repère`, où 
 
 Une pièce sans rôle (châssis, décor) suit les pièces auxquelles elle est fixée, sans être pilotée.
 
+## Déplacer une pièce depuis la feuille
+
+La feuille est la vue **de dessus** du montage : la droite de la feuille est le X du montage, le haut de la feuille est l'arrière (Y). Déplacer un composant sur la feuille déplace sa pièce 3D du même écart, à l'échelle (3,78 px de la feuille pour 1 mm). Par exemple, l'aimant glissé le long du palonnier s'éloigne de l'axe du servo en 3D ; le capteur à effet Hall rapproché de l'aimant sur la feuille se rapproche aussi en 3D. La hauteur (Z) et l'orientation de la pièce ne changent pas ; tourner ou retourner un composant sur la feuille ne touche pas le montage. Une pièce fixée par une liaison garde sa nouvelle place par rapport à la pièce qui la porte.
+
+La vue 3D ouverte suit aussitôt, sans changer de point de vue. Ctrl+Z sur la feuille ramène aussi la pièce. Le nouveau montage est enregistré avec le projet.
+
 ## Montage importé d'un STEP
 
 Kompix Editor importe un assemblage STEP (exporté de SolidWorks, FreeCAD…) dans un projet `.projix` : commande **Importer un assemblage STEP…**. Chaque pièce garde la place et la couleur qu'elle a dans le STEP ; un STEP sans couleur s'affiche tout en gris (le démonstrateur `robot-step` reçoit les siennes après l'import : châssis orange, servo bleu, aimant rouge, capteur noir, entretoise jaune). Nommez les pièces dans votre logiciel de CAO selon la convention `rôle:repère` (`servo:S1`, `aimant:A1`, `hall:U3`) : elles prennent leur rôle à l'import.

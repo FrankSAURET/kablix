@@ -10,10 +10,12 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. Faire en sorte qu'un déplacement dans kablix soit reproduit dans 3D. Par exemple bouger l'aimant.
-2. ✅ v2026.11.5.488, recette R.16 à R.19 — Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
-3. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
-4. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
+1. ✅ v2026.11.5.492, recette A5.7 — Faire en sorte qu'un déplacement dans kablix soit reproduit dans 3D. Par exemple bouger l'aimant.
+2. Améliorer les composant 3D 
+   1. faire un dome aux led et ajouter l'intérieur
+3. ✅ v2026.11.5.488, recette R.16 à R.19 — Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
+4. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
+5. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
@@ -651,6 +653,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.492 — Déplacement sur la feuille reproduit en 3D (point 1 de Frank en tête du fichier, recette A5.7 ; nuit du 23/12/2026)
+
+1. ✅ **Principe** : la feuille est la vue de dessus du montage. Un composant déplacé sur la feuille déplace sa pièce 3D (`rôle:repère` ou `ref`) du même écart : dx px → +X mm, écran vers le haut → +Y, 3,78 px/mm. Z et rotation de la pièce inchangés. Un composant tourné ou retourné (rotation/miroir changés) n'est pas un déplacement : l'aimant fixé au servo qui suit sa rotation sur la feuille ne glisse pas en 3D.
+2. ✅ **Code** : `src/systeme.ts` — `positionsDuSchema` (place et orientation de chaque composant) et `suivreDeplacements` (applique les écarts à `system.json` brut, rend les pièces bougées). `src/panel.ts` — plan de référence posé à l'ouverture, au rechargement externe, à la restauration ; suivi à chaque `syncDiagram`/`docEdit` (Ctrl+Z compris), message `systemeDeplace` ; le montage modifié est enregistré avec le projet.
+3. ✅ **Vue 3D** : `vue3d.mts` expose `cadrage()` et accepte `options.cadrage` ; `vue3d-page.mts` `rafraichir()` redemande la scène en gardant caméra, cible et haut ; `sim.mts` relaie `systemeDeplace`.
+4. ✅ **Bancs** : `verify-systeme` 80/80 (déplacement, annulation, pièce sans `ref`, rotation et miroir ignorés, panneau → `systemeDeplace`, `.projix` enregistré) ; `verify-vue3d` + cadrage repris et contre-épreuve sans cadrage. Typecheck, construction, `verify:recette` 59/59 OK. `verify:all` 187/191 : rouges connus `verify:linter` (ruban Pico), `verify:i18n` et `verify:help-bars` (ES/ZH/EN avant publication) ; `verify:ascenseur` rouge sous charge, vert rejoué seul.
+5. ✅ **Doc** : `docs/fr/3D-view.md` section « Déplacer une pièce depuis la feuille » ; CHANGELOG (Projets).
+6. ⏳ `docs/en/3D-view.md` : avant publication.
+7. ⏳ Rotation d'un composant sur la feuille non reportée en 3D (choix : ambigu pour une pièce portée par une liaison). À voir avec Frank si besoin.
+8. ℹ️ `bras-servo-aimant.projix` : l'aimant déplacé par Frank avant ce lot (674,89 → 675,71) n'est pas rattrapé en 3D ; fichier non enregistré chez lui, pas touché. Refaire le déplacement après rechargement de la fenêtre.
+9. 🔧 Recette A5.1 ❓ de Frank : « l'aimant est détecté à l'aller mais pas au retour, ni dans Kablix ni dans la 3D ». À reprendre au prochain lot (Hall au passage retour 180° → 0°).
+10. ℹ️ Pas de `.vsix` (mode nuit : le lanceur le construit en fin de nuit).
 
 ---
 

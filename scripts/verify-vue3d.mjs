@@ -644,6 +644,20 @@ if (!donnees) {
       const r2 = Math.hypot(...e2.camera.map((c, i) => c - e2.cible[i]));
       check(r2 < r1 * 0.95, 'molette réelle : la caméra se rapproche', `${r1.toFixed(1)} → ${r2.toFixed(1)}`);
 
+      // Scène reconstruite après un déplacement sur la feuille (point 1 de Frank,
+      // 23/12/2026) : le point de vue repris tel quel, pas le cadrage d'ensemble.
+      {
+        const r = JSON.parse(await ev(`(async () => { const c = window.vue.cadrage(); const d = document.createElement('div');
+          d.style.cssText = 'position:absolute;left:0;top:0;width:400px;height:300px'; document.body.append(d);
+          const v = await KablixVue3D.ouvrir(d, window.donnees, ${JSON.stringify(textes)}, { cadrage: c });
+          const e = v.etat(); const sans = await KablixVue3D.ouvrir(d, window.donnees, ${JSON.stringify(textes)});
+          const f = sans.etat(); v.fermer(); sans.fermer(); d.remove(); return JSON.stringify({ c, e, f }); })()`));
+        const ecart = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+        check(ecart(r.e.camera, r.c.camera) < 1e-6 && ecart(r.e.cible, r.c.cible) < 1e-6,
+          'vue reconstruite avec son cadrage : même caméra, même cible', JSON.stringify(r));
+        check(ecart(r.f.camera, r.c.camera) > 1, 'contre-épreuve : sans cadrage, la vue rouvre au cadrage d’ensemble', JSON.stringify(r.f));
+      }
+
       // H. cube de navigation (copie de Kompix Editor), VRAIE souris.
       const clic = async (x, y) => {
         await bouge(x - 2, y - 2);

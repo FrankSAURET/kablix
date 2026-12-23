@@ -155,6 +155,32 @@ const maillage = new Uint8Array([115, 111, 108, 105, 100, 32, 99]);
   check(S.renommerRepere(parNom, 'Act1', 'Bras') === 1 && parNom.pieces[0].nom === 'servo:Bras'
     && parNom.pieces[1].nom === 'servo:Act10' && parNom.pieces[2].nom === 'chassis',
     'A : renommage suivi dans le nom de rôle (pièce sans ref), voisins intacts', JSON.stringify(parNom));
+
+  // Déplacement sur la feuille → pièce du montage (point 1 de Frank, 23/12/2026).
+  const pos = (o) => new Map(Object.entries(o));
+  const dep = systeme();
+  const avant = pos({ A1: { x: 674, y: 89 }, Act1: { x: 610, y: 80 }, U1: { x: 0, y: 0 } });
+  const apres = pos({ A1: { x: 674 + 37.8, y: 89 - 18.9 }, Act1: { x: 610, y: 80 }, U1: { x: 0, y: 0 } });
+  const bougees = S.suivreDeplacements(dep, avant, apres);
+  const pa = dep.pieces[2].pose;
+  check(bougees.length === 1 && bougees[0] === 'aimant', 'A : seul l’aimant déplacé bouge', JSON.stringify(bougees));
+  check(pa.pos.x === 40 && pa.pos.y === 10 && pa.pos.z === 25,
+    'A : 37,8 px à droite et 18,9 px vers le haut → +10 mm en X, +5 mm en Y, Z gardé', JSON.stringify(pa.pos));
+  check(pa.rot.z === 0 && pa.miroir === true && dep.pieces[1].pose.pos.x === 10 && dep.pieces[0].pose.pos.x === 0,
+    'A : rotation, miroir, voisins et pièce mécanique intacts');
+  S.suivreDeplacements(dep, apres, avant);
+  check(dep.pieces[2].pose.pos.x === 30 && dep.pieces[2].pose.pos.y === 5, 'A : déplacement annulé → pièce revenue', JSON.stringify(dep.pieces[2].pose.pos));
+  const parRole = { pieces: [{ id: 'p', nom: 'hall:Capt1', pose: { pos: { x: 24, y: 0, z: 30.7 }, rot: { x: 0, y: 0, z: -90 } } }] };
+  S.suivreDeplacements(parRole, pos({ Capt1: { x: 740, y: 135 } }), pos({ Capt1: { x: 740, y: 135 + 3.78 } }));
+  check(parRole.pieces[0].pose.pos.y === -1 && parRole.pieces[0].pose.pos.x === 24,
+    'A : pièce sans ref suivie par le repère de son nom de rôle (vers le bas = vers l’avant)', JSON.stringify(parRole.pieces[0].pose.pos));
+  check(S.suivreDeplacements(systeme(), avant, pos({})).length === 0, 'A : composant disparu du schéma → rien ne bouge');
+  const tourne = S.positionsDuSchema({ parts: [{ id: 'A1', x: 700, y: 60, rotation: 90 }] });
+  check(S.suivreDeplacements(systeme(), S.positionsDuSchema({ parts: [{ id: 'A1', x: 674, y: 89 }] }), tourne).length === 0,
+    'A : aimant tourné avec son servo (x/y changés, rotation aussi) → pas un déplacement');
+  check(S.suivreDeplacements(systeme(), S.positionsDuSchema({ parts: [{ id: 'A1', x: 674, y: 89, flipH: true }] }),
+    S.positionsDuSchema({ parts: [{ id: 'A1', x: 680, y: 89 }] })).length === 0, 'A : composant retourné → pas un déplacement');
+  check(S.positionsDuSchema({ parts: [{ id: 'A1', x: 1, y: 2 }, { id: 'B', x: 'z' }] }).size === 1, 'A : positions lues, position illisible ignorée');
 }
 
 // ------------------------------------------------- D. rôles `rôle:repère` (lot D5)
@@ -287,6 +313,28 @@ const panneau = () => {
   const msgRoles = globalThis.__avertis.join(' | ');
   check(/role not matching the component: aimant/.test(msgRoles) && /driving component not in the schematic: roueG/.test(msgRoles),
     'C : rôle incompatible et entraîneur absent dits à l’ouverture', msgRoles);
+}
+
+// Composant déplacé sur la feuille → montage regravé avec la pièce déplacée, vue 3D prévenue.
+{
+  const p = panneau();
+  const recus = [];
+  p.post = (m) => recus.push(m);
+  p.panel = {};
+  await p.openProjectFromBytes(await P.packProject({ manifest, diagramJson: JSON.stringify(schema), system: systeme(),
+    systemFiles: [{ path: 'meshes/chassis.stl', data: maillage }] }), { fsPath: 'W:/projet/suivi.projix' });
+  const bouge = { ...schema, parts: schema.parts.map((x) => (x.id === 'A1' ? { ...x, x: 37.8 } : x)) };
+  recus.length = 0;
+  p.onMessage({ type: 'syncDiagram', diagram: bouge, board: 'uno' });
+  const avis = recus.find((m) => m.type === 'systemeDeplace');
+  check(avis && avis.pieces.join() === 'aimant', 'C : déplacement de A1 → « systemeDeplace » (aimant) vers la webview', JSON.stringify(recus.map((m) => m.type)));
+  recus.length = 0;
+  p.onMessage({ type: 'docEdit', diagram: bouge, board: 'uno' });
+  check(!recus.some((m) => m.type === 'systemeDeplace'), 'C : même schéma renvoyé (docEdit) → rien ne bouge deux fois');
+  const regrave = await JSZip.loadAsync(await p.buildProjixBytes(bouge, 'uno'));
+  const doc = JSON.parse(await regrave.file('system.json')?.async('string') ?? 'null');
+  check(doc?.pieces[2].pose.pos.x === 40 && doc?.pieces[1].pose.pos.x === 10 && doc?.editeur?.camera?.length === 3,
+    'C : enregistré, l’aimant a glissé de 10 mm, le reste du montage intact', JSON.stringify(doc?.pieces[2].pose));
 }
 
 // Le routage du message « newProject » est privé : on vérifie au moins qu'il oublie le montage.

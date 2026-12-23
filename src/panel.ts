@@ -37,7 +37,7 @@ import {
   type ProjixDebugVars,
   type ProjixAnalyseur,
 } from './projix';
-import { controlerSysteme, lireSysteme, renommerRepere, repereEffectif, reperesDuSchema, typesDuSchema, type ProblemeSysteme } from './systeme';
+import { controlerSysteme, lireSysteme, positionsDuSchema, renommerRepere, repereEffectif, reperesDuSchema, suivreDeplacements, typesDuSchema, type PlaceFeuille, type ProblemeSysteme } from './systeme';
 import { volumesDuSysteme } from './systemeVolumes';
 import {
   resolveMicropythonFirmware,
@@ -515,6 +515,9 @@ export class SimulatorPanel {
    *  regravé tel quel, sans quoi un simple réenregistrement depuis Kablix
    *  effacerait le montage fait dans Kompix Editor. */
   private systemeDuProjet: { brut: unknown; fichiers: Array<{ path: string; data: Uint8Array }> } | undefined;
+  /** Positions des composants de la feuille au dernier relevé : le montage 3D
+   *  suit leurs déplacements (`suivreDeplacements`). Absent = premier relevé. */
+  private planSysteme: Map<string, PlaceFeuille> | undefined;
   /** Modifications du schéma non encore enregistrées (signalées par la webview) :
    *  ● dans le titre de l'onglet tant que c'est vrai, garde-fou avant d'ouvrir un
    *  autre projet. */
@@ -1339,6 +1342,8 @@ ${err instanceof Error ? err.message : String(err)}`
     }
     this.systemeDuProjet =
       project.system !== undefined ? { brut: project.system, fichiers: project.systemFiles } : undefined;
+    // Schéma non enregistré gardé : c'est lui, la référence des déplacements.
+    this.planSysteme = this.pendingDiagram !== undefined ? positionsDuSchema(this.pendingDiagram) : undefined;
     this.post({ type: 'systeme', hasSystem: this.systemeDuProjet !== undefined });
     void vscode.window.showWarningMessage(
       l10n.t('Kablix: {0} was modified outside Kablix. Its 3D assembly has been reloaded; your unsaved changes to the schematic are kept.', nom)
@@ -2483,11 +2488,13 @@ ${err instanceof Error ? err.message : String(err)}`
         this.pendingDiagram = msg.diagram;
         if (msg.board) this.pendingBoard = msg.board;
         this.discardAccepted = false; // une modification est survenue
+        this.suivreSchema(msg.diagram);
         break;
       case 'docEdit':
         // Édition utilisateur : empile un edit dans le CustomEditor (● + Ctrl+Z natifs).
         this.pendingDiagram = msg.diagram;
         if (msg.board) this.pendingBoard = msg.board;
+        this.suivreSchema(msg.diagram);
         this.panel.onDocEdit?.();
         break;
       case 'openProject':
@@ -2549,6 +2556,7 @@ ${err instanceof Error ? err.message : String(err)}`
         this.projectUri = undefined;
         this.currentSourceUri = undefined;
         this.systemeDuProjet = undefined; // le montage 3D était celui de l'ancien projet
+        this.planSysteme = undefined;
         this.setCodeFile(undefined);
         break;
       case 'help':
@@ -2978,6 +2986,22 @@ ${err instanceof Error ? err.message : String(err)}`
     this.post({ type: 'vue3d', donnees: { doc: systeme, volumes, problemes } });
   }
 
+  /**
+   * Schéma reçu de la webview : un composant déplacé sur la feuille déplace sa
+   * pièce du montage 3D (point 1 de Frank, 23/12/2026). Le brut, regravé à
+   * l'enregistrement, est modifié ; la webview rafraîchit sa vue 3D ouverte.
+   * Annuler le déplacement renvoie le schéma d'avant : la pièce revient.
+   */
+  private suivreSchema(diagram: unknown): void {
+    if (!this.systemeDuProjet || diagram === undefined) return;
+    const apres = positionsDuSchema(diagram);
+    const avant = this.planSysteme;
+    this.planSysteme = apres;
+    if (!avant) return;
+    const bougees = suivreDeplacements(this.systemeDuProjet.brut, avant, apres);
+    if (bougees.length > 0) this.post({ type: 'systemeDeplace', pieces: bougees });
+  }
+
   /** Message d'avertissement, une ligne, pour les problèmes du document système. */
   static messageSysteme(problemes: ProblemeSysteme[]): string {
     const cibles = (cle: ProblemeSysteme['cle']) =>
@@ -3263,6 +3287,7 @@ ${err instanceof Error ? err.message : String(err)}`
     // les repères du schéma. Un problème se dit sans bloquer l'ouverture.
     this.systemeDuProjet =
       project.system !== undefined ? { brut: project.system, fichiers: project.systemFiles } : undefined;
+    this.planSysteme = positionsDuSchema(project.diagram);
     const problemesSysteme = SimulatorPanel.problemesSysteme(project.system, project.diagram, project.systemFiles);
     if (problemesSysteme.length > 0) {
       void vscode.window.showWarningMessage(SimulatorPanel.messageSysteme(problemesSysteme));
@@ -3653,6 +3678,7 @@ ${err instanceof Error ? err.message : String(err)}`
   }): Promise<void> {
     this.projectUri = state.projectUri;
     this.systemeDuProjet = state.systeme;
+    this.planSysteme = positionsDuSchema(state.diagram);
     this.projectBaseName = state.projectBaseName;
     if (state.board) this.setCurrentBoard(state.board);
     this.pendingDiagram = state.diagram;

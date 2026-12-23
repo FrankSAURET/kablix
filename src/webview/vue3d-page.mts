@@ -11,12 +11,12 @@ import { rendreFlottant } from './panneau-flottant.mjs';
 import type { DonneesVue3D } from './mecanique/vue3d-donnees.mjs';
 import type { EtatSimulation } from './mecanique/pilotage.mjs';
 import type { LecturesCapteurs } from './mecanique/capteurs.mjs';
-import type { TextesVue, VueOuverte } from './vue3d.mjs';
+import type { Cadrage, OptionsVue, TextesVue, VueOuverte } from './vue3d.mjs';
 
 declare global {
   interface Window {
     KABLIX_VUE3D_URL?: string;
-    KablixVue3D?: { ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, textes: TextesVue): Promise<VueOuverte> };
+    KablixVue3D?: { ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, textes: TextesVue, options?: OptionsVue): Promise<VueOuverte> };
   }
 }
 
@@ -88,6 +88,9 @@ export interface Vue3DPage {
   simuler(etat: EtatSimulation, dt: number): LecturesCapteurs | null;
   /** Fin de simulation : la vue revient à la pose du document. */
   arreter(): void;
+  /** Montage changé par l'extension (composant déplacé sur la feuille) : la
+   *  vue ouverte se reconstruit, au même point de vue. Fermée : rien. */
+  rafraichir(): void;
 }
 
 /** Branche le bouton et le panneau. `schema()` rend le schéma courant. */
@@ -98,6 +101,7 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
   const croix = document.getElementById('vue3d-close') as HTMLButtonElement | null;
   let ouverte: VueOuverte | undefined;
   let jeton = 0; // une réponse tardive d'un ancien projet ne rouvre rien
+  let cadrage: Cadrage | undefined; // point de vue à reprendre à la prochaine réponse
 
   const fermer = (): void => {
     jeton++;
@@ -107,6 +111,7 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
   };
   bouton?.addEventListener('click', () => {
     if (panneau && !panneau.hidden) return fermer();
+    cadrage = undefined; // ouverture par le bouton : cadrage d'ensemble
     poster({ type: 'vue3dDemande', diagram: schema() });
   });
   croix?.addEventListener('click', fermer);
@@ -122,6 +127,8 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
     },
     async recevoir(donnees) {
       if (!panneau || !scene) return;
+      const reprise = ouverte ? cadrage : undefined; // vue fermée entre-temps : cadrage d'ensemble
+      cadrage = undefined;
       fermer();
       const moi = jeton;
       panneau.hidden = false;
@@ -143,7 +150,7 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
             rotateLeft: t('Rotate left'), rotateRight: t('Rotate right'), rotateUp: t('Rotate up'), rotateDown: t('Rotate down'),
             rollLeft: t('Rotate counterclockwise'), rollRight: t('Rotate clockwise'),
           },
-        });
+        }, reprise ? { cadrage: reprise } : {});
         if (moi !== jeton) vue.fermer();
         else ouverte = vue;
       } catch (e) {
@@ -161,6 +168,11 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
     },
     arreter() {
       ouverte?.arreter();
+    },
+    rafraichir() {
+      if (!ouverte) return;
+      cadrage = ouverte.cadrage();
+      poster({ type: 'vue3dDemande', diagram: schema() });
     },
   };
 }

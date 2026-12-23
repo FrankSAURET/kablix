@@ -67,11 +67,22 @@ export interface VueOuverte {
   lignesEtat(): string[];
   /** Pour les bancs : points lumineux (LED), allumés et halos visibles. */
   lumieres(): { points: number; allumes: number; halos: number };
+  /** Point de vue du moment, à rendre à `ouvrir` quand la scène se reconstruit. */
+  cadrage(): Cadrage;
 }
 
-/** Réglages des bancs (`verify-halo3d.mjs --mesure`) : `halo` = false, matière seule. */
+/** Point de vue : position de la caméra, point visé, haut de l'orbite. */
+export interface Cadrage {
+  camera: [number, number, number];
+  cible: [number, number, number];
+  haut: [number, number, number];
+}
+
+/** Réglages des bancs (`verify-halo3d.mjs --mesure`) : `halo` = false, matière seule.
+ *  `cadrage` : point de vue repris d'une vue précédente (pièce déplacée sur la feuille). */
 export interface OptionsVue {
   halo?: boolean;
+  cadrage?: Cadrage;
 }
 
 /** Ouvre la vue dans `conteneur` (vidé). Rend une poignée pour la fermer. */
@@ -97,6 +108,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       palonnier: () => null,
       lignesEtat: () => [],
       lumieres: () => ({ points: 0, allumes: 0, halos: 0 }),
+      cadrage: () => options.cadrage ?? { camera: [0, 0, 0], cible: [0, 0, 0], haut: [0, 0, 1] },
     };
   }
   renderer.setPixelRatio(window.devicePixelRatio || 1);
@@ -138,6 +150,13 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
   camera.position.copy(centre).addScaledVector(visee, recul);
   const controles = new OrbitControls(camera, renderer.domElement);
   controles.target.copy(centre);
+  if (options.cadrage) {
+    // Scène reconstruite (pièce déplacée sur la feuille) : on garde le point de vue.
+    const { camera: c, cible: v, haut: h } = options.cadrage;
+    setOrbitUp(controles, new THREE.Vector3(h[0], h[1], h[2]));
+    camera.position.set(c[0], c[1], c[2]);
+    controles.target.set(v[0], v[1], v[2]);
+  }
   controles.update();
 
   // Caméra active : la perspective, ou l'orthographique créée par le cube.
@@ -467,6 +486,11 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     },
     lignesEtat: () => [...lignes],
     lumieres: () => lumieres.etat(),
+    cadrage: () => ({
+      camera: [actif.position.x, actif.position.y, actif.position.z],
+      cible: [controles.target.x, controles.target.y, controles.target.z],
+      haut: [actif.up.x, actif.up.y, actif.up.z],
+    }),
   };
 }
 

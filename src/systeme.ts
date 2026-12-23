@@ -460,3 +460,82 @@ export function renommerRepere(brut: unknown, ancien: string, nouveau: string): 
   }
   return n;
 }
+
+/**
+ * Échelle de la feuille : 3,78 px du monde par millimètre (`mmToPix` des
+ * composants, `composants/utils/units.mts`).
+ */
+export const PX_PAR_MM = 3.78;
+
+/** Place d'un composant sur la feuille : position (px du monde) et, pour
+ *  reconnaître une rotation, son orientation (`rotation`, miroirs). */
+export interface PlaceFeuille {
+  x: number;
+  y: number;
+  /** `rotation` en degrés et miroirs, réunis (`90|h`) ; absent = d'origine. */
+  orientation?: string;
+}
+
+/** Place de chaque composant du schéma, par repère. */
+export function positionsDuSchema(diagram: unknown): Map<string, PlaceFeuille> {
+  const positions = new Map<string, PlaceFeuille>();
+  const parts = (diagram as { parts?: unknown } | undefined)?.parts;
+  if (!Array.isArray(parts)) return positions;
+  for (const p of parts) {
+    if (!estObjet(p) || typeof p.id !== 'string') continue;
+    if (typeof p.x === 'number' && Number.isFinite(p.x) && typeof p.y === 'number' && Number.isFinite(p.y)) {
+      const rot = typeof p.rotation === 'number' ? p.rotation : 0;
+      const orientation = `${rot}|${p.flipH === true ? 'h' : ''}${p.flipV === true ? 'v' : ''}`;
+      positions.set(p.id, { x: p.x, y: p.y, ...(orientation !== '0|' ? { orientation } : {}) });
+    }
+  }
+  return positions;
+}
+
+/**
+ * Fait suivre au montage 3D les DÉPLACEMENTS de la feuille (point 1 de Frank,
+ * 23/12/2026 : « bouger l'aimant ») : la feuille est vue DE DESSUS, X vers la
+ * droite, le haut de l'écran vers l'arrière (+Y du système), à l'échelle
+ * `PX_PAR_MM`. Chaque pièce rattachée à un repère (`ref`, sinon le repère de
+ * son nom de rôle) glisse dans le plan XY du même écart que son composant
+ * entre `avant` et `apres` ; Z, rotation et pièces purement mécaniques ne
+ * bougent pas. Une pièce tenue par une liaison garde ainsi son écart à son
+ * parent, que le solveur reprend (pose du document = référence). Composant
+ * tourné ou retourné (l'aimant qui suit la rotation de son servo change aussi
+ * de x/y) : ce n'est pas un déplacement, sa pièce ne bouge pas. Brut modifié
+ * sur place ; rend les ID des pièces déplacées.
+ */
+export function suivreDeplacements(
+  brut: unknown,
+  avant: ReadonlyMap<string, PlaceFeuille>,
+  apres: ReadonlyMap<string, PlaceFeuille>
+): string[] {
+  if (!estObjet(brut) || !Array.isArray(brut.pieces)) return [];
+  const bougees: string[] = [];
+  const arrondi = (v: number): number => Math.round(v * 1000) / 1000;
+  for (const p of brut.pieces) {
+    if (!estObjet(p)) continue;
+    let repere = typeof p.ref === 'string' && p.ref !== '' ? p.ref : undefined;
+    if (repere === undefined && typeof p.nom === 'string') {
+      const r = lireRole(p.nom);
+      if (estLu(r)) repere = r.repere;
+    }
+    if (repere === undefined) continue;
+    const a = avant.get(repere);
+    const b = apres.get(repere);
+    if (!a || !b || a.orientation !== b.orientation) continue;
+    const dx = (b.x - a.x) / PX_PAR_MM;
+    const dy = (a.y - b.y) / PX_PAR_MM; // écran vers le bas = vers l'avant (-Y)
+    if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) continue;
+    if (!estObjet(p.pose)) p.pose = {};
+    const pose = p.pose as Record<string, unknown>;
+    if (!estObjet(pose.pos)) pose.pos = { x: 0, y: 0, z: 0 };
+    const pos = pose.pos as Record<string, unknown>;
+    const nb = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+    pos.x = arrondi(nb(pos.x) + dx);
+    pos.y = arrondi(nb(pos.y) + dy);
+    if (typeof pos.z !== 'number') pos.z = 0;
+    if (typeof p.id === 'string') bougees.push(p.id);
+  }
+  return bougees;
+}
