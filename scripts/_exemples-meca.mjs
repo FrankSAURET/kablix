@@ -9,7 +9,9 @@
 //     diode de roue libre, en 3D le robot de `docs/bibliotheque.md` de
 //     Kompix Editor (châssis, deux motoréducteurs, deux roues, sol) ;
 //   • radar-ultrason : un servo fait pivoter un HC-SR04 devant une boîte et
-//     un mur (recette A8.2) ; le curseur « distance » suit le rayon 3D.
+//     un mur (recette A8.2) ; le curseur « distance » suit le rayon 3D ;
+//   • fin-de-course-3d, led-3d : came sur fin de course, LED allumées ;
+//   • barre-led-3d : volume réel de la barre de LED (recette 0.7).
 //
 // Les pièces 3D sont les paquets mécaniques de Kompix Editor (`servo`,
 // `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`) : ils doivent être dans la
@@ -437,6 +439,49 @@ void loop() {
   digitalWrite(ROUGE, !digitalRead(ROUGE));
   for (int i = 0; i <= 255; i += 5) { analogWrite(VERTE, i); delay(10); }
   for (int i = 255; i >= 0; i -= 5) { analogWrite(VERTE, i); delay(10); }
+}
+`,
+});
+
+// ------------------------------------------------ barre de LED en 3D
+// Recette 0.7 : montrer le volume réel du paquet `led-bar` de Kompix Editor
+// (boîtier blanc à dessus noir, 10 segments). Version minimale 2026.12.0, la
+// première avec le vrai bargraphe : une copie 2026.11.0 restée dans la
+// bibliothèque est signalée par la vue 3D (défaut `paquet-ancien`).
+// Anodes A1 à A10 sur D2 à D11, chacune par sa résistance ; cathodes à GND.
+const BARRE = Array.from({ length: 10 }, (_, i) => i + 1);
+await ecrire('barre-led-3d', {
+  diagram: {
+    parts: [
+      { id: 'U1', type: 'uno', x: 40, y: 60 },
+      ...BARRE.map((i) => ({ id: `R${i}`, type: 'resistor', x: 480, y: 40 + 20 * i, attrs: { value: '220' } })),
+      { id: 'Aff1', type: 'led-bar', x: 660, y: 100, attrs: { color: 'GYR' } },
+    ],
+    wires: [
+      ...BARRE.map((i) => fil(`wa${i}`, `R${i}`, '1', 'U1', String(i + 1), 'orange')),
+      ...BARRE.map((i) => fil(`wr${i}`, `R${i}`, '2', 'Aff1', `A${i}`, 'orange')),
+      ...BARRE.map((i) => fil(`wc${i}`, 'Aff1', `C${i}`, 'U1', 'GND.1', 'black')),
+    ],
+    customParts: [],
+  },
+  system: {
+    format: 'kablix-system',
+    version: 1,
+    pieces: [
+      { id: 'barre', ref: 'Aff1', source: { kind: 'kompix', type: 'led-bar', version: '2026.12.0' }, pose: pose(0, 0, 0) },
+    ],
+  },
+  code: `// Démonstrateur de la vue 3D : barre de 10 LED.
+// Ouvrir la vue 3D (bouton « 3D ») : le vrai bargraphe s'affiche (boîtier
+// blanc à dessus noir, 10 segments). En simulation, la barre de la feuille
+// se remplit puis se vide.
+void setup() {
+  for (int p = 2; p <= 11; p++) pinMode(p, OUTPUT);
+}
+
+void loop() {
+  for (int p = 2; p <= 11; p++) { digitalWrite(p, HIGH); delay(100); }
+  for (int p = 11; p >= 2; p--) { digitalWrite(p, LOW); delay(100); }
 }
 `,
 });

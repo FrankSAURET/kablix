@@ -85,6 +85,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       24. ✅ v2026.11.5.485 — **Kablix** — mettre à jour commentaire et spécification après le rôle `fdc` de kompix-core (v2026.10.0.136) : `src/systeme.ts`, commentaire « Pas encore dans `roles.ts` de kompix-core » de l'entrée `fdc` ; `docs/systeme_specification.md` ligne 89, phrase « Le fin de course (D7c) ajoutera son rôle à ce tableau le moment venu ». Les deux sont désormais faux.
       26. ✅ v2026.10.0.137 (Kompix Editor), recette K33 — **Kompix Editor** — B1.7a ❓ (fin de la saisie du 21/12, jamais relevée) : « Impossible sur le modele en cours. Il dit que la contrainte (milieur d'arrête) demande une rotation d'un quart de tours. Ca doit s'applique qqs l'angle initial des plaques. » Le solveur (`kompix-core/src/constraints.ts`) ne tourne la pièce que des 24 rotations du cube : contrainte à appliquer quel que soit l'angle de départ. Consigne déposée le 23/12 (`a-lancer/kompix_editor.md`), lot v2026.10.0.137 attendu, essai en recette K33.
       25. ✅ v2026.11.5.486 — **Kablix** — `npm run verify:fdc3d` instable (constaté au lot v2026.11.5.485, code du fin de course inchangé) : 2 puis 3 échecs sur 14 en deux passages. En échec : « clic maintenu : actionné et tenu » (`[true, 90.0056]` : le servo arrivé à 90° fait croire à une action de la came), « clic relâché : au repos », et une fois « vue rouverte en simulation : la came agit de nouveau ». Probablement l'ordre dans le temps (le clic tombe pendant le balayage du servo) : caler le banc sur un angle du servo fixé, ou dire si c'est la logique du contact (clic et came mêlés) qui a tort.
+      27. ✅ v2026.11.5.489, recette 0.7 à 0.9 — **Kablix** — 0.7 P3 (saisie du 23/12) : « pour faire ton attendu, j'ai ouvert `testkablix\led-bar-pico.projix` et je n'ai pas de vue 3d. Pour le chassis je ne sais pas quoi ouvrir ». Aucun projet ne montrait la barre de LED en 3D : exemple neuf `barre-led-3d`, étapes réécrites.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -647,6 +648,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.489 — Exemple 3D de la barre de LED, recette 0.7 réécrite (point 2.2.27 de la priorité du 17/12, recette 0.7 à 0.9 ; nuit du 23/12/2026)
+
+1. ✅ Relevé de la recette (saisies du 23/12, 95f39ab) : R.15 ❓ déjà reprise en v488 ; seule saisie neuve, 0.7 ⬜ P3 (constat sans statut, lu comme ❓) : `testkablix\led-bar-pico.projix` n'a pas de montage 3D, et rien ne disait quoi ouvrir pour le châssis.
+2. ✅ `scripts/_exemples-meca.mjs` : projet neuf `barre-led-3d` (Uno, 10 résistances de 220 Ω sur D2 à D11, barre `Aff1` GYR, cathodes à GND ; pièce `led-bar` reliée par `ref: 'Aff1'`, version minimale 2026.12.0 pour que la vue 3D signale une barre 2026.11.0 restée dans la bibliothèque). Programme : la barre se remplit puis se vide. Fabriqué dans `docs/exemples/mecanique/barre-led-3d/` (aucun autre projet régénéré).
+3. ✅ `verify:exemples-meca` : projet ajouté aux attendus (1 pièce, aucune commande) + contrôle de la version 2026.12.0 attendue et lue, et du défaut `paquet-ancien` sur une barre 2026.11.0. 103/103. Compilation sautée (arduino-cli absent de la machine de nuit).
+4. ⏳ Segments de la barre non éclairés en 3D (`halo3d.mts` n'allume que les pièces `corps*`/`collerette` ou marquées `pixel`, les maillages du paquet s'appellent `segment-N`). Non demandé : écrit dans la fiche et la recette 0.8.
+5. ✅ Recette : 0.7 réécrite (copie seule, constat de Frank gardé), 0.8 (barre en 3D) et 0.9 (châssis par `robot-deux-roues`) ajoutées. Fiche `docs/fr/3D-view.md` et CHANGELOG (sept exemples). ⏳ `docs/en/` avant publication. Mode nuit : pas de `.vsix`.
 
 ---
 

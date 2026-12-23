@@ -86,6 +86,8 @@ const ATTENDUS = {
   'led-3d': { pieces: 2, commandes: '' },
   // Fin de course actionné par une came sur le palonnier (recette A10.7).
   'fin-de-course-3d': { pieces: 3, commandes: 'Palonnier<Act1' },
+  // Barre de LED, volume réel du paquet `led-bar` (recette 0.7) : aucune liaison.
+  'barre-led-3d': { pieces: 1, commandes: '' },
 };
 const projets = {};
 console.log('A. projets lus');
@@ -147,6 +149,15 @@ if (editeur) {
       const vieux = { ...volumes, paquets: { ...volumes.paquets, servo: { ...volumes.paquets.servo, version: '2026.11.0' } } };
       const dv = M.vue3D({ doc: systeme, volumes: vieux, problemes: [] }).pieces.find((x) => x.id === q.id);
       check(dv.defauts.includes('paquet-ancien'), `${nom} : servo 2026.11.0 dans la bibliothèque → défaut paquet-ancien`, JSON.stringify(dv.defauts));
+    }
+    if (nom === 'barre-led-3d') {
+      // Recette 0.7 : barre 2026.12.0 (vrai bargraphe, 10 segments) attendue ;
+      // une copie 2026.11.0 restée dans la bibliothèque est signalée.
+      const q = systeme.pieces[0];
+      check(q.source.version === '2026.12.0' && volumes.paquets['led-bar']?.version === '2026.12.0', `${nom} : barre de LED 2026.12.0 attendue et lue`, JSON.stringify([q.source, volumes.paquets['led-bar']?.version]));
+      const vieux = { ...volumes, paquets: { ...volumes.paquets, 'led-bar': { ...volumes.paquets['led-bar'], version: '2026.11.0' } } };
+      const dv = M.vue3D({ doc: systeme, volumes: vieux, problemes: [] }).pieces[0];
+      check(dv.defauts.includes('paquet-ancien'), `${nom} : barre 2026.11.0 dans la bibliothèque → défaut paquet-ancien`, JSON.stringify(dv.defauts));
     }
     if (nom === 'bras-servo-aimant') {
       // Recette A5.1 : l'aimant repose SUR le bras du palonnier du paquet

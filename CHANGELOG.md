@@ -33,7 +33,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - La vue 3D montre le volume réel des composants mis à jour par Kompix Editor (roue, roulement, HC-SR04, capteur à effet Hall, afficheurs…) au lieu d'une boîte grise. Un montage qui nomme encore un `palier` le trouve sous son nouveau nom, `roulement`.
 - Dans la vue 3D, la carte du schéma (Uno, Mega, Pico, Pico W, Pico 2) prend le volume de la carte 3D de Kompix Editor, avec ses trous de fixation pour l'assembler sur un châssis.
 - Dans la vue 3D, les LED du montage s'allument pendant la simulation : la LED s'éclaire de sa couleur avec un halo, à la luminosité de la feuille (PWM compris). Vaut pour la LED simple, la LED RVB et les NeoPixel (anneau, ruban, matrice : chaque LED à sa couleur).
-- Fiche d'aide de la vue 3D, et six projets d'exemple dans le dépôt : un bras servo + aimant, un robot à deux roues, un montage importé d'un STEP, un radar à ultrasons (un servo fait pivoter un HC-SR04 dont la distance suit la scène 3D), un fin de course actionné par une came et deux LED allumées en 3D.
+- Fiche d'aide de la vue 3D, et sept projets d'exemple dans le dépôt : un bras servo + aimant, un robot à deux roues, un montage importé d'un STEP, un radar à ultrasons (un servo fait pivoter un HC-SR04 dont la distance suit la scène 3D), un fin de course actionné par une came, deux LED allumées en 3D et une barre de 10 LED en volume réel.
 
 **Éditeur**
 

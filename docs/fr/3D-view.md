@@ -94,5 +94,6 @@ Six projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `doc
 - **radar-ultrason** : un servo fait pivoter un télémètre HC-SR04 devant une boîte et un mur ; pendant la simulation, le curseur « distance » du capteur suit tout seul ce que voit son rayon (environ 10 cm à 0°, 23 cm à 90°, 400 cm à 180°, côté dégagé) et le moniteur série affiche chaque mesure.
 - **fin-de-course-3d** : un servo fait tourner une came ; à 90°, elle pousse le galet d'un fin de course, la LED de la carte s'allume et le moniteur série affiche « ACTIONNE ».
 - **led-3d** : deux LED s'allument dans la vue 3D, l'une clignote, l'autre varie en luminosité.
+- **barre-led-3d** : une barre de 10 LED ; la vue 3D montre son vrai volume (boîtier blanc à dessus noir, 10 segments). Les segments ne s'allument pas encore en 3D : seule la feuille montre la barre qui se remplit et se vide.
 
 Les pièces de ces projets, sauf robot-step, sont des composants 3D de Kompix Editor (`servo`, `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`, `hcsr04`, `fin-de-course`, `led`…) : déposez-les dans la bibliothèque de composants (**Kablix : Ouvrir la bibliothèque de composants**) avant d'ouvrir la vue, sinon les pièces restent des boîtes rouges.
