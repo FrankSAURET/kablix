@@ -1040,6 +1040,22 @@ Vue Kablix de la LED RVB : ![K34 LED RVB, vue Kablix](./docs/img/recette/k34-rgb
 | 7 | Question : LED RVB blanc laiteux (opacité inchangée, assez forte) : l'intérieur s'y voit peu.<br>Faut-il rendre le boîtier plus transparent ?<br>[Option A] oui ; [Option B] non, c'est une LED diffusante. | Ta réponse. | ⬜ |
 | 8 | Question : photodiode et phototransistor sans intérieur.<br>Faut-il leur en dessiner un (puce sur une électrode) ?<br>[Option A] oui ; [Option B] non. | Ta réponse. | ⬜ |
 
+## K35. Noms proposés à l'export, tensions du relais SRD (v2026.10.0.139, Kompix Editor)
+
+Vos points B3.4, B3.8 et X.1 / A11.5. Le nom proposé part de l'ensemble ; l'export laser y ajoute la largeur du trait. Le relais SRD propose toute sa série, de 3 à 60 V.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`C:- VS CodeExtensionsKablixkompix_editorcomponentsmecachassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Menu ☰ → « Exporter en STL pour l'impression 3D ».<br>Choisir « Ensemble entier ». | Nom proposé : `chassis-2-roues.stl`. | ⬜ |
+| 2 | Même paquet, menu ☰ → « Exporter en STL pour l'impression 3D ».<br>Choisir la pièce `plaque`. | Nom proposé : `chassis-2-roues-plaque.stl`. | ⬜ |
+| 3 | Même paquet, menu ☰ → « Exporter la pièce pour la découpe laser (SVG/DXF) ».<br>Choisir `plaque`.<br>Largeur du trait : `0.1`, Entrée. | Nom proposé : `chassis-2-roues-plaque-kerf-01.svg`. | ⬜ |
+| 4 | Même export laser, largeur du trait : `0`, Entrée. | Nom proposé : `chassis-2-roues-plaque-kerf-0.svg`. | ⬜ |
+| 5 | Ouvrir [`C:- VS CodeExtensionsKablixkompix_editorcomponentselais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Ouvrir la liste de la propriété `voltage`. | Dix valeurs : 3, 5, 6, 9, 12, 15, 18, 24, 48, 60. | ⬜ |
+| 6 | Même paquet : choisir 48, puis 60. | « 48VDC » puis « 60VDC » lisibles sous « SRD », dans le boîtier bleu. | ⬜ |
+| 7 | Question : pièce dont le nom commence déjà par celui de l'ensemble (`chassis-2-roues-plaque`).<br>Choix fait sans toi : pas de doublon, `chassis-2-roues-plaque.stl`.<br>Ça te va ? | Ta réponse. | ⬜ |
+| 8 | Question : la largeur du trait était déjà demandée avant le choix du fichier.<br>Ordre gardé : largeur, puis fichier.<br>Ça te va ? | Ta réponse. | ⬜ |
+| 9 | Question : largeurs écrites sans virgule ni zéro de fin.<br>0,15 → `-kerf-015`, 1,5 → `-kerf-15`, 0,2 → `-kerf-02`.<br>Ça te va ? | Ta réponse. | ⬜ |
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
