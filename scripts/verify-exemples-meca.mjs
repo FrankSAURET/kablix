@@ -181,8 +181,7 @@ if (editeur) {
         const b = new M.Box3().setFromObject(sc.pieces.get(id));
         return { min: b.min.toArray(), max: b.max.toArray() };
       };
-      const ecarts = {};
-      for (const angle of [0, 90, 180]) {
+      const ecartA = (angle) => {
         pil.remettre();
         const im = pil.pas({ servos: { Act1: angle }, moteurs: {} }, 0.02);
         for (const [id, pose] of Object.entries(im.solution.poses)) {
@@ -190,10 +189,23 @@ if (editeur) {
           if (g && q) g.matrix.copy(M.matricePiece({ matrice: pose.matrix, miroir: q.miroir }));
         }
         sc.racine.updateMatrixWorld(true);
-        ecarts[angle] = M.ecartBoites(boite('hall'), boite('aimant'));
-      }
-      pil.remettre();
+        return M.ecartBoites(boite('hall'), boite('aimant'));
+      };
+      const ecarts = {};
+      for (const angle of [0, 90, 180]) ecarts[angle] = ecartA(angle);
       check(ecarts[90] < 10 && ecarts[0] > 10 && ecarts[180] > 10, 'bras : le Hall ne voit l\'aimant qu\'à 90° (écart < 10 mm)', JSON.stringify(ecarts));
+      // Recette A5.1 (23/12) : au retour 180 → 0, le servo (180°/s, vitesse
+      // par défaut de <kablix-servo>) passe devant le Hall. Une image à 60/s
+      // = 3° : le capteur doit voir l'aimant sur plusieurs images.
+      const vues = [];
+      for (let angle = 180; angle >= 0; angle -= 3) if (ecartA(angle) < 10) vues.push(angle);
+      pil.remettre();
+      check(vues.length >= 3, 'bras : retour 180 → 0 à 180°/s, le Hall voit l\'aimant au passage (≥ 3 images à 60/s)', `${vues.length} images, de ${vues.at(-1)}° à ${vues[0]}°`);
+      // …mais le programme ne lit le capteur qu'à l'arrêt : il doit s'arrêter
+      // à 90° au retour aussi, sinon l'aimant n'est vu qu'à l'aller.
+      const ino = readFileSync(join(DOSSIER, nom, `${nom}.ino`), 'utf8');
+      const boucle = ino.slice(ino.indexOf('void loop()')).match(/mesure\((\d+)\)/g)?.map((m) => Number(m.slice(7, -1))) ?? [];
+      check(JSON.stringify(boucle) === '[0,90,180,90]', 'bras : loop() s\'arrête à 90° à l\'aller ET au retour (0, 90, 180, 90)', JSON.stringify(boucle));
     }
   }
   const bras = piloter['bras-servo-aimant'];

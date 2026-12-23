@@ -27,4 +27,7 @@ void loop() {
   mesure(0);
   mesure(90);
   mesure(180);
+  // Arrêt à 90 degrés au retour aussi : le capteur n'est lu qu'à l'arrêt,
+  // un retour direct 180 -> 0 passerait devant lui sans le lire.
+  mesure(90);
 }

@@ -82,6 +82,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 **Projets**
 
 - Un projet ouvert dans Kablix et modifié par un autre outil (import STEP de Kompix Editor…) est relu aussitôt ; Kablix gardait l'ancien contenu, et l'enregistrer effaçait le travail de l'autre outil. Des modifications non enregistrées sur la feuille sont conservées : seul le montage 3D est alors repris.
+- Exemple « bras servo et aimant » : le programme s'arrête aussi à 90° au retour, l'aimant est donc détecté à l'aller et au retour.
 
 **Aide**
 
