@@ -10,8 +10,9 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
-2. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
+1. Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
+2. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
+3. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 
@@ -82,6 +83,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       22. ⏳ **Kablix** — A10.6c ❌ (pas de bouton 3D : le test n'a pas de montage 3D) et A10.6e réécrite : montage 3D dans les tests [A] ou exemple à part [B]. [B] fait en v2026.11.5.484 (recette A10.7) ; [A] attend la réponse de Frank à A10.6e.
       23. ✅ v2026.10.0.136 (Kompix Editor), recette K32 — **Kompix Editor** — rôle `fdc` à ajouter à `roles.ts` de kompix-core, comme dans Kablix (v2026.11.5.484) : type `fin-de-course`, sorte « propre ». Consigne déposée le 22/12 (`a-lancer/kompix_editor.md`), lot v2026.10.0.136 attendu, essai en recette K32.
       24. ✅ v2026.11.5.485 — **Kablix** — mettre à jour commentaire et spécification après le rôle `fdc` de kompix-core (v2026.10.0.136) : `src/systeme.ts`, commentaire « Pas encore dans `roles.ts` de kompix-core » de l'entrée `fdc` ; `docs/systeme_specification.md` ligne 89, phrase « Le fin de course (D7c) ajoutera son rôle à ce tableau le moment venu ». Les deux sont désormais faux.
+      26. 🔧 **Kompix Editor** — B1.7a ❓ (fin de la saisie du 21/12, jamais relevée) : « Impossible sur le modele en cours. Il dit que la contrainte (milieur d'arrête) demande une rotation d'un quart de tours. Ca doit s'applique qqs l'angle initial des plaques. » Le solveur (`kompix-core/src/constraints.ts`) ne tourne la pièce que des 24 rotations du cube : contrainte à appliquer quel que soit l'angle de départ. Consigne déposée le 23/12 (`a-lancer/kompix_editor.md`), lot v2026.10.0.137 attendu, essai en recette K33.
       25. ✅ v2026.11.5.486 — **Kablix** — `npm run verify:fdc3d` instable (constaté au lot v2026.11.5.485, code du fin de course inchangé) : 2 puis 3 échecs sur 14 en deux passages. En échec : « clic maintenu : actionné et tenu » (`[true, 90.0056]` : le servo arrivé à 90° fait croire à une action de la came), « clic relâché : au repos », et une fois « vue rouverte en simulation : la came agit de nouveau ». Probablement l'ordre dans le temps (le clic tombe pendant le balayage du servo) : caler le banc sur un angle du servo fixé, ou dire si c'est la logique du contact (clic et came mêlés) qui a tort.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
@@ -645,6 +647,14 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# Nuit du 23/12/2026 : consigne Kompix Editor déposée (contraintes quel que soit l'angle, point 2.2.26 ; lot sans code)
+
+1. ✅ Relevé de la recette : fin de la case B1.7a (saisie de Frank du 21/12, après « fait en v2026.10.0.126 ») jamais reprise. Refus « Tourner la pièce d'abord » dès qu'une plaque a un angle quelconque. Noté au point 2.2.26.
+2. ✅ Consigne écrite : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` (reproduire sur `Test assemblage.model3d.json`, rotation quelconque au lieu des 24 du cube, quarts de tour inchangés quand ils suffisent, axes portés à examiner, recette K33).
+3. ℹ️ Lot sans code côté Kablix : ni `buildNumber`, ni CHANGELOG, ni `.vsix`.
 
 ---
 
