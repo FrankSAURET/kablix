@@ -653,6 +653,13 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# Nuit du 23/12/2026 (septième relance) : section 0 de la recette traitée (lot sans code)
+
+1. ✅ **Recette** : saisie neuve de Frank (53960d6) : 0.9 ✅ (châssis 2 roues avec son trou sous `roue-folle-1`, moteurs et roues en place). Jeton `ok` de 0.6 remplacé par ✅ ; section 0 entièrement ✅, entourée des marqueurs « traité ». `npm run verify:recette` 59/59.
+2. ⏳ Toujours en attente de Frank : 2.2.19 (A10.4e), 2.2.21 (A10.6d/f), 2.2.22 (A10.6e), choix du fin de course pour la fusion de `main`, suite de C6. Raison dans `C:\Users\Frank\.claude\nuit\etat\Kablix.2026-12-22.bloque`.
+
+---
+
 # Nuit du 23/12/2026 (sixième relance) : rien de faisable sans Frank (lot sans code)
 
 1. ℹ️ **Constat** : saisie neuve de Frank (93b2098) : recette 0.8 ✅ (barre de LED en 3D vue). Rien d'autre à faire : 0.9 reste ⬜, la section 0 ne se marque pas encore. `docs/exemples/mecanique/barre-led-3d/barre-led-3d.projix` modifié chez Frank, non enregistré, pas touché.
