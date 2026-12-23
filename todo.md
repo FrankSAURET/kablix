@@ -93,11 +93,12 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       28. 🔧 **Kablix** — A10.7b, réponse de Frank (saisie du 23/12) : « faire aussi basculer le levier en 3D quand le palonnier du servo le touche ». Le levier (et son galet) du fin de course pivote dans la vue 3D de Kablix quand la came le pousse, revient au repos quand elle s'en va. Exemple `docs/exemples/mecanique/fin-de-course-3d/` (modifié par Frank au départ du lot du 23/12 : ne pas l'écraser).
       29. 🔧 **Kablix** — A10.6b ❓ (saisie du 23/12) : « Le galet est bien peint devant mais le bras du servo ne le touche jamais. En 2 D aucune détection en 3d dtection mais galet non actionné ». Dans l'exemple du fin de course, le palonnier doit réellement venir toucher le galet ; feuille 2D et vue 3D doivent dire la même chose (actionné ou non). À traiter avec le point 28.
       30. ✅ v2026.11.5.493, recette A11.6 — **Kablix** — A11.5, réponse de Frank (saisie du 23/12) : « oui on fait suivre ». Sur le dessin du relais SRD (`relais-srd`), l'inscription « 5VDC » suit la tension de bobine choisie (3, 5, 6, 9, 12, 24 V), comme dans Kompix Editor (K21.3). Tests `relais-srd-uno` / `relais-srd-pico` : ne pas écraser leurs `.projix` (modifiés chez Frank au 23/12).
-      31. ⏳ **Kompix Editor** — liste des tensions de bobine du relais SRD élargie (3, 5, 6, 9, 12, 15, 18, 24, 48, 60 V) : c'est la seconde version de la réponse A11.5, en conflit dans la recette (ligne X.1). Attend que Frank tranche X.1 ; ensuite, `choices` du paramètre `voltage` dans le paquet `relais-srd` (script `convert-relais-srd.ts` de Kompix Editor). Côté Kablix, l'inscription suit déjà n'importe quelle valeur.
+      31. 🔧 **Kompix Editor** — liste des tensions de bobine du relais SRD élargie : 3, 5, 6, 9, 12, 15, 18, 24, 48, 60 V (réponse de Frank en X.1, 23/12, reportée en A11.5). À changer : `choices` du paramètre `voltage` dans le paquet `relais-srd` (script `convert-relais-srd.ts`). Côté Kablix, l'inscription suit déjà n'importe quelle valeur.
       32. ⏳ **Kablix / Kompix Editor** — B2.16, réponse de Frank : « On refera les composants pas beaux plus tard ». Rien à faire maintenant.
       33. ✅ v2026.11.5.494 — **Kablix** — `npm run verify:recette` : 5 échecs sur 59 (scénarios de conflit) dès que la vraie recette porte une section « ⚠ Conflits à régler » (X.1, au 23/12). Le banc part maintenant d'une copie de la recette sans cette section.
       34. 🔧 **Kompix Editor** — B3.4, demande de Frank (saisie du 23/12) : nom proposé à l'export STL. Ensemble entier = le nom de l'ensemble (`chassis-2-roues.stl`) ; une pièce seule = nom de l'ensemble, tiret, nom de la pièce (`chassis-2-roues-plaque.stl`).
       35. 🔧 **Kompix Editor** — B3.8, constat de Frank (saisie du 23/12) : à l'export laser, le nom proposé ne porte pas la largeur du trait de coupe. Proposer le suffixe `-kerf-01` pour 0,1 mm, `-kerf-0` pour 0, après le nom de l'ensemble et de la pièce (même règle que le point 34).
+      36. 🔧 **Kablix** — A5.1, constat de Frank (saisie du 23/12, ligne ✅) : l'aimant du bras servo est détecté à l'aller, pas au retour, ni sur la feuille ni en 3D. Piste, non vérifiée : `loop()` fait 0, 90, 180 puis revient d'un trait à 0, et ne lit le capteur qu'à l'arrêt ; le passage à 90° au retour n'est donc jamais lu. Vérifier que le capteur lui-même réagit pendant ce passage, puis ajouter un arrêt à 90° au retour dans l'exemple `bras-servo-aimant` (`.projix` modifié chez Frank : ne pas l'écraser).
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -662,6 +663,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.495 — Recette : alerte « page périmée » (retour de Frank sur A10.6e, recette R.24 ; 23/12/2026)
+
+1. ✅ Retour de Frank : lien de A10.6e = onglet about:blank et téléchargement. Cause la plus probable : page HTML d'avant la v494 restée ouverte, avec le `.md` neuf relu par « ↻ Recharger » (qui ne recharge pas la page). La page v494 donne bien `vscode://file/…`, sans onglet. À confirmer par Frank : R.24.
+2. ✅ Bouton rouge « ⚠ Page périmée : recharger (F5) » : le `.md` porte le lot attendu (`<!-- page-recette: N -->`), la page le sien (`PAGE`). Au clic, saisies enregistrées puis page rechargée. **À chaque changement de la page : monter les deux numéros ensemble** (`verify:recette` contrôle qu'ils sont égaux).
+3. ✅ Ouverture réelle par `vscode://file/…` essayée depuis un terminal : `fin-de-course-uno.projix` s'ouvre dans VS Code (solde le point 6 de la v494, hors clic dans le navigateur).
+4. ✅ Saisies relevées : X.1 tranché → A11.5 complétée, section de conflits retirée, point 2.2.31 débloqué ; A5.1 → point 2.2.36.
+5. ℹ️ Aucun code d'extension modifié : pas de `.vsix`, pas d'entrée au CHANGELOG.
 
 ---
 

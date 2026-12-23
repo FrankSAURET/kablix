@@ -129,6 +129,7 @@
   <button id="b-maison" title="Page d'accueil : fichiers récents (enregistre d'abord les saisies en cours)">⌂ Accueil</button>
   <button id="b-ouvrir" title="Choisir « Recette mécatronique.md »">📂 Ouvrir</button>
   <button id="b-recharger" disabled>↻ Recharger</button>
+  <button id="b-perimee" class="rouge" hidden title="« ↻ Recharger » ne relit que le .md. Cliquer ici (ou F5) enregistre tes saisies et recharge la page elle-même.">⚠ Page périmée : recharger (F5)</button>
   <button id="b-enreg" title="Ctrl+S">💾 Enregistrer</button>
   <label title="Enregistre au clic sur ok / nok / ?? et en quittant une zone de texte"><input type="checkbox" id="c-auto" checked> auto</label>
   <button id="b-replier" title="Tout replier">▸ Tout replier</button>
@@ -569,9 +570,15 @@ function message(txt, erreur) {
 }
 
 // garder = true (bouton Recharger) : les saisies non enregistrées restent, posées sur le texte relu.
+// PAGE = lot de cette page ; le .md porte le lot attendu (« page-recette: N »). « ↻ Recharger » ne
+// relit que le .md : une page restée ouverte garderait ses anciens défauts sans le dire (retour de
+// Frank du 23/12 : liens neufs ouverts par l'ancienne page, donc onglet vide et téléchargement).
+const PAGE = 495;
+function verifierPage() { $('b-perimee').hidden = !(+(/<!-- page-recette: (\d+) -->/.exec(texteCharge)?.[1] ?? 0) > PAGE); }
+async function rechargerPage() { if (Object.keys(modifs).length) { await enregistrer(); if (Object.keys(modifs).length) return; } location.reload(); }
 function charger(texte, nom, garder = false) {
   texteCharge = texte.replace(/\r\n/g, '\n'); nomFichier = nom ?? nomFichier; if (!garder) modifs = {};
-  modele = analyser(texteCharge); indexer(); rendre();
+  modele = analyser(texteCharge); indexer(); rendre(); verifierPage();
 }
 
 // ---------------------------------------------------------------- Fichier
@@ -719,7 +726,7 @@ function replier(mode) {
 
 $('b-ouvrir').onclick = ouvrir; $('b-accueil').onclick = ouvrir; $('b-recharger').onclick = recharger;
 $('b-maison').onclick = () => accueil().catch((e) => message(e.message, true));
-$('b-enreg').onclick = enregistrer;
+$('b-enreg').onclick = enregistrer; $('b-perimee').onclick = rechargerPage;
 $('b-replier').onclick = () => replier('rien'); $('b-deplier').onclick = () => replier('tout'); $('b-afaire').onclick = () => replier('afaire');
 $('c-filtre').onchange = (e) => document.body.classList.toggle('filtre', e.target.checked);
 $('f-fichier').onchange = async (e) => { const f = e.target.files[0]; if (f) charger(await f.text(), f.name); };

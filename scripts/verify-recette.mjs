@@ -154,6 +154,12 @@ else {
   verif(restants.length > 0 && restants.every((d) => /\sopen/.test(d)), `sections avec du reste à faire dépliées (${restants.length})`);
   verif(/id="compte"><span class="k-af">⬜ \d+/.test(dom), 'compteurs en tête');
   // Liens d'ouverture : fichiers vers VS Code, le reste dans un onglet, couleur propre aux liens.
+  // Page périmée (v495) : même lot des deux côtés = bouton caché ; .md plus récent = bouton visible.
+  const lot = (t, re) => +(re.exec(t)?.[1] ?? NaN), lotMd = lot(md, /<!-- page-recette: (\d+) -->/);
+  verif(lotMd === lot(html, /const PAGE = (\d+);/), 'lot de la page = lot attendu par la recette');
+  const caché = (d) => /<button id="b-perimee"[^>]* hidden/.test(d);
+  const futur = join(cache, 'v.html'); writeFileSync(futur, html.replace('<script>', `<script>window.RECETTE_TEXTE = '\\u003c!-- page-recette: 99999 -->';</script>\n<script>`));
+  verif(caché(dom) && !caché(execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=1000', '--dump-dom', `file:///${futur.replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })), 'bouton « Page périmée » : caché à jour, visible sinon');
   const vsc = [...corps.matchAll(/<a class="ouvrir vsc" href="([^"]*)"/g)].map((x) => x[1]);
   verif(vsc.length > 100 && vsc.every((u) => /^vscode:\/\/file\/[^/]/.test(u)) && vsc.some((u) => /\.projix$/.test(u)) && vsc.some((u) => /\.kompix$/.test(u)), `liens vers VS Code (${vsc.length})`);
   verif(n(/<a class="ouvrir" href="[^"]*\.webp" target="_blank"/g) > 0 && !vsc.some((u) => /\.(webp|png|svg)$|\/$/.test(u)), 'images et dossiers : onglet du navigateur');
