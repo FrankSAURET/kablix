@@ -951,6 +951,27 @@ Votre demande de B1.7a : une contrainte s'applique même quand une plaque a ét�
 | 4 | Refaire 1, enregistrer, fermer, rouvrir. | La contrainte est toujours dans la liste, en vert (tenue), la carte à la même place. | ⬜ |
 | 5 | Question : un axe porté par une pièce tournée hors quart de tour (fixations, `usb` de la carte) reste arrondi à x, y ou z (le format ne connaît que ces directions, Kablix aussi). Faut-il que le format porte une direction quelconque (`dir` donné en vecteur, lu aussi par Kablix) ? [Option A] oui, lot format + recopie Kablix ; [Option B] non, garder l'arrondi. | Ta réponse. | ⬜ |
 
+## K34. LED 5 mm en 3D : dôme lisse et intérieur (v2026.10.0.138, Kompix Editor)
+
+Votre point 2.1 du todo : « faire un dome aux led et ajouter l'intérieur ». Le dôme passe de quatre marches à seize tranches fines ; l'intérieur (enclume et coupelle sur la cathode, poteau sur l'anode, puce, fil d'or) se voit à travers le boîtier. Photodiode et phototransistor : dôme seul.
+
+Attention : ta copie de travail de `C:\- VS Code\Extensions\Kablix\kompix_editor\components\led.kompix` (couleur par défaut passée à `purple`, non enregistrée) garde l'ancien volume. Pour voir le nouveau : `git checkout components/led.kompix` dans `kompix_editor` (ta modification « purple » sera à refaire si tu la veux). Les autres paquets sont déjà à jour.
+
+Vue Kablix de la LED rouge (de face) : ![K34 LED rouge, vue Kablix](./docs/img/recette/k34-led-interieur.webp)
+
+Vue Kablix de la LED RVB : ![K34 LED RVB, vue Kablix](./docs/img/recette/k34-rgb-interieur.webp)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\led.kompix` (après le `git checkout` ci-dessus), tourner la vue. | Dôme lisse (plus de marches visibles), même hauteur 8,6 mm. À travers le boîtier : enclume large côté cathode (méplat) avec sa coupelle en V, poteau fin côté anode, puce dans la coupelle, fil d'or en arc de la puce au poteau. Les électrodes prolongent les pattes, sans trou. | ⬜ |
+| 2 | Même paquet : changer la propriété `color` (rouge, vert, bleu, jaune, orange, blanc, violet). | Corps, collerette et dôme prennent la couleur ; la puce prend la couleur de lumière ; enclume, poteau et fil restent gris métal / or. | ⬜ |
+| 3 | Même paquet : bouton « vue Kablix ». | L'intérieur se voit aussi. Limite connue : la vue Kablix peint une pièce translucide d'un bloc, à sa profondeur moyenne ; la moitié avant de l'intérieur passe par-dessus le boîtier (moins teintée), la moitié arrière dessous. Visible, mais pas exact comme dans la vue 3D de l'éditeur. | ⬜ |
+| 4 | Ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\rgb-led.kompix`, tourner la vue, puis bouton « vue Kablix ». | Même dôme lisse. Intérieur : coupelle sur COM, trois poteaux (R, G, B), trois puces rouge, verte et bleue, trois fils. Les pattes R et B, hors du corps, rejoignent leur poteau par un petit coude sous la collerette. | ⬜ |
+| 5 | Ouvrir `C:\- VS Code\Extensions\Kablix\kompix_editor\components\photodiode.kompix` et `C:\- VS Code\Extensions\Kablix\kompix_editor\components\phototransistor.kompix`. | Dôme lisse ; aucun intérieur (non demandé). | ⬜ |
+| 6 | Question : cotes choisies sans toi. Coupelle de l'enclume ouverte sur 2 mm (2,4 mm sur la RVB), fond à 3,9 mm, bord à 5 mm, poteau jusqu'à 3,6 mm, puce de 0,3 × 0,3 mm, fil d'or de 0,1 mm culminant à 5,45 mm. Ça te va ? | Ta réponse. | ⬜ |
+| 7 | Question : LED RVB blanc laiteux (opacité inchangée, assez forte) : l'intérieur s'y voit peu. Faut-il rendre le boîtier plus transparent ? [Option A] oui ; [Option B] non, c'est une LED diffusante. | Ta réponse. | ⬜ |
+| 8 | Question : photodiode et phototransistor sans intérieur. Faut-il leur en dessiner un (puce sur une électrode) ? [Option A] oui ; [Option B] non. | Ta réponse. | ⬜ |
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette

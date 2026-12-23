@@ -11,8 +11,8 @@
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
 1. ✅ v2026.11.5.492, recette A5.7 — Faire en sorte qu'un déplacement dans kablix soit reproduit dans 3D. Par exemple bouger l'aimant.
-2. 🔧 Améliorer les composant 3D 
-   1. 🔧 **Kompix Editor** (paquets `led.kompix`, `rgb-led.kompix`, générés par `packages/kompix-core/scripts/convert-*.ts`) — consigne déposée le 23/12 (`a-lancer/kompix_editor.md`), lot v2026.10.0.138 attendu, essai en recette K34 — faire un dome aux led et ajouter l'intérieur
+2. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — Améliorer les composant 3D 
+   1. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — **Kompix Editor** (paquets `led.kompix`, `rgb-led.kompix`, générés par `packages/kompix-core/scripts/convert-*.ts`) — faire un dome aux led et ajouter l'intérieur
 3. ✅ v2026.11.5.488, recette R.16 à R.19 — Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
 4. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
 5. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
@@ -656,6 +656,23 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.138 (Kompix Editor) — LED 5 mm en 3D : dôme lisse et intérieur visible (point 2.1 de Frank en tête du fichier, recette K34 ; nuit du 23/12/2026)
+
+1. ✅ **Dôme** : seize tranches à pas d'angle constant (demi-ellipsoïde 2,5 × 2,8, première tranche au rayon du corps, sommet 8,6), noms `corps-dome-1..16` gardés. Module partagé `packages/kompix-core/scripts/lib/led5mm.ts`, repris par `convert-led.ts`, `convert-rgb-led.ts`, `convert-photodiode.ts`, `convert-phototransistor.ts`.
+2. ✅ **Intérieur de la LED** : pièces extrudées `interne-enclume` (cathode, coupelle ouverte sur 2 mm), `interne-poteau` (anode, bec vers la puce), `interne-puce` (0,3 × 0,3, couleur de lumière via `shape-logic.mjs`), `interne-fil` (fil d'or de 0,1). Électrodes et fil non teintés ; elles partent de z = 0 et prolongent les pattes. Pièces d'habillage (`habillage: true`) : hors collisions, puisqu'elles sont noyées dans le corps.
+3. ✅ **LED RVB** : coupelle sur COM (2,4 mm), trois poteaux, trois puces rouge, verte, bleue et leurs fils ; R et B, hors du corps, rejoignent leur poteau par un coude sous la collerette (`interne-coude-R`, `interne-coude-B`).
+4. ✅ **Photodiode, phototransistor** : dôme lisse seul, sans intérieur (non demandé ; question en K34.8).
+5. ✅ **Paquets régénérés par leurs scripts** : `led` et `rgb-led` 2026.12.0, `photodiode` et `phototransistor` 2026.12.1 ; `"experimental": true` gardé. Aide (images 2D venues de Kablix) inchangée : aucune capture 3D à refaire dans les paquets.
+6. ✅ **Tests** : `led-interieur.test.ts` (16 tranches, raccord au corps, tranches posées l'une sur l'autre, 4 pièces internes, métal sauf la puce pour les 7 couleurs, électrodes sur les pattes, RVB, photodiode et phototransistor sans intérieur). Contre-épreuve sur les anciens paquets : 4 rouges sur 4. Anciens tests mis aux seize tranches et aux nouvelles versions. `npm test` sur les paquets neufs (copie de travail d'essai) : 911/912, le seul rouge (`icones-barre`) venant des fins de ligne de cette copie, vert dans le dépôt ; typecheck vert.
+7. ⏳ **`components/led.kompix`** : modifié par Frank avant le lot (couleur par défaut `purple`, non enregistrée), donc pas touché. Le paquet neuf est enregistré par l'index seulement : la copie de travail de Frank garde l'ancien volume et les tests `led` y sont rouges (3). `git checkout components/led.kompix` dans `kompix_editor` donne le neuf ; la modification « purple » est à refaire si Frank la veut.
+8. ℹ️ **Vue Kablix (iso3d)** : une pièce translucide se peint d'un bloc, à sa profondeur moyenne ; les pièces opaques sont triées triangle par triangle. La moitié avant de l'intérieur passe donc par-dessus le boîtier (non teintée), la moitié arrière dessous. L'intérieur se voit, mais pas exactement ; volume laissé tel quel. Correction possible côté iso3d (découper le boîtier translucide en facettes triées comme les autres), à décider avec Frank (recette K34.3).
+9. ℹ️ **Cotes choisies sans Frank** (coupelle, poteau, puce, fil) : question en K34.6. Opacité du blanc laiteux de la RVB inchangée, intérieur peu visible : question en K34.7.
+10. ℹ️ **Vue three.js de Kompix Editor** non contrôlée par un banc dans ce lot : renvoyée à la recette K34.1 et K34.2.
+11. ℹ️ **Incident pendant le lot, réparé** : la suppression d'un worktree d'essai (avec une jonction vers `node_modules`) a suivi les liens d'espace de travail et vidé `packages/` et `node_modules` de `kompix_editor`. Tout était enregistré : fichiers suivis remis par `git checkout -- packages`, dépendances par `npm ci`, construction refaite. Perte limitée aux fichiers ignorés de `packages/` (`dist/` reconstruit, `.vscode-test/` éventuel). Le `led.kompix` de Frank n'a pas été touché (vérifié octet par octet).
+12. ℹ️ Pas de `.vsix` (mode nuit).
 
 ---
 
