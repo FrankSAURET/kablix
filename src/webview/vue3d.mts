@@ -35,6 +35,12 @@ import {
 /** Défauts qui rendent une pièce inerte (lot D5) : son rôle est ignoré. */
 const INERTE = new Set(['role-inconnu', 'role-sans-repere', 'role-doublon', 'role-type', 'role-repere-absent', 'ref-absente']);
 
+/** Bascule du levier d'un fin de course actionné (degrés) : choix sans Frank.
+ *  Paquet `fin-de-course` (volume sommaire) : le galet descend d'environ
+ *  1,6 mm et le levier enfonce le poussoir ; son bout, posé à fleur du
+ *  boîtier, y entre d'autant. */
+const ANGLE_LEVIER_FDC = 5;
+
 export interface TextesVue extends TextesBulle {
   /** Message quand WebGL manque. */
   sansWebgl: string;
@@ -64,6 +70,9 @@ export interface VueOuverte {
   pose(id: string): [number, number, number] | null;
   /** Pour les bancs : centre monde du palonnier d'une pièce `servo:`, ou null. */
   palonnier(id: string): [number, number, number] | null;
+  /** Pour les bancs : bascule du levier d'une pièce `fdc:` (degrés) et centre
+   *  monde de son galet, ou null sans levier articulé. */
+  levier(id: string): { angle: number; galet: [number, number, number] } | null;
   lignesEtat(): string[];
   /** Pour les bancs : points lumineux (LED), allumés et halos visibles. */
   lumieres(): { points: number; allumes: number; halos: number };
@@ -106,6 +115,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       arreter: () => undefined,
       pose: () => null,
       palonnier: () => null,
+      levier: () => null,
       lignesEtat: () => [],
       lumieres: () => ({ points: 0, allumes: 0, halos: 0 }),
       cadrage: () => options.cadrage ?? { camera: [0, 0, 0], cible: [0, 0, 0], haut: [0, 0, 1] },
@@ -343,6 +353,38 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     const ms = montage.objets.filter((o) => o.userData.piece === f.piece && /^levier/i.test(o.userData.sous ?? ''));
     if (ms.length) leviers.set(f.piece, ms);
   }
+  // Bascule du levier (recette A10.7b) : actionné, il tourne de
+  // ANGLE_LEVIER_FDC autour de l'axe `levier` du paquet (`inverse` = autre
+  // sens). Le contact se lit TOUJOURS levier au repos : basculé, il quitterait
+  // la came et le contact battrait d'une image à l'autre.
+  const basculeurs = new Map<string, { repere: string; centre: THREE.Vector3; axe: THREE.Vector3; maillages: { m: THREE.Mesh; base: THREE.Matrix4 }[] }>();
+  for (const f of capteurs.fdc) {
+    const s = parId.get(f.piece)?.source;
+    const pivot = s && (s.de === 'paquet' || s.de === 'integre') ? axesDuModele(s.model).levier : undefined;
+    const ms = leviers.get(f.piece);
+    if (!pivot || !ms) continue;
+    const d = pivot.dir ?? 'y';
+    const sg = pivot.inverse ? -1 : 1;
+    basculeurs.set(f.piece, {
+      repere: f.repere,
+      centre: new THREE.Vector3(pivot.x, pivot.y, pivot.z),
+      axe: new THREE.Vector3(d === 'x' ? sg : 0, d === 'y' ? sg : 0, d === 'z' ? sg : 0),
+      maillages: ms.map((m) => ({ m, base: m.matrix.clone() })),
+    });
+  }
+  const bascules = new Map<string, number>();
+  const basculer = (fdc: Record<string, boolean>): void => {
+    const rot = new THREE.Matrix4();
+    const tr = new THREE.Matrix4();
+    for (const [id, b] of basculeurs) {
+      const deg = fdc[b.repere] ? ANGLE_LEVIER_FDC : 0;
+      bascules.set(id, deg);
+      rot.makeTranslation(b.centre.x, b.centre.y, b.centre.z)
+        .multiply(tr.makeRotationAxis(b.axe, THREE.MathUtils.degToRad(deg)))
+        .multiply(tr.makeTranslation(-b.centre.x, -b.centre.y, -b.centre.z));
+      for (const { m, base } of b.maillages) m.matrix.multiplyMatrices(rot, base);
+    }
+  };
   const boiteMaillage = (o: THREE.Object3D): Boite | null => {
     boiteMonde.setFromObject(o);
     return boiteMonde.isEmpty() ? null : { min: boiteMonde.min.toArray(), max: boiteMonde.max.toArray() };
@@ -408,7 +450,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
   };
   lignes = [...lignesFixes];
   montrerEtat(false);
-  const appliquer = (image: ImagePilotee, enCours: boolean, etat?: EtatSimulation): void => {
+  const appliquer = (image: ImagePilotee, enCours: boolean, etat?: EtatSimulation, rendreApres = true): void => {
     lumieres.appliquer(enCours ? etat?.lumieres : undefined);
     for (const [id, pose] of Object.entries(image.solution.poses)) {
       const g = montage.pieces.get(id);
@@ -423,6 +465,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
         .multiply(versCentre.makeTranslation(-pal.centre.x, -pal.centre.y, -pal.centre.z));
       for (const { m, base } of pal.maillages) m.matrix.multiplyMatrices(rotPalonnier, base);
     }
+    basculer({}); // leviers au repos : c'est ainsi que le contact se lit
     montage.racine.updateMatrixWorld(true);
     // Cadres rouges : ils suivent leur pièce.
     for (const id of montage.enDefaut) {
@@ -439,7 +482,7 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
         ]
       : [...lignesFixes];
     montrerEtat(enCours);
-    rendre();
+    if (rendreApres) rendre();
   };
 
   return {
@@ -466,8 +509,14 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
     cube: () => cube,
     pieceSous,
     simuler: (etat, dt) => {
-      appliquer(pilotage.pas(etat, dt), true, etat);
-      return lireCapteurs(capteurs, boiteDe, lancer, toucher);
+      appliquer(pilotage.pas(etat, dt), true, etat, false);
+      const lectures = lireCapteurs(capteurs, boiteDe, lancer, toucher);
+      if (basculeurs.size) {
+        basculer(lectures.fdc);
+        montage.racine.updateMatrixWorld(true);
+      }
+      rendre();
+      return lectures;
     },
     arreter: () => appliquer(pilotage.remettre(), false),
     pose: (id) => {
@@ -483,6 +532,15 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
       for (const { m } of pal.maillages) b.expandByObject(m);
       const c = b.getCenter(new THREE.Vector3());
       return [c.x, c.y, c.z];
+    },
+    levier: (id) => {
+      const b = basculeurs.get(id);
+      if (!b) return null;
+      const g = new THREE.Box3();
+      for (const { m } of b.maillages) if (/galet/i.test(m.userData.sous ?? '')) g.expandByObject(m);
+      if (g.isEmpty()) for (const { m } of b.maillages) g.expandByObject(m);
+      const c = g.getCenter(new THREE.Vector3());
+      return { angle: bascules.get(id) ?? 0, galet: [c.x, c.y, c.z] };
     },
     lignesEtat: () => [...lignes],
     lumieres: () => lumieres.etat(),

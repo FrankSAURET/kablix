@@ -112,6 +112,7 @@ let donnees;
 let donneesHall;
 const donneesTele = {};
 const donneesFdc = {};
+const galetsFdc = {};
 if (editeur && existsSync(join(editeur, 'components/meca'))) {
   console.log('B. robot à deux roues, scène three.js sous Node');
   const sortie = join(tmp, 'vue3d.mjs');
@@ -856,14 +857,24 @@ if (!donnees) {
         await ev(`KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), ${JSON.stringify(donneesFdc[cle]).replace(/</g, '<')}, ${JSON.stringify(textes)}).then((v) => { window.vue = v; })`, true);
         const t = await ev('String(window.vue.simuler({ servos: {}, moteurs: {} }, 0.02).fdc.S1)');
         check(t === String(attendu), `fin de course, aimant ${cle === 'sur' ? 'posé sur le galet : actionné' : cle === 'loin' ? '5 mm au-dessus du galet : non actionné' : 'contre le dessous du boîtier : non actionné'}`, t);
+        // Recette A10.7b : le levier bascule quand il est actionné, et le
+        // contact se lit levier au repos (une 2e image ne le relâche pas).
+        const lv = JSON.parse(await ev('JSON.stringify(window.vue.levier("f"))'));
+        const t2 = await ev('String(window.vue.simuler({ servos: {}, moteurs: {} }, 0.02).fdc.S1)');
+        check(lv?.angle === (attendu ? 5 : 0) && t2 === t, `levier ${attendu ? 'basculé de 5°' : 'au repos'}, contact stable à l'image suivante`, JSON.stringify({ lv, t2 }));
+        if (cle === 'sur' || cle === 'loin') galetsFdc[cle] = lv?.galet;
         await ev('window.vue.fermer()');
       }
+      check(galetsFdc.sur && galetsFdc.loin && galetsFdc.loin[2] - galetsFdc.sur[2] > 1 && galetsFdc.loin[2] - galetsFdc.sur[2] < 2.5,
+        'levier actionné : le galet descend de 1 à 2,5 mm (vers le boîtier)', JSON.stringify(galetsFdc));
       // Démonstrateur : la came ne pousse le galet qu'à 90°.
       if (donneesFdc.demo) {
         await ev(`KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), ${JSON.stringify(donneesFdc.demo).replace(/</g, '<')}, ${JSON.stringify(textes)}).then((v) => { window.vue = v; })`, true);
-        const lu = async (a) => ev(`String(window.vue.simuler({ servos: { Act1: ${a} }, moteurs: {} }, 0.02).fdc.S1)`);
+        const idFdc = donneesFdc.demo.doc.pieces.find((p) => /^fdc:/.test(p.nom ?? ''))?.id;
+        const lu = async (a) => ev(`(() => { const s = String(window.vue.simuler({ servos: { Act1: ${a} }, moteurs: {} }, 0.02).fdc.S1);
+          return s + '/' + (window.vue.levier(${JSON.stringify(idFdc)})?.angle ?? 'sans levier'); })()`);
         const r = [await lu(0), await lu(90), await lu(180), await lu(90)];
-        check(r.join() === 'false,true,false,true', 'démonstrateur fin-de-course-3d : actionné à 90° seulement (0°, 90°, 180°, 90°)', r.join());
+        check(r.join() === 'false/0,true/5,false/0,true/5', 'démonstrateur fin-de-course-3d : actionné et levier basculé à 90° seulement (0°, 90°, 180°, 90°)', r.join());
         await ev('window.vue.fermer()');
       }
 
