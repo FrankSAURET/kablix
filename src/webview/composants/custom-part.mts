@@ -27,6 +27,8 @@ const LED_CLONE = 'data-kx-led';
 const LED_SOURCE = 'data-kx-led-src';
 /** Id du dégradé des LED allumées (un par shadow root, donc sans collision). */
 const LED_GRAD_ID = 'kx-led-glow';
+/** Inscription de tension d'une bobine de relais (« 5VDC », « 4.5 VDC »). */
+const MARQUAGE_VDC = /^\d+(?:[.,]\d+)?\s?VDC$/i;
 
 export interface PinInfo {
   name: string;
@@ -185,6 +187,7 @@ export class CustomPartElement extends HTMLElement {
     this.setupToggles();
     this.setupParamWatcher();
     this.setupMarking(def.custom.regulator?.marking, def.attrs?.voltage);
+    this.setupRelayMarking(def);
     if (this.control?.type === 'slider') {
       const min = this.control.min ?? 0;
       this.controlValue = (min + this.sliderMax()) / 2;
@@ -723,6 +726,45 @@ export class CustomPartElement extends HTMLElement {
     };
     this.markingWatcher = new MutationObserver(apply);
     this.markingWatcher.observe(this, { attributes: true, attributeFilter: ['voltage'] });
+    apply();
+  }
+
+  /** Surveille la propriété de tension d'un relais de bibliothèque. */
+  private relayMarkingWatcher: MutationObserver | null = null;
+
+  /**
+   * Inscription de la tension de bobine d'un relais de bibliothèque (SRD : « 5VDC »).
+   *
+   * Le paquet calcule son dessin par `shape.mjs`, que Kablix ne lance pas pour la
+   * feuille : `schema.svg` garde l'inscription de la valeur par défaut. Le bloc
+   * `sim` dit quelle propriété donne la tension (`voltage: "$voltage"`) : chaque
+   * `<text>` du dessin qui s'écrit « <nombre>VDC » suit donc cette propriété,
+   * comme le relais intégré (`relais-element.mts`). Rien d'autre n'est touché.
+   */
+  private setupRelayMarking(def: PartDef): void {
+    this.relayMarkingWatcher?.disconnect();
+    this.relayMarkingWatcher = null;
+    const ref = def.custom?.sim?.voltage;
+    if (typeof ref !== 'string' || !ref.startsWith('$')) return;
+    const nom = ref.slice(1);
+    if (!nom) return;
+    const lignes = Array.from(this.wrapper.querySelectorAll('text, tspan')).filter(
+      (t) => t.children.length === 0 && MARQUAGE_VDC.test((t.textContent ?? '').trim())
+    );
+    if (lignes.length === 0) return;
+    const parDefaut = def.custom?.params?.find((p) => p.name === nom)?.value;
+    const apply = (): void => {
+      // Même ordre que `numAttr` (model.mts) : le paramètre l'emporte sur un
+      // attribut du même nom, puis les valeurs par défaut du catalogue.
+      const brut = this.getAttribute(`prm_${nom}`) ?? this.getAttribute(nom)
+        ?? def.attrs?.[`prm_${nom}`] ?? def.attrs?.[nom] ?? parDefaut;
+      const v = Number(String(brut ?? '').replace(',', '.'));
+      if (!Number.isFinite(v) || v <= 0) return;
+      const texte = `${v}VDC`;
+      for (const t of lignes) if (t.textContent !== texte) t.textContent = texte;
+    };
+    this.relayMarkingWatcher = new MutationObserver(apply);
+    this.relayMarkingWatcher.observe(this, { attributes: true, attributeFilter: [`prm_${nom}`, nom] });
     apply();
   }
 

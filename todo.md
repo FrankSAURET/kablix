@@ -91,7 +91,10 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       27. ✅ v2026.11.5.489, recette 0.7 à 0.9 — **Kablix** — 0.7 P3 (saisie du 23/12) : « pour faire ton attendu, j'ai ouvert `testkablix\led-bar-pico.projix` et je n'ai pas de vue 3d. Pour le chassis je ne sais pas quoi ouvrir ». Aucun projet ne montrait la barre de LED en 3D : exemple neuf `barre-led-3d`, étapes réécrites.
       28. 🔧 **Kablix** — A10.7b, réponse de Frank (saisie du 23/12) : « faire aussi basculer le levier en 3D quand le palonnier du servo le touche ». Le levier (et son galet) du fin de course pivote dans la vue 3D de Kablix quand la came le pousse, revient au repos quand elle s'en va. Exemple `docs/exemples/mecanique/fin-de-course-3d/` (modifié par Frank au départ du lot du 23/12 : ne pas l'écraser).
       29. 🔧 **Kablix** — A10.6b ❓ (saisie du 23/12) : « Le galet est bien peint devant mais le bras du servo ne le touche jamais. En 2 D aucune détection en 3d dtection mais galet non actionné ». Dans l'exemple du fin de course, le palonnier doit réellement venir toucher le galet ; feuille 2D et vue 3D doivent dire la même chose (actionné ou non). À traiter avec le point 28.
-      30. 🔧 **Kablix** — A11.5, réponse de Frank (saisie du 23/12) : « oui on fait suivre ». Sur le dessin du relais SRD (`relais-srd`), l'inscription « 5VDC » suit la tension de bobine choisie (3, 5, 6, 9, 12, 24 V), comme dans Kompix Editor (K21.3). Tests `relais-srd-uno` / `relais-srd-pico` : ne pas écraser leurs `.projix` (modifiés chez Frank au 23/12).
+      30. ✅ v2026.11.5.493, recette A11.6 — **Kablix** — A11.5, réponse de Frank (saisie du 23/12) : « oui on fait suivre ». Sur le dessin du relais SRD (`relais-srd`), l'inscription « 5VDC » suit la tension de bobine choisie (3, 5, 6, 9, 12, 24 V), comme dans Kompix Editor (K21.3). Tests `relais-srd-uno` / `relais-srd-pico` : ne pas écraser leurs `.projix` (modifiés chez Frank au 23/12).
+      31. ⏳ **Kompix Editor** — liste des tensions de bobine du relais SRD élargie (3, 5, 6, 9, 12, 15, 18, 24, 48, 60 V) : c'est la seconde version de la réponse A11.5, en conflit dans la recette (ligne X.1). Attend que Frank tranche X.1 ; ensuite, `choices` du paramètre `voltage` dans le paquet `relais-srd` (script `convert-relais-srd.ts` de Kompix Editor). Côté Kablix, l'inscription suit déjà n'importe quelle valeur.
+      32. ⏳ **Kablix / Kompix Editor** — B2.16, réponse de Frank : « On refera les composants pas beaux plus tard ». Rien à faire maintenant.
+      33. 🔧 **Kablix** — `npm run verify:recette` : 5 échecs sur 59 (scénarios de conflit) dès que la vraie recette porte une section « ⚠ Conflits à régler » (X.1, au 23/12). Le banc doit partir d'une copie de la recette sans cette section (fonction `ote` déjà écrite, ligne 73), pas du fichier tel quel.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -656,6 +659,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.493 — Relais SRD : l'inscription suit la tension de bobine (point 2.2.30, recette A11.6 ; nuit du 23/12/2026)
+
+1. ✅ `src/webview/composants/custom-part.mts` : `setupRelayMarking`. Un composant de bibliothèque dont le bloc `sim` désigne sa tension par une propriété (`voltage: "$voltage"`) voit chaque `<text>` « <n>VDC » de son dessin suivre cette propriété (attribut `prm_voltage`, même ordre de priorité que `numAttr`). Observé par `MutationObserver` : le changement dans l'inspecteur se voit tout de suite.
+2. ℹ️ Pourquoi côté webview : Kablix ne lance `shape.mjs` que pour la 3D ; la feuille 2D pose le `schema.svg` figé à « 5VDC ». Les tests embarquent aussi leur copie du composant (`diagram.customParts`) : la solution marche sans régénérer `relais-srd-uno` / `relais-srd-pico` (modifiés chez Frank, non touchés).
+3. ✅ Banc neuf `npm run verify:relais-marquage` (dans `verify:all`) : paquet ET copie embarquée du test, 5 → 12 → 24 VDC, « SRD » intact, définition réaffectée, composant sans `sim.voltage` laissé tel quel. 12/12 verts.
+4. ✅ Contre-épreuve sur l'ancien `custom-part.mts` : 6 échecs (12VDC, 24VDC, réaffectation, pour les deux sources).
+5. ✅ typecheck, construction, `verify:kompix` (44/44), `verify:regulateur`, `verify:shield`, `verify:components` verts.
+6. ⏳ Liste de tensions élargie (15, 18, 48, 60 V) : conflit X.1 de la recette, à trancher par Frank → point 2.2.31.
+7. ✅ Saisies relevées : A5.7 ✅ ; B1.10 ✅ ℹ️ (dimensions en mm) ; B2.16 → ✅ ℹ️ « plus tard », noté ⏳ point 2.2.32.
+8. ✅ Recette : ligne A11.6 ajoutée, marqueurs ✅ de A11 retirés. Saisie de Frank en cours (B3.4, B3.5) laissée dans le fichier, hors enregistrement. X.1 non touché.
+9. ℹ️ `verify:recette` : 5 échecs, dus à la section de conflits X.1 présente dans la vraie recette (d'avant le lot) → point 2.2.33.
 
 ---
 
