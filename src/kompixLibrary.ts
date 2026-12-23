@@ -208,8 +208,13 @@ interface KompixManifest {
   minSupply?: { vcc: string; gnd: string; volts: number };
   /** Modèle de simulation écrit par Kompix Editor. Pour un relais (`model:
    *  "relais"`) : puissance de la bobine (W), seuil de collage (fraction de la
-   *  tension nominale) et nom de la patte commune. Voir CustomSim (catalog.mts). */
-  sim?: { model?: string; voltage?: string; watts?: number; pullIn?: number; com?: string };
+   *  tension nominale) et nom de la patte commune. Pour un transistor (`model:
+   *  "bjt"`) : famille et caractéristiques. Voir CustomSim (catalog.mts). */
+  sim?: {
+    model?: string; voltage?: string; watts?: number; pullIn?: number; com?: string;
+    symbol?: string; named?: boolean; gain?: number; vcesat?: number; vcemax?: number;
+    icmax?: number; pmax?: number; rdson?: number; vgsth?: number;
+  };
   /** Lecteur de badges : code envoyé au microcontrôleur quand le badge passe.
    *  Détaillé dans src/webview/diagram/catalog.mts (CustomRfid). */
   rfid?: {

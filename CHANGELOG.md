@@ -15,9 +15,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Le capteur à effet Hall détecte les aimants posés ou fixés sur la feuille ; un cercle vert signale l'aimant à portée.
 - Nouveau composant **Fin de course** (Béta) : interrupteur à levier, contact NO ou NF au choix. En simulation, il s'actionne à la souris comme un bouton-poussoir (Ctrl+clic le garde actionné).
 
-**Relais**
+**Relais et transistors**
 
 - Le relais SANYOU SRD de Kompix Editor (Béta) est simulé avec sa vraie bobine : plus gourmande que celle de l'OMRON, elle colle dès 75 % de sa tension. Sa tension de bobine se choisit dans une liste.
+- Un transistor fait dans Kompix Editor est simulé avec ses propres caractéristiques (NPN ou PNP, gain, tension de saturation), et non plus comme un NPN quelconque.
 
 **Projets**
 

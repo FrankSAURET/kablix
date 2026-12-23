@@ -3109,6 +3109,30 @@ function numAttr(part: Part, name: string, dflt: number, zeroOk = false): number
   return Number.isFinite(v) && (v > 0 || (zeroOk && v === 0)) ? v : dflt;
 }
 
+/** Champ du bloc `sim` d'un paquet Kompix Editor, en texte, ou undefined. */
+function simAttr(part: Part, name: string): string | undefined {
+  const v = (partDef(part.type).custom?.sim as Record<string, unknown> | undefined)?.[name];
+  return v === undefined || v === null || String(v).trim() === '' ? undefined : String(v);
+}
+
+/**
+ * Attribut d'un transistor : instance, puis attributs du catalogue, puis bloc
+ * `sim` du paquet (un paquet `pn2222a.kompix` y écrit sa famille et son gain ;
+ * sans ce repli il était simulé NPN de gain 100 quoi qu'il dise).
+ */
+function transistorAttr(part: Part, name: string, dflt: string): string {
+  return part.attrs?.[name] ?? partDef(part.type).attrs?.[name] ?? simAttr(part, name) ?? dflt;
+}
+
+/** Même lecture que numAttr, avec le bloc `sim` du paquet en dernier recours. */
+function transistorNum(part: Part, name: string, dflt: number, zeroOk = false): number {
+  const v = numAttr(part, name, Number.NaN, zeroOk);
+  if (!Number.isNaN(v)) return v;
+  const brut = simAttr(part, name);
+  const s = brut === undefined ? Number.NaN : Number(brut);
+  return Number.isFinite(s) && (s > 0 || (zeroOk && s === 0)) ? s : dflt;
+}
+
 /**
  * Broches E/B/C d'un transistor. Sur une référence figée (PN2222A) les pattes
  * portent le nom de l'électrode ; sur un prototype générique elles sont
@@ -3120,7 +3144,7 @@ function numAttr(part: Part, name: string, dflt: number, zeroOk = false): number
  */
 function transistorPins(part: Part): { e: string; b: string; c: string } {
   const def = partDef(part.type);
-  const mos = isMosType(partAttr(part, 'symbol', 'npn'));
+  const mos = isMosType(transistorAttr(part, 'symbol', 'npn'));
   if (def.custom) {
     return mos
       ? { e: rolePin(part.type, 'S'), b: rolePin(part.type, 'G'), c: rolePin(part.type, 'D') }
@@ -3203,7 +3227,7 @@ export function transistorStates(
   const out: TransistorState[] = [];
   for (const part of parts) {
     const pins = transistorPins(part);
-    const famille = partAttr(part, 'symbol', 'npn');
+    const famille = transistorAttr(part, 'symbol', 'npn');
     const mos = isMosType(famille);
     // Un MOSFET canal N conduit dans le même sens qu'un NPN : le drain joue le
     // rôle du collecteur, la source celui de l'émetteur.
@@ -3224,10 +3248,10 @@ export function transistorStates(
     const vcesatDefaut = darlington ? VCE_SAT_DARLINGTON : VCE_SAT;
     const drop = mos
       ? 0
-      : darlington && (part.attrs?.vcesat ?? '') === ''
+      : darlington && (part.attrs?.vcesat ?? '') === '' && simAttr(part, 'vcesat') === undefined
         ? vcesatDefaut
-        : numAttr(part, 'vcesat', vcesatDefaut, true);
-    const ohms = mos ? numAttr(part, 'rdson', RDSON_DEFAULT, true) : 0;
+        : transistorNum(part, 'vcesat', vcesatDefaut, true);
+    const ohms = mos ? transistorNum(part, 'rdson', RDSON_DEFAULT, true) : 0;
     const level = (pin: string): Level =>
       netLevel(diagram, nets, nets.netOf({ partId: part.id, pin }), readPin);
     // Broche de carte qui attaque la commande : directement sur la base/grille,
@@ -3258,7 +3282,7 @@ export function transistorStates(
     //    tranche. C'est le cas neuf, celui qui était faux.
     if (mos) {
       const gate = mosGateVolts(diagram, g, part, pins, npn, vcc, readPin, psuVolts);
-      const seuil = numAttr(part, 'vgsth', VGSTH_DEFAULT, true);
+      const seuil = transistorNum(part, 'vgsth', VGSTH_DEFAULT, true);
       // Un canal N s'ouvre sur un Vgs POSITIF, un canal P sur un Vgs négatif :
       // `mosGateVolts` rend déjà la valeur dans le sens qui ouvre, donc un
       // résultat négatif veut dire « commande à l'envers », pas « ça ouvre ».
@@ -3289,7 +3313,7 @@ export function transistorStates(
         : gate === null ? on : gate.volts >= seuil;
       out.push({
         partId: part.id, npn, mos, on: passe, baseAmps: 0,
-        maxCollectorAmps: passe ? numAttr(part, 'icmax', 0.5) : 0,
+        maxCollectorAmps: passe ? transistorNum(part, 'icmax', 0.5) : 0,
         drop, ohms, gateVolts: vGrille, gatePin,
       });
       continue;
@@ -3319,7 +3343,7 @@ export function transistorStates(
     const drive = Math.max(0, supply.volts - vbe - (reached.drop ?? 0));
     let baseAmps = 0;
     if (rb !== null) baseAmps = rb <= 0 ? BASE_DIRECT_AMPS : Math.min(BASE_DIRECT_AMPS, drive / rb);
-    const gain = numAttr(part, 'gain', 100);
+    const gain = transistorNum(part, 'gain', 100);
     out.push({
       partId: part.id, npn, mos, on: baseAmps > 0, baseAmps,
       maxCollectorAmps: gain * baseAmps, drop, ohms, gatePin,

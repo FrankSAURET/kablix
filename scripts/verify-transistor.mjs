@@ -828,6 +828,7 @@ rows.push({
 {
 	writeFileSync(join(CACHE, 'model.mjs'), `
 export { meterReadings, commandedBridges, setActiveBridges, transistorStates } from '../../src/webview/diagram/model.mjs';
+export { registerCustomPart } from '../../src/webview/diagram/catalog.mjs';
 `);
 	const modelFile = join(CACHE, 'model.bundle.mjs');
 	await esbuild({
@@ -1039,6 +1040,55 @@ export { meterReadings, commandedBridges, setActiveBridges, transistorStates } f
 	rows.push({
 		name: 'MOSFET commandé par une BROCHE : toujours jugé sur le niveau logique',
 		ok: proche(parBroche, 5 * 2.5 / (2.5 + 100 + 1), 0.01), detail: `${parBroche} V`,
+	});
+
+	// --- Paquet Kompix Editor : caractéristiques lues dans `sim` (v2026.11.5.491)
+	// `pn2222a.kompix` (Kompix Editor v2026.10.0.71) écrit sa famille et son gain
+	// dans le bloc `sim` du manifeste, pas dans ses attributs. Kablix les lisait
+	// dans les attributs seulement : un tel paquet était simulé NPN de gain 100.
+	// Paquets fabriqués ici (le type `pn2222a` est pris par l'élément intégré, qui
+	// passe toujours devant) ; mêmes valeurs que le vrai paquet, Vce(sat) en plus.
+	const paquet = (type, sim) => M.registerCustomPart({
+		type, label: type, kind: 'transistor',
+		svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="50" viewBox="0 0 40 50"></svg>',
+		pins: [{ name: 'E', x: 10, y: 40 }, { name: 'B', x: 20, y: 40 }, { name: 'C', x: 30, y: 40 }],
+		sim: { model: 'bjt', named: true, vcemax: 40, icmax: 0.6, pmax: 0.625, ...sim },
+	});
+	paquet('essai-bjt-npn', { symbol: 'npn', gain: 35, vcesat: 0.3 });
+	paquet('essai-bjt-pnp', { symbol: 'pnp', gain: 35 });
+	// Base attaquée par D8 à 5 V à travers 1 kΩ : Ib = (5 − 0,7) / 1000 = 4,3 mA.
+	const bancPaquet = (type, attrs) => {
+		const d = banc({}, '100', false);
+		d.parts = d.parts.map((p) => (p.id === 'q1' ? { ...p, type, attrs: attrs ?? {} } : p));
+		return d;
+	};
+	const etatPaquet = (d) => {
+		const readPin = (n) => String(n) === '8';
+		return M.transistorStates(d, readPin, 5).find((x) => x.partId === 'q1');
+	};
+	const eNpn = etatPaquet(bancPaquet('essai-bjt-npn'));
+	rows.push({
+		name: 'paquet transistor : gain lu dans `sim` (35 × 4,3 mA, pas 100 ×)',
+		ok: eNpn?.on && proche(eNpn.maxCollectorAmps, 35 * 0.0043, 0.0005), detail: JSON.stringify(eNpn),
+	});
+	rows.push({
+		name: 'paquet transistor : Vce(sat) lu dans `sim`',
+		ok: proche(eNpn?.drop, 0.3, 1e-9), detail: `${eNpn?.drop}`,
+	});
+	const vPaquet = lire(bancPaquet('essai-bjt-npn'), true);
+	rows.push({
+		name: 'paquet transistor saturé : le voltmètre lit le Vce(sat) du paquet',
+		ok: proche(vPaquet, 0.3, 0.005), detail: `${vPaquet} V`,
+	});
+	const eInst = etatPaquet(bancPaquet('essai-bjt-npn', { gain: '50' }));
+	rows.push({
+		name: 'paquet transistor : le gain saisi sur l instance prime sur `sim`',
+		ok: proche(eInst?.maxCollectorAmps, 50 * 0.0043, 0.0005), detail: JSON.stringify(eInst),
+	});
+	const ePnp = etatPaquet(bancPaquet('essai-bjt-pnp'));
+	rows.push({
+		name: 'paquet transistor : famille PNP lue dans `sim` (base haute = bloqué)',
+		ok: ePnp && ePnp.npn === false && ePnp.on === false, detail: JSON.stringify(ePnp),
 	});
 }
 

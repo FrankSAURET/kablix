@@ -333,12 +333,14 @@ export interface CustomMinSupply {
 }
 
 /**
- * Modèle de simulation écrit par Kompix Editor (bloc `sim` du manifeste). Seul
- * le relais s'en sert : `watts` = puissance de la bobine (Rbobine = U²/P),
- * `pullIn` = fraction de la tension nominale à partir de laquelle elle colle,
- * `com` = nom de la patte commune (un seul commun sur le SRD). Absents, le
- * relais reste simulé comme l'OMRON G5V intégré : 0,2 W et 80 % (relayStates,
- * model.mts).
+ * Modèle de simulation écrit par Kompix Editor (bloc `sim` du manifeste).
+ * Relais : `watts` = puissance de la bobine (Rbobine = U²/P), `pullIn` =
+ * fraction de la tension nominale à partir de laquelle elle colle, `com` = nom
+ * de la patte commune (un seul commun sur le SRD). Absents, le relais reste
+ * simulé comme l'OMRON G5V intégré : 0,2 W et 80 % (relayStates, model.mts).
+ * Transistor (`model: "bjt"`, kind `transistor`) : famille (`symbol`), gain,
+ * Vce(sat), Ic max, Rds(on), Vgs(th) — lus par transistorStates quand ni
+ * l'instance ni les attributs du paquet ne les donnent.
  */
 export interface CustomSim {
   model?: string;
@@ -346,6 +348,15 @@ export interface CustomSim {
   watts?: number;
   pullIn?: number;
   com?: string;
+  symbol?: string;
+  named?: boolean;
+  gain?: number;
+  vcesat?: number;
+  vcemax?: number;
+  icmax?: number;
+  pmax?: number;
+  rdson?: number;
+  vgsth?: number;
 }
 
 /**
