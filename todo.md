@@ -653,6 +653,14 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# Nuit du 23/12/2026 (troisième relance) : rien de faisable sans Frank (lot sans code)
+
+1. ℹ️ **Constat** : saisies neuves de Frank (532fbd8, 41754b7) : R.12 « ✅ page » et R.15 ✅ enregistrées ; copie de travail : R.16 ✅ (essai des récents en cours, non enregistré). Section « ⚠ Conflits à régler » (X.1) toujours en tête de la recette.
+2. 🔧 Ménage de la recette toujours à faire, une fois la recette enregistrée par Frank : retirer la section « ⚠ Conflits à régler » (X.1 déjà reporté dans R.12), entourer la section R de ses marqueurs ✅ quand R.17 à R.19 le seront. Pas fait : fichier modifié chez Frank, pas touché.
+3. ⏳ Toujours en attente de Frank : 2.2.19 (A10.4e), 2.2.21 (A10.6d/f), 2.2.22 (A10.6e), choix du fin de course pour la fusion de `main`, suite de C6. Raison dans `C:\Users\Frank\.claude\nuit\etat\Kablix.2026-12-22.bloque`.
+
+---
+
 # Nuit du 23/12/2026 (deuxième relance) : rien de faisable sans Frank (lot sans code)
 
 1. ℹ️ **Constat** : saisies neuves de Frank (bc7a769, 1ff0932) : essai R.15 réussi, la section « ⚠ Conflits à régler » est apparue avec X.1, et Frank y a répondu « ✅ page ». Dans la copie de travail (non enregistrée), R.12 vaut « ✅ page » et R.15 « ✅ ».
