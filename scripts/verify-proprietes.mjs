@@ -41,8 +41,11 @@ async function run() {
 	const visible = (el) => !!el && el.getClientRects().length > 0;
 	// Un champ numérique porte DEUX classes (inspector__control sur l'input, le
 	// stepper autour) : on ne compte que les contrôles eux-mêmes.
+	// Le champ « Référence » (repère du composant) reste toujours affiché, hors des
+	// sections : il ne compte pas parmi les réglages, il a son propre contrôle.
 	const controlesVisibles = () =>
 		[...inspector.querySelectorAll('.inspector__control, .inspector__checkbox')]
+			.filter((el) => !el.classList.contains('inspector__ref'))
 			.filter(visible).length;
 
 	// --- 1. Le robot : quatre sections, dans l'ordre demandé --------------------
@@ -74,6 +77,9 @@ async function run() {
 	// --- 2. Repliées à l'ouverture ---------------------------------------------
 	ok('robot : tout est REPLIÉ à l ouverture (aucun réglage visible)',
 		controlesVisibles() === 0, controlesVisibles() + ' contrôles visibles');
+	const refs = [...inspector.querySelectorAll('.inspector__ref')].filter(visible);
+	ok('robot : son repère reste affiché, une seule fois, sections repliées',
+		refs.length === 1 && refs[0].value === robot.id, refs.map((i) => i.value).join(' | '));
 	ok('robot : les cinq chevrons sont couchés',
 		entetes().every((h) => h.classList.contains('inspector__group--collapsed')),
 		titres().join(' | '));

@@ -1,4 +1,4 @@
 board: arduino:avr:uno
-sketch: Arduino/lcd-uno/lcd-uno.ino
+sketch: Arduino/fin-de-course-uno/fin-de-course-uno.ino
 port: COM3
 output: .build

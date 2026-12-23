@@ -1,0 +1,2 @@
+board: arduino:avr:uno
+sketch: testkablix/Arduino/relais-srd-uno/relais-srd-uno.ino
