@@ -264,7 +264,7 @@ Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 
 | ----- | ----- | ------- | -------- |
 | A11.1 | Ouvrir `Kablix-mecatronique\testkablix\Arduino\relais-srd-uno\relais-srd-uno.projix` + `relais-srd-uno.ino` (même dossier), lancer la simulation. | L1 clignote avec le claquement de Rl1. Rl2 (SRD, 3,9 V) est collé ; Rl3 (OMRON, 3,9 V) et Rl4 (SRD, 3,6 V) ne collent pas et sont signalés « Tension de bobine trop faible ». | ✅ |
 | A11.2 | Même projet, à l'arrêt : sélectionner Rl2 et regarder l'inspecteur. | Pastille « Béta ». La tension de bobine se choisit dans une liste (3, 5, 6, 9, 12, 24 V), réglée sur 5. | ✅ |
-| A11.3 | À l'arrêt, régler l'alimentation de Rl2 (`Alim1`) à 3,7 V dans l'inspecteur, relancer. | Rl2 ne colle plus (3,7 V est sous les 3,75 V de collage). Remettre 3,9 V : il recolle. | ⬜ |
+| A11.3 | À l'arrêt, régler l'alimentation de Rl2 (`Alim1`) à 3,7 V dans l'inspecteur, relancer. | Rl2 ne colle plus (3,7 V est sous les 3,75 V de collage). Remettre 3,9 V : il recolle. | ✅ |
 | A11.4 | Ouvrir `Kablix-mecatronique\testkablix\relais-srd-pico.projix` + `relais-srd-pico.py` (même dossier), lancer. | Même chose qu'en A11.1 côté Pico : L1 clignote, Rl2 collé, Rl3 et Rl4 « Tension de bobine trop faible ». | ⬜ |
 | A11.5 | Question : le dessin du SRD garde « 5VDC » écrit même si tu choisis 12 V dans Kablix. On fait suivre l'inscription (comme dans Kompix Editor, K21.3) ou ça te va ? | Ta réponse. | ⬜ |
 
