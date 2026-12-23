@@ -99,6 +99,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       34. ✅ v2026.10.0.139 (Kompix Editor), recette K35 — Consigne déposée le 23/12 (v2026.11.5.498, avec 31 et 35). **Kompix Editor** — B3.4, demande de Frank (saisie du 23/12) : nom proposé à l'export STL. Ensemble entier = le nom de l'ensemble (`chassis-2-roues.stl`) ; une pièce seule = nom de l'ensemble, tiret, nom de la pièce (`chassis-2-roues-plaque.stl`).
       35. ✅ v2026.10.0.139 (Kompix Editor), recette K35 — Consigne déposée le 23/12 (v2026.11.5.498, avec 31 et 34). **Kompix Editor** — B3.8, constat de Frank (saisie du 23/12) : à l'export laser, le nom proposé ne porte pas la largeur du trait de coupe. Proposer le suffixe `-kerf-01` pour 0,1 mm, `-kerf-0` pour 0, après le nom de l'ensemble et de la pièce (même règle que le point 34).
       36. 🔧 **Kablix** — A5.1, constat de Frank (saisie du 23/12, ligne ✅) : l'aimant du bras servo est détecté à l'aller, pas au retour, ni sur la feuille ni en 3D. Piste, non vérifiée : `loop()` fait 0, 90, 180 puis revient d'un trait à 0, et ne lit le capteur qu'à l'arrêt ; le passage à 90° au retour n'est donc jamais lu. Vérifier que le capteur lui-même réagit pendant ce passage, puis ajouter un arrêt à 90° au retour dans l'exemple `bras-servo-aimant` (`.projix` modifié chez Frank : ne pas l'écraser).
+      37. ✅ v2026.11.5.499, recette B5.1 et B5.2 — **Kablix** — B5.1 ❓ (saisie du 23/12) : « Mets un lien sur le fichier à ouvrir ». Projet d'essai fixe `docs/exemples/mecanique/import-step/import-step.projix` (feuille S1, A1, U3 sans 3D, remis à neuf par `node scripts/_exemple-step.mjs --avant-import`), étapes réécrites avec liens.
    3. ✅ **Points neufs de Frank du 21/12** (première liste en tête du fichier, sans symbole), tous **Kompix Editor**, pris avant le reste (les plus récents) :
       1. ✅ Points 1 (fond clair des boutons), 3 (☰ → Paramètres et Signaler un problème) et 6 (hauteur des zones du panneau de gauche) : fait en v2026.10.0.130 (Kompix Editor), essai dans la recette K30.
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
@@ -663,6 +664,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.499 — Recette B5.1 : projet d'essai de l'import STEP, avec lien (point 2.2.37, réponse B5.1 ; nuit du 23/12/2026)
+
+1. ✅ Choix du lot : B5.1 ❓ (« Mets un lien sur le fichier à ouvrir », saisie du 23/12, commit `a53d213`), la plus récente ; point 2.2.36 laissé pour la relance suivante.
+2. ✅ `scripts/_exemple-step.mjs --avant-import` : remet à neuf `docs/exemples/mecanique/import-step/` (feuille de `robot-step` : Uno, servo `S1`, aimant `A1` sur le palonnier, capteur `U3`, résistance ; même programme ; `robot-mini.step` à côté), SANS montage 3D. Ne touche pas à `robot-step`. `ecrireDemonstrateur` (`_projix-demonstrateur.mjs`) accepte `system: null` (pas de `system.json` écrit).
+3. ✅ Recette : en-tête de B4 (projet qui reçoit l'import = `import-step.projix`, remise à neuf par le script), B5.1 réécrite (onglet fermé pendant l'import, liens directs, 5 pièces attendues), B5.2 neuve (onglet ouvert, rechargement de v458). Constat de Frank gardé.
+4. ✅ Tests : `verify:recette` 74/74. `verify:exemples-meca` 1 échec sur 103, déjà connu (bras, `bras-servo-aimant.projix` modifié chez Frank, voir v2026.11.5.497 point 5).
 
 ---
 

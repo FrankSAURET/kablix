@@ -31,6 +31,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Dans la vue 3D, un fin de course du montage s'actionne quand une autre pièce touche son levier ; le levier bascule alors vers le boîtier et revient au repos quand la pièce s'en va.
 - Cube de navigation dans la vue 3D, dessiné comme celui de FreeCAD (faces octogonales, arêtes et coins coupés) : un clic sur une face, une arête ou un coin oriente la vue ; des flèches la font pivoter ou tourner d'un quart de tour ; le bouton cible recadre le montage.
 - La vue 3D montre un montage importé d'un assemblage STEP (SolidWorks, FreeCAD) par Kompix Editor : chaque pièce à sa place, dans sa couleur d'origine.
+- Nouvel exemple `import-step` : un projet sans montage 3D, prêt à recevoir l'assemblage STEP fourni à côté, pour essayer l'import de Kompix Editor.
 - La vue 3D montre le volume réel des composants mis à jour par Kompix Editor (roue, roulement, HC-SR04, capteur à effet Hall, afficheurs…) au lieu d'une boîte grise. Un montage qui nomme encore un `palier` le trouve sous son nouveau nom, `roulement`.
 - Dans la vue 3D, la carte du schéma (Uno, Mega, Pico, Pico W, Pico 2) prend le volume de la carte 3D de Kompix Editor, avec ses trous de fixation pour l'assembler sur un châssis.
 - Déplacer un composant sur la feuille déplace sa pièce dans le montage 3D, à l'échelle, la feuille étant vue de dessus (l'aimant glissé le long du palonnier, le capteur rapproché…). Une vue 3D ouverte suit aussitôt, sans perdre son point de vue ; Ctrl+Z ramène la pièce.

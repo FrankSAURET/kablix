@@ -16,6 +16,7 @@ import { join } from 'node:path';
 const DATE = new Date('2026-11-24T00:00:00Z');
 
 /**
+ * @param {object} opts `system` nul = pas de montage 3D écrit (et l'ancien retiré).
  * @returns {Promise<'neuf' | '3d'>} `neuf` = projet fabriqué en entier,
  *   `3d` = feuille gardée, seule la 3D réécrite.
  */
@@ -39,7 +40,8 @@ export async function ecrireDemonstrateur({ dossier, nom, app, diagram, system, 
     }, null, 2), { date: DATE });
     zip.file('diagram.json', JSON.stringify(diagram, null, 2), { date: DATE });
   }
-  zip.file('system.json', JSON.stringify(system, null, 2), { date: DATE });
+  // `system` nul : projet sans montage 3D (feuille seule, prête pour un import).
+  if (system) zip.file('system.json', JSON.stringify(system, null, 2), { date: DATE });
   for (const f of systemFiles) zip.file('system/' + f.path, f.data, { date: DATE });
   // Dossiers créés par JSZip pour les fichiers de `system/` : même date fixe.
   for (const [n, e] of Object.entries(zip.files)) if (n.startsWith('system')) e.date = DATE;

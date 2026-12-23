@@ -13,9 +13,12 @@
 // Le résultat est enregistré : le banc verify:exemples-meca n'a pas besoin de
 // Kompix Editor pour le lire.
 //
-// Usage : node scripts/_exemple-step.mjs [--complet]
+// Usage : node scripts/_exemple-step.mjs [--complet | --avant-import]
 //   projet déjà là : feuille et programme gardés, 3D réécrite ; `--complet`
 //   refait tout le dossier robot-step.
+//   `--avant-import` : remet à neuf docs/exemples/mecanique/import-step/, même
+//   feuille et même programme, SANS montage 3D (recette B4 et B5 : projet qui
+//   reçoit l'import STEP fait à la main). Ne touche pas à robot-step.
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -116,6 +119,16 @@ void loop() {
   for (int angle = 170; angle > 0; angle -= 10) pas(angle);
 }
 `;
+
+// Projet d'essai de l'import à la main : feuille seule, toujours refait en entier.
+if (process.argv.includes('--avant-import')) {
+  const NOM_ESSAI = 'import-step';
+  const dossierEssai = join(dirname(DOSSIER), NOM_ESSAI);
+  await ecrireDemonstrateur({ dossier: dossierEssai, nom: NOM_ESSAI, app, diagram, system: null, code, complet: true });
+  copyFileSync(STEP, join(dossierEssai, 'robot-mini.step'));
+  console.log(`✓ ${NOM_ESSAI} : feuille S1, A1, U3 sans montage 3D, prête pour l'import de robot-mini.step`);
+  process.exit(0);
+}
 
 // Projet déjà là : feuille et programme gardés, seule la 3D réécrite (règle
 // commune de _projix-demonstrateur.mjs) ; `--complet` refait tout.
