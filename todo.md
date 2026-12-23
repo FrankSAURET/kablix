@@ -10,7 +10,7 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
+1. ✅ v2026.11.5.488, recette R.16 à R.19 — Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
 2. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
 3. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
 
@@ -647,6 +647,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.488 — Page de recette : fichiers récents sur l'accueil, essai du conflit par script (point 1 du 23/12 en tête du fichier, recette R.15 à R.19 ; 23/12/2026)
+
+1. ✅ Point 1 de Frank (en tête du fichier) : `Recette mécatronique.html`, partie « Récents » de la page d'accueil. Les 20 derniers fichiers ouverts, en grille de colonnes, le plus récent en tête, date et heure d'ouverture, croix × qui le retire de la liste (pas du disque). Un fichier rouvert remonte sans doublon (`isSameEntry`). Gardés dans IndexedDB (clé `recents`) ; l'ancien fichier unique (clé `fichier`) devient le premier récent. Bouton « ⌂ Accueil » neuf dans la barre : enregistre les saisies en cours puis revient à l'accueil.
+2. ✅ R.15 ❓ (passer du navigateur à VS Code fait perdre le focus, donc enregistre) : script neuf `scripts/recette-conflit.mjs [ligne] [texte] [délai]`, qui écrit dans le `.md` après un délai comme le ferait Claude (noyau de la page, fins de ligne gardées). Étape réécrite et remise à ⬜, constat de Frank gardé.
+3. ✅ `verify:recette` : 9 contrôles neufs (script du conflit sur une copie CRLF ; 22 ouvertures → 20 gardés ; remontée sans doublon ; grille en colonnes ; croix ; clic sur un récent ; retour par ⌂), 59/59. Contre-épreuve sur la page d'avant : 8 échecs. Capture de l'accueil vérifiée (4 colonnes à 1400 px).
+4. ✅ Recette : R.15 réécrite, R.16 à R.19 ajoutées.
+5. ℹ️ CHANGELOG non touché : la page de recette est un outil interne, exclu du paquet (`.vscodeignore`).
 
 ---
 

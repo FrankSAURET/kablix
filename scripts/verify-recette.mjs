@@ -268,5 +268,62 @@ if (chrome) {
   verif(c.conflit && c.reste === 0, 'même case changée des deux côtés : ligne X.1 en tête, version du fichier gardée');
 }
 
+// --- 5. Récents sur la page d'accueil (todo point 1 du 23/12) et script d'essai du conflit (R.15).
+console.log('Récents et essai du conflit :');
+{
+  // Script recette-conflit.mjs sur une copie (CRLF, comme une extraction Git) : seule R.12 change.
+  const cache = join(root, 'node_modules', '.cache-recette'); mkdirSync(cache, { recursive: true });
+  const copie = join(cache, 'conflit.md'); writeFileSync(copie, md.replace(/\n/g, '\r\n'));
+  execFileSync(process.execPath, [join(root, 'scripts', 'recette-conflit.mjs'), 'R.12', 'écrit par le script', '0'], { env: { ...process.env, RECETTE_MD: copie }, encoding: 'utf8' });
+  const apres = readFileSync(copie, 'utf8');
+  const l0 = md.split('\n'), l1 = apres.replace(/\r\n/g, '\n').split('\n');
+  const changees = l0.map((l, i) => (l !== l1[i] ? l0[i].split('|')[1]?.trim() : null)).filter(Boolean);
+  verif(apres.includes('\r\n') && changees.length === 1 && changees[0] === 'R.12' && analyser(apres.replace(/\r\n/g, '\n')).rangs.find((r) => r.cellules[0] === 'R.12').res.texte.endsWith('écrit par le script'),
+    'recette-conflit.mjs : seule la case de R.12 change, fins de ligne gardées', changees.join(', '));
+}
+if (chrome) {
+  const cache = join(root, 'node_modules', '.cache-recette');
+  const essai = `<script>
+(async () => {
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  await dormir(300); // souvenir() du démarrage terminé
+  const res = {};
+  const faux = (nom) => { const h = { name: nom, kind: 'file', getFile: async () => ({ name: nom, lastModified: 1, text: async () => window.RECETTE_TEXTE0 }),
+    createWritable: async () => ({ write: async () => {}, close: async () => {} }), queryPermission: async () => 'granted', requestPermission: async () => 'granted' };
+    h.isSameEntry = async (o) => o === h; return h; };
+  const poignees = Array.from({ length: 22 }, (_, i) => faux('recette-' + (i + 1) + '.md'));
+  let l = []; for (const h of poignees) l = await ajouterRecent(l, h);
+  res.max = l.length; res.tete = l[0].nom;
+  l = await ajouterRecent(l, poignees[10]); res.remonte = l[0].nom === 'recette-11.md' && l.length === 20 && l.filter((r) => r.nom === 'recette-11.md').length === 1;
+  recents = l; afficherRecents();
+  const grille = document.getElementById('recents');
+  res.dom = grille.querySelectorAll('.recent').length; res.croix = grille.querySelectorAll('.r-suppr').length;
+  res.colonnes = getComputedStyle(grille).gridTemplateColumns.split(' ').length;
+  res.boiteVue = !document.getElementById('recents-boite').hidden;
+  grille.querySelectorAll('.r-suppr')[1].click(); // retire recette-22.md (2e de la liste)
+  res.retire = recents.length === 19 && !recents.some((r) => r.nom === 'recette-22.md') && grille.querySelectorAll('.recent').length === 19;
+  grille.querySelector('.r-ouvrir[data-i="3"]').click(); await dormir(400);
+  res.ouvert = document.querySelectorAll('.zone').length; res.ouvertTete = recents[0]?.nom;
+  await accueil(); await dormir(100);
+  res.retour = !!document.getElementById('b-accueil') && !!document.getElementById('accueil-rouvrir') && document.querySelectorAll('.zone').length === 0
+    && document.querySelectorAll('#recents .recent').length === 19 && document.querySelector('#recents .r-nom').textContent === res.ouvertTete;
+  document.body.dataset.essai = JSON.stringify(res);
+})().catch((e) => { document.body.dataset.essai = JSON.stringify({ erreur: String(e.stack) }); });
+</script>`;
+  writeFileSync(join(cache, 'r.html'), html.replace('<script>', `<script>window.RECETTE_TEXTE0 = ${JSON.stringify(md).replace(/</g, '\\u003c')};</script>\n<script>`).replace('</body>', () => essai + '\n</body>'));
+  const domR = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom',
+    `file:///${join(cache, 'r.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const brut = /data-essai="([^"]*)"/.exec(domR)?.[1];
+  const c = brut ? JSON.parse(brut.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')) : {};
+  verif(!!brut && !c.erreur, 'scénario joué', c.erreur ?? 'pas de data-essai dans le DOM');
+  verif(c.max === 20 && c.tete === 'recette-22.md', `22 fichiers ouverts : 20 gardés, le dernier en tête (${c.max}, ${c.tete})`);
+  verif(c.remonte, 'fichier rouvert : remonte en tête, sans doublon');
+  verif(c.boiteVue && c.dom === 20 && c.croix === 20, `accueil : 20 récents, une croix chacun (${c.dom})`);
+  verif(c.colonnes >= 3, `récents en plusieurs colonnes (${c.colonnes})`);
+  verif(c.retire, 'croix : le fichier sort de la liste');
+  verif(c.ouvert === a.rangs.length && c.ouvertTete === 'recette-19.md', `clic sur un récent : recette ouverte, fichier remonté en tête (${c.ouvert} zones, ${c.ouvertTete})`);
+  verif(c.retour, 'bouton ⌂ Accueil : retour aux récents, le dernier ouvert en tête');
+}
+
 console.log(`\n${ko ? '❌' : '✅'} verify:recette — ${ok}/${ok + ko}`);
 process.exit(ko ? 1 : 0);

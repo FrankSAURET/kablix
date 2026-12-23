@@ -15,6 +15,8 @@
   entre-temps ailleurs (VS Code, Claude) n'est pas écrasée.
   Ouverture : double-clic ou raccourci du navigateur (Edge ou Chrome). Le fichier choisi la
   première fois est mémorisé ; accès gardé (« Autoriser à chaque visite ») = rouvert sans clic.
+  Page d'accueil (bouton ⌂) : les 20 derniers fichiers ouverts, en colonnes, une croix pour en
+  retirer un de la liste.
   Firefox : pas d'écriture directe, « Enregistrer » télécharge le fichier.
   « ↻ Recharger » (v2026.11.5.483) passe au rouge quand le .md a changé sur le disque ; il mélange
   ce changement et les saisies non enregistrées. Même case changée des deux côtés = conflit :
@@ -53,7 +55,18 @@
   .compte span { padding: 1px 7px; border-radius: 10px; }
   main { padding: 10px 18px 60px; max-width: 1700px; }
   .accueil { margin: 60px auto; max-width: 640px; text-align: center; color: var(--doux); }
-  .accueil button { font-size: 16px; padding: 8px 18px; margin: 6px; }
+  .accueil > button, .accueil > p > button { font-size: 16px; padding: 8px 18px; margin: 6px; }
+  /* Récents (todo point 1 du 23/12) : grille de colonnes, une croix par fichier. */
+  .accueil.avec-recents { max-width: 1200px; }
+  .recents-titre { margin: 28px 0 8px; font-weight: 600; color: var(--texte); text-align: left; }
+  .recents { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 10px; text-align: left; }
+  .recent { display: flex; align-items: stretch; border: 1px solid var(--bord); border-radius: 6px; background: var(--carte); }
+  .recent .r-ouvrir { flex: 1; min-width: 0; border: 0; background: none; text-align: left; padding: 6px 10px; cursor: pointer; color: var(--texte); }
+  .recent .r-ouvrir:hover { background: var(--af-fond); }
+  .recent .r-nom { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .recent .r-date { display: block; font-size: 12px; color: var(--doux); }
+  .recent .r-suppr { border: 0; border-left: 1px solid var(--bord); background: none; padding: 0 10px; cursor: pointer; color: var(--doux); font-size: 16px; }
+  .recent .r-suppr:hover { color: var(--nok); background: var(--nok-fond); }
   details { margin: 4px 0; }
   details > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px; padding: 4px 6px; border-radius: 5px; }
   details > summary::-webkit-details-marker { display: none; }
@@ -105,6 +118,7 @@
 <body>
 <header>
   <span class="titre">Recette mécatronique</span>
+  <button id="b-maison" title="Page d'accueil : fichiers récents (enregistre d'abord les saisies en cours)">⌂ Accueil</button>
   <button id="b-ouvrir" title="Choisir « Recette mécatronique.md »">📂 Ouvrir</button>
   <button id="b-recharger" disabled>↻ Recharger</button>
   <button id="b-enreg" title="Ctrl+S">💾 Enregistrer</button>
@@ -123,6 +137,7 @@
     <button id="b-accueil">📂 Ouvrir la recette</button>
     <p id="accueil-rouvrir" hidden><button id="b-rouvrir">↻ Rouvrir le dernier fichier</button></p>
     <p>On peut aussi glisser le fichier sur la page.</p>
+    <div id="recents-boite" hidden><div class="recents-titre">Récents</div><div class="recents" id="recents"></div></div>
   </div>
 </main>
 <div class="message" id="message"></div>
@@ -546,8 +561,51 @@ function charger(texte, nom, garder = false) {
 // fichier, par un raccourci du navigateur, et écrit par la poignée de fichier (Chrome, Edge).
 const FS = 'showOpenFilePicker' in window;
 const base = () => new Promise((ok, ko) => { const q = indexedDB.open('recette-mecatronique', 1); q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
-async function memoriser(h) { try { const db = await base(); db.transaction('h', 'readwrite').objectStore('h').put(h, 'fichier'); } catch {} }
-async function souvenir() { try { const db = await base(); return await new Promise((ok) => { const q = db.transaction('h').objectStore('h').get('fichier'); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); }); } catch { return null; } }
+async function idbEcrire(k, v) { try { const db = await base(); db.transaction('h', 'readwrite').objectStore('h').put(v, k); } catch {} }
+async function idbLire(k) { try { const db = await base(); return await new Promise((ok) => { const q = db.transaction('h').objectStore('h').get(k); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); }); } catch { return null; } }
+
+// Récents (todo point 1 du 23/12) : les 20 derniers fichiers ouverts, le plus récent en tête, sur la
+// page d'accueil. Une poignée ne donne que le nom du fichier (pas son dossier) : deux fichiers de
+// même nom se distinguent par la date d'ouverture. Un même fichier rouvert remonte en tête.
+const MAX_RECENTS = 20;
+let recents = null; // [{ h, nom, date }] ; null = pas encore lu dans IndexedDB
+async function memeFichier(a, b) { if (a === b) return true; try { return !!(a?.isSameEntry && await a.isSameEntry(b)); } catch { return false; } }
+async function ajouterRecent(liste, h, date = Date.now()) {
+  const autres = [];
+  for (const r of liste) if (!(await memeFichier(r.h, h))) autres.push(r);
+  return [{ h, nom: h.name, date }, ...autres].slice(0, MAX_RECENTS);
+}
+async function lireRecents() {
+  if (recents) return recents;
+  recents = (await idbLire('recents')) ?? [];
+  // Avant la liste, un seul fichier était gardé, sous la clé « fichier » : il devient le premier récent.
+  if (!recents.length) { const h = await idbLire('fichier'); if (h) recents = [{ h, nom: h.name, date: 0 }]; }
+  return recents;
+}
+async function memoriser(h) { recents = await ajouterRecent(await lireRecents(), h); idbEcrire('recents', recents); afficherRecents(); }
+function retirerRecent(i) { recents.splice(i, 1); idbEcrire('recents', recents); afficherRecents(); }
+const dateCourte = (d) => (d ? 'ouvert le ' + new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'ouvert avant la liste des récents');
+function afficherRecents() {
+  const boite = $('recents-boite'), grille = $('recents');
+  if (!boite || !grille) return; // recette affichée : l'accueil n'est pas dans la page
+  const liste = recents ?? [];
+  boite.hidden = !liste.length; boite.closest('.accueil').classList.toggle('avec-recents', liste.length > 0);
+  grille.innerHTML = liste.map((r, i) => `<div class="recent"><button class="r-ouvrir" data-i="${i}" title="Rouvrir ${echap(r.nom)}"><span class="r-nom">${echap(r.nom)}</span><span class="r-date">${dateCourte(r.date)}</span></button><button class="r-suppr" data-i="${i}" title="Retirer de la liste (le fichier n'est pas touché)">×</button></div>`).join('');
+  // Clic : requestPermission tout de suite, dans le geste (même raison que lireHandle).
+  for (const b of grille.querySelectorAll('.r-ouvrir')) b.onclick = () => lireHandle(liste[+b.dataset.i].h).catch((e) => message(e.name === 'NotFoundError' ? 'Fichier introuvable (déplacé ou effacé) : le retirer avec ×' : e.message, true));
+  for (const b of grille.querySelectorAll('.r-suppr')) b.onclick = () => retirerRecent(+b.dataset.i);
+}
+async function souvenir() { const l = await lireRecents(); afficherRecents(); return l[0]?.h ?? null; }
+
+// Retour à l'accueil (bouton ⌂) : saisies en cours enregistrées d'abord, puis la recette est quittée.
+const ACCUEIL = $('main').innerHTML;
+async function accueil() {
+  if (Object.keys(modifs).length) { await enregistrer(); if (Object.keys(modifs).length) return; }
+  fichier = null; modele = null; texteCharge = ''; modifs = {}; lignesDom = new Map(); parCle = new Map();
+  $('main').innerHTML = ACCUEIL; $('b-accueil').onclick = ouvrir; marquer(false);
+  $('compte').innerHTML = ''; $('etat').textContent = 'Aucun fichier ouvert'; $('etat').classList.remove('sale');
+  await lireRecents(); afficherRecents();
+}
 
 // sansGeste = réouverture au chargement de la page : on ne fait que demander si l'accès est encore
 // accordé (Chrome : « Autoriser à chaque visite ») ; sinon le bouton « Rouvrir » le redemande.
@@ -642,6 +700,7 @@ function replier(mode) {
 }
 
 $('b-ouvrir').onclick = ouvrir; $('b-accueil').onclick = ouvrir; $('b-recharger').onclick = recharger;
+$('b-maison').onclick = () => accueil().catch((e) => message(e.message, true));
 $('b-enreg').onclick = enregistrer;
 $('b-replier').onclick = () => replier('rien'); $('b-deplier').onclick = () => replier('tout'); $('b-afaire').onclick = () => replier('afaire');
 $('c-filtre').onchange = (e) => document.body.classList.toggle('filtre', e.target.checked);
