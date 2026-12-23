@@ -653,6 +653,13 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# Nuit du 23/12/2026 (relance) : toujours rien de faisable sans Frank (lot sans code)
+
+1. ℹ️ **Constat** : seule saisie neuve, R.12 ramenée à « ✅ » (e7d5132). Dans la copie de travail, la recette contient la section « ⚠ Conflits à régler » (X.1 sur R.12) : essai R.15 de Frank en cours, non enregistré, pas touché.
+2. ⏳ Toujours en attente de Frank : 2.2.19 (A10.4e), 2.2.21 (son dessin du fin de course, A10.6d/f), 2.2.22 (A10.6e), choix du fin de course pour la fusion de `main`, suite de C6. Raison dans `C:\Users\Frank\.claude\nuit\etat\Kablix.2026-12-22.bloque`.
+
+---
+
 # v2026.11.5.491 — Paquet transistor : caractéristiques lues dans le bloc `sim` (D9ao côté Kablix, écart 5 de v490 ; 23/12/2026)
 
 1. ✅ **Choix du lot** : point 40 de la partie Kablix (D9ao), seul 🔧 faisable sans Frank ; aucune saisie neuve dans la recette depuis 95f39ab.
