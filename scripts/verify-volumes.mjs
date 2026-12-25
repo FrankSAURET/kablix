@@ -399,6 +399,37 @@ if (multimetre && existsSync(multimetre)) {
   console.log('  (multimetre.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
+// Le vrai oscilloscope de Kompix Editor (C6ay, relecture du 26/12/2026) : volume
+// fixe de 8 pièces quels que soient les réglages (la trace reste sur la feuille) ;
+// pattes, neuf attributs (valeurs et ordre), choix Volts/div et `kind` = Kablix.
+const oscillo = editeur && join(editeur, 'components/oscillo.kompix');
+if (oscillo && existsSync(oscillo)) {
+  const octetsOs = readFileSync(oscillo);
+  const vos = await M.volumeDePaquet(octetsOs, undefined, { voltsdiv: '1', sdiv: '1' });
+  const pieces = Object.values(vos.model?.assemblies ?? {}).flatMap((a) => a.pieces);
+  check(vos.type === 'oscillo' && vos.origine === 'model3d' && !vos.propre && pieces.length === 8, `oscillo.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(vos.erreur));
+  const docOs = { ...docCames, pieces: [{ id: 'os', ref: 'OS1', source: { kind: 'kompix', type: 'oscillo' }, pose: pose0 }] };
+  const vs = await M.volumesDuSysteme(docOs, (t) => (t === 'oscillo' ? octetsOs : undefined), [], undefined, undefined, () => ({ voltsdiv: '5', sdiv: '0.001', triggeredge: 'falling' }));
+  check(!vs.parPiece && M.volumeDePiece(docOs.pieces[0], vs).de === 'paquet' && M.problemesVolumes(docOs, vs).length === 0, 'oscilloscope réglé autrement (5 V/div, 1 ms/div, front descendant) : volume du paquet, aucun défaut, pas de copie par pièce');
+  const zip = await JSZip.loadAsync(octetsOs);
+  const manif = JSON.parse(await zip.file('manifest.json').async('string'));
+  const duPaquet = manif.pins.map((p) => `${p.name}@${p.x},${p.y}`).join(' ');
+  const element = readFileSync(join(ROOT,'src/webview/composants/oscillo-element.mts'), 'utf8');
+  const deKablix = [...element.matchAll(/\{ name: '([^']+)', x: ([\d.]+), y: ([\d.]+)/g)].map((m) => `${m[1]}@${Number(m[2])},${Number(m[3])}`).join(' ');
+  check(duPaquet === deKablix, 'oscillo.kompix : mêmes pattes, même ordre que `kablix-oscillo`', `${duPaquet} ≠ ${deKablix}`);
+  const catalogue = readFileSync(join(ROOT,'src/webview/diagram/catalog.mts'), 'utf8');
+  const bloc = catalogue.slice(catalogue.indexOf("type: 'oscillo'"));
+  const ligne = bloc.match(/attrs: \{([^}]*)\}/)?.[1] ?? '';
+  const attrsKablix = Object.fromEntries([...ligne.matchAll(/(\w+): '([^']*)'/g)].map((m) => [m[1], m[2]]).filter(([k]) => k !== 'etiquette'));
+  check(JSON.stringify(attrsKablix) === JSON.stringify(manif.attrs), 'oscillo.kompix : mêmes neuf attributs par défaut que le catalogue de Kablix (valeurs et ordre)', `${JSON.stringify(manif.attrs)} ≠ ${JSON.stringify(attrsKablix)}`);
+  const choixKablix = bloc.match(/attr: 'voltsdiv'[^\]]*options: \[([^\]]*)\]/)?.[1].match(/'([^']*)'/g)?.map((s) => s.slice(1, -1)).join(',');
+  const choixPaquet = manif.params.find((p) => p.name === 'voltsdiv')?.choices?.map((c) => c.value).join(',');
+  check(choixKablix === choixPaquet, 'oscillo.kompix : mêmes choix Volts/div que Kablix', `${choixPaquet} ≠ ${choixKablix}`);
+  check(manif.kind === 'scope', 'oscillo.kompix : même `kind` que le catalogue (`scope`)', manif.kind);
+} else {
+  console.log('  (oscillo.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
 // Les vraies variantes de la Pico de Kompix Editor (Pico W : C6ar ; Pico 2 :
 // C6as ; Pico 2 W : C6at, relectures du 25/12/2026) : leur paquet passe avant
 // celui du Pico, d'où qu'il vienne ; sans lui, repli sur `pico`.
