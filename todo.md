@@ -105,7 +105,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
    4. ✅ v2026.11.5.463 — Reste du point 1.1 de la priorité du 16/12 : les anciennes sections « Kablix » et « Kompix Editor » ci-dessous portent encore environ 275 « à vérifier par Frank » et des questions. Les retirer ; chaque essai ou question encore utile doit avoir sa ligne dans la recette (la créer si elle manque), le point du todo garde au plus le renvoi « recette X.n ». Lot sans code, à part entière.
 3. 🔧 **La suite du todo** : priorité du 15/12, puis les parties « Kablix » et « Kompix Editor ».
-   - 🔧 **C6 / D9 autorisés jour et nuit jusqu'au 28/12/2026 8 h (accord de Frank, 25/12/2026)** : la suspension du 06/12 et la règle « seulement le dossier import » sont levées pour cette série, partout où ce fichier les cite. Après les points 1 et 2 : un composant par lot, consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md`, en commençant par le `transistor` générique (D9ao, point 40 de D9). Paquets neufs en Béta. D9ao : consigne déposée en v2026.11.5.502, lot Kompix Editor v2026.10.0.140 livré, relu côté Kablix en v2026.11.5.503. Suivant : composant suivant de C6 (choix du point 429 en attente de Frank : préréglages [A] ou références figées [B]).
+   - 🔧 **C6 / D9 autorisés jour et nuit jusqu'au 28/12/2026 8 h (accord de Frank, 25/12/2026)** : la suspension du 06/12 et la règle « seulement le dossier import » sont levées pour cette série, partout où ce fichier les cite. Après les points 1 et 2 : un composant par lot, consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md`, en commençant par le `transistor` générique (D9ao, point 40 de D9). Paquets neufs en Béta. D9ao : consigne déposée en v2026.11.5.502, lot Kompix Editor v2026.10.0.140 livré, relu côté Kablix en v2026.11.5.503. Point 429 (préréglages [A] ou références figées [B]) en attente de Frank : pris à la place la carte microSD (C6ap), consigne déposée en v2026.11.5.504, lot Kompix Editor v2026.10.0.141 attendu.
 
 ## Priorité de nuit (Frank, 16/12/2026) — à son rang dans la priorité du 17/12 (point 2)
 
@@ -677,6 +677,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 437. ⏳ C6ao : libellés, choix et description du paquet `transistor` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.504 — C6ap : consigne Kompix Editor de la carte microSD (accord de Frank du 25/12 ; nuit du 24/12/2026)
+
+1. ✅ **Choix du lot** : recette inchangée, rien sur `origin/mecatronique` ; suivant proposé en C6ao (point 429, sélecteur de références du transistor : [A] préréglages ou [B] références figées) bloqué par la décision de Frank, laissé ⏳. Pris à la place, sans Frank : le seul module sur carte du catalogue de Kablix encore sans paquet, la carte microSD `microsd` (`kind` `spi-sd`).
+2. ✅ **Consigne** `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` : lot C6ap, `components/microsd.kompix`, Béta, version `2026.12.0`, volume fixe (aucune propriété, comme `ili9341`). Relevé de Kablix : catalogue l.1237, élément `microsd-card-element.mts` (7 pattes en x 80, y 10 à 70 : CD, DO, GND, SCK, VCC, DI, CS), dessin `externe/microsd.svg` (87,06 × 80,54, ids non préfixés, commentaire de retouche), répondeur `SdCardSpiDevice` (`engines/i2c-devices.mts` l.590) et `spiDeviceBindings` (`model.mts` l.5196) : simulation portée au même niveau que `ili9341` ou laissée à l'hôte ; volume réel libre cherché d'abord, sinon construit aux cotes du dessin ; cinq contre-épreuves ; autres paquets identiques octet pour octet.
+3. ℹ️ Types du catalogue encore sans paquet après C6ap : `nano`, `pico2`/`picow`/`pico2w` (prennent `pico`), `grove-pico`, `breadboard`, instruments (`alim`, `gbf`, `multimetre`, `oscillo`, `sonde-logique`, `powerbank`).
+4. ⏳ Relecture du lot Kompix Editor v2026.10.0.141 attendue au lot Kablix suivant, puis composant suivant de C6 (autorisé jusqu'au 28/12 8 h).
+5. ℹ️ Lot sans code Kablix : pas de `.vsix`, pas d'entrée au CHANGELOG (aucun changement visible). Fichiers modifiés chez Frank (`.projix` d'exemples et de tests, `arduino.yaml`) non touchés.
 
 ---
 
