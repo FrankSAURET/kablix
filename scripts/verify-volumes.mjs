@@ -372,6 +372,33 @@ if (gbf && existsSync(gbf)) {
   console.log('  (gbf.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
+// Le vrai multimètre de Kompix Editor (C6ax, relecture du 25/12/2026) : volume
+// fixe de 6 pièces, le même en tension et en courant (Kablix teint la coque
+// sur la feuille, pas le volume) ; pattes, attribut `mode` et `kind` = Kablix.
+const multimetre = editeur && join(editeur, 'components/multimetre.kompix');
+if (multimetre && existsSync(multimetre)) {
+  const octetsMm = readFileSync(multimetre);
+  const vmm = await M.volumeDePaquet(octetsMm, undefined, { mode: 'voltage' });
+  const pieces = Object.values(vmm.model?.assemblies ?? {}).flatMap((a) => a.pieces);
+  check(vmm.type === 'multimetre' && vmm.origine === 'model3d' && !vmm.propre && pieces.length === 6, `multimetre.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(vmm.erreur));
+  const docMm = { ...docCames, pieces: [{ id: 'mm', ref: 'MM1', source: { kind: 'kompix', type: 'multimetre' }, pose: pose0 }] };
+  const vs = await M.volumesDuSysteme(docMm, (t) => (t === 'multimetre' ? octetsMm : undefined), [], undefined, undefined, () => ({ mode: 'current' }));
+  check(!vs.parPiece && M.volumeDePiece(docMm.pieces[0], vs).de === 'paquet' && M.problemesVolumes(docMm, vs).length === 0, 'multimètre posé en ampèremètre : volume du paquet, aucun défaut, pas de copie par pièce');
+  const zip = await JSZip.loadAsync(octetsMm);
+  const manif = JSON.parse(await zip.file('manifest.json').async('string'));
+  const duPaquet = manif.pins.map((p) => `${p.name}@${p.x},${p.y}`).join(' ');
+  const element = readFileSync(join(ROOT,'src/webview/composants/multimetre-element.mts'), 'utf8');
+  const deKablix = [...element.matchAll(/\{ name: '([^']+)', x: ([\d.]+), y: ([\d.]+)/g)].map((m) => `${m[1]}@${Number(m[2])},${Number(m[3])}`).join(' ');
+  check(duPaquet === deKablix, 'multimetre.kompix : mêmes pattes, même ordre que `kablix-multimetre`', `${duPaquet} ≠ ${deKablix}`);
+  const catalogue = readFileSync(join(ROOT,'src/webview/diagram/catalog.mts'), 'utf8');
+  const ligne = catalogue.slice(catalogue.indexOf("type: 'multimetre'")).match(/attrs: \{([^}]*)\}/)?.[1] ?? '';
+  const attrsKablix = Object.fromEntries([...ligne.matchAll(/(\w+): '([^']*)'/g)].map((m) => [m[1], m[2]]).filter(([k]) => k !== 'etiquette'));
+  check(JSON.stringify(attrsKablix) === JSON.stringify(manif.attrs), 'multimetre.kompix : même attribut par défaut que le catalogue de Kablix (`mode` `voltage`)', `${JSON.stringify(manif.attrs)} ≠ ${JSON.stringify(attrsKablix)}`);
+  check(manif.kind === 'meter', 'multimetre.kompix : même `kind` que le catalogue (`meter`)', manif.kind);
+} else {
+  console.log('  (multimetre.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
 // Les vraies variantes de la Pico de Kompix Editor (Pico W : C6ar ; Pico 2 :
 // C6as ; Pico 2 W : C6at, relectures du 25/12/2026) : leur paquet passe avant
 // celui du Pico, d'où qu'il vienne ; sans lui, repli sur `pico`.
