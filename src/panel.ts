@@ -38,7 +38,7 @@ import {
   type ProjixAnalyseur,
 } from './projix';
 import { controlerSysteme, lireSysteme, positionsDuSchema, renommerRepere, repereEffectif, reperesDuSchema, suivreDeplacements, typesDuSchema, type PlaceFeuille, type ProblemeSysteme } from './systeme';
-import { volumesDuSysteme } from './systemeVolumes';
+import { paquetEmbarque, volumesDuSysteme } from './systemeVolumes';
 import {
   resolveMicropythonFirmware,
   FirmwareCancelled,
@@ -2982,7 +2982,9 @@ ${err instanceof Error ? err.message : String(err)}`
       return;
     }
     const lib = SimulatorPanel.library as { paquetDe?: (type: string) => Uint8Array | undefined } | undefined;
-    const volumes = await volumesDuSysteme(systeme, (type) => lib?.paquetDe?.(type), s.fichiers);
+    // Paquets embarqués en secours (recette A10.4e) : exemples 3D prêts sans rien copier.
+    const dossier = this.extensionUri.fsPath;
+    const volumes = await volumesDuSysteme(systeme, (type) => lib?.paquetDe?.(type), s.fichiers, undefined, (type) => paquetEmbarque(dossier, type));
     this.post({ type: 'vue3d', donnees: { doc: systeme, volumes, problemes } });
   }
 

@@ -120,14 +120,19 @@ for (const [nom, att] of Object.entries(ATTENDUS)) {
 // ------------------------------------------------ B. volumes et mouvement
 const editeur = [process.env.KOMPIX_EDITOR, join(ROOT, '../Kablix/kompix_editor'), join(ROOT, 'kompix_editor')]
   .filter(Boolean).find((d) => existsSync(join(d, 'components/meca')));
-if (editeur) {
-  console.log(`B. paquets de ${join(editeur, 'components/meca')}`);
-  const meca = join(editeur, 'components/meca');
+// Dépôt absent (intégration continue) : paquets embarqués dans Kablix
+// (`media/paquets3d/`, recette A10.4e), les mêmes que la vue 3D prend en secours.
+// KOMPIX_EDITOR=aucun : force ce cas sur le poste.
+const sources = editeur && process.env.KOMPIX_EDITOR !== 'aucun'
+  ?[join(editeur, 'components/meca'), join(editeur, 'components')]
+  : [join(ROOT, 'media/paquets3d')];
+if (sources.every((d) => existsSync(d))) {
+  console.log(`B. paquets de ${sources.join(' + ')}`);
   const paquets = new Map();
-  for (const f of readdirSync(meca)) if (f.endsWith('.kompix')) paquets.set(f.replace(/\.kompix$/, ''), readFileSync(join(meca, f)));
-  // Paquets électroniques (`led` de led-3d) : à la racine de components/.
-  const compo = join(editeur, 'components');
-  for (const f of readdirSync(compo)) if (f.endsWith('.kompix') && !paquets.has(f.replace(/\.kompix$/, ''))) paquets.set(f.replace(/\.kompix$/, ''), readFileSync(join(compo, f)));
+  // Paquets électroniques (`led` de led-3d) : à la racine de components/, lus après meca/.
+  for (const d of sources) {
+    for (const f of readdirSync(d)) if (f.endsWith('.kompix') && !paquets.has(f.replace(/\.kompix$/, ''))) paquets.set(f.replace(/\.kompix$/, ''), readFileSync(join(d, f)));
+  }
   const piloter = {};
   for (const [nom, { systeme, fichiers, att }] of Object.entries(projets)) {
     const volumes = await M.volumesDuSysteme(systeme, (t) => paquets.get(t), fichiers);
@@ -272,7 +277,7 @@ if (editeur) {
     check(Math.abs(im.solution.poses.chassis.rot.z) > 1, 'robot : moteur gauche seul, le robot tourne', String(im.solution.poses.chassis.rot.z));
   }
 } else {
-  console.log('B. ⚠ dépôt de Kompix Editor absent : volumes et mouvement sautés (KOMPIX_EDITOR pour l\'indiquer)');
+  console.log('B. ⚠ ni dépôt de Kompix Editor ni media/paquets3d/ : volumes et mouvement sautés (KOMPIX_EDITOR pour l\'indiquer)');
 }
 
 // ------------------------------------------------ C. compilation

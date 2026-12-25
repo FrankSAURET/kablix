@@ -13,9 +13,12 @@
 // Editor (`node:vm`, contexte vide, génération de code par chaîne interdite,
 // délai borné, entrée et sortie en JSON). Ce n'est pas une barrière de
 // sécurité absolue : elle protège d'un script maladroit, pas d'un paquet
-// hostile. Les paquets lus sont ceux de la bibliothèque de l'utilisateur.
+// hostile. Les paquets lus sont ceux de la bibliothèque de l'utilisateur, et
+// ceux que Kablix embarque (`media/paquets3d/`).
 
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 // JSZip : type seul, la bibliothèque vit dans dist/zip.js, lue à la demande
 // (même règle que `projix.ts` : rien de JSZip dans dist/extension.js).
 import type JSZip from 'jszip';
@@ -29,6 +32,7 @@ export interface VolumePaquet {
   model?: { assemblies: Record<string, unknown>; width?: number };
   origine?: 'model3d' | 'shape';
   maillages?: Record<string, string>;
+  version?: string;
   erreur?: string;
 }
 
@@ -157,12 +161,18 @@ export function formatMaillage(chemin: string): MaillageFichier['format'] | unde
  * le relais côté webview) ; `fichiers` = entrées `system/…` du `.projix`,
  * chemins relatifs à `system/` (comme `lireProjix` les rend ; un préfixe
  * `system/` resté est retiré).
+ *
+ * `secours(type)` : paquet embarqué dans Kablix (`media/paquets3d/`, recette
+ * A10.4e). Il sert quand la bibliothèque n'a pas le type, ou en a une version
+ * plus ancienne ; un paquet de bibliothèque sans version (fait par
+ * l'utilisateur) garde la main.
  */
 export async function volumesDuSysteme(
   doc: DocumentSysteme,
   paquetDe: (type: string) => Uint8Array | undefined,
   fichiers: Array<{ path: string; data: Uint8Array }>,
   delai = DELAI_FORME_MS,
+  secours?: (type: string) => Uint8Array | undefined,
 ): Promise<VolumesSysteme> {
   const out: VolumesSysteme = { paquets: {}, fichiers: {} };
   const parChemin = new Map(fichiers.map((f) => [f.path.replace(/^system\//, ''), f.data]));
@@ -175,7 +185,13 @@ export async function volumesDuSysteme(
       // type de la pièce : la webview cherche par `p.source.type`.
       const autre = paquetDuType(type);
       const octets = paquetDe(type) ?? (autre !== type ? paquetDe(autre) : undefined);
-      if (octets) out.paquets[type] = { ...(await volumeDePaquet(octets, delai)), type };
+      const embarque = secours?.(type) ?? (autre !== type ? secours?.(autre) : undefined);
+      let v = octets ? await volumeDePaquet(octets, delai) : undefined;
+      if (embarque) {
+        const e = await volumeDePaquet(embarque, delai);
+        if (!v || (v.version && e.version && comparerCalver(e.version, v.version) > 0)) v = e;
+      }
+      if (v) out.paquets[type] = { ...v, type };
     } else {
       const chemin = p.source.path;
       const format = formatMaillage(chemin);
@@ -184,4 +200,30 @@ export async function volumesDuSysteme(
     }
   }
   return out;
+}
+
+/** Compare deux versions calver segment par segment (copie de `comparerVersions`
+ *  de `webview/mecanique/volumes.mts` : l'extension n'importe rien de la webview). */
+export function comparerCalver(a: string, b: string): number {
+  const x = a.split('.').map(Number);
+  const y = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0);
+    if (d) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
+/**
+ * Paquet 3D embarqué dans Kablix (`media/paquets3d/<type>.kompix`),
+ * `undefined` s'il n'y est pas. Le type vient du document du projet : seuls
+ * les noms simples (`led-bar`) sont lus, jamais un chemin.
+ */
+export function paquetEmbarque(dossierExtension: string, type: string): Uint8Array | undefined {
+  if (!/^[a-z0-9][a-z0-9-]*$/i.test(type)) return undefined;
+  try {
+    return new Uint8Array(readFileSync(join(dossierExtension, 'media', 'paquets3d', `${type}.kompix`)));
+  } catch {
+    return undefined;
+  }
 }

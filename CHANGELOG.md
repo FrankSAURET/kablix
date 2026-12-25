@@ -37,6 +37,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Déplacer un composant sur la feuille déplace sa pièce dans le montage 3D, à l'échelle, la feuille étant vue de dessus (l'aimant glissé le long du palonnier, le capteur rapproché…). Une vue 3D ouverte suit aussitôt, sans perdre son point de vue ; Ctrl+Z ramène la pièce.
 - Dans la vue 3D, les LED du montage s'allument pendant la simulation : la LED s'éclaire de sa couleur avec un halo, à la luminosité de la feuille (PWM compris). Vaut pour la LED simple, la LED RVB et les NeoPixel (anneau, ruban, matrice : chaque LED à sa couleur).
 - Fiche d'aide de la vue 3D, et sept projets d'exemple dans le dépôt : un bras servo + aimant, un robot à deux roues, un montage importé d'un STEP, un radar à ultrasons (un servo fait pivoter un HC-SR04 dont la distance suit la scène 3D), un fin de course actionné par une came, deux LED allumées en 3D et une barre de 10 LED en volume réel.
+- Kablix embarque les pièces 3D de ses exemples (LED, barre de LED, servo, aimant, capteur à effet Hall, HC-SR04, fin de course, roue, moteur, châssis, engrenage) : les exemples 3D s'ouvrent complets sans rien copier dans la bibliothèque. Une pièce de la bibliothèque reste prioritaire, sauf si elle est plus ancienne que celle de Kablix.
 
 **Éditeur**
 
