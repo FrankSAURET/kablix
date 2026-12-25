@@ -286,6 +286,32 @@ if (microsd && existsSync(microsd)) {
   console.log('  (microsd.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
+// La vraie batterie externe de Kompix Editor (C6aq, relecture du 25/12/2026) :
+// volume fixe monté tel quel ; pattes et attributs = ceux de Kablix.
+const powerbank = editeur && join(editeur, 'components/powerbank.kompix');
+if (powerbank && existsSync(powerbank)) {
+  const octetsPb = readFileSync(powerbank);
+  const vpb = await M.volumeDePaquet(octetsPb, undefined, { capacity: '20000' });
+  const pieces = Object.values(vpb.model?.assemblies ?? {}).flatMap((a) => a.pieces);
+  check(vpb.type === 'powerbank' && vpb.origine === 'model3d' && !vpb.propre && pieces.length === 12, `powerbank.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(vpb.erreur));
+  const docPb = { ...docCames, pieces: [{ id: 'pb', ref: 'PB1', source: { kind: 'kompix', type: 'powerbank' }, pose: pose0 }] };
+  const vs = await M.volumesDuSysteme(docPb, (t) => (t === 'powerbank' ? octetsPb : undefined), [], undefined, undefined, () => ({ capacity: '20000', maxcurrent: '3' }));
+  check(!vs.parPiece && M.volumeDePiece(docPb.pieces[0], vs).de === 'paquet' && M.problemesVolumes(docPb, vs).length === 0, 'batterie externe posée : volume du paquet, aucun défaut, pas de copie par pièce');
+  const zip = await JSZip.loadAsync(octetsPb);
+  const manif = JSON.parse(await zip.file('manifest.json').async('string'));
+  const duPaquet = manif.pins.map((p) => `${p.name}@${p.x},${p.y}`).join(' ');
+  const element = readFileSync(join(ROOT,'src/webview/composants/powerbank-element.mts'), 'utf8');
+  const deKablix = [...element.matchAll(/\{ name: '([^']+)', x: (\d+), y: (\d+)/g)].map((m) => `${m[1]}@${m[2]},${m[3]}`).join(' ');
+  check(duPaquet === deKablix, 'powerbank.kompix : mêmes pattes, même ordre que `kablix-powerbank`', `${duPaquet} ≠ ${deKablix}`);
+  // Attributs du catalogue de Kablix (hors `etiquette`, propre aux instruments de mesure).
+  const catalogue = readFileSync(join(ROOT,'src/webview/diagram/catalog.mts'), 'utf8');
+  const ligne = catalogue.slice(catalogue.indexOf("type: 'powerbank'")).match(/attrs: \{([^}]*)\}/)?.[1] ?? '';
+  const attrsKablix = Object.fromEntries([...ligne.matchAll(/(\w+): '([^']*)'/g)].map((m) => [m[1], m[2]]).filter(([k]) => k !== 'etiquette'));
+  check(JSON.stringify(attrsKablix) === JSON.stringify(manif.attrs), 'powerbank.kompix : mêmes attributs par défaut que le catalogue de Kablix', `${JSON.stringify(manif.attrs)} ≠ ${JSON.stringify(attrsKablix)}`);
+} else {
+  console.log('  (powerbank.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
 console.log(`\n${ok}/${ok + fails.length} vérifications passées.`);
 if (fails.length) {
   console.log(`ÉCHECS : ${fails.join(' ; ')}`);
