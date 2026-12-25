@@ -43,6 +43,7 @@ await esbuild.build({
       `export { solve, rollStart, rollStep } from ${p('src/webview/mecanique/cinematique.mts')};`,
       `export { lireSysteme } from ${p('src/systeme.ts')};`,
       `export { volumeDePaquet, volumesDuSysteme, lancerForme } from ${p('src/systemeVolumes.ts')};`,
+      `export { groveShieldPins } from ${p('src/webview/diagram/grove-shield.mts')};`,
     ].join('\n'),
     resolveDir: ROOT, loader: 'ts',
   },
@@ -465,6 +466,63 @@ if (sonde && existsSync(sonde)) {
   check(manif.kind === 'logic-probe', 'sonde-logique.kompix : même `kind` que le catalogue (`logic-probe`)', manif.kind);
 } else {
   console.log('  (sonde-logique.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
+// Le vrai Grove Shield pour Pico de Kompix Editor (C6ba, relecture du 26/12/2026) :
+// volume fixe de 22 pièces quel que soit le rail choisi ; 126 pattes dans l'ordre
+// de `groveShieldPins()` ; attribut et choix `pwr` = catalogue ; `kind` = Kablix ;
+// la Pico encastrée sur l'axe `socle` se pose sur le shield, pas dedans.
+const grove = editeur && join(editeur, 'components/grove-pico.kompix');
+const picoG = editeur && join(editeur, 'components/pico.kompix');
+if (grove && existsSync(grove) && existsSync(picoG)) {
+  const octetsGr = readFileSync(grove);
+  const octetsPi = readFileSync(picoG);
+  const vgr = await M.volumeDePaquet(octetsGr, undefined, { pwr: '3v3' });
+  const pieces = Object.values(vgr.model?.assemblies ?? {}).flatMap((a) => a.pieces);
+  check(vgr.type === 'grove-pico' && vgr.origine === 'model3d' && !vgr.propre && pieces.length === 22, `grove-pico.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(vgr.erreur));
+  const docGr = { ...docCames, pieces: [{ id: 'gr', ref: 'SH1', source: { kind: 'kompix', type: 'grove-pico' }, pose: pose0 }] };
+  const vs = await M.volumesDuSysteme(docGr, (t) => (t === 'grove-pico' ? octetsGr : undefined), [], undefined, undefined, () => ({ pwr: '5v' }));
+  check(!vs.parPiece && M.volumeDePiece(docGr.pieces[0], vs).de === 'paquet' && M.problemesVolumes(docGr, vs).length === 0, 'Grove Shield sur le rail 5 V : volume du paquet, aucun défaut, pas de copie par pièce');
+  const zip = await JSZip.loadAsync(octetsGr);
+  const manif = JSON.parse(await zip.file('manifest.json').async('string'));
+  const duPaquet = manif.pins.map((q) => `${q.name}@${q.x},${q.y}`).join(' ');
+  const deKablix = M.groveShieldPins().map((q) => `${q.name}@${q.x},${q.y}`).join(' ');
+  check(manif.pins.length === 126 && duPaquet === deKablix, 'grove-pico.kompix : 126 pattes, mêmes noms, même place, même ordre que `groveShieldPins()`', `${manif.pins.length} pattes`);
+  const catalogue = readFileSync(join(ROOT,'src/webview/diagram/catalog.mts'), 'utf8');
+  const bloc = catalogue.slice(catalogue.indexOf("type: 'grove-pico'"));
+  const ligne = bloc.match(/attrs: \{([^}]*)\}/)?.[1] ?? '';
+  const attrsKablix = Object.fromEntries([...ligne.matchAll(/(\w+): '([^']*)'/g)].map((m) => [m[1], m[2]]).filter(([k]) => k !== 'etiquette'));
+  check(JSON.stringify(attrsKablix) === JSON.stringify(manif.attrs), 'grove-pico.kompix : même attribut par défaut que le catalogue de Kablix (`pwr` `3v3`)', `${JSON.stringify(manif.attrs)} ≠ ${JSON.stringify(attrsKablix)}`);
+  const choixKablix = bloc.match(/attr: 'pwr'[^\]]*options: \[([^\]]*)\]/)?.[1].match(/'([^']*)'/g)?.map((s) => s.slice(1, -1)).join(',');
+  const choixPaquet = manif.params.find((q) => q.name === 'pwr')?.choices?.map((c) => c.value).join(',');
+  check(choixKablix === choixPaquet, 'grove-pico.kompix : mêmes choix de rail que Kablix', `${choixPaquet} ≠ ${choixKablix}`);
+  check(manif.kind === 'grove-shield', 'grove-pico.kompix : même `kind` que le catalogue (`grove-shield`)', manif.kind);
+  // Pico enfichée : encastrement de son axe `dessous` (enfant `a`) sur l'axe `socle` du shield.
+  const docEnf = { format: 'kablix-system', version: 1, pieces: [
+    { id: 'gr', ref: 'SH1', source: { kind: 'kompix', type: 'grove-pico' }, pose: pose0 },
+    { id: 'pi', ref: 'U1', source: { kind: 'kompix', type: 'pico' }, pose: pose0 },
+  ], liaisons: [{ id: 'E', type: 'encastrement', a: { piece: 'pi', axe: 'dessous' }, b: { piece: 'gr', axe: 'socle' } }] };
+  const ve = await M.volumesDuSysteme(docEnf, (t) => (t === 'grove-pico' ? octetsGr : t === 'pico' ? octetsPi : undefined), []);
+  const axG = M.axesDePiece(docEnf.pieces[0], ve);
+  check(axG?.socle?.dir === 'z' && axG?.dessous?.dir === 'z', 'grove-pico.kompix : axes `dessous` et `socle` vers le haut', JSON.stringify(Object.keys(axG ?? {})));
+  const kc = M.montageCinematique(docEnf, ve);
+  check(kc.problems.length === 0 && M.problemesVolumes(docEnf, ve).length === 0, 'Pico encastrée sur le socle du shield : aucun défaut', JSON.stringify(kc.problems));
+  // L'axe `socle` est sur le dessus des deux barrettes femelles, à mi-chemin entre elles.
+  const parNom = Object.fromEntries(pieces.map((q) => [q.name, q]));
+  const haut = parNom['socle-haut'];
+  const bas = parNom['socle-bas'];
+  check(haut && bas && near(axG.socle.z, haut.pos.z + haut.ep / 2, 1e-3) && near(axG.socle.z, bas.pos.z + bas.ep / 2, 1e-3), `axe \`socle\` au ras du dessus des barrettes (${axG.socle.z} mm)`);
+  check(haut && bas && near(axG.socle.x, haut.pos.x, 1e-3) && near(axG.socle.y, (haut.pos.y + bas.pos.y) / 2, 1e-3), 'axe `socle` centré entre les deux barrettes');
+  // L'encastrement garde la pose du document (pas d'alignement d'axes, comme
+  // dans Kompix Editor) : la Pico posée sur le socle y reste quand le shield bouge.
+  const enHaut = { pos: { x: axG.socle.x, y: axG.socle.y, z: axG.socle.z }, rot: { x: 0, y: 0, z: 0 } };
+  const leve = { pos: { x: 30, y: -20, z: 5 }, rot: { x: 0, y: 0, z: 0 } };
+  const docPose = { ...docEnf, pieces: [{ ...docEnf.pieces[0] }, { ...docEnf.pieces[1], pose: enHaut }] };
+  const kp = M.montageCinematique(docPose, ve);
+  const solBase = M.solve(kp.tree, {}, { gr: leve }).poses.pi?.pos;
+  check(kp.problems.length === 0 && solBase && near(solBase.z, axG.socle.z + 5, 1e-6) && near(solBase.x, axG.socle.x + 30, 1e-6), `Pico posée sur le socle : suit le shield déplacé (z ${solBase?.z} mm)`, JSON.stringify(solBase));
+} else {
+  console.log('  (grove-pico.kompix ou pico.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
 // Les vraies variantes de la Pico de Kompix Editor (Pico W : C6ar ; Pico 2 :
