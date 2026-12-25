@@ -101,11 +101,12 @@ if (editeur) {
   check(pb.length === 1 && pb[0].code === 'fichier-absent' && pb[0].target === 'sol', 'sol absent : fichier-absent', JSON.stringify(pb));
 
   // A2. Cartes du schéma (`uno`, `mega`, `pico`…) : volume pris dans les
-  // paquets `arduino-uno`, `arduino-mega`, `pico` de Kompix Editor (v2026.10.0.87).
+  // paquets `arduino-uno`, `arduino-mega`, `pico` de Kompix Editor (v2026.10.0.87),
+  // et `arduino-nano` (C6au, v2026.10.0.146).
   const comp = join(editeur, 'components');
   const cartes = new Map();
-  for (const t of ['arduino-uno', 'arduino-mega', 'pico']) if (existsSync(join(comp, `${t}.kompix`))) cartes.set(t, readFileSync(join(comp, `${t}.kompix`)));
-  if (cartes.size === 3) {
+  for (const t of ['arduino-uno', 'arduino-mega', 'pico', 'arduino-nano']) if (existsSync(join(comp, `${t}.kompix`))) cartes.set(t, readFileSync(join(comp, `${t}.kompix`)));
+  if (cartes.size === 4) {
     const pose0 = { pos: { x: 0, y: 0, z: 0 }, rot: { x: 0, y: 0, z: 0 } };
     const types = ['uno', 'mega', 'pico', 'picow', 'pico2', 'pico2w', 'nano'];
     const { systeme: dc } = M.lireSysteme({
@@ -115,7 +116,7 @@ if (editeur) {
     });
     const demandes = [];
     const vc = await M.volumesDuSysteme(dc, (t) => (demandes.push(t), cartes.get(t)), []);
-    check(Object.keys(vc.paquets).sort().join() === 'mega,pico,pico2,pico2w,picow,uno', 'cartes : un volume par type du schéma, rangé sous ce type (nano sans paquet)', Object.keys(vc.paquets).join());
+    check(Object.keys(vc.paquets).sort().join() === 'mega,nano,pico,pico2,pico2w,picow,uno', 'cartes : un volume par type du schéma, rangé sous ce type', Object.keys(vc.paquets).join());
     check(vc.paquets.uno?.origine === 'model3d' && vc.paquets.mega?.origine === 'model3d' && vc.paquets.pico?.origine === 'model3d', 'cartes : model3d.json des paquets lus', JSON.stringify(vc.paquets.uno?.erreur));
     check(demandes.includes('uno') && demandes.includes('arduino-uno'), 'carte : type exact demandé d\'abord, paquet de la table ensuite', demandes.join());
     const axU = M.axesDePiece(dc.pieces[0], vc);
@@ -123,7 +124,13 @@ if (editeur) {
     const axW = M.axesDePiece(dc.pieces[3], vc);
     check(axW?.dessous && JSON.stringify(axW) === JSON.stringify(M.axesDePiece(dc.pieces[2], vc)), 'Pico W : mêmes axes que le Pico');
     const pbc = M.problemesVolumes(dc, vc).map((q) => `${q.target}:${q.code}`).join();
-    check(pbc === 'c6:paquet-absent', 'cartes : seule la Nano reste sans volume', pbc);
+    check(pbc === '', 'cartes : aucune carte sans volume (Nano comprise)', pbc);
+    // Nano : son paquet `arduino-nano`, mêmes axes nommés que le Uno, sa puce.
+    check(demandes.includes('nano') && demandes.includes('arduino-nano'), 'Nano : type exact demandé d\'abord, puis `arduino-nano`', demandes.join());
+    const axN = Object.keys(M.axesDePiece(dc.pieces[6], vc) ?? {}).sort().join();
+    check(axN === 'dessous,fixation-1,fixation-2,fixation-3,fixation-4,usb', 'Nano : axes fixation-1 à 4, usb, dessous', axN);
+    const idsN = Object.values(vc.paquets.nano?.model?.assemblies ?? {}).flatMap((a) => a.pieces).map((p) => String(p.id ?? p.name ?? ''));
+    check(idsN.length === 36 && idsN.some((i) => i.includes('atmega328p')), 'Nano : 36 pièces, puce atmega328p', `${idsN.length} : ${idsN.join()}`);
     const kc = M.montageCinematique(dc, vc);
     check(!kc.problems.some((q) => q.code === 'axe-absent'), 'encastrement sur fixation-1 / dessous : axes trouvés', JSON.stringify(kc.problems));
   } else {

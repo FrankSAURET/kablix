@@ -255,7 +255,8 @@ export function typeActuel(type: string): string {
  *  toujours avant : la Pico W a le sien (`picow`, v2026.10.0.143), la table
  *  ne sert alors que de repli sur `pico` pour une bibliothèque qui ne l'a
  *  pas. Pico 2 et Pico 2 W ont l'empreinte du Pico : son paquet sert tant
- *  qu'ils n'ont pas le leur. La Nano n'a pas de paquet. La pièce garde le
+ *  qu'ils n'ont pas le leur. La Nano a le sien, `arduino-nano` (v2026.10.0.146),
+ *  nommé comme ceux du Uno et du Mega. La pièce garde le
  *  type du schéma (`uno`) ; seule la recherche du volume passe par cette
  *  table. */
 export const PAQUET_DE_CARTE: Readonly<Record<string, string>> = Object.freeze({
@@ -265,6 +266,7 @@ export const PAQUET_DE_CARTE: Readonly<Record<string, string>> = Object.freeze({
   picow: 'pico',
   pico2: 'pico',
   pico2w: 'pico',
+  nano: 'arduino-nano',
 });
 
 /** Paquet de bibliothèque qui porte le volume d'un type : la carte de
