@@ -345,6 +345,33 @@ if (alim && existsSync(alim)) {
   console.log('  (alim.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
+// Le vrai générateur BF de Kompix Editor (C6aw, relecture du 25/12/2026) :
+// volume fixe de 13 pièces monté tel quel ; pattes et cinq attributs = ceux de
+// Kablix, hors `etiquette` (valeurs ET ordre du catalogue).
+const gbf = editeur && join(editeur, 'components/gbf.kompix');
+if (gbf && existsSync(gbf)) {
+  const octetsGb = readFileSync(gbf);
+  const vgb = await M.volumeDePaquet(octetsGb, undefined, { frequency: '1000', amplitude: '5', offset: '0', duty: '50', waveform: 'sinus' });
+  const pieces = Object.values(vgb.model?.assemblies ?? {}).flatMap((a) => a.pieces);
+  check(vgb.type === 'gbf' && vgb.origine === 'model3d' && !vgb.propre && pieces.length === 13, `gbf.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(vgb.erreur));
+  const docGb = { ...docCames, pieces: [{ id: 'gb', ref: 'GB1', source: { kind: 'kompix', type: 'gbf' }, pose: pose0 }] };
+  const vs = await M.volumesDuSysteme(docGb, (t) => (t === 'gbf' ? octetsGb : undefined), [], undefined, undefined, () => ({ frequency: '50', amplitude: '3', offset: '1.5', duty: '25', waveform: 'carre' }));
+  check(!vs.parPiece && M.volumeDePiece(docGb.pieces[0], vs).de === 'paquet' && M.problemesVolumes(docGb, vs).length === 0, 'générateur BF posé : volume du paquet, aucun défaut, pas de copie par pièce');
+  const zip = await JSZip.loadAsync(octetsGb);
+  const manif = JSON.parse(await zip.file('manifest.json').async('string'));
+  const duPaquet = manif.pins.map((p) => `${p.name}@${p.x},${p.y}`).join(' ');
+  const element = readFileSync(join(ROOT,'src/webview/composants/gbf-element.mts'), 'utf8');
+  const deKablix = [...element.matchAll(/\{ name: '([^']+)', x: ([\d.]+), y: ([\d.]+)/g)].map((m) => `${m[1]}@${Number(m[2])},${Number(m[3])}`).join(' ');
+  check(duPaquet === deKablix, 'gbf.kompix : mêmes pattes, même ordre que `kablix-gbf`', `${duPaquet} ≠ ${deKablix}`);
+  const catalogue = readFileSync(join(ROOT,'src/webview/diagram/catalog.mts'), 'utf8');
+  const ligne = catalogue.slice(catalogue.indexOf("type: 'gbf'")).match(/attrs: \{([^}]*)\}/)?.[1] ?? '';
+  const attrsKablix = Object.fromEntries([...ligne.matchAll(/(\w+): '([^']*)'/g)].map((m) => [m[1], m[2]]).filter(([k]) => k !== 'etiquette'));
+  check(JSON.stringify(attrsKablix) === JSON.stringify(manif.attrs), 'gbf.kompix : mêmes attributs par défaut que le catalogue de Kablix (valeurs et ordre)', `${JSON.stringify(manif.attrs)} ≠ ${JSON.stringify(attrsKablix)}`);
+  check(manif.kind === 'analog-source', 'gbf.kompix : même `kind` que le catalogue (`analog-source`)', manif.kind);
+} else {
+  console.log('  (gbf.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
 // Les vraies variantes de la Pico de Kompix Editor (Pico W : C6ar ; Pico 2 :
 // C6as ; Pico 2 W : C6at, relectures du 25/12/2026) : leur paquet passe avant
 // celui du Pico, d'où qu'il vienne ; sans lui, repli sur `pico`.
