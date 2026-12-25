@@ -105,7 +105,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
    4. ✅ v2026.11.5.463 — Reste du point 1.1 de la priorité du 16/12 : les anciennes sections « Kablix » et « Kompix Editor » ci-dessous portent encore environ 275 « à vérifier par Frank » et des questions. Les retirer ; chaque essai ou question encore utile doit avoir sa ligne dans la recette (la créer si elle manque), le point du todo garde au plus le renvoi « recette X.n ». Lot sans code, à part entière.
 3. 🔧 **La suite du todo** : priorité du 15/12, puis les parties « Kablix » et « Kompix Editor ».
-   - 🔧 **C6 / D9 autorisés jour et nuit jusqu'au 28/12/2026 8 h (accord de Frank, 25/12/2026)** : la suspension du 06/12 et la règle « seulement le dossier import » sont levées pour cette série, partout où ce fichier les cite. Après les points 1 et 2 : un composant par lot, consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md`, en commençant par le `transistor` générique (D9ao, point 40 de D9). Paquets neufs en Béta.
+   - 🔧 **C6 / D9 autorisés jour et nuit jusqu'au 28/12/2026 8 h (accord de Frank, 25/12/2026)** : la suspension du 06/12 et la règle « seulement le dossier import » sont levées pour cette série, partout où ce fichier les cite. Après les points 1 et 2 : un composant par lot, consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md`, en commençant par le `transistor` générique (D9ao, point 40 de D9). Paquets neufs en Béta. D9ao : consigne déposée en v2026.11.5.502 (lot Kompix Editor v2026.10.0.140 attendu, puis relecture côté Kablix).
 
 ## Priorité de nuit (Frank, 16/12/2026) — à son rang dans la priorité du 17/12 (point 2)
 
@@ -666,6 +666,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 426. ✅ `C:\- VS Code\Extensions\Kablix\kompix_editor\docs\img\icone kompix editor.png` — Tu utilises cette image pour Kompix Editor dans la barre d'activité et à chaque fois qu'on a besoin d'une icône réduite — fait en v2026.10.0.114 (Kompix Editor), ⏳ vérification de l'icône en attente, recette D3.19 (voir la section v2026.10.0.114).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.502 — D9ao : consigne Kompix Editor du transistor générique (accord de Frank du 25/12 ; nuit du 24/12/2026)
+
+1. ✅ **Choix du lot** : priorités du 17/12 (points 1 et 2) soldées, restes ⏳ en attente de Frank (2.2.21 son dessin, 2.2.29 `fin-de-course-3d.projix` toujours modifié chez lui, 2.2.32 « plus tard ») ; recette inchangée depuis b38651b. Point 3 pris : C6 / D9 autorisés jusqu'au 28/12 8 h, en commençant par le `transistor` générique (D9ao).
+2. ✅ **Consigne** `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` : lot C6ao, `components/transistor.kompix`, Béta, version `2026.12.0`. Prototype générique (UNE entrée palette dans Kablix, `npn`/`pnp`/`pn2222a` en `variant`) : propriété `symbol` (NPN, PNP, Darlington NPN/PNP, MOSFET canal N) en tête, puis `TRANSISTOR_PROPS` de Kablix avec leurs `showIf` bipolaire / MOS ; forme calculée selon `pkg` (TO-92 40 × 50 déjà partagé, **TO-220 60 × 90 à mettre en commun** : `to220.svg` à ids préfixés, pattes (20/30/40 ; 80), volume TO-220AB) ; modèle `bjt` complété du MOSFET (seuil `vgsth` 2,1, `rdson` 0,5, Ic max 0,5 de repli, Vgs et graphe à l'hôte) ; six contre-épreuves ; `pn2222a.kompix` et les autres paquets identiques octet pour octet. Relevé de Kablix fait par sous-agent (catalogue l.1147, `TRANSISTOR_PROPS` l.676-709, 29 références de `transistors.mts`, `PACKAGES`, constantes et loi MOS de `model.mts`).
+3. ⏳ Sélecteur des 29 références hors lot (le format n'a pas de préréglages) : la consigne demande une proposition à Kompix Editor (préréglages dans le format v2, ou une référence figée par ligne de la table).
+4. ⏳ Relecture du lot Kompix Editor v2026.10.0.140 attendue au lot Kablix suivant, puis composant suivant de C6 (autorisé jusqu'au 28/12 8 h).
+5. ℹ️ Lot sans code Kablix : pas de `.vsix`, pas de tests rejoués, pas d'entrée au CHANGELOG (aucun changement visible).
 
 ---
 
