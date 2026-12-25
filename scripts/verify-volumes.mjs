@@ -313,12 +313,13 @@ if (powerbank && existsSync(powerbank)) {
 }
 
 // Les vraies variantes de la Pico de Kompix Editor (Pico W : C6ar ; Pico 2 :
-// C6as, relectures du 25/12/2026) : leur paquet passe avant celui du Pico,
-// d'où qu'il vienne ; sans lui, repli sur `pico`.
+// C6as ; Pico 2 W : C6at, relectures du 25/12/2026) : leur paquet passe avant
+// celui du Pico, d'où qu'il vienne ; sans lui, repli sur `pico`.
 const picoK = editeur && join(editeur, 'components/pico.kompix');
-for (const { type, nom, pieces, puce } of [
-  { type: 'picow', nom: 'Pico W', pieces: 51 },
-  { type: 'pico2', nom: 'Pico 2', pieces: 49, puce: 'rp2350' },
+for (const { type, nom, pieces, puce, wifi } of [
+  { type: 'picow', nom: 'Pico W', pieces: 51, wifi: true },
+  { type: 'pico2', nom: 'Pico 2', pieces: 49, puce: 'rp2350', wifi: false },
+  { type: 'pico2w', nom: 'Pico 2 W', pieces: 51, puce: 'rp2350', wifi: true },
 ]) {
   const fichier = editeur && join(editeur, `components/${type}.kompix`);
   if (!(fichier && existsSync(fichier) && existsSync(picoK))) {
@@ -342,6 +343,11 @@ for (const { type, nom, pieces, puce } of [
     // Puce propre à la variante : présente, et plus de RP2040.
     const ids = Object.values(vv.paquets[type]?.model?.assemblies ?? {}).flatMap((a) => a.pieces).map((p) => String(p.id ?? p.name ?? ''));
     check(ids.some((i) => i.includes(puce)) && !ids.some((i) => i.includes('rp2040')), `${nom} : puce ${puce}, pas de rp2040`, ids.join());
+  }
+  if (wifi !== undefined) {
+    // Capot du module radio : présent sur les variantes W seulement.
+    const ids = Object.values(vv.paquets[type]?.model?.assemblies ?? {}).flatMap((a) => a.pieces).map((p) => String(p.id ?? p.name ?? ''));
+    check(ids.some((i) => i.includes('wifi')) === wifi, `${nom} : capot wifi ${wifi ? 'présent' : 'absent'}`, ids.join());
   }
   const sans = await M.volumesDuSysteme(docV, (t) => (t === 'pico' ? octetsP : undefined), []);
   check(nb(sans.paquets[type]) === nP, `bibliothèque sans ${type} : repli sur le paquet du Pico`);
