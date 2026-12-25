@@ -265,6 +265,27 @@ if (transistor && existsSync(transistor)) {
   console.log('  (transistor.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
+// La vraie carte microSD de Kompix Editor (C6ap, relecture du 25/12/2026) :
+// volume fixe, monté tel quel ; pattes du paquet = pattes de l'élément de Kablix.
+const microsd = editeur && join(editeur, 'components/microsd.kompix');
+if (microsd && existsSync(microsd)) {
+  const octetsSd = readFileSync(microsd);
+  const vsd = await M.volumeDePaquet(octetsSd, undefined, { prm_x: '1' });
+  const pieces = Object.values(vsd.model?.assemblies ?? {}).flatMap((a) => a.pieces);
+  check(vsd.type === 'microsd' && vsd.origine === 'model3d' && !vsd.propre && pieces.length === 11, `microsd.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(vsd.erreur));
+  const docSd = { ...docCames, pieces: [{ id: 'sd', ref: 'SD1', source: { kind: 'kompix', type: 'microsd' }, pose: pose0 }] };
+  const vs = await M.volumesDuSysteme(docSd, (t) => (t === 'microsd' ? octetsSd : undefined), [], undefined, undefined, () => ({ x: '40' }));
+  check(!vs.parPiece && M.volumeDePiece(docSd.pieces[0], vs).de === 'paquet' && M.problemesVolumes(docSd, vs).length === 0, 'carte microSD posée : volume du paquet, aucun défaut, pas de copie par pièce');
+  const zip = await JSZip.loadAsync(octetsSd);
+  const manif = JSON.parse(await zip.file('manifest.json').async('string'));
+  const duPaquet = manif.pins.map((p) => `${p.name}@${p.x},${p.y}`).join(' ');
+  const element = readFileSync(join(ROOT,'src/webview/composants/microsd-card-element.mts'), 'utf8');
+  const deKablix = [...element.matchAll(/\{ name: '([^']+)', x: (\d+), y: (\d+)/g)].map((m) => `${m[1]}@${m[2]},${m[3]}`).join(' ');
+  check(duPaquet === deKablix, 'microsd.kompix : mêmes pattes, même ordre que `kablix-microsd-card`', `${duPaquet} ≠ ${deKablix}`);
+} else {
+  console.log('  (microsd.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
 console.log(`\n${ok}/${ok + fails.length} vérifications passées.`);
 if (fails.length) {
   console.log(`ÉCHECS : ${fails.join(' ; ')}`);

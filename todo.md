@@ -105,7 +105,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
    4. ✅ v2026.11.5.463 — Reste du point 1.1 de la priorité du 16/12 : les anciennes sections « Kablix » et « Kompix Editor » ci-dessous portent encore environ 275 « à vérifier par Frank » et des questions. Les retirer ; chaque essai ou question encore utile doit avoir sa ligne dans la recette (la créer si elle manque), le point du todo garde au plus le renvoi « recette X.n ». Lot sans code, à part entière.
 3. 🔧 **La suite du todo** : priorité du 15/12, puis les parties « Kablix » et « Kompix Editor ».
-   - 🔧 **C6 / D9 autorisés jour et nuit jusqu'au 28/12/2026 8 h (accord de Frank, 25/12/2026)** : la suspension du 06/12 et la règle « seulement le dossier import » sont levées pour cette série, partout où ce fichier les cite. Après les points 1 et 2 : un composant par lot, consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md`, en commençant par le `transistor` générique (D9ao, point 40 de D9). Paquets neufs en Béta. D9ao : consigne déposée en v2026.11.5.502, lot Kompix Editor v2026.10.0.140 livré, relu côté Kablix en v2026.11.5.503. Point 429 (préréglages [A] ou références figées [B]) en attente de Frank : pris à la place la carte microSD (C6ap), consigne déposée en v2026.11.5.504, lot Kompix Editor v2026.10.0.141 attendu.
+   - 🔧 **C6 / D9 autorisés jour et nuit jusqu'au 28/12/2026 8 h (accord de Frank, 25/12/2026)** : la suspension du 06/12 et la règle « seulement le dossier import » sont levées pour cette série, partout où ce fichier les cite. Après les points 1 et 2 : un composant par lot, consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md`, en commençant par le `transistor` générique (D9ao, point 40 de D9). Paquets neufs en Béta. D9ao : consigne déposée en v2026.11.5.502, lot Kompix Editor v2026.10.0.140 livré, relu côté Kablix en v2026.11.5.503. Point 429 (préréglages [A] ou références figées [B]) en attente de Frank : pris à la place la carte microSD (C6ap), consigne déposée en v2026.11.5.504, lot Kompix Editor v2026.10.0.141 livré, relu côté Kablix en v2026.11.5.505. Suivant : batterie externe `powerbank` (C6aq), consigne déposée en v2026.11.5.505, lot Kompix Editor v2026.10.0.142 attendu.
 
 ## Priorité de nuit (Frank, 16/12/2026) — à son rang dans la priorité du 17/12 (point 2)
 
@@ -683,6 +683,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 443. ⏳ C6ap : libellé et description du paquet `microsd` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.505 — Relecture C6ap côté Kablix, puis consigne Kompix Editor de la batterie externe (C6aq ; nuit du 24/12/2026)
+
+1. ✅ **Choix du lot** : relecture du lot Kompix Editor v2026.10.0.141 (point 4 de v2026.11.5.504) ; recette inchangée depuis e347b79, rien sur `origin/mecatronique`.
+2. ✅ **Relecture** : aucun écart. `microsd` est un type intégré de Kablix : `registerCustomPart` n'inscrit pas le paquet sur la feuille (même cas que C6ao). Dans la vue 3D, volume fixe (`model3d`, 11 pièces) monté tel quel, sans copie par pièce, aucun défaut ; pattes du paquet = `pinInfo` de `kablix-microsd-card` (CD, DO, GND, SCK, VCC, DI, CS en x 80, y 10 à 70). Rien modifié dans le code de Kablix.
+3. ✅ **Banc** `verify:volumes` 60/60 (3 contrôles neufs sur le vrai `microsd.kompix`, sautés sans dépôt Kompix Editor). Contre-épreuve (patte DO de l'élément déplacée de y 20 à 30, puis rendue) : 1 rouge.
+4. ✅ **Consigne** `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md` : lot C6aq, `components/powerbank.kompix`, Béta, `2026.12.0`, `kind` `psu`, rôles `+`/`-` comme les piles de `kablix_components`, paramètres `maxcurrent` 2,1 et `capacity` 5000, volume fixe (≈ 109,2 × 63,5 mm), ids du dessin préfixés en gardant LED1..LED4 retrouvables, modèle `powerbank` porté dans `sim.ts` (capacité utile × 3,7 × 0,85 / 5 V, 5 V tenus jusqu'à vide, jauge au quart entamé, plafond de courant), court-circuit et mise en garde à l'hôte ; cinq contre-épreuves. Choix de `powerbank` fait sans Frank (suivant proposé en C6ap ; point 429 toujours à lui).
+5. ⏳ Relecture du lot Kompix Editor v2026.10.0.142 attendue au lot Kablix suivant.
+6. ℹ️ Rien de visible pour l'utilisateur : pas d'entrée au CHANGELOG, pas de ligne de recette. Fichiers modifiés chez Frank (`.projix` d'exemples et de tests, `arduino.yaml`) non touchés. Pas de `.vsix` (nuit). Dossier de lecture `C:/Users/Frank/.claude/nuit/tmp-microsd/` (paquet microSD déballé) laissé en place.
 
 ---
 
