@@ -430,6 +430,43 @@ if (oscillo && existsSync(oscillo)) {
   console.log('  (oscillo.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
+// La vraie sonde logique de Kompix Editor (C6az, relecture du 26/12/2026) : volume
+// fixe de 5 pièces quelle que soit la voie (couleur fixe en 3D) ; patte G, deux
+// attributs, choix de couleur = palette des voies de Kablix ; `fenetre` (réglage
+// global de l'éditeur) hors paquet ; `kind` = Kablix.
+const sonde = editeur && join(editeur, 'components/sonde-logique.kompix');
+if (sonde && existsSync(sonde)) {
+  const octetsSo = readFileSync(sonde);
+  const vso = await M.volumeDePaquet(octetsSo, undefined, { voie: '' });
+  const pieces = Object.values(vso.model?.assemblies ?? {}).flatMap((a) => a.pieces);
+  check(vso.type === 'sonde-logique' && vso.origine === 'model3d' && !vso.propre && pieces.length === 5, `sonde-logique.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(vso.erreur));
+  const docSo = { ...docCames, pieces: [{ id: 'so', ref: 'SL1', source: { kind: 'kompix', type: 'sonde-logique' }, pose: pose0 }] };
+  const vs = await M.volumesDuSysteme(docSo, (t) => (t === 'sonde-logique' ? octetsSo : undefined), [], undefined, undefined, () => ({ voie: '3', accroche: 'D13' }));
+  check(!vs.parPiece && M.volumeDePiece(docSo.pieces[0], vs).de === 'paquet' && M.problemesVolumes(docSo, vs).length === 0, 'sonde logique sur la voie 4 (vert foncé), accrochée : volume du paquet, aucun défaut, pas de copie par pièce');
+  const zip = await JSZip.loadAsync(octetsSo);
+  const manif = JSON.parse(await zip.file('manifest.json').async('string'));
+  const duPaquet = manif.pins.map((p) => `${p.name}@${p.x},${p.y}`).join(' ');
+  const element = readFileSync(join(ROOT,'src/webview/composants/sonde-logique-element.mts'), 'utf8');
+  const pin = element.match(/SONDE_PIN = \{ x: ([\d.]+), y: ([\d.]+) \}/);
+  const deKablix = pin ? `G@${Number(pin[1])},${Number(pin[2])}` : '?';
+  check(duPaquet === deKablix, 'sonde-logique.kompix : même patte que `kablix-sonde-logique` (G sur SONDE_PIN)', `${duPaquet} ≠ ${deKablix}`);
+  const catalogue = readFileSync(join(ROOT,'src/webview/diagram/catalog.mts'), 'utf8');
+  const bloc = catalogue.slice(catalogue.indexOf("type: 'sonde-logique'"));
+  const ligne = bloc.match(/attrs: \{([^}]*)\}/)?.[1] ?? '';
+  const attrsKablix = Object.fromEntries([...ligne.matchAll(/(\w+): '([^']*)'/g)].map((m) => [m[1], m[2]]).filter(([k]) => k !== 'etiquette'));
+  check(JSON.stringify(attrsKablix) === JSON.stringify(manif.attrs), 'sonde-logique.kompix : mêmes attributs par défaut que le catalogue de Kablix (`voie`, `accroche`, vides)', `${JSON.stringify(manif.attrs)} ≠ ${JSON.stringify(attrsKablix)}`);
+  const voies = readFileSync(join(ROOT,'src/webview/voies-couleurs.mts'), 'utf8');
+  const noms = voies.match(/NOMS_VOIES = \[([^\]]*)\]/)?.[1].match(/'([^']*)'/g)?.map((s) => s.slice(1, -1)) ?? [];
+  const attendus = ['', ...noms.map((_, i) => String(i))].join(',') + ' | ' + noms.join(',');
+  const choix = manif.params.find((p) => p.name === 'voie')?.choices ?? [];
+  const obtenus = choix.map((c) => c.value).join(',') + ' | ' + choix.filter((c) => c.value !== '').map((c) => c.label).join(',');
+  check(noms.length === 8 && obtenus === attendus, 'sonde-logique.kompix : choix de couleur = « attribuée à la pose » + les huit voies de Kablix (indices et noms)', `${obtenus} ≠ ${attendus}`);
+  check(!manif.params.some((p) => p.name === 'fenetre') && !('fenetre' in (manif.attrs ?? {})), 'sonde-logique.kompix : `fenetre` absente (réglage global de l\'éditeur, pas du projet)');
+  check(manif.kind === 'logic-probe', 'sonde-logique.kompix : même `kind` que le catalogue (`logic-probe`)', manif.kind);
+} else {
+  console.log('  (sonde-logique.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
 // Les vraies variantes de la Pico de Kompix Editor (Pico W : C6ar ; Pico 2 :
 // C6as ; Pico 2 W : C6at, relectures du 25/12/2026) : leur paquet passe avant
 // celui du Pico, d'où qu'il vienne ; sans lui, repli sur `pico`.
