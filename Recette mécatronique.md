@@ -435,6 +435,7 @@ Solveur cinématique dans Kompix Editor (pas d'animation dans la visionneuse : p
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | B6.1 | Rien à faire à la main (v2026.11.5.475) : information sur les butées des liaisons (K19) côté Kablix. | Kablix garde désormais les butées min / max d'une liaison quand il convertit un ensemble de Kompix Editor en montage 3D, et son solveur arrête la pièce à la butée (vérifié par `npm run verify:assemblage-systeme`).<br>Cette conversion n'est encore appelée par aucune commande : rien à voir dans la vue 3D tant qu'elle n'est pas branchée.<br>Réponds ok si c'est clair. | ✅ |
+| B6.2 | Rien à faire à la main (v2026.11.5.503) : information sur les composants à forme calculée en 3D (transistor générique, C6ao). | Kablix calcule le volume d'un tel composant avec les propriétés réglées sur la feuille : un transistor mis en TO-220 sort en TO-220 dans la vue 3D, plus dans le TO-92 par défaut.<br>Vérifié par `npm run verify:volumes` avec le vrai paquet `transistor.kompix`.<br>Aucun projet d'exemple n'a encore de transistor dans son montage 3D.<br>Réponds ok si c'est clair. | ⬜ |
 
 ## B7. Cartes Arduino Uno, Mega et Pico en 3D (v2026.10.0.87, Béta)
 

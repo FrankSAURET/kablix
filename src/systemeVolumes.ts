@@ -3,7 +3,7 @@
 // La webview ne lit ni ZIP ni disque : l'extension déplie ici les paquets
 // `.kompix` désignés par les pièces `kompix` du document (`model3d.json`, ou
 // le `model3d` rendu par `shape.mjs` lancé avec les valeurs par défaut des
-// propriétés) et les maillages des pièces `fichier` (sous `system/` du
+// propriétés, ou celles du composant de la feuille) et les maillages des pièces `fichier` (sous `system/` du
 // `.projix`), puis envoie le tout à la webview, où
 // `src/webview/mecanique/volumes.mts` en tire volumes et axes nommés.
 // Les structures envoyées sont celles de `VolumesSysteme` de ce module-là
@@ -22,7 +22,7 @@ import { join } from 'node:path';
 // JSZip : type seul, la bibliothèque vit dans dist/zip.js, lue à la demande
 // (même règle que `projix.ts` : rien de JSZip dans dist/extension.js).
 import type JSZip from 'jszip';
-import { paquetDuType, type DocumentSysteme } from './systeme';
+import { paquetDuType, repereEffectif, type DocumentSysteme } from './systeme';
 
 /** Délai d'un appel à `shape()` (ms) : une forme se calcule en quelques ms. */
 export const DELAI_FORME_MS = 1000;
@@ -44,6 +44,8 @@ export interface MaillageFichier {
 export interface VolumesSysteme {
   paquets: Record<string, VolumePaquet>;
   fichiers: Record<string, MaillageFichier>;
+  /** Volume propre à une pièce (forme calculée avec ses propriétés), par id. */
+  parPiece?: Record<string, VolumePaquet>;
 }
 
 type Param = { name: string; type?: string; value: unknown; min?: number; max?: number };
@@ -88,6 +90,52 @@ export function proprietesParDefaut(params: unknown): Record<string, unknown> {
   return out;
 }
 
+/** Valeurs permises d'une liste fermée (`choices` : valeurs nues ou `{ value, label }`). */
+function choixDe(p: Param & { choices?: unknown }): string[] | undefined {
+  if (!Array.isArray(p.choices)) return undefined;
+  return p.choices.map((c) => String(isObj(c) ? c.value : c));
+}
+
+/**
+ * Propriétés d'un paquet à forme calculée pour UNE pièce : valeurs par défaut,
+ * remplacées par les attributs du composant de la feuille (`prm_<nom>`, puis
+ * `<nom>`). Un transistor posé en TO-220 doit sortir en TO-220 dans la vue 3D,
+ * pas dans le boîtier par défaut du paquet (relecture C6ao, 25/12/2026).
+ * Valeur refusée (et défaut gardé) : nombre illisible ou hors bornes, choix
+ * absent de la liste. Rend `undefined` quand rien ne diffère des défauts.
+ */
+export function proprietesDePiece(params: unknown, attrs: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
+  if (!attrs || !Array.isArray(params)) return undefined;
+  const out = proprietesParDefaut(params);
+  let change = false;
+  for (const p of params as Array<Param & { choices?: unknown }>) {
+    if (!isObj(p) || typeof p.name !== 'string') continue;
+    const brut = attrs[`prm_${p.name}`] ?? attrs[p.name];
+    if (brut === undefined || brut === null || String(brut).trim() === '') continue;
+    let v: unknown;
+    const choix = choixDe(p);
+    if (choix) {
+      const s = String(brut);
+      if (!choix.includes(s)) continue;
+      // Choix numériques (`[3, 5, 12]`) : rendus en nombre, comme le défaut.
+      v = typeof p.value === 'number' ? Number(s) : s;
+    } else if (typeof p.value === 'number') {
+      const n = Number(String(brut).replace(',', '.'));
+      if (!Number.isFinite(n) || (typeof p.min === 'number' && n < p.min) || (typeof p.max === 'number' && n > p.max)) continue;
+      v = n;
+    } else if (typeof p.value === 'boolean') {
+      v = brut === true || brut === 'true' || brut === '1';
+    } else {
+      v = String(brut);
+    }
+    if (v !== out[p.name]) {
+      out[p.name] = v;
+      change = true;
+    }
+  }
+  return change ? out : undefined;
+}
+
 /** Un volume a-t-il la forme minimale attendue (`assemblies` d'ensembles à axes) ? */
 function volumeLisible(m: unknown): m is VolumePaquet['model'] & object {
   return isObj(m) && isObj(m.assemblies) && Object.values(m.assemblies).every((a) => isObj(a) && Array.isArray(a.pieces));
@@ -99,7 +147,11 @@ const messageDe = (e: unknown): string => (e instanceof Error ? e.message : Stri
  * Déplie le volume d'un paquet `.kompix`. Ne lève jamais : un paquet sans
  * volume rend `model` absent, un volume annoncé mais illisible rend `erreur`.
  */
-export async function volumeDePaquet(octets: Uint8Array, delai = DELAI_FORME_MS): Promise<VolumePaquet> {
+export async function volumeDePaquet(
+  octets: Uint8Array,
+  delai = DELAI_FORME_MS,
+  attrs?: Record<string, unknown>,
+): Promise<VolumePaquet & { propre?: boolean }> {
   let zip: JSZip;
   let manifeste: Record<string, unknown>;
   try {
@@ -114,11 +166,14 @@ export async function volumeDePaquet(octets: Uint8Array, delai = DELAI_FORME_MS)
   const type = manifeste.type as string;
   let model: unknown;
   let origine: VolumePaquet['origine'];
+  let propre = false;
   try {
     if (typeof manifeste.shape === 'string') {
       const source = await zip.file(manifeste.shape)?.async('string');
       if (source === undefined) return { type, erreur: `${manifeste.shape} is missing` };
-      const r = lancerForme(source, proprietesParDefaut(manifeste.params), delai);
+      const valeurs = proprietesDePiece(manifeste.params, attrs);
+      propre = valeurs !== undefined;
+      const r = lancerForme(source, valeurs ?? proprietesParDefaut(manifeste.params), delai);
       if (!isObj(r) || r.model3d === undefined) return { type }; // forme à plat, sans volume
       model = r.model3d;
       origine = 'shape';
@@ -146,7 +201,12 @@ export async function volumeDePaquet(octets: Uint8Array, delai = DELAI_FORME_MS)
   }
   // Version du paquet : comparée à celle que le projet attend (`paquet-ancien`).
   const version = typeof manifeste.version === 'string' ? manifeste.version : undefined;
-  return { type, model, origine, ...(version ? { version } : {}), ...(Object.keys(maillages).length ? { maillages } : {}) };
+  return {
+    type, model, origine,
+    ...(version ? { version } : {}),
+    ...(Object.keys(maillages).length ? { maillages } : {}),
+    ...(propre ? { propre } : {}),
+  };
 }
 
 /** Format d'un maillage d'après son extension, `undefined` si inconnu. */
@@ -166,6 +226,10 @@ export function formatMaillage(chemin: string): MaillageFichier['format'] | unde
  * A10.4e). Il sert quand la bibliothèque n'a pas le type, ou en a une version
  * plus ancienne ; un paquet de bibliothèque sans version (fait par
  * l'utilisateur) garde la main.
+ *
+ * `attrsDe(repère)` : attributs du composant de la feuille. Une pièce d'un
+ * paquet à forme calculée dont le composant change une propriété (boîtier,
+ * nombre de LED…) reçoit SON volume dans `parPiece`, sous son identifiant.
  */
 export async function volumesDuSysteme(
   doc: DocumentSysteme,
@@ -173,25 +237,42 @@ export async function volumesDuSysteme(
   fichiers: Array<{ path: string; data: Uint8Array }>,
   delai = DELAI_FORME_MS,
   secours?: (type: string) => Uint8Array | undefined,
+  attrsDe?: (repere: string) => Record<string, unknown> | undefined,
 ): Promise<VolumesSysteme> {
   const out: VolumesSysteme = { paquets: {}, fichiers: {} };
   const parChemin = new Map(fichiers.map((f) => [f.path.replace(/^system\//, ''), f.data]));
+  // Octets du paquet retenu pour chaque type (relancés pièce par pièce).
+  const retenus = new Map<string, Uint8Array>();
   for (const p of doc.pieces) {
     if (p.source.kind === 'kompix') {
       const type = p.source.type;
-      if (type in out.paquets) continue;
-      // Paquet du type exact d'abord (bibliothèque de l'utilisateur), puis
-      // celui de la table des cartes (`uno` → `arduino-uno`). Rangé sous le
-      // type de la pièce : la webview cherche par `p.source.type`.
-      const autre = paquetDuType(type);
-      const octets = paquetDe(type) ?? (autre !== type ? paquetDe(autre) : undefined);
-      const embarque = secours?.(type) ?? (autre !== type ? secours?.(autre) : undefined);
-      let v = octets ? await volumeDePaquet(octets, delai) : undefined;
-      if (embarque) {
-        const e = await volumeDePaquet(embarque, delai);
-        if (!v || (v.version && e.version && comparerCalver(e.version, v.version) > 0)) v = e;
+      if (!(type in out.paquets)) {
+        // Paquet du type exact d'abord (bibliothèque de l'utilisateur), puis
+        // celui de la table des cartes (`uno` → `arduino-uno`). Rangé sous le
+        // type de la pièce : la webview cherche par `p.source.type`.
+        const autre = paquetDuType(type);
+        const octets = paquetDe(type) ?? (autre !== type ? paquetDe(autre) : undefined);
+        const embarque = secours?.(type) ?? (autre !== type ? secours?.(autre) : undefined);
+        let v = octets ? await volumeDePaquet(octets, delai) : undefined;
+        if (v && octets) retenus.set(type, octets);
+        if (embarque) {
+          const e = await volumeDePaquet(embarque, delai);
+          if (!v || (v.version && e.version && comparerCalver(e.version, v.version) > 0)) {
+            v = e;
+            retenus.set(type, embarque);
+          }
+        }
+        if (v) out.paquets[type] = { ...v, type };
       }
-      if (v) out.paquets[type] = { ...v, type };
+      // Forme calculée : volume propre à la pièce si sa feuille le demande.
+      const commun = out.paquets[type];
+      const repere = repereEffectif(p);
+      const octets = retenus.get(type);
+      if (commun?.origine !== 'shape' || !repere || !octets || !attrsDe) continue;
+      const attrs = attrsDe(repere);
+      if (!attrs) continue;
+      const { propre, ...v } = await volumeDePaquet(octets, delai, attrs);
+      if (propre && v.model) (out.parPiece ??= {})[p.id] = { ...v, type };
     } else {
       const chemin = p.source.path;
       const format = formatMaillage(chemin);

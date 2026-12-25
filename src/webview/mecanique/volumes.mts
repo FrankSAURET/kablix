@@ -56,6 +56,15 @@ export interface VolumesSysteme {
   paquets: Record<string, VolumePaquet>;
   /** Maillages des pièces `fichier`, par chemin sous `system/`. */
   fichiers: Record<string, MaillageFichier>;
+  /** Volume propre à une pièce (forme calculée avec les propriétés de son
+   *  composant sur la feuille : transistor en TO-220…), par id de pièce. */
+  parPiece?: Record<string, VolumePaquet>;
+}
+
+/** Paquet d'une pièce : son volume propre s'il existe, sinon celui du type. */
+export function paquetDePiece(p: PieceSysteme, v: VolumesSysteme): VolumePaquet | undefined {
+  if (p.source.kind !== 'kompix') return undefined;
+  return v.parPiece?.[p.id] ?? v.paquets[p.source.type];
 }
 
 /**
@@ -114,7 +123,7 @@ export function volumeDePiece(p: PieceSysteme, v: VolumesSysteme): SourceVolume 
     const m = v.fichiers[p.source.path];
     return m ? { de: 'fichier', maillage: m } : { de: 'aucun', raison: 'fichier-absent' };
   }
-  const paquet = v.paquets[p.source.type];
+  const paquet = paquetDePiece(p, v);
   if (paquet?.model) return { de: 'paquet', model: paquet.model };
   const integre = modeleIntegre(p.source.type);
   if (integre) return { de: 'integre', model: integre };
@@ -143,7 +152,7 @@ export function problemesVolumes(doc: DocumentSysteme, v: VolumesSysteme): Probl
     if (s.de === 'aucun') out.push({ code: s.raison, target: p.id, ...(s.detail ? { detail: s.detail } : {}) });
     // Paquet plus ancien que celui que le projet attend : monté quand même.
     else if (s.de === 'paquet' && p.source.kind === 'kompix' && p.source.version) {
-      const lue = v.paquets[p.source.type]?.version;
+      const lue = paquetDePiece(p, v)?.version;
       if (lue && comparerVersions(lue, p.source.version) < 0) {
         out.push({ code: 'paquet-ancien', target: p.id, detail: `${p.source.type} ${lue} < ${p.source.version}` });
       }

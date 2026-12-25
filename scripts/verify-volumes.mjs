@@ -228,6 +228,43 @@ for (const [lue, attendue, code] of [['2026.11.0', '2026.12.0', 's:paquet-ancien
 const servoVersionne = await kompix({ type: 'servo', version: '2026.11.0', model3d: 'model3d.json' }, { 'model3d.json': JSON.stringify({ assemblies: { servo: ensemble({ horn: { x: 0, y: 0, z: 1, dir: 'z' } }) } }) });
 check((await M.volumeDePaquet(servoVersionne)).version === '2026.11.0', 'version du paquet lue dans son manifest.json');
 
+// B2. Forme calculée avec les propriétés du composant de la feuille (relecture
+// C6ao, 25/12/2026 : un transistor posé en TO-220 sortait en TO-92 en 3D).
+const came = await kompix({ type: 'came', shape: 'shape.mjs', params: [
+  { name: 'r', type: 'number', value: 7, min: 1, max: 20 },
+  { name: 'forme', type: 'enum', value: 'a', choices: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }] },
+] }, {
+  'shape.mjs': 'export default function shape(p) { return { width: 10, height: 10, svg: "", pins: [], model3d: { assemblies: { came: { source: p.forme, box: { x: 1, y: 1, z: 1 }, axes: { arbre: { x: p.r, y: 0, z: 0, dir: "z" } }, pieces: [] } } } }; }',
+});
+const pose0 = { pos: { x: 0, y: 0, z: 0 }, rot: { x: 0, y: 0, z: 0 } };
+const docCames = { format: 'kablix-system', version: 1, liaisons: [], pieces: ['C1', 'C2', 'C3', 'C4', 'C5'].map((r) => ({ id: r.toLowerCase(), ref: r, source: { kind: 'kompix', type: 'came' }, pose: pose0 })) };
+const feuille = { C1: { prm_r: '9' }, C2: { r: '50' }, C3: { forme: 'z' }, C4: { forme: 'b', r: '7' }, C5: { r: '7' } };
+const vc = await M.volumesDuSysteme(docCames, (t) => (t === 'came' ? came : undefined), [], undefined, undefined, (r) => feuille[r]);
+const arbre = (id) => M.axesDePiece(docCames.pieces.find((q) => q.id === id), vc)?.arbre?.x;
+check(arbre('c1') === 9 && vc.parPiece?.c1?.origine === 'shape', 'forme calculée : `prm_r` de la feuille repris (9, pas 7)', JSON.stringify(vc.parPiece));
+check(arbre('c2') === 7 && !vc.parPiece?.c2, 'forme calculée : nombre hors bornes refusé, défaut gardé');
+check(!vc.parPiece?.c3, 'forme calculée : choix absent de la liste refusé');
+check(vc.parPiece?.c4?.model?.assemblies?.came?.source === 'b' && arbre('c4') === 7, 'forme calculée : choix de la liste repris');
+check(!vc.parPiece?.c5 && Object.keys(vc.parPiece ?? {}).sort().join() === 'c1,c4', 'forme calculée : rien de neuf = volume du type, pas de copie');
+const sansFeuille = await M.volumesDuSysteme(docCames, (t) => (t === 'came' ? came : undefined), []);
+check(!sansFeuille.parPiece && arbre('c1') === 9, 'sans feuille : volume du type seul');
+const vservo = await M.volumesDuSysteme({ ...docCames, pieces: [{ id: 's', ref: 'M1', source: { kind: 'kompix', type: 'servo' }, pose: pose0 }] }, (t) => (t === 'servo' ? servo : undefined), [], undefined, undefined, () => ({ r: '3' }));
+check(!vservo.parPiece, 'paquet model3d : jamais de volume par pièce');
+// Le vrai transistor générique de Kompix Editor (C6ao) : TO-220 ≠ TO-92.
+const transistor = editeur && join(editeur, 'components/transistor.kompix');
+if (transistor && existsSync(transistor)) {
+  const octetsT = readFileSync(transistor);
+  const boite = (v) => Object.values(v.model?.assemblies ?? {}).map((a) => `${a.box.x}x${a.box.y}x${a.box.z}`).join();
+  const t92 = await M.volumeDePaquet(octetsT);
+  const t220 = await M.volumeDePaquet(octetsT, undefined, { pkg: 'to220', symbol: 'nmos' });
+  check(t92.origine === 'shape' && t220.propre === true && boite(t220) !== boite(t92), `transistor.kompix : TO-220 (${boite(t220)}) ≠ TO-92 (${boite(t92)})`, JSON.stringify(t220.erreur));
+  const docT = { ...docCames, pieces: [{ id: 'q', ref: 'Q1', source: { kind: 'kompix', type: 'transistor' }, pose: pose0 }] };
+  const vt = await M.volumesDuSysteme(docT, (t) => (t === 'transistor' ? octetsT : undefined), [], undefined, undefined, () => ({ pkg: 'to220', symbol: 'npn', text: 'TIP120' }));
+  check(boite(vt.parPiece?.q ?? {}) === boite(t220) && M.volumeDePiece(docT.pieces[0], vt).de === 'paquet', 'transistor posé en TO-220 sur la feuille : volume TO-220 dans la vue 3D');
+} else {
+  console.log('  (transistor.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
 console.log(`\n${ok}/${ok + fails.length} vérifications passées.`);
 if (fails.length) {
   console.log(`ÉCHECS : ${fails.join(' ; ')}`);

@@ -7,7 +7,7 @@
 // (lecture, contrôle contre le schéma, rôles), de volume et du solveur.
 
 import { lireRole, repereEffectif, type DocumentSysteme, type NomRole, type ProblemeSysteme } from '../../systeme.js';
-import { montageCinematique, problemesVolumes, volumeDePiece, type SourceVolume, type VolumesSysteme } from './volumes.mjs';
+import { montageCinematique, paquetDePiece, problemesVolumes, volumeDePiece, type SourceVolume, type VolumesSysteme } from './volumes.mjs';
 import { poseToMat, solve, type KinProblem, type Mat } from './cinematique.mjs';
 
 /** Ce que l'extension envoie à l'ouverture de la vue. */
@@ -102,13 +102,14 @@ export function vue3D(d: DonneesVue3D): Vue3D {
     const r = lireRole(p.nom);
     const role = r && !('faute' in r) ? { nom: r.role, repere: r.repere } : undefined;
     const repere = repereEffectif(p);
+    const maillages = paquetDePiece(p, volumes)?.maillages;
     return {
       id: p.id,
       ...(p.nom !== undefined ? { nom: p.nom } : {}),
       ...(repere ? { repere } : {}),
       ...(role ? { role } : {}),
       source: volumeDePiece(p, volumes),
-      ...(p.source.kind === 'kompix' && volumes.paquets[p.source.type]?.maillages ? { maillages: volumes.paquets[p.source.type].maillages } : {}),
+      ...(maillages ? { maillages } : {}),
       ...(p.couleur ? { couleur: p.couleur } : {}),
       matrice: sol.poses[p.id]?.matrix ?? poseToMat(p.pose),
       miroir: !!p.pose.miroir,

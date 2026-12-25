@@ -2984,7 +2984,19 @@ ${err instanceof Error ? err.message : String(err)}`
     const lib = SimulatorPanel.library as { paquetDe?: (type: string) => Uint8Array | undefined } | undefined;
     // Paquets embarqués en secours (recette A10.4e) : exemples 3D prêts sans rien copier.
     const dossier = this.extensionUri.fsPath;
-    const volumes = await volumesDuSysteme(systeme, (type) => lib?.paquetDe?.(type), s.fichiers, undefined, (type) => paquetEmbarque(dossier, type));
+    // Attributs de chaque composant de la feuille, par repère : un paquet à
+    // forme calculée (transistor en TO-220…) suit les propriétés de la pièce.
+    const parts = (diagram as { parts?: unknown } | undefined)?.parts;
+    const attrsParRepere = new Map<string, Record<string, unknown>>();
+    if (Array.isArray(parts)) {
+      for (const p of parts as Array<{ id?: unknown; attrs?: unknown }>) {
+        if (typeof p?.id === 'string' && p.attrs && typeof p.attrs === 'object') attrsParRepere.set(p.id, p.attrs as Record<string, unknown>);
+      }
+    }
+    const volumes = await volumesDuSysteme(
+      systeme, (type) => lib?.paquetDe?.(type), s.fichiers, undefined,
+      (type) => paquetEmbarque(dossier, type), (repere) => attrsParRepere.get(repere),
+    );
     this.post({ type: 'vue3d', donnees: { doc: systeme, volumes, problemes } });
   }
 

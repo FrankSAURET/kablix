@@ -105,7 +105,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
       2. ✅ Points 2 (tour complet au glissé gauche), 4 (légende des degrés de liberté) et 5 (plaque du châssis 2 roues : degrés de liberté faux) : fait en v2026.10.0.131 (Kompix Editor), essai dans la recette K31.
    4. ✅ v2026.11.5.463 — Reste du point 1.1 de la priorité du 16/12 : les anciennes sections « Kablix » et « Kompix Editor » ci-dessous portent encore environ 275 « à vérifier par Frank » et des questions. Les retirer ; chaque essai ou question encore utile doit avoir sa ligne dans la recette (la créer si elle manque), le point du todo garde au plus le renvoi « recette X.n ». Lot sans code, à part entière.
 3. 🔧 **La suite du todo** : priorité du 15/12, puis les parties « Kablix » et « Kompix Editor ».
-   - 🔧 **C6 / D9 autorisés jour et nuit jusqu'au 28/12/2026 8 h (accord de Frank, 25/12/2026)** : la suspension du 06/12 et la règle « seulement le dossier import » sont levées pour cette série, partout où ce fichier les cite. Après les points 1 et 2 : un composant par lot, consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md`, en commençant par le `transistor` générique (D9ao, point 40 de D9). Paquets neufs en Béta. D9ao : consigne déposée en v2026.11.5.502 (lot Kompix Editor v2026.10.0.140 attendu, puis relecture côté Kablix).
+   - 🔧 **C6 / D9 autorisés jour et nuit jusqu'au 28/12/2026 8 h (accord de Frank, 25/12/2026)** : la suspension du 06/12 et la règle « seulement le dossier import » sont levées pour cette série, partout où ce fichier les cite. Après les points 1 et 2 : un composant par lot, consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.md`, en commençant par le `transistor` générique (D9ao, point 40 de D9). Paquets neufs en Béta. D9ao : consigne déposée en v2026.11.5.502, lot Kompix Editor v2026.10.0.140 livré, relu côté Kablix en v2026.11.5.503. Suivant : composant suivant de C6 (choix du point 429 en attente de Frank : préréglages [A] ou références figées [B]).
 
 ## Priorité de nuit (Frank, 16/12/2026) — à son rang dans la priorité du 17/12 (point 2)
 
@@ -677,6 +677,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 437. ⏳ C6ao : libellés, choix et description du paquet `transistor` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.503 — Relecture C6ao côté Kablix : forme calculée en 3D avec les propriétés de la feuille (nuit du 24/12/2026)
+
+1. ✅ **Choix du lot** : relecture du lot Kompix Editor v2026.10.0.140 (point 4 de v2026.11.5.502), recette inchangée depuis b38651b, rien sur `origin/mecatronique`.
+2. ℹ️ **Relecture** : `transistor`, `pn2222a`, `npn` et `pnp` sont des types intégrés de Kablix ; `registerCustomPart` n'inscrit pas un paquet de même type (`catalog.mts`, garde A2.1). Sur la feuille, `transistor.kompix` est donc inatteignable : les écarts du point 432 (`"$symbol"` brut, champ texte en nombre, libellés vcemax/icmax) ne se produisent pas tant que l'élément intégré n'est pas remplacé (point 436, sur demande de Frank). Rien modifié dans `model.mts`.
+3. ✅ **Écart réel trouvé** : la vue 3D lançait `shape.mjs` avec les valeurs PAR DÉFAUT du paquet ; un transistor posé en TO-220 sortait en TO-92. `src/systemeVolumes.ts` : `proprietesDePiece(params, attrs)` (défauts remplacés par `prm_<nom>` puis `<nom>` du composant de la feuille ; nombre illisible ou hors bornes, choix absent de la liste → défaut gardé ; `undefined` si rien ne change) ; `volumeDePaquet(octets, delai, attrs)` ; `volumesDuSysteme(…, attrsDe)` relance la forme pièce par pièce (repère effectif) et range le résultat dans `parPiece[id]` quand il diffère. `panel.ts` passe les attributs de la feuille par repère. Webview : `paquetDePiece` (`volumes.mts`) lu par `volumeDePiece`, `problemesVolumes` et les maillages de `vue3d-donnees.mts`.
+4. ✅ **Banc** `verify:volumes` 57/57 (étage B2, 7 contrôles neufs : `prm_` repris, hors bornes refusé, choix hors liste refusé, choix repris, pas de copie sans changement, sans feuille, paquet `model3d` jamais copié ; plus le vrai `transistor.kompix` : TO-92 5,53 × 3,8 × 17,7 ≠ TO-220). Contre-épreuve (propriétés de la feuille ignorées) : 6 rouges.
+5. ✅ Typecheck et construction OK ; `verify:paquets3d` 53/53, `verify:assemblage-systeme` 39/39, `verify:fdc3d` 17/17, `verify:halo3d` 22/22, `verify:vue3d` 144/144, `verify:systeme` 80/80, `verify:cinematique` 12/12, `verify:recette` 74/74. `verify:exemples-meca` 104/105 : échec connu du bras (aimant à 11,4 mm, `.projix` modifié chez Frank).
+6. ✅ CHANGELOG (Modification, Vue 3D) ; recette B6.2 (information).
+7. ⏳ Points 429 (sélecteur de références : [A] préréglages ou [B] références figées), 431 (défaut Darlington) et 436 (remplacer l'élément intégré) : décisions de Frank, recette D3.4 pour l'ordre. `transistor.kompix` pas ajouté à `media/paquets3d/` (liste de A10.4c fixée par Frank).
+8. ℹ️ Fichiers modifiés chez Frank (`.projix` d'exemples et de tests, `arduino.yaml`) non touchés. Pas de `.vsix` (nuit).
 
 ---
 
