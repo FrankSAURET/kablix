@@ -319,6 +319,32 @@ if (powerbank && existsSync(powerbank)) {
   console.log('  (powerbank.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
+// La vraie alimentation de laboratoire de Kompix Editor (C6av, relecture du
+// 25/12/2026) : volume fixe monté tel quel ; pattes (cotes décimales) et
+// attributs = ceux de Kablix, hors `etiquette`.
+const alim = editeur && join(editeur, 'components/alim.kompix');
+if (alim && existsSync(alim)) {
+  const octetsAl = readFileSync(alim);
+  const val = await M.volumeDePaquet(octetsAl, undefined, { voltage: '5', maxcurrent: '1' });
+  const pieces = Object.values(val.model?.assemblies ?? {}).flatMap((a) => a.pieces);
+  check(val.type === 'alim' && val.origine === 'model3d' && !val.propre && pieces.length === 7, `alim.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(val.erreur));
+  const docAl = { ...docCames, pieces: [{ id: 'al', ref: 'AL1', source: { kind: 'kompix', type: 'alim' }, pose: pose0 }] };
+  const vs = await M.volumesDuSysteme(docAl, (t) => (t === 'alim' ? octetsAl : undefined), [], undefined, undefined, () => ({ voltage: '12', maxcurrent: '2' }));
+  check(!vs.parPiece && M.volumeDePiece(docAl.pieces[0], vs).de === 'paquet' && M.problemesVolumes(docAl, vs).length === 0, 'alimentation posée : volume du paquet, aucun défaut, pas de copie par pièce');
+  const zip = await JSZip.loadAsync(octetsAl);
+  const manif = JSON.parse(await zip.file('manifest.json').async('string'));
+  const duPaquet = manif.pins.map((p) => `${p.name}@${p.x},${p.y}`).join(' ');
+  const element = readFileSync(join(ROOT,'src/webview/composants/alim-element.mts'), 'utf8');
+  const deKablix = [...element.matchAll(/\{ name: '([^']+)', x: ([\d.]+), y: ([\d.]+)/g)].map((m) => `${m[1]}@${Number(m[2])},${Number(m[3])}`).join(' ');
+  check(duPaquet === deKablix, 'alim.kompix : mêmes pattes, même ordre que `kablix-alim`', `${duPaquet} ≠ ${deKablix}`);
+  const catalogue = readFileSync(join(ROOT,'src/webview/diagram/catalog.mts'), 'utf8');
+  const ligne = catalogue.slice(catalogue.indexOf("type: 'alim'")).match(/attrs: \{([^}]*)\}/)?.[1] ?? '';
+  const attrsKablix = Object.fromEntries([...ligne.matchAll(/(\w+): '([^']*)'/g)].map((m) => [m[1], m[2]]).filter(([k]) => k !== 'etiquette'));
+  check(JSON.stringify(attrsKablix) === JSON.stringify(manif.attrs), 'alim.kompix : mêmes attributs par défaut que le catalogue de Kablix', `${JSON.stringify(manif.attrs)} ≠ ${JSON.stringify(attrsKablix)}`);
+} else {
+  console.log('  (alim.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
 // Les vraies variantes de la Pico de Kompix Editor (Pico W : C6ar ; Pico 2 :
 // C6as ; Pico 2 W : C6at, relectures du 25/12/2026) : leur paquet passe avant
 // celui du Pico, d'où qu'il vienne ; sans lui, repli sur `pico`.
