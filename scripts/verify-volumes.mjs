@@ -312,6 +312,33 @@ if (powerbank && existsSync(powerbank)) {
   console.log('  (powerbank.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
+// La vraie Pico W de Kompix Editor (C6ar, relecture du 25/12/2026) : son
+// paquet passe avant celui du Pico, d'où qu'il vienne ; sans lui, repli sur `pico`.
+const picow = editeur && join(editeur, 'components/picow.kompix');
+const picoK = editeur && join(editeur, 'components/pico.kompix');
+if (picow && existsSync(picow) && existsSync(picoK)) {
+  const octetsW = readFileSync(picow);
+  const octetsP = readFileSync(picoK);
+  const nb = (v) => Object.values(v?.model?.assemblies ?? {}).flatMap((a) => a.pieces).length;
+  const docW = { ...docCames, pieces: [{ id: 'w', ref: 'U1', source: { kind: 'kompix', type: 'picow' }, pose: pose0 }, { id: 'p', ref: 'U2', source: { kind: 'kompix', type: 'pico' }, pose: pose0 }] };
+  const bib = (t) => (t === 'picow' ? octetsW : t === 'pico' ? octetsP : undefined);
+  const vw = await M.volumesDuSysteme(docW, bib, []);
+  const nW = nb(vw.paquets.picow);
+  const nP = nb(vw.paquets.pico);
+  check(vw.paquets.picow?.origine === 'model3d' && nW === 51 && nP !== nW, `Pico W : son propre paquet (${nW} pièces), pas celui du Pico (${nP})`, JSON.stringify(vw.paquets.picow?.erreur));
+  check(M.problemesVolumes(docW, vw).length === 0, 'Pico W et Pico posées : aucun défaut');
+  const axW = Object.keys(M.axesDePiece(docW.pieces[0], vw) ?? {}).sort().join();
+  const axP = Object.keys(M.axesDePiece(docW.pieces[1], vw) ?? {}).sort().join();
+  check(axW && axW === axP, 'Pico W : mêmes axes nommés que le Pico', `${axW} ≠ ${axP}`);
+  const sans = await M.volumesDuSysteme(docW, (t) => (t === 'pico' ? octetsP : undefined), []);
+  check(nb(sans.paquets.picow) === nP, 'bibliothèque sans picow : repli sur le paquet du Pico');
+  // Pico W embarquée contre Pico de bibliothèque plus récente : le type exact gagne.
+  const vieux = await M.volumesDuSysteme(docW, (t) => (t === 'pico' ? octetsP : undefined), [], undefined, (t) => (t === 'picow' ? octetsW : undefined));
+  check(nb(vieux.paquets.picow) === 51, 'Pico W embarquée : passe avant le repli sur le Pico de la bibliothèque', String(nb(vieux.paquets.picow)));
+} else {
+  console.log('  (picow.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
 console.log(`\n${ok}/${ok + fails.length} vérifications passées.`);
 if (fails.length) {
   console.log(`ÉCHECS : ${fails.join(' ; ')}`);

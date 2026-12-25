@@ -250,9 +250,14 @@ export async function volumesDuSysteme(
         // Paquet du type exact d'abord (bibliothèque de l'utilisateur), puis
         // celui de la table des cartes (`uno` → `arduino-uno`). Rangé sous le
         // type de la pièce : la webview cherche par `p.source.type`.
+        // Le type exact, d'où qu'il vienne, passe avant le repli : une Pico W
+        // embarquée l'emporte sur une Pico de bibliothèque, même plus récente.
         const autre = paquetDuType(type);
-        const octets = paquetDe(type) ?? (autre !== type ? paquetDe(autre) : undefined);
-        const embarque = secours?.(type) ?? (autre !== type ? secours?.(autre) : undefined);
+        const exact = paquetDe(type);
+        const exactEmbarque = secours?.(type);
+        const repli = !exact && !exactEmbarque && autre !== type;
+        const octets = exact ?? (repli ? paquetDe(autre) : undefined);
+        const embarque = exactEmbarque ?? (repli ? secours?.(autre) : undefined);
         let v = octets ? await volumeDePaquet(octets, delai) : undefined;
         if (v && octets) retenus.set(type, octets);
         if (embarque) {
