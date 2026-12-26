@@ -44,6 +44,7 @@ await esbuild.build({
       `export { lireSysteme } from ${p('src/systeme.ts')};`,
       `export { volumeDePaquet, volumesDuSysteme, lancerForme } from ${p('src/systemeVolumes.ts')};`,
       `export { groveShieldPins } from ${p('src/webview/diagram/grove-shield.mts')};`,
+      `export { breadboardPins, breadboardDims, BREADBOARD_SIZES } from ${p('src/webview/diagram/breadboard.mts')};`,
     ].join('\n'),
     resolveDir: ROOT, loader: 'ts',
   },
@@ -523,6 +524,55 @@ if (grove && existsSync(grove) && existsSync(picoG)) {
   check(kp.problems.length === 0 && solBase && near(solBase.z, axG.socle.z + 5, 1e-6) && near(solBase.x, axG.socle.x + 30, 1e-6), `Pico posée sur le socle : suit le shield déplacé (z ${solBase?.z} mm)`, JSON.stringify(solBase));
 } else {
   console.log('  (grove-pico.kompix ou pico.kompix de Kompix Editor absent : cas réel sauté)');
+}
+
+// La vraie platine d'essai de Kompix Editor (C6bb, relecture du 26/12/2026) :
+// forme calculée selon `size` ; pour chaque taille, mêmes trous (noms, place,
+// ordre) et même cadre que `breadboardPins()` / `breadboardDims()` ; un trou
+// percé par patte dans le plateau ; chaque platine de la feuille a son volume.
+const platine = editeur && join(editeur, 'components/breadboard.kompix');
+if (platine && existsSync(platine)) {
+  const octetsBb = readFileSync(platine);
+  const zip = await JSZip.loadAsync(octetsBb);
+  const manif = JSON.parse(await zip.file('manifest.json').async('string'));
+  const source = await zip.file(manif.shape).async('string');
+  check(manif.kind === 'breadboard' && typeof manif.shape === 'string', 'breadboard.kompix : forme calculée, même `kind` que le catalogue (`breadboard`)', manif.kind);
+  const tailles = Object.keys(M.BREADBOARD_SIZES);
+  const choix = manif.params.find((q) => q.name === 'size')?.choices?.map((c) => c.value).join(',');
+  check(choix === tailles.join(','), 'breadboard.kompix : mêmes tailles que Kablix (mini, half, full)', choix);
+  check(manif.attrs?.size === 'half' && Object.keys(manif.attrs).length === 1, 'breadboard.kompix : même attribut par défaut que le catalogue (`size` `half`)', JSON.stringify(manif.attrs));
+  const dimsMm = {};
+  for (const size of tailles) {
+    const r = M.lancerForme(source, { size });
+    const duPaquet = r.pins.map((q) => `${q.name}@${q.x},${q.y}`).join(' ');
+    const kablix = M.breadboardPins(size);
+    const deKablix = kablix.map((q) => `${q.name}@${q.x},${q.y}`).join(' ');
+    check(duPaquet === deKablix, `platine ${size} : ${kablix.length} trous, mêmes noms, même place, même ordre que \`breadboardPins()\``, `${r.pins.length} pattes`);
+    const d = M.breadboardDims(size);
+    check(r.width === d.width && r.height === d.height, `platine ${size} : même cadre que \`breadboardDims()\` (${d.width} × ${d.height} px)`, `${r.width} × ${r.height}`);
+    const a = r.model3d.assemblies.breadboard;
+    const plateau = a.pieces.find((q) => q.name === 'plateau');
+    check(plateau && plateau.holes.length === kablix.length + 1, `platine ${size} : un trou par patte dans le plateau, plus la rainure`, String(plateau?.holes.length));
+    check(near(a.box.x, d.width * 0.254, 1e-3) && near(a.box.y, d.height * 0.254, 1e-3), `platine ${size} : volume aux cotes du dessin (${a.box.x} × ${a.box.y} mm)`, JSON.stringify(a.box));
+    // Bandes des rails : présentes seulement avec les rails.
+    const rails = a.pieces.filter((q) => q.name.startsWith('rail-')).length;
+    check((rails > 0) === M.BREADBOARD_SIZES[size].rails, `platine ${size} : bandes de rail ${M.BREADBOARD_SIZES[size].rails ? 'présentes' : 'absentes'}`, String(rails));
+    dimsMm[size] = a.box.x;
+  }
+  // Deux platines de tailles différentes sur la feuille : chacune son volume.
+  const docBb = { ...docCames, pieces: [
+    { id: 'p1', ref: 'BB1', source: { kind: 'kompix', type: 'breadboard' }, pose: pose0 },
+    { id: 'p2', ref: 'BB2', source: { kind: 'kompix', type: 'breadboard' }, pose: pose0 },
+  ] };
+  const feuilleBb = { BB1: { size: 'mini' }, BB2: { size: 'full' } };
+  const vbb = await M.volumesDuSysteme(docBb, (t) => (t === 'breadboard' ? octetsBb : undefined), [], undefined, undefined, (r) => feuilleBb[r]);
+  const largeur = (id) => vbb.parPiece?.[id]?.model?.assemblies?.breadboard?.box?.x;
+  check(vbb.paquets.breadboard?.origine === 'shape' && near(largeur('p1'), dimsMm.mini, 1e-6) && near(largeur('p2'), dimsMm.full, 1e-6), `platines mini et grande sur la feuille : chacune son volume (${largeur('p1')} et ${largeur('p2')} mm)`, JSON.stringify(Object.keys(vbb.parPiece ?? {})));
+  check(M.problemesVolumes(docBb, vbb).length === 0, 'platines posées : aucun défaut', JSON.stringify(M.problemesVolumes(docBb, vbb)));
+  const axB = M.axesDePiece(docBb.pieces[0], vbb);
+  check(axB?.dessus?.dir === 'z' && axB?.dessous?.dir === 'z' && near(axB.dessus.z, 8.5, 1e-6), `breadboard.kompix : axes \`dessus\` (z ${axB?.dessus?.z} mm) et \`dessous\` vers le haut`, JSON.stringify(axB));
+} else {
+  console.log('  (breadboard.kompix de Kompix Editor absent : cas réel sauté)');
 }
 
 // Les vraies variantes de la Pico de Kompix Editor (Pico W : C6ar ; Pico 2 :
