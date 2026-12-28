@@ -1,4 +1,4 @@
 board: arduino:avr:uno
-sketch: Arduino/fin-de-course-uno/fin-de-course-uno.ino
+sketch: Arduino/relais-srd-uno/relais-srd-uno.ino
 port: COM3
 output: .build

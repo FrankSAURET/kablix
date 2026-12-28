@@ -10,13 +10,25 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. ✅ v2026.11.5.494, recette R.20 à R.23 — Reprend la recette quand je dois ouvir un fichier tu me mets un lien directe qui l'ouvre (dans vscode ou avec l'outil par défaut)
-2. ✅ v2026.11.5.492, recette A5.7 — Faire en sorte qu'un déplacement dans kablix soit reproduit dans 3D. Par exemple bouger l'aimant.
-3. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — Améliorer les composant 3D 
-   1. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — **Kompix Editor** (paquets `led.kompix`, `rgb-led.kompix`, générés par `packages/kompix-core/scripts/convert-*.ts`) — faire un dome aux led et ajouter l'intérieur
-4. ✅ v2026.11.5.488, recette R.16 à R.19 — Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
-5. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
-6. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
+1. Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+2. Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
+3. Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
+4. LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
+5. Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
+6. Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
+7. Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
+8. Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
+9. 0 degrés de liberté doit apparaitre sur un fond contrasté. (rectangle arrondi)
+10. Dans l'arborescence de kompix, un composant placé sur un autre doit être indenté
+11. Détaille les items K non encore validés cvomme précédemment avec les liens pour ouvrir les fichiers et dossiers concernés et du pas à pas.
+12. Dans ce qui n'est pas encvore traité dans la recette retire ce qui est redondant
+13. ✅ v2026.11.5.494, recette R.20 à R.23 — Reprend la recette quand je dois ouvir un fichier tu me mets un lien directe qui l'ouvre (dans vscode ou avec l'outil par défaut)
+14. ✅ v2026.11.5.492, recette A5.7 — Faire en sorte qu'un déplacement dans kablix soit reproduit dans 3D. Par exemple bouger l'aimant.
+15. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — Améliorer les composant 3D 
+    1. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — **Kompix Editor** (paquets `led.kompix`, `rgb-led.kompix`, générés par `packages/kompix-core/scripts/convert-*.ts`) — faire un dome aux led et ajouter l'intérieur
+16. ✅ v2026.11.5.488, recette R.16 à R.19 — Ajoute une liste de récents en plusieurs Colonnes. 20 max. sur la page d'accueil de la recette. Chacun ayant une crois pour le supprimer de cette liste.
+17. ✅ v2026.11.5.483, recette R.14 et R.15 — Rajoute à la recette un bouton recharger. Si tu modifie et enregistre, tu le mets en rouge. Quand je clic dessusn tu actualise en faisant un mix de tes modi et des miennes pas encore enregistrées. Si c'est moi qui enregistre (bouton, ccac ou perte de focus) tu actualise proprement mes modif au milieu des tiennes. Si conflit tu rajoute un item tout en haut pour que je le regle
+18. ✅ v2026.11.5.473, recette R — le format md pour la recette est merdique pour un humain. Change-le. je veux des cases à cocher (ou une liste déroulante) pour les 3 possibilitées de réponse et une zone de saisie libre. Un repliement facile avec une fleche à chaque titre. des lignes colorisée en alterné? Je te laisse libre du format facile pour toi comme pour moi. Quand tu bosse, tu replie ce qui est finit et ty déplie ce qui est à revoir. Il faut que ça s'ouvre en wysiwyg dans vscode ou en dehors.
 
 Le carré ⬜ n'existe que dans la recette : dans le journal ci-dessous, « remise à ⬜ » parle d'une case de la recette.
 

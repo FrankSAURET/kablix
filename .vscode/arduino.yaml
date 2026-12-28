@@ -1,2 +1,3 @@
 board: arduino:avr:uno
-sketch: testkablix/Arduino/relais-srd-uno/relais-srd-uno.ino
+sketch: docs/exemples/mecanique/robot-step/robot-step.ino
+output: .build
