@@ -424,7 +424,11 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   const zf = await JSZipF.loadAsync(readFileSync(join(ROOT, 'docs/exemples/mecanique/fin-de-course-3d/fin-de-course-3d.projix')));
   const dDemo = M.lireSysteme(JSON.parse(await zf.file('system.json').async('string'))).systeme;
   check(!!dDemo, 'démonstrateur fin-de-course-3d lu');
-  if (dDemo) donneesFdc.demo = { doc: dDemo, volumes: await M.volumesDuSysteme(dDemo, (t) => paquets.get(t), []), problemes: [] };
+  if (dDemo) {
+    donneesFdc.demo = { doc: dDemo, volumes: await M.volumesDuSysteme(dDemo, (t) => paquets.get(t), []), problemes: [] };
+    // Recette A10.6b : le BRAS lui-même pousse le galet, pas seulement la came.
+    donneesFdc.demoSansCame = { ...donneesFdc.demo, doc: { ...dDemo, pieces: dDemo.pieces.filter((q) => q.id !== 'came'), liaisons: [] } };
+  }
   }
 
   // ---------------------------------------------- G. montage importé d'un STEP (D8c)
@@ -875,6 +879,16 @@ if (!donnees) {
           return s + '/' + (window.vue.levier(${JSON.stringify(idFdc)})?.angle ?? 'sans levier'); })()`);
         const r = [await lu(0), await lu(90), await lu(180), await lu(90)];
         check(r.join() === 'false/0,true/5,false/0,true/5', 'démonstrateur fin-de-course-3d : actionné et levier basculé à 90° seulement (0°, 90°, 180°, 90°)', r.join());
+        // Bout du bras à x = 18. Au repos, le galet est EN TRAVERS du passage du
+        // bras (au moins 1 mm) ; basculé, il s'appuie contre lui. Le seul contact
+        // ne suffit pas : son jeu de 0,5 mm acceptait un bras passant à côté.
+        const bordGalet = async (a) => { await lu(a); return JSON.parse(await ev(`JSON.stringify(window.vue.levier(${JSON.stringify(idFdc)}).galet)`))[0] - 2.4; };
+        const [g0, g90] = [await bordGalet(0), await bordGalet(90)];
+        check(g0 < 17 && Math.abs(g90 - 18) < 0.5, 'démonstrateur : galet en travers du bras au repos, contre son bout une fois basculé', `${g0.toFixed(2)} → ${g90.toFixed(2)}`);
+        await ev('window.vue.fermer()');
+        await ev(`KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), ${JSON.stringify(donneesFdc.demoSansCame).replace(/</g, '<')}, ${JSON.stringify(textes)}).then((v) => { window.vue = v; })`, true);
+        const rb = [await lu(0), await lu(90), await lu(180)];
+        check(rb.join() === 'false/0,true/5,false/0', 'démonstrateur sans came : le bras du servo touche le galet à 90°', rb.join());
         await ev('window.vue.fermer()');
       }
 

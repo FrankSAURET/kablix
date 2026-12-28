@@ -140,6 +140,23 @@ console.log('A. points lumineux du montage, sous Node');
   sansHalo.appliquer({ D1: [M.lumiereLed('red', 1)] });
   check(sansHalo.etat().allumes === 1 && sansHalo.etat().halos === 0, 'option sans halo : matière seule');
   sansHalo.appliquer(undefined);
+
+  // Barre de 10 LED (recette A10.8a) : un point par `segment-N`, couleurs de la palette.
+  const db = await donneesDe({ format: 'kablix-system', version: 1, pieces: [piece('barre', 'led-bar', 0, 0, 'Aff1')] });
+  const vb = M.vue3D(db);
+  const sb = await M.construireScene(vb);
+  const B = M.lumieresDuMontage(sb.pieces, sb.objets, new Map([['barre', 'Aff1']]));
+  const seg = (i) => sb.objets.find((o) => o.userData.sous === `segment-${i}`)?.material;
+  check(B.etat().points === 10 && B.etat().allumes === 0, 'barre : 10 points, éteints', JSON.stringify(B.etat()));
+  B.appliquer({ Aff1: M.lumieresBarre('GYR', [1, 0, 0, 0, 0, 1, 0, 0, 0, 1]) });
+  check(B.etat().allumes === 3 && B.etat().halos === 3, 'barre : segments 0, 5 et 9 allumés, eux seuls', JSON.stringify(B.etat()));
+  const [v0, j5, r9, e1b] = [0, 5, 9, 1].map((i) => seg(i)?.emissive);
+  check(v0 && v0.g > v0.r && j5.r > 0.5 && j5.g > 0.5 && r9.r > 0.9 && r9.g < 0.1 && e1b.getHex() === 0, 'barre GYR : vert, jaune, rouge, voisin éteint', [v0, j5, r9, e1b].map((c) => c?.getHexString()).join());
+  check(M.lumieresBarre(undefined, [1])[0].g > 0.9 && M.lumieresBarre('blue', [1])[0].b === 1, 'barre : sans couleur = GYR, couleur nommée suivie');
+  B.appliquer({ Aff1: M.lumieresBarre('GYR', Array(10).fill(0)) });
+  check(B.etat().allumes === 0, 'barre : tout à zéro, éteinte');
+  B.dispose();
+  sb.dispose();
   L.dispose();
   check(!sc.pieces.get('led1').getObjectByName('halo:led1:0'), 'dispose : halos retirés');
   sc.dispose();

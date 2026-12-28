@@ -1,6 +1,8 @@
 // Lumière d'une LED telle que la simulation la donne à la vue 3D (`halo3d.mts`).
 // Module pur et minuscule : `sim.mts` l'importe sans tirer three.js ni le solveur.
 
+import { couleurSegment } from '../composants/utils/palettes-barre.mjs';
+
 /** Lumière d'une LED : chaque canal de 0 à 1, luminosité comprise. */
 export interface Lumiere {
   r: number;
@@ -30,6 +32,11 @@ export function lumiereLed(couleur: string | undefined, luminosite: number): Lum
     ? [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16) / 255) as [number, number, number]
     : COULEURS_LED[(couleur ?? 'red').toLowerCase()] ?? COULEURS_LED.red;
   return { r: c[0] * k, g: c[1] * k, b: c[2] * k };
+}
+
+/** Lumières d'une barre de LED : une par segment, dans l'ordre de `values` (niveaux 0-1). */
+export function lumieresBarre(couleur: string | undefined, values: readonly number[]): Lumiere[] {
+  return values.map((v, i) => lumiereLed(couleurSegment(couleur ?? 'GYR', i), v));
 }
 
 /** Lumière d'un canal RVB 0-1 (LED RVB) ou 0-255 (NeoPixel, `max` = 255). */

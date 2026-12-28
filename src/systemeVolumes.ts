@@ -223,8 +223,8 @@ export function formatMaillage(chemin: string): MaillageFichier['format'] | unde
  * `system/` resté est retiré).
  *
  * `secours(type)` : paquet embarqué dans Kablix (`media/paquets3d/`, recette
- * A10.4e). Il sert quand la bibliothèque n'a pas le type, ou en a une version
- * plus ancienne ; un paquet de bibliothèque sans version (fait par
+ * A10.4e). Il sert quand la bibliothèque n'a pas le type, en a une version
+ * plus ancienne, ou un paquet sans volume (dessin 2D seul, A10.7c) ; un paquet de bibliothèque sans version (fait par
  * l'utilisateur) garde la main.
  *
  * `attrsDe(repère)` : attributs du composant de la feuille. Une pièce d'un
@@ -262,7 +262,11 @@ export async function volumesDuSysteme(
         if (v && octets) retenus.set(type, octets);
         if (embarque) {
           const e = await volumeDePaquet(embarque, delai);
-          if (!v || (v.version && e.version && comparerCalver(e.version, v.version) > 0)) {
+          // `platSeul` : paquet de bibliothèque lisible mais sans volume, même
+          // plus récent (cas du `fin-de-course` publié). Paquet cassé
+          // (`erreur`) : gardé, pour que l'erreur se voie.
+          const platSeul = !!v && !v.model && !v.erreur && !!e.model;
+          if (!v || platSeul || (v.version && e.version && comparerCalver(e.version, v.version) > 0)) {
             v = e;
             retenus.set(type, embarque);
           }

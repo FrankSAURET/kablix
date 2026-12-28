@@ -11,6 +11,7 @@
 // Points lumineux d'une pièce :
 //   • pièces du volume marquées `pixel` (NeoPixel, anneau, bandeau, matrice) :
 //     un point par rang de la chaîne ;
+//   • sinon, pièces `segment-N` (barre de LED) : un point par segment, rang N ;
 //   • sinon, pièces `corps*` et `collerette` (LED 5 mm, LED RVB) : un seul
 //     point, rang 0.
 //
@@ -24,8 +25,13 @@ import type { Lumiere } from './lumiere.mjs';
 /** Pièces d'une LED à éclairer quand le volume n'a pas de `pixel`. */
 const CORPS_LED = /^(corps|collerette)/i;
 
+/** Segment d'une barre de LED : son numéro est le rang du point lumineux. */
+const SEGMENT = /^segment-(\d+)$/i;
+
 /** Taille du halo, en multiple de la plus grande dimension du point lumineux. */
 const ECHELLE_HALO = 3.2;
+/** Segments serrés (pas de 2,54 mm) : halo plus court, sinon les voisins se noient. */
+const ECHELLE_HALO_SEGMENT = 1.5;
 
 let textureHalo: THREE.DataTexture | undefined;
 
@@ -86,9 +92,13 @@ export function lumieresDuMontage(
     if (!g) continue;
     const siens = objets.filter((o) => o.userData.piece === id);
     const avecPixel = siens.filter((o) => Number.isInteger(o.userData.pixel));
+    const segments = siens.filter((o) => SEGMENT.test(o.userData.sous ?? ''));
+    const enSegments = !avecPixel.length && segments.length > 0;
     const groupes = new Map<number, ObjetPiece[]>();
     if (avecPixel.length) {
       for (const o of avecPixel) groupes.set(o.userData.pixel!, [...(groupes.get(o.userData.pixel!) ?? []), o]);
+    } else if (enSegments) {
+      for (const o of segments) groupes.set(Number(SEGMENT.exec(o.userData.sous!)![1]), [o]);
     } else {
       const corps = siens.filter((o) => CORPS_LED.test(o.userData.sous ?? ''));
       if (corps.length) groupes.set(0, corps);
@@ -107,7 +117,7 @@ export function lumieresDuMontage(
       let sprite: THREE.Sprite | null = null;
       if (halo && !boite.isEmpty()) {
         const taille = boite.getSize(new THREE.Vector3());
-        const cote = Math.max(taille.x, taille.y, taille.z, 1) * ECHELLE_HALO;
+        const cote = Math.max(taille.x, taille.y, taille.z, 1) * (enSegments ? ECHELLE_HALO_SEGMENT : ECHELLE_HALO);
         sprite = new THREE.Sprite(new THREE.SpriteMaterial({
           map: textureDuHalo(), color: 0xffffff, transparent: true, opacity: 0,
           blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true,

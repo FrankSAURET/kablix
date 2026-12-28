@@ -217,7 +217,9 @@ if (sources.every((d) => existsSync(d))) {
   if (bras) {
     const im = bras.pas({ servos: { Act1: 90 }, moteurs: {} }, 0.02);
     const a = im.solution.poses.aimant.pos;
-    check(near(a.x, 13) && near(a.y, 0) && near(a.z, 30.7), 'bras : servo à 90°, l\'aimant a tourné d\'un quart de tour en sens horaire (vers +X, comme la feuille)', JSON.stringify(a));
+    // Distance à l'axe lue dans le projet : Frank fait glisser l'aimant le long du bras.
+    const rayon = projets['bras-servo-aimant'].systeme.pieces.find((q) => q.id === 'aimant').pose.pos.y;
+    check(rayon > 5 && near(a.x, rayon) && near(a.y, 0) && near(a.z, 30.7), 'bras : servo à 90°, l\'aimant a tourné d\'un quart de tour en sens horaire (vers +X, comme la feuille)', JSON.stringify(a));
     check(Object.keys(im.saturees).length === 0 && im.sansSource.length === 0, 'bras : ni butée ni commande sans source', JSON.stringify(im));
     check(im.palonniers.servo === 90, 'bras : servo à 90°, le palonnier tourne d\'un quart de tour avec l\'aimant', JSON.stringify(im.palonniers));
     check(bras.remettre().palonniers.servo === 0, 'bras : à l\'arrêt, palonnier revenu à la pose du document');

@@ -9,12 +9,18 @@
 //   - la VRAIE souris actionne toujours le fin de course, vue ouverte ;
 //   - vue fermée, ou simulation arrêtée : contact relâché.
 //
-// Contre-épreuve : `COUPE=1` neutralise la liaison scène → feuille dans le
-// paquet chargé — le banc DOIT échouer.
+// Conditions de Frank (recette A10.7c) : paquets embarqués, et une bibliothèque
+// dont le `fin-de-course` est plus récent mais n'a que son dessin 2D.
+// Puis `barre-led-3d` (recette A10.8a) : cinq broches à 1, cinq segments
+// allumés dans la scène, et les bons.
+// `CAPTURES=<dossier>` : enregistre les images des deux vues.
+//
+// Contre-épreuves : `COUPE=1` neutralise la liaison scène → feuille dans le
+// paquet chargé, `COUPE=barre` l'envoi de la barre à la scène — le banc DOIT échouer.
 import esbuild from 'esbuild';
 import JSZip from 'jszip';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -33,10 +39,8 @@ const check = (cond, nom, detail = '') => {
 const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
 	'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome',
 	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((c) => c && existsSync(c));
-const editeur = [process.env.KOMPIX_EDITOR, join(ROOT, '../Kablix/kompix_editor'), join(ROOT, 'kompix_editor')]
-	.filter(Boolean).find((d) => existsSync(join(d, 'components/meca')));
-if (!chrome || !editeur) {
-	console.log(`⚠ ${chrome ? 'dépôt de Kompix Editor' : 'Chrome'} absent : banc sauté`);
+if (!chrome) {
+	console.log('⚠ Chrome absent : banc sauté');
 	process.exit(0);
 }
 const tmp = mkdtempSync(join(tmpdir(), 'kablix-fdc3d-'));
@@ -71,23 +75,35 @@ function programme(impulsions = [2000, 6000]) { // 500 µs = 0°, 1500 µs = 90�
 	return mots;
 }
 
+/** Broches D2 à D6 à 1, D7 à D11 à 0, puis boucle sans fin (barre-led-3d). */
+const PROGRAMME_BARRE = [ldi(16, 0xfc), out(0x0a, 16), ldi(16, 0x0f), out(0x04, 16), ldi(16, 0x7c), out(0x0b, 16), 0xcfff];
+
 // ------------------------------------------------ données de la vue (comme l'extension)
 const p = (f) => JSON.stringify(join(ROOT, f).replace(/\\/g, '/'));
 await esbuild.build({
 	stdin: {
-		contents: `export { lireSysteme } from ${p('src/systeme.ts')}; export { volumesDuSysteme } from ${p('src/systemeVolumes.ts')};`,
+		contents: `export { lireSysteme } from ${p('src/systeme.ts')}; export { volumesDuSysteme, paquetEmbarque } from ${p('src/systemeVolumes.ts')};`,
 		resolveDir: ROOT, loader: 'ts',
 	},
 	bundle: true, platform: 'node', format: 'esm', outfile: join(tmp, 'donnees.mjs'), logLevel: 'error', external: ['lit', 'lit/*'],
 });
 const M = await import(pathToFileURL(join(tmp, 'donnees.mjs')).href);
-const zip = await JSZip.loadAsync(readFileSync(join(ROOT, 'docs/exemples/mecanique/fin-de-course-3d/fin-de-course-3d.projix')));
-const lire = async (f) => JSON.parse(await zip.file(f).async('string'));
-const diagram = await lire('diagram.json');
-const doc = M.lireSysteme(await lire('system.json')).systeme;
-const meca = join(editeur, 'components/meca');
-const paquets = new Map(readdirSync(meca).filter((f) => f.endsWith('.kompix')).map((f) => [f.slice(0, -7), readFileSync(join(meca, f))]));
-const donnees = { doc, volumes: await M.volumesDuSysteme(doc, (t) => paquets.get(t), []), problemes: [] };
+const embarque = (t) => M.paquetEmbarque(ROOT, t);
+// `fin-de-course` tel que publié : dessin 2D seul, version au-dessus de l'embarquée.
+const platZip = await JSZip.loadAsync(embarque('fin-de-course'));
+const manifestePlat = JSON.parse(await platZip.file('manifest.json').async('string'));
+platZip.file('manifest.json', JSON.stringify({ ...manifestePlat, version: '2999.1.0', model3d: undefined }));
+platZip.remove('model3d.json');
+const plat = await platZip.generateAsync({ type: 'uint8array' });
+const exemple = async (nom) => {
+	const zip = await JSZip.loadAsync(readFileSync(join(ROOT, `docs/exemples/mecanique/${nom}/${nom}.projix`)));
+	const lire = async (f) => JSON.parse(await zip.file(f).async('string'));
+	const doc = M.lireSysteme(await lire('system.json')).systeme;
+	const volumes = await M.volumesDuSysteme(doc, (t) => (t === 'fin-de-course' ? plat : undefined), [], undefined, embarque);
+	return { diagram: await lire('diagram.json'), donnees: { doc, volumes, problemes: [] } };
+};
+const { diagram, donnees } = await exemple('fin-de-course-3d');
+const barre = await exemple('barre-led-3d');
 
 // ------------------------------------------------ vraie page
 const fauxVscode = {
@@ -122,8 +138,9 @@ await esbuild.build({
 });
 let code = sim.outputFiles[0].text;
 if (process.env.COUPE) {
-	const coupe = code.replace(/lireFdcVue3d\(lectures\?\.fdc \?\? \{\}\);/, '');
-	if (coupe === code) throw new Error('COUPE : appel de lireFdcVue3d introuvable');
+	const coupe = process.env.COUPE === 'barre' ? code.replace(/ \|\| kind === "led-bar"\) \{/, ') {')
+		: code.replace(/lireFdcVue3d\(lectures\?\.fdc \?\? \{\}\);/, '');
+	if (coupe === code) throw new Error('COUPE : code à neutraliser introuvable');
 	code = coupe;
 }
 writeFileSync(join(tmp, 'bundle.js'), code);
@@ -131,6 +148,9 @@ writeFileSync(join(tmp, 'pont.js'), `
 window.__msgs = []; window.__err = [];
 window.KABLIX_VUE3D_URL = 'vue3d.js';
 window.addEventListener('error', (e) => window.__err.push('ERR ' + e.message));
+// Garde la vue ouverte sous la main du banc (window.__vue), sans changer la page.
+{ let api; Object.defineProperty(window, 'KablixVue3D', { configurable: true, get: () => api, set: (v) => {
+	api = { ...v, ouvrir: async (...a) => (window.__vue = await v.ouvrir(...a)) }; } }); }
 window.acquireVsCodeApi = () => ({ postMessage: (m) => window.__msgs.push(m), getState: () => undefined, setState: () => {} });
 `);
 const { buildWebviewHtml } = await import(pathToFileURL(join(tmp, 'html.mjs')).href);
@@ -194,10 +214,10 @@ try {
 	const relever = (ms) => ev(`new Promise((fin) => { const l = []; const t = setInterval(() => l.push([${ANGLE}, ${FDC}.pressed === true, !!${LED}]), 20); setTimeout(() => { clearInterval(t); fin(l); }, ${ms}); })`);
 
 	check(await jusqua('(window.__msgs || []).some((m) => m && m.type === "ready")', 60000), 'page prête');
-	await ev(`window.postMessage(${JSON.stringify({ type: 'loadProject', diagram, board: 'uno', customParts: [], hasSystem: true })}, '*')`);
+	await ev(`window.postMessage(${JSON.stringify({ type: 'loadProject', diagram, board: 'uno', customParts: diagram.customParts ?? [], hasSystem: true })}, '*')`);
 	check(await jusqua(`${FDC} && !document.getElementById('view-3d').hidden`), 'projet chargé, bouton « 3D » visible');
-	const ouvrirVue = async () => {
-		await ev(`window.postMessage(${JSON.stringify({ type: 'vue3d', donnees })}, '*')`);
+	const ouvrirVue = async (d = donnees) => {
+		await ev(`window.__vue = null, window.postMessage(${JSON.stringify({ type: 'vue3d', donnees: d })}, '*')`);
 		const ok = await jusqua(`document.querySelector('#vue3d-scene canvas')`);
 		await reduireVue();
 		return ok;
@@ -246,6 +266,34 @@ try {
 	await ouvrirVue();
 	check(await jusqua(`${FDC}.pressed`, 20000, `document.getElementById('stop').click()`), 'vue rouverte en simulation : la came agit de nouveau');
 	check(await jusqua(`!${FDC}.pressed`, 1000), 'simulation arrêtée : le contact est relâché');
+
+	// Images à regarder : vue agrandie, prise à l'instant voulu.
+	const capturer = async (nom, condition) => {
+		if (!process.env.CAPTURES) return;
+		await ev(`Object.assign(document.getElementById('vue3d').style, { left: '10px', top: '10px', width: '900px', height: '700px' })`);
+		await jusqua(condition, 20000);
+		await patienter(400);
+		const r = await cdp('Page.captureScreenshot', { format: 'png', clip: { x: 10, y: 10, width: 900, height: 700, scale: 1 } });
+		writeFileSync(join(process.env.CAPTURES, `${nom}.png`), Buffer.from(r.result.data, 'base64'));
+		await reduireVue();
+	};
+	await lancer([6000]); // tenu à 90°
+	await capturer('fin-de-course-3d', `${ANGLE} > 89 && ${FDC}.pressed`);
+	await ev(`document.getElementById('stop').click()`);
+
+	// barre-led-3d : D2 à D6 à 1 → segments 0 à 4 allumés dans la scène.
+	await ev(`document.getElementById('vue3d-close').click()`);
+	await ev(`window.postMessage(${JSON.stringify({ type: 'loadProject', diagram: barre.diagram, board: 'uno', customParts: barre.diagram.customParts ?? [], hasSystem: true })}, '*')`);
+	const BARRE = `document.querySelector('.part kablix-led-bar-graph')`;
+	check(await jusqua(`${BARRE} && !${FDC}`), 'barre-led-3d chargé');
+	await ouvrirVue(barre.donnees);
+	check(await jusqua('window.__vue && window.__vue.lumieres().points === 10'), 'barre : 10 points lumineux dans la vue');
+	await ev(`window.postMessage(${JSON.stringify({ type: 'runProgram', board: 'uno', bytes: PROGRAMME_BARRE })}, '*')`);
+	check(await jusqua(`${BARRE}.values.filter((v) => v > 0).length === 5`), 'barre : 5 segments allumés sur la feuille');
+	check(await jusqua('window.__vue.lumieres().allumes === 5', 5000), 'barre : 5 segments allumés dans la vue 3D', JSON.stringify(await ev('window.__vue.lumieres()')));
+	await capturer('barre-led-3d', 'true');
+	await ev(`document.getElementById('stop').click()`);
+	check(await jusqua('window.__vue.lumieres().allumes === 0', 5000), 'simulation arrêtée : barre éteinte');
 	const err = await ev('window.__err');
 	check(err.length === 0, 'aucune erreur dans la page', JSON.stringify(err));
 } catch (e) {

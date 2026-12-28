@@ -14,17 +14,7 @@ import { ElementPin } from './pin.mjs';
 import drawing from './externe/led-bar.svg';
 import { boumOverlay } from './utils/boum.mjs';
 import { HalosSegments } from './utils/halo-segments.mjs';
-
-const green = '#9eff3c';
-const blue = '#2c95fa';
-const cyan = '#6cf9dc';
-const yellow = '#f1d73c';
-const red = '#dc012d';
-
-const colorPalettes: Record<string, string[]> = {
-  GYR: [green, green, green, green, green, yellow, yellow, yellow, red, red],
-  BCYR: [blue, cyan, cyan, cyan, cyan, yellow, yellow, yellow, red, red],
-};
+import { couleurSegment } from './utils/palettes-barre.mjs';
 
 export class LedBarGraphElement extends LitElement {
   declare color: string;
@@ -94,12 +84,11 @@ export class LedBarGraphElement extends LitElement {
     const bars = this.bars;
     const hote = bars[0]?.parentElement?.parentElement ?? null;
     const { values, color, offColor } = this;
-    const palette = colorPalettes[color];
     bars.forEach((el, i) => {
       // Niveau fractionnaire (résistance série trop forte) : couleur allumée
       // atténuée vers la couleur éteinte (color-mix), pleine à partir de 1.
       const level = Number(values[i]) || 0;
-      const lit = palette?.[i] ?? color;
+      const lit = couleurSegment(color, i);
       el.style.fill =
         level >= 0.999
           ? lit

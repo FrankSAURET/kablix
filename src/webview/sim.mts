@@ -79,7 +79,7 @@ import { Plotter } from './plotter.mjs';
 import { brancherPoignees } from './poignee-hauteur.mjs';
 import { brancherVue3D } from './vue3d-page.mjs';
 import { angleServoDessine, distanceUltrason } from './mecanique/capteurs.mjs';
-import { lumiereLed, lumiereRvb, type Lumiere } from './mecanique/lumiere.mjs';
+import { lumiereLed, lumieresBarre, lumiereRvb, type Lumiere } from './mecanique/lumiere.mjs';
 import { CompteurConsommation, LisseurCourant, decharger, autonomieH, tensionBatterie, PLAGES_ENTREE, ENTREES_NON_PROTEGEES, COURANT_FORFAITAIRE_A } from './consommation.mjs';
 import { Editor, KABLIX_BADGE, type PaletteState } from './diagram/editor.mjs';
 import { partDef, boardFamily, isPicoBoard, isBoardId, mcuPinRole, pca9685Address, controlMax, PARAM_ATTR_PREFIX, type BoardId, type CustomPartData } from './diagram/catalog.mjs';
@@ -1092,6 +1092,8 @@ function lumieresDe(part: { id: string; type: string; attrs?: Record<string, str
     const lum = partDef(part.type).custom ? (el.active ? 1 : 0) : el.value ? Number(el.brightness ?? 1) : 0;
     return lum > 0 ? [lumiereLed(part.attrs?.color, lum)] : undefined;
   }
+  // Barre : niveaux de l'élément (résistances et PWM compris), un par segment.
+  if (kind === 'led-bar') return lumieresBarre(part.attrs?.color, (el.values as number[] | undefined) ?? []);
   if (kind === 'rgb-led') return [lumiereRvb(Number(el.ledRed ?? 0), Number(el.ledGreen ?? 0), Number(el.ledBlue ?? 0))];
   const t = neopixelTargets.get(part.id);
   if (!t || !engine) return undefined;
@@ -1121,7 +1123,7 @@ function piloterVue3d(): void {
     } else if (kind === 'motor') {
       const st = motorFrame.get(part.id);
       moteurs[part.id] = st && !burnedMotors.has(part.id) ? st.speed : 0;
-    } else if (kind === 'led' || kind === 'rgb-led' || kind === 'neopixel') {
+    } else if (kind === 'led' || kind === 'rgb-led' || kind === 'neopixel' || kind === 'led-bar') {
       // LED allumées en 3D (halo3d.mts) : relues sur l'élément de la feuille,
       // déjà mis à jour par refreshVisuals (grillage et PWM compris).
       const l = lumieresDe(part, kind);

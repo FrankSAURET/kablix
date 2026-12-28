@@ -331,10 +331,13 @@ void loop() {
 // ------------------------------------------------ fin de course en 3D (D7c)
 // Une came (paquet `aimant`, sans rôle : simple obstacle) sur le palonnier,
 // comme l'aimant de bras-servo-aimant : au repos en (0, 13), à 90° en
-// (13, 0), de x = 8 à 18. Le fin de course S1 est retourné (rot Z = 180°),
-// levier vers le servo : son galet (x local 8,1 à 12,9, z local 12 à 16,8)
-// est à x = 17,8 à 22,6 et à la hauteur de la came (z = 29,8 à 34,6) ; la
-// came le touche à 90° seulement.
+// (13, 0). Le bout du bras du palonnier (z = 29,2 à 30,7) et celui de la came
+// (z = 30,7 à 33,7) sont alors tous deux à x = 18.
+// Le fin de course S1 est couché (rot X = 90°, Z = −90°), levier face à l'axe
+// du servo, galet d'axe vertical à cheval sur les deux (z = 29,2 à 32,2) : le
+// bras ET la came poussent le galet, levier basculé de 5° (galet à x = 17,9,
+// 16,2 au repos), et l'enfoncent vers le boîtier. Avant la v2026.11.5.518, le
+// bras passait 0,3 mm devant le galet sans le toucher (recette A10.6b).
 await ecrire('fin-de-course-3d', {
   diagram: {
     parts: [
@@ -357,7 +360,7 @@ await ecrire('fin-de-course-3d', {
     pieces: [
       { id: 'servo', nom: 'servo:Act1', source: SERVO, pose: pose(0, 0, 0) },
       { id: 'came', nom: 'came', source: { kind: 'kompix', type: 'aimant' }, pose: pose(0, 13, 30.7) },
-      { id: 'fdc', nom: 'fdc:S1', source: { kind: 'kompix', type: 'fin-de-course' }, pose: pose(30.7, 0, 17.8, 180) },
+      { id: 'fdc', nom: 'fdc:S1', source: { kind: 'kompix', type: 'fin-de-course' }, pose: { pos: { x: 33, y: 10.5, z: 30.7 }, rot: { x: 90, y: 0, z: -90 } } },
     ],
     liaisons: [
       { id: 'Palonnier', type: 'pivot', a: { piece: 'came', axe: 'pose' }, b: { piece: 'servo', axe: 'horn' }, params: { min: 0, max: 180 } },

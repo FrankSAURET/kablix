@@ -116,6 +116,29 @@ if (docLed) {
   }
 }
 
+// Recette A10.7c : bibliothèque de Frank, `fin-de-course` publié avec son seul
+// dessin 2D et une version PLUS RÉCENTE que l'embarqué → volume embarqué.
+{
+  const plat = async (casse) => {
+    const zip = await JSZip.loadAsync(embarque('fin-de-course'));
+    const m = JSON.parse(await zip.file('manifest.json').async('string'));
+    m.version = '2999.1.0';
+    if (!casse) delete m.model3d; // le paquet publié n'annonce aucun volume
+    zip.file('manifest.json', JSON.stringify(m));
+    if (casse) zip.file('model3d.json', '{ cassé');
+    else zip.remove('model3d.json');
+    return zip.generateAsync({ type: 'uint8array' });
+  };
+  const docF = M.lireSysteme({ format: 'kablix-system', version: 1, pieces: [{ id: 'S1', source: { kind: 'kompix', type: 'fin-de-course' } }], liaisons: [] }).systeme;
+  const lire = async (octets, secours) => (await M.volumesDuSysteme(docF, (t) => (t === 'fin-de-course' ? octets : undefined), [], undefined, secours)).paquets['fin-de-course'];
+  const sans = await plat(false);
+  const v = await lire(sans, embarque);
+  check(!!v?.model && v.version !== '2999.1.0', 'bibliothèque plus récente mais sans volume → embarqué', JSON.stringify([v?.version, !!v?.model]));
+  check(!(await lire(sans))?.model, 'même paquet, sans secours : pas de volume');
+  const c = await lire(await plat(true), embarque);
+  check(!!c?.erreur && !c.model, 'volume cassé dans la bibliothèque : erreur gardée visible', JSON.stringify([c?.version, c?.erreur]));
+}
+
 // ------------------------------------------------ E. types interdits
 console.log('E. types qui ressemblent à un chemin');
 for (const t of ['../package', '..\\package', 'led/../led', 'C:led', '']) check(embarque(t) === undefined, `« ${t} » jamais lu`);
