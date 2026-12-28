@@ -27,7 +27,9 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 2. ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; suite côté Kablix au point 19 — **Kompix Editor** — LED (recette K34.1, K34.2, K34.4, K34.5, K34.7, K34.8) : **vrai dôme lisse** (demi-sphère, pas des tranches empilées), propriété pour **raccourcir les pattes** (LED et LED RVB), propriété **transparent / diffusant** pour la LED RVB, **intérieur** dessiné (réponse [A]) et plus réaliste pour photodiode et phototransistor, boîtier de ces deux-là réglable **du transparent au noir en passant par le bleu**.
 3. ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; suite côté Kablix au point 19 — **Kompix Editor** — lot de **sous-composants réutilisables** (boîtiers de CI DIP / SOIC / SSOP / QFP, résistances et condensateurs CMS et traversants, quartz, potentiomètre de réglage, borniers, barrettes mâles et femelles, LED CMS, boutons, prises USB et jack, régulateur, trous de fixation, dôme) ; première application : **HC-SR04**, CI noirs (4), ancrage patte 1 ou masse (5).
 4. ✅ v2026.10.0.157 (Kompix Editor), recette K38 — **Kompix Editor** — DHT22 (B2.10) et PIR avec un vrai dôme à facettes (B2.11).
-5. 🔧 **Kompix Editor** — flame, gas-sensor, sound, photoresistor (B2.12), puis ntc-temp, heartbeat, tilt (B2.13).
+5. 🔧 **Kompix Editor** — en deux lots :
+   - ✅ P28.5, v2026.10.0.158 (Kompix Editor), recette K39 — flame, gas-sensor, sound, photoresistor (B2.12).
+   - 🔧 P28.5b — ntc-temp, heartbeat, tilt (B2.13) ; et, au passage, inscriptions du `pir` et du `hcsr04` peintes en bleu clair au lieu de blanc (point 6 du journal v2026.10.0.158).
 6. 🔧 **Kompix Editor** — relais (B2.14) et relais SRD, marquage visible sur le volume aussi (K35.5).
 7. 🔧 **Kompix Editor** — pca9685 (B2.15), puis tout autre composant encore marqué « à refaire » dans la recette.
 8. 🔧 **Kompix Editor** — cartes Arduino **Uno et Mega** (B7.6).
@@ -45,11 +47,11 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 
 ## Points neufs de Frank
 
-1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; reste P28.5 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; reste P28.5b à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
 2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
-5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; reste chaque lot de composants, P28.5 à P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
+5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; reste chaque lot de composants, P28.5b à P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
 6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
 7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
 8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
@@ -784,6 +786,24 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.158 (Kompix Editor) — P28.5 : capteurs de flamme, de lumière, de gaz et de son refaits (28/12/2026)
+
+Première partie de P28.5 (B2.12). Le reste (ntc-temp, heartbeat, tilt, B2.13) est noté P28.5b.
+
+1. ✅ **Capteur de flamme et capteur de lumière**, paquets `flame` et `photoresistor` `2026.12.0` : vraie carte LM393 du commerce (32 × 14 mm, bleu nuit), réglage bleu, circuit intégré **noir**, résistances, condensateurs, deux LED, soudures, inscriptions, barrette coudée. Au bout, photodiode infrarouge noire ou photorésistance à serpentin, couchée sur ses fils.
+2. ✅ **Capteur de gaz**, paquet `gas-sensor` `2026.12.0` : module MQ-2 sur carte bleue de 40 × 21 mm, capteur Ø 19,9 à coiffe de toile métallique tressée ; au dos, circuits **noirs**, réglage, diode, bobine, condensateurs, inscriptions.
+3. ✅ **Capteur de son**, paquet `sound` `2026.12.0` : carte rouge de 36 × 15 mm, micro à électret Ø 9,7 couché dans l'encoche, réglage multitours à vis laiton, circuit intégré **noir**.
+4. ✅ **Point d'ancrage** (point neuf 5) : axe `patte-1` au bout de la première broche du dessin (VCC pour la flamme et la lumière, AOUT pour le gaz et le son). Bouts de broches inchangés, sur les pastilles du dessin.
+5. ✅ **Briques neuves** : capteurs couchés (`photodiodeIR`, `photoresistance`, `microElectret`), `capteurGaz`, `potentiometreMultitour`, `potentiometreCMS`, `diodeSMA`, `condensateurTantale`, `inductanceCMS`, `carteContour`, et la carte LM393 complète (`lib/module-lm393.ts`). Mode d'emploi dans [briques.md](../Kablix/kompix_editor/docs/briques.md).
+6. ✅ **Défaut trouvé dans la vue 3D de Kablix** : une pièce maillée d'une seule couleur était peinte à la teinte de sa matière, donc photodiode noire et inscriptions blanches en **bleu clair**. Corrigé pour les quatre paquets : la pièce porte sa teinte. Test commun ajouté, rouge sur les paquets d'avant correction.
+7. ✅ **Contrôles** : typage et construction verts ; seuls les quatre paquets du lot changent. Tests de volume et de version rouges sur les anciens paquets. Aucune collision interne. Images regardées sous six angles, comparées à des photos des vrais modules, puis les quatre regardés dans la vue 3D de Kablix.
+8. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc à vraie souris non relancé : aucun geste touché.
+9. ⏳ **Choix faits sans Frank** : (a) taille des vrais modules, différente du dessin à plat : question K39.8 ; (b) flamme et lumière partagent la même carte bleue, alors que le KY-026 est souvent noir avec un réglage multitours : question K39.9 ; (c) capteur de gaz : ordre AOUT, DOUT, GND, VCC du dessin gardé, la photo montre DOUT, AOUT, GND, VCC : question K39.10 ; (d) petits composants placés à l'œil d'après photo, valeurs inscrites plausibles, logo du fabricant non repris, LED éteintes en blanc.
+10. ℹ️ La fiche d'aide FR embarquée dans `flame`, `gas-sensor` et `sound` a suivi celle de Kablix, modifiée depuis. La planche `briques.png` n'a pas les briques neuves ; la doc le dit. Côté Kablix, rien à changer : ces paquets ne sont pas embarqués, ils viennent de la bibliothèque.
+11. ℹ️ Pas de `.vsix` (nuit).
 
 ---
 
