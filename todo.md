@@ -27,9 +27,9 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 2. ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; suite côté Kablix au point 19 — **Kompix Editor** — LED (recette K34.1, K34.2, K34.4, K34.5, K34.7, K34.8) : **vrai dôme lisse** (demi-sphère, pas des tranches empilées), propriété pour **raccourcir les pattes** (LED et LED RVB), propriété **transparent / diffusant** pour la LED RVB, **intérieur** dessiné (réponse [A]) et plus réaliste pour photodiode et phototransistor, boîtier de ces deux-là réglable **du transparent au noir en passant par le bleu**.
 3. ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; suite côté Kablix au point 19 — **Kompix Editor** — lot de **sous-composants réutilisables** (boîtiers de CI DIP / SOIC / SSOP / QFP, résistances et condensateurs CMS et traversants, quartz, potentiomètre de réglage, borniers, barrettes mâles et femelles, LED CMS, boutons, prises USB et jack, régulateur, trous de fixation, dôme) ; première application : **HC-SR04**, CI noirs (4), ancrage patte 1 ou masse (5).
 4. ✅ v2026.10.0.157 (Kompix Editor), recette K38 — **Kompix Editor** — DHT22 (B2.10) et PIR avec un vrai dôme à facettes (B2.11).
-5. 🔧 **Kompix Editor** — en deux lots :
+5. ✅ **Kompix Editor** — en deux lots :
    - ✅ P28.5, v2026.10.0.158 (Kompix Editor), recette K39 — flame, gas-sensor, sound, photoresistor (B2.12).
-   - 🔧 P28.5b — ntc-temp, heartbeat, tilt (B2.13) ; et, au passage, inscriptions du `pir` et du `hcsr04` peintes en bleu clair au lieu de blanc (point 6 du journal v2026.10.0.158).
+   - ✅ P28.5b, v2026.10.0.159 (Kompix Editor), recette K40 — ntc-temp, heartbeat, tilt (B2.13) ; et, au passage, inscriptions du `pir` et du `hcsr04` peintes en bleu clair au lieu de blanc (point 6 du journal v2026.10.0.158).
 6. 🔧 **Kompix Editor** — relais (B2.14) et relais SRD, marquage visible sur le volume aussi (K35.5).
 7. 🔧 **Kompix Editor** — pca9685 (B2.15), puis tout autre composant encore marqué « à refaire » dans la recette.
 8. 🔧 **Kompix Editor** — cartes Arduino **Uno et Mega** (B7.6).
@@ -43,15 +43,15 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 16. 🔧 **Kompix Editor** — deux exemples complets (K6.6 « bras robot » de la partie K10) : (a) bras robot avec dessins SVG faits par Claude, cartes électroniques câblables et imports 3D en couleurs ; (b) assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
 17. 🔧 **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
-19. 🔧 **Kablix** — suite de P28.2 et P28.3 : ré-embarquer les paquets `led` et `hcsr04` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`).
+19. 🔧 **Kablix** — suite de P28.2 et P28.3 : ré-embarquer les paquets `led` `2026.12.1` et `hcsr04` `2026.12.2` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`).
 
 ## Points neufs de Frank
 
-1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; reste P28.5b à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; reste P28.6 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
 2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
-5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; reste chaque lot de composants, P28.5b à P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
+5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; reste chaque lot de composants, P28.6 à P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
 6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
 7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
 8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
@@ -786,6 +786,25 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.159 (Kompix Editor) — P28.5b : capteurs de température, de pouls et d'inclinaison refaits (28/12/2026)
+
+Suite et fin de P28.5 (B2.13).
+
+1. ✅ **Capteur de température**, paquet `ntc-temp` `2026.12.0` : module de type KY-013, carte bleu nuit de 19 × 15 mm criblée de trous étamés, perle noire au bout de deux fils cintrés, résistance CMS, soudures, inscriptions.
+2. ✅ **Capteur de pouls**, paquet `heartbeat` `2026.12.0` : module de type KY-039, carte de 20 × 15 mm, LED 5 mm et récepteur plat à résine claire, métal visible à l'intérieur.
+3. ✅ **Capteur d'inclinaison**, paquet `tilt` `2026.12.0` : module de type KY-020, carte de 19 × 15 mm, interrupteur à bille à gaine bleue et embouts blancs, couché en diagonale.
+4. ✅ **Point d'ancrage** (point neuf 5) : axe `patte-1` au bout de la broche GND, première patte du dessin. Bouts de broches inchangés.
+5. ✅ **Inscriptions blanches** sur `pir` `2026.12.1` et `hcsr04` `2026.12.2` : elles étaient peintes en bleu clair. Contrôle ajouté aux deux tests.
+6. ✅ **Briques neuves** : `perleCTN`, `ledClaireCouchee`, `phototransistorPlat`, `interrupteurBille`, `plage`, et la fabrique de petits modules à trois broches (`lib/module-ky.ts`). Mode d'emploi dans [briques.md](../Kablix/kompix_editor/docs/briques.md).
+7. ✅ **Contrôles** : typage et construction verts ; seuls les cinq paquets du lot changent. Tests de volume et de version rouges sur les anciens paquets. Trois modules neufs regardés sous six angles et comparés à des photos ; les cinq regardés dans la vue 3D de Kablix (dos du HC-SR04 : regardé dans Kompix Editor seulement).
+8. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc à vraie souris non relancé : aucun geste touché.
+9. ℹ️ **Écarts avec la consigne** : `dht22` n'avait pas le défaut de couleur, il n'a pas changé ; le volume du `hcsr04` sort de `build-meca.ts`, pas d'un `convert-hcsr04.ts`.
+10. ⏳ **Choix faits sans Frank** : (a) taille des vrais modules ; le dessin du capteur de température est environ 26 % plus grand : question K40.8 ; (b) cartes bleu nuit comme les dessins, alors que les vraies sont souvent noires : question K40.9 ; (c) capteur de pouls : carte rectangulaire du dessin, d'autres marques vendent sous ce nom un modèle rond à câble : question K40.10 ; (d) petits composants placés à l'œil d'après photo, valeurs inscrites plausibles.
+11. ℹ️ `chassis-2-roues` : le paquet en place contient un axe d'essai `axe1` de Frank, absent du script. Laissé tel quel.
+12. ℹ️ Pas de `.vsix` (nuit). La planche `briques.png` n'a pas les briques neuves ; la doc le dit.
 
 ---
 
