@@ -65,6 +65,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - Modifier un composant de la bibliothèque ne lui fait plus perdre ses réglages (pile, régulateur, lecteur RFID, tension minimale…).
 
+**Arduino Uno**
+
+- Les interruptions sur changement d'état d'une broche (PCINT) se déclenchent au bon moment, quel que soit l'ordre des réglages dans le programme (moteur avr8js 0.21.2).
+
 **Pico et Pico 2**
 
 - Une résistance extérieure l'emporte sur la résistance interne contraire quand elle est plus forte : avec 10 kΩ vers la masse, une entrée en `PULL_UP` lit 0.

@@ -11,6 +11,7 @@ import {
   adcConfig,
   ADCMuxInputType,
   portBConfig,
+  portCConfig,
   portDConfig,
   portEConfig,
   portFConfig,
@@ -80,6 +81,39 @@ console.log('Arduino Uno (ATmega328P) :');
   check(`sortie série contient "blink" (${JSON.stringify(serial.slice(0, 16))})`, serial.includes('blink'));
   check('bouton relâché -> D8 bas', d8Released === PinState.Low);
   check('bouton appuyé -> D8 haut', d8Pressed === PinState.High);
+}
+
+// --- Arduino Uno : interruptions sur changement d'état (PCINT) ----------------
+// avr8js < 0.21.2 confondait PCMSK0 (choix des broches) et PCICR (autorisation du
+// groupe) : interruption tirée à tort ou perdue selon l'ordre des écritures.
+console.log('Arduino Uno — interruptions PCINT :');
+{
+  const PCIFR = 0x3b, EIMSK = 0x3d, SREG = 0x5f, PCICR = 0x68, EICRA = 0x69, PCMSK0 = 0x6b;
+  const DEPART = 0x500;
+  // Joue le scénario, puis rend le vecteur servi (0 = aucune interruption).
+  const vecteur = (scenario) => {
+    const cpu = new CPU(new Uint16Array(0x4000));
+    const b = new AVRIOPort(cpu, portBConfig);
+    new AVRIOPort(cpu, portCConfig);
+    const d = new AVRIOPort(cpu, portDConfig);
+    cpu.data[SREG] = 0x80; // interruptions globales autorisées
+    scenario((reg, val) => cpu.writeData(reg, val), b, d);
+    cpu.pc = DEPART;
+    cpu.tick();
+    return cpu.pc === DEPART ? 0 : cpu.pc;
+  };
+  const front = (w, b) => { w(PCICR, 1); w(PCMSK0, 1); b.setPin(0, true); };
+  check('front sur D8 -> PCINT0', vecteur(front) === 0x06);
+  check('front avant PCICR -> servi dès l\'autorisation',
+    vecteur((w, b) => { w(PCMSK0, 1); b.setPin(0, true); w(PCICR, 1); }) === 0x06);
+  check('groupe non autorisé, PCMSK0 réécrit -> rien',
+    vecteur((w, b) => { w(PCMSK0, 1); b.setPin(0, true); w(PCMSK0, 1); }) === 0);
+  check('broche ajoutée à PCMSK0 -> front en attente gardé',
+    vecteur((w, b) => { w(PCICR, 1); w(PCMSK0, 2); b.setPin(1, true); w(PCMSK0, 6); }) === 0x06);
+  check('PCICR coupé -> front en attente non servi', vecteur((w, b) => { front(w, b); w(PCICR, 0); }) === 0);
+  check('PCIFR acquitté -> front en attente effacé', vecteur((w, b) => { front(w, b); w(PCIFR, 1); }) === 0);
+  check('INT0 sur D2 toujours servie',
+    vecteur((w, b, d) => { w(EICRA, 3); w(EIMSK, 1); d.setPin(2, true); }) === 0x02);
 }
 
 // --- Arduino Mega (avr8js) ---------------------------------------------------

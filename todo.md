@@ -1,10 +1,18 @@
 # À faire
 
-Rien en attente côté Claude.
+1. 🔧 Mega : interruptions externes et PCINT mal câblées. [avr.mts](src/webview/engines/avr.mts) réutilise `portBConfig`, `portCConfig` et `portDConfig` du 328P : INT0/INT1 sur PD2/PD3 au lieu de PD0/PD1, aucune interruption sur PE4/PE5 (D2/D3), vecteurs PCINT du 328P. `attachInterrupt()` sur D2 ou D3 ne peut donc pas marcher. Trouvé à la lecture le 28/12/2026, attend l'accord de Frank.
 
 ℹ️ Piste mécatronique 3D (Kablix + Kompix Editor) : suivie uniquement dans le `todo.md` de la branche `mecatronique` (dossier `C:\- VS Code\Extensions\Kablix-mecatronique`), jamais sur `main`.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.12.3.381 — avr8js 0.21.2 : interruptions PCINT (Frank, 28/12/2026)
+
+1. ✅ avr8js 0.21.1 → **0.21.2** (26/12, seul `gpio.js` change, [PR #197](https://github.com/wokwi/avr8js/pull/197)). L'ancienne version comparait la valeur de PCMSKn au bit d'autorisation de PCICR, et n'écoutait pas PCICR : interruption PCINT perdue ou tirée à tort selon l'ordre des écritures.
+2. ✅ `verify` ([verify-sim.mjs](scripts/verify-sim.mjs)) : 7 contrôles PCINT/INT0 sur Uno ; contre-épreuve en 0.21.1 : 4 échecs.
+3. ℹ️ rp2040js : 1.4.4 est la dernière version publiée, déjà en place depuis la build 365. Un correctif attend sur leur `main` sans version (23/12, cadence des minuteries DMA) : à reprendre à la prochaine sortie.
 
 ---
 
