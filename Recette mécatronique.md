@@ -384,7 +384,7 @@ Pour chacun : ouvrir, tourner, comparer le dessin 2D et les pattes à Kablix (ca
 | B2.11 | Ouvrir [`kompix_editor\components\pir.kompix`](../Kablix/kompix_editor/components/pir.kompix) (gestes en tête de B2).                                                                                                                                           | Vrai dôme de Fresnel à facettes, carte bleue.                                                                                                             | ⬜ refait avec un vrai dôme (v2026.10.0.157) : à refaire en K38.3 et K38.4 |
 | B2.12 | Ouvrir [`kompix_editor\components\flame.kompix`](../Kablix/kompix_editor/components/flame.kompix), [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix), [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix), [`kompix_editor\components\photoresistor.kompix`](../Kablix/kompix_editor/components/photoresistor.kompix) (gestes en tête de B2). | `sensitivity` 0-100, défaut 50.                                                                                                           | ⬜ refaits (v2026.10.0.158) : à refaire en K39.1 à K39.7 |
 | B2.13 | Ouvrir [`kompix_editor\components\ntc-temp.kompix`](../Kablix/kompix_editor/components/ntc-temp.kompix), [`kompix_editor\components\heartbeat.kompix`](../Kablix/kompix_editor/components/heartbeat.kompix), [`kompix_editor\components\tilt.kompix`](../Kablix/kompix_editor/components/tilt.kompix) (gestes en tête de B2).                                                 | Aucune propriété.                                                                                                                         | ⬜ refaits (v2026.10.0.159) : à refaire en K40.1 à K40.7 |
-| B2.14 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (gestes en tête de B2).                                                                                                                                        | `voltage` 3/5/6/9/12/24 V inscrite sur le dessin 2D (pas sur le volume).                                                                  | ❌ A refaire plus réaliste <br>→ noté (28/12), todo P28.6. |
+| B2.14 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (gestes en tête de B2).                                                                                                                                        | `voltage` 3/5/6/9/12/24 V inscrite sur le dessin 2D et sur le volume.                                                                  | ⬜ refait (v2026.10.0.160) : à refaire en K41.1 à K41.3 |
 | B2.15 | Ouvrir [`kompix_editor\components\pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix) (gestes en tête de B2).                                                                                                                                       | Cases `ad0`…`ad5` (cochées par défaut = 0x7F), 54 pattes ; volume simplifié.                                                              | ❌ A refaire plus réaliste <br>→ noté (28/12), todo P28.7. |
 | B2.16 | Question : cotes et simplifications des composants 3D.                                                                                                                                                         | Cotes et simplifications à valider : points 58-163 du `todo.md` de Kompix Editor.                                                         | ❌ Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. <br>→ noté (28/12), todo P28.2 à P28.10. |
 
@@ -804,10 +804,10 @@ Ouvrir [`components/relais-srd.kompix`](../Kablix/kompix_editor/components/relai
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | [`relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (OMRON). | Rien n'a changé, ni le dessin, ni le volume, ni les six pattes. | ⬜ |
-| 2 | `relais-srd`. | Pastille « Béta », boîtier bleu marqué « SRD » et « 5VDC » dessous, cinq pattes B1 et B2 (bobine, à gauche en haut et en bas), Com (à gauche au milieu), NF et NO (à droite).<br>Les centres des pastilles tombent sur la grille. | ⬜ |
-| 3 | Propriété « tension de bobine » à 12. | L'inscription devient « 12VDC ». | ⬜ |
-| 4 | Vue 3D. | Boîtier bleu du relais SRD, cinq broches sous le boîtier, chacune reliée à sa pastille par une rallonge au ras du support.<br>Taille du boîtier proche du vrai (19 × 15,5 × 15,5 mm environ). | ⬜ |
+| 1 | [`relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (OMRON). | Le dessin et les six pattes n'ont pas changé.<br>Le volume a été refait depuis : il se vérifie en K41. | ⬜ |
+| 2 | `relais-srd`. | Pastille « Béta », boîtier bleu marqué « SRD » et la tension dessous (« 60VDC » à l'ouverture), cinq pattes B1 et B2 (bobine, à gauche en haut et en bas), Com (à gauche au milieu), NF et NO (à droite).<br>Les centres des pastilles tombent sur la grille. | ⬜ |
+| 3 | Propriété « tension de bobine » à 12. | L'inscription devient « 12VDC » sur le dessin, « SRD-12VDC-SL-C » sur le volume. | ⬜ |
+| 4 | Vue 3D. | Boîtier bleu du relais SRD avec ses inscriptions (détail en K41), cinq broches sous le boîtier, chacune reliée à sa pastille par une rallonge au ras du support.<br>Taille du boîtier proche du vrai (19 × 15,5 × 15,5 mm environ). | ⬜ |
 | 5 | NF au nord et NO au sud. | À confirmer sur un vrai SRD (l'empreinte KiCad ne les nomme pas). | ⬜ |
 | 6 | Description (EN et FR) et aide. | La licence CC-BY-SA 4.0 du modèle KiCad est citée. L'aide FR donne 0,36 W et un collage à 75 % de la tension. | ⬜ |
 | 7 | Question : le dessin sommaire du SRD convient-il, ou le redessines-tu dans `Composants2D.svg` ? | Ta réponse. | ⬜ |
@@ -1063,7 +1063,7 @@ Vos points B3.4, B3.8 et X.1 / A11.5. Le nom proposé part de l'ensemble ; l'exp
 | 2 | Même paquet, menu ☰ → « Exporter en STL pour l'impression 3D ».<br>Choisir la pièce `plaque`. | Nom proposé : `chassis-2-roues-plaque.stl`. | ✅ |
 | 3 | Même paquet, menu ☰ → « Exporter la pièce pour la découpe laser (SVG/DXF) ».<br>Choisir `plaque`.<br>Largeur du trait : `0.1`, Entrée. | Nom proposé : `chassis-2-roues-plaque-kerf-01.svg`. | ✅ |
 | 4 | Même export laser, largeur du trait : `0`, Entrée. | Nom proposé : `chassis-2-roues-plaque-kerf-0.svg`. | ✅ |
-| 5 | Ouvrir [`C:- VS CodeExtensionsKablixkompix_editorcomponentselais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Ouvrir la liste de la propriété `voltage`. | Dix valeurs : 3, 5, 6, 9, 12, 15, 18, 24, 48, 60. | ✅ composant 3d à refaire marquage visible sur lui aussi |
+| 5 | Ouvrir [`C:- VS CodeExtensionsKablixkompix_editorcomponentselais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Ouvrir la liste de la propriété `voltage`. | Dix valeurs : 3, 5, 6, 9, 12, 15, 18, 24, 48, 60. | ⬜ volume refait avec son marquage (v2026.10.0.160) : à refaire en K41.4 et K41.5 |
 | 6 | Même paquet : choisir 48, puis 60. | « 48VDC » puis « 60VDC » lisibles sous « SRD », dans le boîtier bleu. | ✅ |
 | 7 | Question : pièce dont le nom commence déjà par celui de l'ensemble (`chassis-2-roues-plaque`).<br>Choix fait sans toi : pas de doublon, `chassis-2-roues-plaque.stl`.<br>Ça te va ? | Ta réponse. | ✅ |
 | 8 | Question : la largeur du trait était déjà demandée avant le choix du fichier.<br>Ordre gardé : largeur, puis fichier.<br>Ça te va ? | Ta réponse. | ✅ |
@@ -1158,6 +1158,25 @@ Refait la ligne B2.13 (P28.5b). Avant de commencer : installer un Kompix Editor 
 | 8 | Question : les trois cartes ont la taille du vrai module.<br>Le dessin à plat du capteur de température est environ 26 % plus grand.<br>[A] Garder la vraie taille.<br>[B] Reprendre aussi ce dessin à plat pour qu'ils aillent ensemble. | Ta réponse. | ⬜ |
 | 9 | Question : les trois cartes sont bleu nuit, comme leurs dessins.<br>Les vraies sont souvent noires.<br>[A] Garder le bleu nuit.<br>[B] Passer au noir. | Ta réponse. | ⬜ |
 | 10 | Question : le capteur de pouls suit ton dessin, une carte rectangulaire.<br>D'autres marques vendent sous le même nom (KY-039) un modèle rond avec un câble.<br>[A] Garder la carte rectangulaire.<br>[B] Passer au modèle rond, dessin compris. | Ta réponse. | ⬜ |
+
+---
+
+## K41. Relais OMRON et SRD refaits, marquage sur le volume (v2026.10.0.160, Kompix Editor)
+
+Refait les lignes B2.14 et K35.5 (P28.6). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.160 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix).<br>Regarder le volume de dessus. | Boîtier **noir** à arêtes arrondies.<br>On lit OMRON, G5V-1, 5VDC et MADE IN CHINA.<br>Un trait blanc à gauche. | ⬜ |
+| 2 | Tourner la vue pour voir les pattes. | Le boîtier est porté par six pattes grises.<br>Chacune descend, puis se plie au sol vers sa pastille. | ⬜ |
+| 3 | Même fichier : régler la propriété `voltage` à 24. | « 24VDC » sur le dessin **et** sur le volume. | ⬜ |
+| 4 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Regarder le volume de dessus. | Boîtier **bleu vif** à inscriptions claires : logo, SONGLE, 10A 250VAC…<br>Deux creux ronds.<br>En bas, la référence du relais. | ⬜ |
+| 5 | Même fichier : régler `voltage` à 5, puis à 48. | Sur le volume : « SRD-05VDC-SL-C », puis « SRD-48VDC-SL-C ». | ⬜ |
+| 6 | Dans chacun des deux fichiers, cocher Axes. | Un axe `patte-1` au bout de la patte B1, en haut à gauche. | ⬜ |
+| 7 | Comparer les deux avec les vrais relais ou leur photo. | Ça ressemble. Sinon, dire lequel et ce qui cloche. | ⬜ |
+| 8 | Question : le relais bleu porte la marque SONGLE, celle des modules pour Arduino.<br>Le composant s'appelle « Relais SANYOU SRD ».<br>[A] Garder SONGLE sur le boîtier.<br>[B] Écrire SANYOU sur le boîtier.<br>[C] Garder SONGLE et renommer le composant « Relais SRD ». | Ta réponse. | ⬜ |
+| 9 | Question : le dessin de l'OMRON est plus large que le vrai relais.<br>Les pattes du volume se plient donc pour rejoindre les pastilles.<br>[A] Garder ainsi.<br>[B] Des pattes droites comme sur le vrai, quitte à déplacer les pastilles du dessin (les schémas existants seront à recâbler). | Ta réponse. | ⬜ |
+| 10 | Question : la fiche de l'OMRON G5V-1 donne une bobine de 150 mW, soit 30 mA sous 5 V.<br>Kablix en simule 200, soit 40 mA.<br>[A] Garder 200 mW.<br>[B] Passer à 150 mW. | Ta réponse. | ⬜ |
 
 ---
 

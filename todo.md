@@ -30,7 +30,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 5. ✅ **Kompix Editor** — en deux lots :
    - ✅ P28.5, v2026.10.0.158 (Kompix Editor), recette K39 — flame, gas-sensor, sound, photoresistor (B2.12).
    - ✅ P28.5b, v2026.10.0.159 (Kompix Editor), recette K40 — ntc-temp, heartbeat, tilt (B2.13) ; et, au passage, inscriptions du `pir` et du `hcsr04` peintes en bleu clair au lieu de blanc (point 6 du journal v2026.10.0.158).
-6. 🔧 **Kompix Editor** — relais (B2.14) et relais SRD, marquage visible sur le volume aussi (K35.5).
+6. ✅ v2026.10.0.160 (Kompix Editor), recette K41 — **Kompix Editor** — relais (B2.14) et relais SRD, marquage visible sur le volume aussi (K35.5).
 7. 🔧 **Kompix Editor** — pca9685 (B2.15), puis tout autre composant encore marqué « à refaire » dans la recette.
 8. 🔧 **Kompix Editor** — cartes Arduino **Uno et Mega** (B7.6).
 9. 🔧 **Kompix Editor** — cartes Arduino **Nano**, **Pico** et Pico W (B7.6).
@@ -47,11 +47,11 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 
 ## Points neufs de Frank
 
-1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; reste P28.6 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; P28.6 ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; reste P28.7 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
 2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
-5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; reste chaque lot de composants, P28.6 à P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
+5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; reste chaque lot de composants, P28.7 à P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
 6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
 7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
 8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
@@ -786,6 +786,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.160 (Kompix Editor) — P28.6 : relais OMRON et SRD refaits, marquage sur le volume (28/12/2026)
+
+1. ✅ **Relais OMRON G5V-1** (B2.14), paquet `relais` `2026.12.0` : vrai boîtier noir de 12,3 × 7,3 × 9,9 mm à arêtes arrondies, porté par six pattes étamées pliées jusqu'aux pastilles du dessin. Inscription du vrai relais sur le dessus, trait blanc côté bobine.
+2. ✅ **Relais SRD** (K35.5), paquet `relais-srd` `2026.12.2` : boîtier bleu redessiné aux mêmes cotes, avec logo, homologations, pouvoirs de coupure, référence, creux ronds, embase blanche et résine noire dessous. Broches réelles KiCad et rallonges inchangées.
+3. ✅ **Marquage qui suit la tension** : « 24VDC » sur l'OMRON, « SRD-48VDC-SL-C » sur le SRD. Un maillage par tension dans le paquet. Kablix les lit déjà : rien à y changer.
+4. ✅ **Point d'ancrage** (point neuf 5) : axe `patte-1` au bout de la patte B1 des deux relais. Dessins 2D, pattes et simulation inchangés.
+5. ✅ **Briques neuves** : `pattePliee`, `boitierCreux` et `inscription`. Mode d'emploi dans [briques.md](../Kablix/kompix_editor/docs/briques.md).
+6. ✅ **Contrôles** : typage et construction verts ; seuls les deux paquets du lot changent. Tests de volume et de marquage rouges sur les anciens paquets. Volumes regardés dans Kompix Editor et dans la vue 3D de Kablix, comparés à des photos.
+7. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc à vraie souris non relancé : aucun geste touché.
+8. ℹ️ **Écarts constatés** : l'aide du SRD annonçait des tensions jusqu'à 24 V et 5 V par défaut ; elle dit maintenant 60 V aux deux endroits, comme le paquet. Si K36.11 ramène le défaut à 5 V, l'aide devra suivre.
+9. ⏳ **Choix faits sans Frank** : (a) le SRD porte « SONGLE », la marque la plus courante sur les modules, alors que le paquet s'appelle SANYOU : question K41.8 ; (b) pattes de l'OMRON pliées vers les pastilles, car le dessin est plus large que le vrai relais : question K41.9 ; (c) « MADE IN CHINA » sur l'OMRON, comme sur les photos ; (d) la fiche OMRON donne une bobine de 150 mW, Kablix en simule 200 : question K41.10.
+10. ℹ️ Pas de `.vsix` (nuit). La planche `briques.png` n'a pas les briques neuves ; la doc le dit.
 
 ---
 
