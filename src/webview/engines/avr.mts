@@ -245,6 +245,30 @@ const MEGA_USART2 = { ...usart0Config,
 const MEGA_USART3 = { ...usart0Config,
   rxCompleteInterrupt: 0x6c, dataRegisterEmptyInterrupt: 0x6e, txCompleteInterrupt: 0x70,
   UCSRA: 0x130, UCSRB: 0x131, UCSRC: 0x132, UBRRL: 0x134, UBRRH: 0x135, UDR: 0x136 };
+// Interruptions de broches du 2560 (datasheet, tables 14-1 et 15). Les ports B, C
+// et D d'avr8js portent le câblage du 328P : autres broches, autres vecteurs.
+//   INT0-3 = PD0-3 (D21, D20, D19, D18), réglées par EICRA ;
+//   INT4-7 = PE4-7 (INT4 = D2, INT5 = D3), réglées par EICRB ;
+//   PCINT0-7 = PB0-7 ; PCINT8 = PE0, PCINT9-15 = PJ0-6 ; PCINT16-23 = PK0-7.
+// Les ports C et D n'ont pas de PCINT sur cette puce.
+const megaInt = (index: number) => ({
+  EICR: index < 4 ? 0x69 : 0x6a, EIMSK: 0x3d, EIFR: 0x3c,
+  index, iscOffset: (index % 4) * 2, interrupt: 0x02 + index * 2,
+});
+/** `offset` : écart entre le bit du port et celui de PCMSKn (PJ0 = bit 1 de PCMSK1). */
+const megaPcint = (groupe: number, mask: number, offset: number) => ({
+  PCIE: groupe, PCICR: 0x68, PCIFR: 0x3b, PCMSK: 0x6b + groupe,
+  pinChangeInterrupt: 0x12 + groupe * 2, mask, offset,
+});
+const MEGA_PORTB = { ...portBConfig, pinChange: megaPcint(0, 0xff, 0) };
+const MEGA_PORTC = { ...portCConfig, pinChange: undefined };
+const MEGA_PORTD = { ...portDConfig, pinChange: undefined, externalInterrupts: [0, 1, 2, 3].map(megaInt) };
+const MEGA_PORTE = {
+  ...portEConfig, pinChange: megaPcint(1, 0x01, 0),
+  externalInterrupts: [null, null, null, null, ...[4, 5, 6, 7].map(megaInt)],
+};
+const MEGA_PORTJ = { ...portJConfig, pinChange: megaPcint(1, 0x7f, 1) };
+const MEGA_PORTK = { ...portKConfig, pinChange: megaPcint(2, 0xff, 0) };
 const MEGA_SPI = { ...spiConfig, spiInterrupt: 0x30 };
 const MEGA_TWI = { ...twiConfig, twiInterrupt: 0x4e };
 // ADC du 2560 : 16 canaux. Les canaux 8-15 (A8-A15) sont sélectionnés via le bit
@@ -504,15 +528,15 @@ export class AvrEngine implements SimEngine {
     this.ports = isMega
       ? {
           A: new AVRIOPort(this.cpu, portAConfig),
-          B: new AVRIOPort(this.cpu, portBConfig),
-          C: new AVRIOPort(this.cpu, portCConfig),
-          D: new AVRIOPort(this.cpu, portDConfig),
-          E: new AVRIOPort(this.cpu, portEConfig),
+          B: new AVRIOPort(this.cpu, MEGA_PORTB),
+          C: new AVRIOPort(this.cpu, MEGA_PORTC),
+          D: new AVRIOPort(this.cpu, MEGA_PORTD),
+          E: new AVRIOPort(this.cpu, MEGA_PORTE),
           F: new AVRIOPort(this.cpu, portFConfig),
           G: new AVRIOPort(this.cpu, portGConfig),
           H: new AVRIOPort(this.cpu, portHConfig),
-          J: new AVRIOPort(this.cpu, portJConfig),
-          K: new AVRIOPort(this.cpu, portKConfig),
+          J: new AVRIOPort(this.cpu, MEGA_PORTJ),
+          K: new AVRIOPort(this.cpu, MEGA_PORTK),
           L: new AVRIOPort(this.cpu, portLConfig),
         }
       : {

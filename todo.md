@@ -1,10 +1,18 @@
 # À faire
 
-1. 🔧 Mega : interruptions externes et PCINT mal câblées. [avr.mts](src/webview/engines/avr.mts) réutilise `portBConfig`, `portCConfig` et `portDConfig` du 328P : INT0/INT1 sur PD2/PD3 au lieu de PD0/PD1, aucune interruption sur PE4/PE5 (D2/D3), vecteurs PCINT du 328P. `attachInterrupt()` sur D2 ou D3 ne peut donc pas marcher. Trouvé à la lecture le 28/12/2026, attend l'accord de Frank.
+Rien en attente côté Claude.
 
 ℹ️ Piste mécatronique 3D (Kablix + Kompix Editor) : suivie uniquement dans le `todo.md` de la branche `mecatronique` (dossier `C:\- VS Code\Extensions\Kablix-mecatronique`), jamais sur `main`.
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.12.3.382 — Mega : interruptions de broches (Frank, 28/12/2026)
+
+1. ✅ [avr.mts](src/webview/engines/avr.mts) : la Mega reprenait les ports B, C, D du 328P. Câblage du 2560 : INT0-3 sur PD0-3 (D21 à D18), INT4-7 sur PE4-7 (D2, D3), PCINT sur PB0-7, PE0 + PJ0-6 et PK0-7 (A8 à A15), vecteurs 0x02 à 0x16. Plus de PCINT sur les ports C et D.
+2. ✅ Banc [verify-interruptions-avr.mjs](scripts/verify-interruptions-avr.mjs) (`verify:interruptions-avr`, dans `verify:all`) : 40 contrôles sur la vraie AvrEngine, Uno et Mega ; contre-épreuve `--ancien=115fef8` : 34 échecs.
+3. ✅ Vrai croquis compilé (cœur Arduino 1.8.8), `attachInterrupt()` sur les 6 broches et PCINT sur A8 : 3 3 6 3 3 3 6 fronts comptés, comme attendu ; ancien moteur : 6 0 0 0 3 3 0.
 
 ---
 

@@ -69,6 +69,11 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - Les interruptions sur changement d'état d'une broche (PCINT) se déclenchent au bon moment, quel que soit l'ordre des réglages dans le programme (moteur avr8js 0.21.2).
 
+**Arduino Mega**
+
+- `attachInterrupt()` fonctionne sur les six broches prévues : 2, 3, 18, 19, 20 et 21.
+- Les interruptions sur changement d'état (PCINT) fonctionnent, y compris sur A8 à A15.
+
 **Pico et Pico 2**
 
 - Une résistance extérieure l'emporte sur la résistance interne contraire quand elle est plus forte : avec 10 kΩ vers la masse, une entrée en `PULL_UP` lit 0.
