@@ -10,18 +10,52 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
-2. Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
-3. Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
-4. LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
-5. Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
-6. Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
-7. Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
-8. Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
-9. 0 degrés de liberté doit apparaitre sur un fond contrasté. (rectangle arrondi)
-10. Dans l'arborescence de kompix, un composant placé sur un autre doit être indenté
-11. Détaille les items K non encore validés cvomme précédemment avec les liens pour ouvrir les fichiers et dossiers concernés et du pas à pas.
-12. Dans ce qui n'est pas encvore traité dans la recette retire ce qui est redondant
+## Priorité du 28/12/2026 (points neufs 1 à 12 ci-dessous et réponses de la recette du 28/12) — AVANT tout le reste
+
+Ordre de Frank (28/12) : travail en continu jusqu'au **mercredi 30/12/2026 12 h**, le todo d'abord, la recette ensuite. Un point P28.N = un lot (à couper en plusieurs s'il est trop gros : P28.5a, P28.5b…). Les points **Kompix Editor** ont leur consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.NN.md`) ; une session Kablix prend les points **Kablix**. Point livré = ✅ ici avec son numéro de version, ✅ sur le point neuf correspondant quand tous ses lots sont faits, lignes ajoutées à la recette, et la ligne ❌ / ❓ de Frank remise à ⬜ avec l'étape à refaire.
+
+Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
+
+- **Réaliste** = ressemble à la photo du vrai module : couleurs vraies (circuits intégrés **noirs ou gris foncé**, jamais gris clair), proportions et cotes de la fiche du constructeur, reliefs visibles (barrettes, borniers, réglages, soudures, sérigraphie). Regarder des photos en ligne comme référence, sans copier d'image dans le dépôt.
+- **Cartes hybrides** = assemblage de **sous-composants réutilisables** (P28.3), jamais redessinés carte par carte.
+- **Point d'ancrage sur la patte 1** de tout circuit intégré et de toute carte hybride ; pas de patte 1 → sur une masse.
+- **Contrôle à l'œil obligatoire** : rendre le volume en image (trois quarts, dessus, face), la REGARDER, la comparer à la photo, recommencer tant que ça ne ressemble pas. Des tests verts ne prouvent pas la ressemblance (« non ce n'est pas un dome », K34.1).
+- Pattes, noms, ordre et positions inchangés (les schémas existants restent câblés) ; paquets toujours **Béta**.
+- Vérifier aussi le rendu dans la vue 3D de **Kablix**, qui lit les mêmes paquets.
+
+1. 🔧 **Kompix Editor** — petits points d'interface : Ctrl+A sélectionne tous les éléments du canevas et pas le texte de la page (6) ; bulles des menus qui commencent par le nom du bouton, « Contraindre : … » (8) ; « 0 degré de liberté » sur un rectangle arrondi contrasté (9) ; composant posé sur un autre indenté sous lui dans l'arborescence (10) ; bulle x, y ou z au survol d'une flèche de déplacement (2).
+2. 🔧 **Kompix Editor** — LED (recette K34.1, K34.2, K34.4, K34.5, K34.7, K34.8) : **vrai dôme lisse** (demi-sphère, pas des tranches empilées), propriété pour **raccourcir les pattes** (LED et LED RVB), propriété **transparent / diffusant** pour la LED RVB, **intérieur** dessiné (réponse [A]) et plus réaliste pour photodiode et phototransistor, boîtier de ces deux-là réglable **du transparent au noir en passant par le bleu**.
+3. 🔧 **Kompix Editor** — lot de **sous-composants réutilisables** (boîtiers de CI DIP / SOIC / SSOP / QFP, résistances et condensateurs CMS et traversants, quartz, potentiomètre de réglage, borniers, barrettes mâles et femelles, LED CMS, boutons, prises USB et jack, régulateur, trous de fixation, dôme) ; première application : **HC-SR04**, CI noirs (4), ancrage patte 1 ou masse (5).
+4. 🔧 **Kompix Editor** — DHT22 (B2.10) et PIR avec un vrai dôme à facettes (B2.11).
+5. 🔧 **Kompix Editor** — flame, gas-sensor, sound, photoresistor (B2.12), puis ntc-temp, heartbeat, tilt (B2.13).
+6. 🔧 **Kompix Editor** — relais (B2.14) et relais SRD, marquage visible sur le volume aussi (K35.5).
+7. 🔧 **Kompix Editor** — pca9685 (B2.15), puis tout autre composant encore marqué « à refaire » dans la recette.
+8. 🔧 **Kompix Editor** — cartes Arduino **Uno et Mega** (B7.6).
+9. 🔧 **Kompix Editor** — cartes Arduino **Nano**, **Pico** et Pico W (B7.6).
+10. 🔧 **Kompix Editor** — **Grove Shield** (toutes les versions) et **platine d'essai**.
+11. 🔧 **Kablix** — bulle x, y ou z au survol d'une flèche de déplacement dans la vue 3D (2).
+12. 🔧 **Kompix Editor** — **roue folle** en 3D sur le modèle de la photo donnée au point 7 (platine, chape, roue ou bille selon la photo), pièce mécanique avec ses axes de liaison.
+13. 🔧 **Kompix Editor** — roue (K12.5) : garder la forme de la roue de 65 mm quand on l'agrandit ; « épaisseur » renommée **« largeur »**, distincte du diamètre. Contraindre (K13.1) : la pièce ne doit **pas se retourner toute seule**.
+14. 🔧 **Kablix** — fin de course **sans volume 3D dans Kablix** alors qu'il est validé dans Kompix Editor (A10.6c, A10.7c) ; **barre-led-3d** qui ne s'allume pas en 3D (A10.8a) ; bras du servo qui ne touche jamais le galet (A10.6b, point 2.2.29, débloqué : Frank a enregistré ses projets, garder ses retouches). Refaire l'essai de Frank dans les mêmes conditions que lui (extension installée, bibliothèque installée), pas seulement au banc.
+15. 🔧 **Kompix Editor** — après les points 2 à 10 : un **fichier 3D qui contient tous les composants avec leur nom**, et une rubrique de la recette par composant pour les valider (3).
+16. 🔧 **Kompix Editor** — deux exemples complets (K6.6 « bras robot » de la partie K10) : (a) bras robot avec dessins SVG faits par Claude, cartes électroniques câblables et imports 3D en couleurs ; (b) assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
+17. 🔧 **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
+18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
+
+## Points neufs de Frank
+
+1. 🔧 (P28.2 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+2. 🔧 (P28.1 et P28.11) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
+3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
+4. 🔧 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
+5. 🔧 (P28.3, puis chaque lot de composants) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
+6. 🔧 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
+7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
+8. 🔧 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
+9. 🔧 (P28.1) — 0 degrés de liberté doit apparaitre sur un fond contrasté. (rectangle arrondi)
+10. 🔧 (P28.1) — Dans l'arborescence de kompix, un composant placé sur un autre doit être indenté
+11. 🔧 (P28.17) — Détaille les items K non encore validés cvomme précédemment avec les liens pour ouvrir les fichiers et dossiers concernés et du pas à pas.
+12. 🔧 (P28.17) — Dans ce qui n'est pas encvore traité dans la recette retire ce qui est redondant
 13. ✅ v2026.11.5.494, recette R.20 à R.23 — Reprend la recette quand je dois ouvir un fichier tu me mets un lien directe qui l'ouvre (dans vscode ou avec l'outil par défaut)
 14. ✅ v2026.11.5.492, recette A5.7 — Faire en sorte qu'un déplacement dans kablix soit reproduit dans 3D. Par exemple bouger l'aimant.
 15. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — Améliorer les composant 3D 
