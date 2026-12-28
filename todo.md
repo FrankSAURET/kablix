@@ -23,7 +23,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 - Pattes, noms, ordre et positions inchangés (les schémas existants restent câblés) ; paquets toujours **Béta**.
 - Vérifier aussi le rendu dans la vue 3D de **Kablix**, qui lit les mêmes paquets.
 
-1. 🔧 **Kompix Editor** — petits points d'interface : Ctrl+A sélectionne tous les éléments du canevas et pas le texte de la page (6) ; bulles des menus qui commencent par le nom du bouton, « Contraindre : … » (8) ; « 0 degré de liberté » sur un rectangle arrondi contrasté (9) ; composant posé sur un autre indenté sous lui dans l'arborescence (10) ; bulle x, y ou z au survol d'une flèche de déplacement (2).
+1. ✅ v2026.10.0.154 (Kompix Editor), recette K36 — **Kompix Editor** — petits points d'interface : Ctrl+A sélectionne tous les éléments du canevas et pas le texte de la page (6) ; bulles des menus qui commencent par le nom du bouton, « Contraindre : … » (8) ; « 0 degré de liberté » sur un rectangle arrondi contrasté (9) ; composant posé sur un autre indenté sous lui dans l'arborescence (10) ; bulle x, y ou z au survol d'une flèche de déplacement (2).
 2. 🔧 **Kompix Editor** — LED (recette K34.1, K34.2, K34.4, K34.5, K34.7, K34.8) : **vrai dôme lisse** (demi-sphère, pas des tranches empilées), propriété pour **raccourcir les pattes** (LED et LED RVB), propriété **transparent / diffusant** pour la LED RVB, **intérieur** dessiné (réponse [A]) et plus réaliste pour photodiode et phototransistor, boîtier de ces deux-là réglable **du transparent au noir en passant par le bleu**.
 3. 🔧 **Kompix Editor** — lot de **sous-composants réutilisables** (boîtiers de CI DIP / SOIC / SSOP / QFP, résistances et condensateurs CMS et traversants, quartz, potentiomètre de réglage, borniers, barrettes mâles et femelles, LED CMS, boutons, prises USB et jack, régulateur, trous de fixation, dôme) ; première application : **HC-SR04**, CI noirs (4), ancrage patte 1 ou masse (5).
 4. 🔧 **Kompix Editor** — DHT22 (B2.10) et PIR avec un vrai dôme à facettes (B2.11).
@@ -45,15 +45,15 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 ## Points neufs de Frank
 
 1. 🔧 (P28.2 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
-2. 🔧 (P28.1 et P28.11) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
+2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. 🔧 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
 5. 🔧 (P28.3, puis chaque lot de composants) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
-6. 🔧 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
+6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
 7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
-8. 🔧 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
-9. 🔧 (P28.1) — 0 degrés de liberté doit apparaitre sur un fond contrasté. (rectangle arrondi)
-10. 🔧 (P28.1) — Dans l'arborescence de kompix, un composant placé sur un autre doit être indenté
+8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
+9. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — 0 degrés de liberté doit apparaitre sur un fond contrasté. (rectangle arrondi)
+10. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans l'arborescence de kompix, un composant placé sur un autre doit être indenté
 11. 🔧 (P28.17) — Détaille les items K non encore validés cvomme précédemment avec les liens pour ouvrir les fichiers et dossiers concernés et du pas à pas.
 12. 🔧 (P28.17) — Dans ce qui n'est pas encvore traité dans la recette retire ce qui est redondant
 13. ✅ v2026.11.5.494, recette R.20 à R.23 — Reprend la recette quand je dois ouvir un fichier tu me mets un lien directe qui l'ouvre (dans vscode ou avec l'outil par défaut)
@@ -783,6 +783,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.154 (Kompix Editor) — P28.1 : petits points d'interface (28/12/2026)
+
+1. ✅ **Ctrl+A** (6) : toutes les pièces visibles choisies et teintées, dans la vue et dans l'arbre ; jamais le texte de la page (VS Code écoute `window`, la touche est arrêtée avant). Un champ de texte garde son Ctrl+A. Suppr retire la sélection en un envoi et un seul pas d'annulation (`removePieces`) ; Échap désélectionne ; une pièce cachée quitte la sélection.
+2. ✅ **Bulles** (8) : bouton de barre ou ligne de menu = nom en tête, « Contraindre : … » (`tips.ts`, 19 commandes contrôlées).
+3. ✅ **Légende des degrés de liberté** (9) : pastille arrondie aux couleurs du thème inversées, contraste mesuré 11,2 pour 1 en thème sombre.
+4. ✅ **Arborescence** (10) : pièce liée ou contrainte à une autre, ou posée dessus, rangée en retrait sous elle (`tree.ts`) ; replier la porteuse cache aussi ce qu'elle porte. Panneau étroit : le bouton « Isoler » se tronque et les lignes de liaison passent sur plusieurs rangs, rien ne déborde.
+5. ✅ **Flèches de déplacement** (2, côté Kompix Editor) : bulle x, y ou z au survol ; une bille d'axe sous la souris garde sa bulle. Côté Kablix : P28.11.
+6. ✅ **Défaut trouvé en route** : Suppr ne faisait rien juste après un clic sur une case à cocher de l'arbre ; corrigé.
+7. ✅ **Contrôles** : `npm run typecheck` et `npm run build` verts. Banc à vraie souris (section 32 neuve), avec les données d'avant l'enregistrement d54a91f : un seul échec, « châssis : plaque → inspecteur 3 + 3… », présent aussi sur l'ancien code ; le nouveau banc sur l'ancien code donne 10 échecs de plus. Trois fichiers de tests neufs ou complétés, rouges sur l'ancien code. Captures regardées.
+8. ⏳ **`npm test` n'est pas vert sur `main`** : 9 échecs (araignée 5, châssis 2 roues, `led.kompix`, `relais-srd.kompix` 2). Ils viennent des fichiers modifiés par l'enregistrement « tests » de Frank (d54a91f : couleur blanche de la LED, relais à 60 V, araignée, châssis) ; avec les fichiers d'avant, 0 échec. Rien restauré. À trancher par Frank : garder ces valeurs (adapter les tests) ou revenir aux anciennes. Le banc, lancé avec ces fichiers, s'arrête aussi en route.
+9. ⏳ **Choix faits sans Frank** : (a) pas de déplacement groupé après Ctrl+A, seulement Suppr ; (b) « posé dessus » = dessous à moins de 0,5 mm du dessus de l'autre et centre au-dessus d'elle, calculé sur les boîtes : un gros import STEP s'imbrique donc aussi ; (c) retrait de 9 px par niveau, quatre niveaux au plus ; (d) un nom trop long se tronque, il est complet dans sa bulle.
+10. ℹ️ Pas de `.vsix` (nuit). Le code de Kablix n'a rien à suivre pour ce lot, hors P28.11 déjà prévu.
 
 ---
 

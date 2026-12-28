@@ -1064,6 +1064,24 @@ Vos points B3.4, B3.8 et X.1 / A11.5. Le nom proposé part de l'ensemble ; l'exp
 | 8 | Question : la largeur du trait était déjà demandée avant le choix du fichier.<br>Ordre gardé : largeur, puis fichier.<br>Ça te va ? | Ta réponse. | ✅ |
 | 9 | Question : largeurs écrites sans virgule ni zéro de fin.<br>0,15 → `-kerf-015`, 1,5 → `-kerf-15`, 0,2 → `-kerf-02`.<br>Ça te va ? | Ta réponse. | ✅ |
 
+## K36. Ctrl+A, bulles, légende contrastée, arborescence en retrait (v2026.10.0.154, Kompix Editor)
+
+Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.154 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Cliquer dans la vue 3D, puis Ctrl+A. | Toutes les pièces visibles sont teintées dans la vue et surlignées dans la liste.<br>Aucun texte de la page n'est sélectionné. | ⬜ |
+| 2 | À la suite : décocher une pièce dans la liste, Ctrl+A, puis Suppr.<br>Ensuite Ctrl+Z, une seule fois. | Suppr retire toutes les pièces visibles et garde la pièce décochée.<br>Un seul Ctrl+Z les rend toutes. | ⬜ |
+| 3 | Ctrl+A, puis Échap. | Plus aucune pièce choisie. | ⬜ |
+| 4 | Choisir une pièce, cliquer dans son champ Position X, puis Ctrl+A. | Seul le contenu du champ est sélectionné ; la pièce choisie ne change pas. | ⬜ |
+| 5 | S'arrêter avec la souris sur chaque bouton de la barre du haut, puis ouvrir le menu ☰ et s'arrêter sur ses lignes. | Chaque bulle commence par le nom du bouton ou de la ligne, par exemple « Contraindre : … ». | ⬜ |
+| 6 | Choisir une pièce, outil Déplacer actif.<br>S'arrêter sur la flèche rouge, puis la verte, puis la bleue. | Bulle « x », puis « y », puis « z ».<br>À côté des flèches : plus de bulle. | ⬜ |
+| 7 | Ouvrir [`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>Regarder la liste des pièces à gauche. | Chaque pièce portée est décalée vers la droite, sous celle qui la porte (servo sous le corps, fémur sous le servo…). | ⬜ |
+| 8 | Dans la même liste, cliquer la flèche de repli d'une pièce qui en porte d'autres, puis recliquer. | Les pièces portées disparaissent de la liste avec elle, puis reviennent.<br>Rien ne change dans la vue 3D. | ⬜ |
+| 9 | Dans le même fichier, cliquer la punaise d'une pièce (elle devient fixe) et choisir cette pièce.<br>Ctrl+Z ensuite. | « 0 degré de liberté » est lisible, dans un rectangle arrondi clair en thème sombre, foncé en thème clair. | ⬜ |
+| 10 | Question : après Ctrl+A, on peut seulement supprimer les pièces, pas les déplacer ensemble.<br>[A] Ça suffit.<br>[B] Il faut aussi pouvoir les déplacer ensemble. | Ta réponse. | ⬜ |
+| 11 | Question : ton enregistrement « tests » a changé des fichiers livrés : LED blanche au lieu de rouge, relais SRD à 60 V au lieu de 5 V, araignée et châssis.<br>Neuf tests automatiques échouent depuis.<br>[A] Garder tes valeurs : j'adapte les tests.<br>[B] Remettre les anciennes valeurs. | Ta réponse. | ⬜ |
+
 ---
 
 # C. Points en attente de Frank rencontrés pendant la recette
