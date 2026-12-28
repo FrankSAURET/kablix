@@ -24,7 +24,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 - Vérifier aussi le rendu dans la vue 3D de **Kablix**, qui lit les mêmes paquets.
 
 1. ✅ v2026.10.0.154 (Kompix Editor), recette K36 — **Kompix Editor** — petits points d'interface : Ctrl+A sélectionne tous les éléments du canevas et pas le texte de la page (6) ; bulles des menus qui commencent par le nom du bouton, « Contraindre : … » (8) ; « 0 degré de liberté » sur un rectangle arrondi contrasté (9) ; composant posé sur un autre indenté sous lui dans l'arborescence (10) ; bulle x, y ou z au survol d'une flèche de déplacement (2).
-2. 🔧 **Kompix Editor** — LED (recette K34.1, K34.2, K34.4, K34.5, K34.7, K34.8) : **vrai dôme lisse** (demi-sphère, pas des tranches empilées), propriété pour **raccourcir les pattes** (LED et LED RVB), propriété **transparent / diffusant** pour la LED RVB, **intérieur** dessiné (réponse [A]) et plus réaliste pour photodiode et phototransistor, boîtier de ces deux-là réglable **du transparent au noir en passant par le bleu**.
+2. ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; suite côté Kablix au point 19 — **Kompix Editor** — LED (recette K34.1, K34.2, K34.4, K34.5, K34.7, K34.8) : **vrai dôme lisse** (demi-sphère, pas des tranches empilées), propriété pour **raccourcir les pattes** (LED et LED RVB), propriété **transparent / diffusant** pour la LED RVB, **intérieur** dessiné (réponse [A]) et plus réaliste pour photodiode et phototransistor, boîtier de ces deux-là réglable **du transparent au noir en passant par le bleu**.
 3. 🔧 **Kompix Editor** — lot de **sous-composants réutilisables** (boîtiers de CI DIP / SOIC / SSOP / QFP, résistances et condensateurs CMS et traversants, quartz, potentiomètre de réglage, borniers, barrettes mâles et femelles, LED CMS, boutons, prises USB et jack, régulateur, trous de fixation, dôme) ; première application : **HC-SR04**, CI noirs (4), ancrage patte 1 ou masse (5).
 4. 🔧 **Kompix Editor** — DHT22 (B2.10) et PIR avec un vrai dôme à facettes (B2.11).
 5. 🔧 **Kompix Editor** — flame, gas-sensor, sound, photoresistor (B2.12), puis ntc-temp, heartbeat, tilt (B2.13).
@@ -41,10 +41,11 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 16. 🔧 **Kompix Editor** — deux exemples complets (K6.6 « bras robot » de la partie K10) : (a) bras robot avec dessins SVG faits par Claude, cartes électroniques câblables et imports 3D en couleurs ; (b) assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
 17. 🔧 **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
+19. 🔧 **Kablix** — suite de P28.2 : ré-embarquer le paquet `led` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`).
 
 ## Points neufs de Frank
 
-1. 🔧 (P28.2 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; reste P28.3 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
 2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. 🔧 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
@@ -783,6 +784,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.155 (Kompix Editor) — P28.2 : LED en vrai dôme, intérieurs et teintes (28/12/2026)
+
+1. ✅ **Vrai dôme** (K34.1, K34.4) : LED, LED RVB, photodiode et phototransistor ont un boîtier `corps` d'un seul tenant, maillage lissé `meshes/corps.glb` : collerette à méplat, cylindre Ø 5, demi-sphère de rayon 2,5, sommet à 8,6 mm. Plus aucune tranche empilée.
+2. ✅ **Pattes raccourcies** (K34.2, K34.4) : propriété `legLength` « Longueur des pattes (mm) », de 2 à 27 pour la LED, de 2 à 28 pour la LED RVB. C'est une longueur maximale : à la valeur d'origine, les pattes gardent leurs longueurs différentes.
+3. ✅ **LED RVB transparente ou diffusante** (K34.7) : propriété `finish` « Boîtier (3D) », diffusant par défaut.
+4. ✅ **Photodiode et phototransistor** (K34.5, K34.8) : intérieur dessiné d'après des photos (plage plate, grande puce à surface sensible, plot, poteau, fil d'or) ; propriété `tint` « Teinte du boîtier (3D) » : transparent, bleu clair, bleu, bleu nuit, noir.
+5. ✅ **Vue Kablix de l'éditeur** : elle ne dessinait pas les maillages, le boîtier y aurait disparu ; elle les dessine maintenant, pour tous les composants, jusqu'à 20 000 triangles par pièce. Au-delà, ou fichier non lu, un message le dit.
+6. ✅ **Contrôles** : typage et construction verts ; seuls les quatre paquets du lot changent. Tests neufs rouges sur les anciens paquets et l'ancien code. Images regardées dans l'éditeur, dans la vue Kablix et dans la vraie vue 3D de Kablix (cinq teintes, pattes coupées, LED allumées avec leur halo) ; `verify:halo3d`, `verify:paquets3d` et `verify:volumes` de Kablix verts avec ces paquets.
+7. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, 9 échecs (araignée 5, châssis 2 roues, `led.kompix` couleur par défaut, relais SRD 2), venus des valeurs de l'enregistrement « tests » de Frank (question K36.11). La LED reste blanche par défaut, comme Frank l'a enregistrée. Banc à vraie souris : 10 échecs, les mêmes sur l'ancien code.
+8. ⏳ **Choix faits sans Frank** : (a) cotes de l'intérieur de la photodiode et du phototransistor (plage 2,24 × 1,5 mm, surface sensible de 1,2 mm et de 0,8 mm) ; (b) cinq teintes fixes plutôt qu'une couleur libre, transparent par défaut (avant : gris clair) ; (c) `legLength`, `finish` et `tint` ne changent que le volume, pas le dessin à plat ; (d) pas de raccourcissement des pattes pour la photodiode et le phototransistor, non demandé. Questions en K34.9 et K34.10.
+9. ℹ️ Limite : dans la vue Kablix de l'éditeur, un petit triangle de la surface sensible de la photodiode peut passer du mauvais côté selon l'angle (tri des facettes d'iso3d). La vraie vue 3D n'a pas ce défaut.
+10. ℹ️ Pas de `.vsix` (nuit). Suite côté Kablix : P28.19.
 
 ---
 
