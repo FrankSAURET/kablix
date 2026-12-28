@@ -17,7 +17,7 @@ Ordre de Frank (28/12) : travail en continu jusqu'au **mercredi 30/12/2026 12 h*
 Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 
 - **Réaliste** = ressemble à la photo du vrai module : couleurs vraies (circuits intégrés **noirs ou gris foncé**, jamais gris clair), proportions et cotes de la fiche du constructeur, reliefs visibles (barrettes, borniers, réglages, soudures, sérigraphie). Regarder des photos en ligne comme référence, sans copier d'image dans le dépôt.
-- **Cartes hybrides** = assemblage de **sous-composants réutilisables** (P28.3), jamais redessinés carte par carte.
+- **Cartes hybrides** = assemblage de **sous-composants réutilisables** (P28.3 : catalogue dans [briques.md](../Kablix/kompix_editor/docs/briques.md)), jamais redessinés carte par carte.
 - **Point d'ancrage sur la patte 1** de tout circuit intégré et de toute carte hybride ; pas de patte 1 → sur une masse.
 - **Contrôle à l'œil obligatoire** : rendre le volume en image (trois quarts, dessus, face), la REGARDER, la comparer à la photo, recommencer tant que ça ne ressemble pas. Des tests verts ne prouvent pas la ressemblance (« non ce n'est pas un dome », K34.1).
 - Pattes, noms, ordre et positions inchangés (les schémas existants restent câblés) ; paquets toujours **Béta**.
@@ -25,7 +25,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 
 1. ✅ v2026.10.0.154 (Kompix Editor), recette K36 — **Kompix Editor** — petits points d'interface : Ctrl+A sélectionne tous les éléments du canevas et pas le texte de la page (6) ; bulles des menus qui commencent par le nom du bouton, « Contraindre : … » (8) ; « 0 degré de liberté » sur un rectangle arrondi contrasté (9) ; composant posé sur un autre indenté sous lui dans l'arborescence (10) ; bulle x, y ou z au survol d'une flèche de déplacement (2).
 2. ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; suite côté Kablix au point 19 — **Kompix Editor** — LED (recette K34.1, K34.2, K34.4, K34.5, K34.7, K34.8) : **vrai dôme lisse** (demi-sphère, pas des tranches empilées), propriété pour **raccourcir les pattes** (LED et LED RVB), propriété **transparent / diffusant** pour la LED RVB, **intérieur** dessiné (réponse [A]) et plus réaliste pour photodiode et phototransistor, boîtier de ces deux-là réglable **du transparent au noir en passant par le bleu**.
-3. 🔧 **Kompix Editor** — lot de **sous-composants réutilisables** (boîtiers de CI DIP / SOIC / SSOP / QFP, résistances et condensateurs CMS et traversants, quartz, potentiomètre de réglage, borniers, barrettes mâles et femelles, LED CMS, boutons, prises USB et jack, régulateur, trous de fixation, dôme) ; première application : **HC-SR04**, CI noirs (4), ancrage patte 1 ou masse (5).
+3. ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; suite côté Kablix au point 19 — **Kompix Editor** — lot de **sous-composants réutilisables** (boîtiers de CI DIP / SOIC / SSOP / QFP, résistances et condensateurs CMS et traversants, quartz, potentiomètre de réglage, borniers, barrettes mâles et femelles, LED CMS, boutons, prises USB et jack, régulateur, trous de fixation, dôme) ; première application : **HC-SR04**, CI noirs (4), ancrage patte 1 ou masse (5).
 4. 🔧 **Kompix Editor** — DHT22 (B2.10) et PIR avec un vrai dôme à facettes (B2.11).
 5. 🔧 **Kompix Editor** — flame, gas-sensor, sound, photoresistor (B2.12), puis ntc-temp, heartbeat, tilt (B2.13).
 6. 🔧 **Kompix Editor** — relais (B2.14) et relais SRD, marquage visible sur le volume aussi (K35.5).
@@ -41,15 +41,15 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 16. 🔧 **Kompix Editor** — deux exemples complets (K6.6 « bras robot » de la partie K10) : (a) bras robot avec dessins SVG faits par Claude, cartes électroniques câblables et imports 3D en couleurs ; (b) assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
 17. 🔧 **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
-19. 🔧 **Kablix** — suite de P28.2 : ré-embarquer le paquet `led` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`).
+19. 🔧 **Kablix** — suite de P28.2 et P28.3 : ré-embarquer les paquets `led` et `hcsr04` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`).
 
 ## Points neufs de Frank
 
-1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; reste P28.3 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; reste P28.4 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
 2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
-4. 🔧 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
-5. 🔧 (P28.3, puis chaque lot de composants) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
+4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
+5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; reste chaque lot de composants, P28.4 à P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
 6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
 7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
 8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
@@ -784,6 +784,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.156 (Kompix Editor) — P28.3 : briques de carte communes, HC-SR04 refait (28/12/2026)
+
+1. ✅ **Briques réutilisables** : `packages/kompix-core/scripts/lib/briques.ts`, catalogue et mode d'emploi dans [briques.md](../Kablix/kompix_editor/docs/briques.md). Circuits intégrés DIP, SOIC, SSOP et QFP, régulateurs, résistances, condensateurs et LED CMS, résistances et condensateurs traversants, quartz, potentiomètre de réglage, bouton, barrettes mâles, coudées et femelles, borniers, prises USB (A, B, mini, micro, C) et jack, dôme, soudures, sérigraphie, carte percée et trous de fixation. **À utiliser pour les points P28.4 à P28.10.**
+2. ✅ **HC-SR04** (point neuf 4), paquet `hcsr04` `2026.12.1` : trois circuits intégrés **noirs** au dos, douze résistances et condensateurs, soudures, inscriptions, barrette coudée à corps noir, quatre trous de fixation. Transducteurs, grilles, quartz et inscriptions de la face restent ceux du modèle coloré par Frank. Broches, axe `faisceau` et encombrement inchangés.
+3. ✅ **Point d'ancrage** (point neuf 5) : axe `patte-1` au bout de la broche VCC. Fait pour le HC-SR04 seulement ; les autres cartes suivent dans leurs lots.
+4. ✅ **Contrôles** : typage et construction verts, briques toutes fermées et aux cotes. Les tests neufs du HC-SR04 sont rouges sur l'ancien paquet. Images regardées : planche des briques, HC-SR04 sous plusieurs angles, comparé à une photo du module.
+5. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, 9 échecs (araignée, châssis 2 roues, LED, relais SRD : question K36.11) ; banc à vraie souris, 10 échecs, les mêmes avec l'ancien paquet.
+6. ℹ️ **Écarts constatés** : le modèle d'origine n'a que deux trous de fixation, le vrai module quatre. `chassis-2-roues.kompix` ne correspond plus à ce que produit son script, sans doute depuis l'enregistrement « tests » de Frank (non prouvé) ; laissé tel quel.
+7. ⏳ **Choix faits sans Frank** : (a) circuits intégrés du HC-SR04 sans marquage ; (b) résistances toutes marquées « 103 » ; (c) emplacement des composants du dos relevé à l'œil sur une photo, boîtiers 0603 supposés ; (d) cotes courantes du commerce pour les briques sans norme (borniers, bouton, jack) ; (e) barrette et broches réunies en une seule pièce `broches`. Questions en K37.7 et K37.8.
+8. ℹ️ Pas de `.vsix` (nuit). Suite côté Kablix : P28.19.
 
 ---
 

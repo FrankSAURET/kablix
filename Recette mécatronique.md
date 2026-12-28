@@ -1086,6 +1086,23 @@ Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un
 
 ---
 
+## K37. HC-SR04 : circuits intégrés noirs, dos complet, point d'ancrage (v2026.10.0.156, Kompix Editor)
+
+Points neufs 4 et 5 du todo (P28.3). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.156 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>Regarder la face avant (les deux transducteurs vers toi). | Carte bleue, deux transducteurs à grille, quartz, inscriptions blanches.<br>Un trou de fixation à chaque coin. | ⬜ |
+| 2 | Tourner la vue pour voir le dos de la carte. | Trois circuits intégrés **noirs** à pattes grises.<br>Entre eux, deux colonnes de six petits composants avec leur nom (R1, C1…).<br>Points de soudure brillants. | ⬜ |
+| 3 | Regarder la barrette de broches, en bas au dos. | Corps noir, quatre broches coudées vers le bas.<br>Au dos, les noms VCC, TRIG, ECHO, GND sont en face des broches. | ⬜ |
+| 4 | Cocher Axes. | Deux axes : `faisceau` au centre des transducteurs, `patte-1` au bout de la broche VCC. | ⬜ |
+| 5 | Comparer avec un vrai HC-SR04 ou sa photo, recto et verso. | Ça ressemble au module. Sinon, dire ce qui cloche. | ⬜ |
+| 6 | Regarder la planche des briques communes : ![K37 planche des briques](../Kablix/kompix_editor/docs/img/briques.png) | Chaque composant se reconnaît (circuits intégrés, barrettes, borniers, prises USB, jack, bouton…).<br>Sinon, dire lequel est à revoir : il servira à toutes les cartes. | ⬜ |
+| 7 | Question : les circuits intégrés du HC-SR04 n'ont rien d'écrit dessus, car leur référence change selon le fabricant.<br>[A] Les laisser vierges.<br>[B] Écrire une référence (donne-la pour U1, U2 et U3). | Ta réponse. | ⬜ |
+| 8 | Question : le point d'ancrage `patte-1` est au bout de la broche VCC, là où elle entre dans la platine d'essai.<br>[A] Bien placé.<br>[B] Le mettre à la base de la broche, contre la carte. | Ta réponse. | ⬜ |
+
+---
+
 # C. Points en attente de Frank rencontrés pendant la recette
 
 | # | Faire | Attendu | Résultat |
