@@ -386,7 +386,7 @@ Pour chacun : ouvrir, tourner, comparer le dessin 2D et les pattes à Kablix (ca
 | B2.13 | Ouvrir [`kompix_editor\components\ntc-temp.kompix`](../Kablix/kompix_editor/components/ntc-temp.kompix), [`kompix_editor\components\heartbeat.kompix`](../Kablix/kompix_editor/components/heartbeat.kompix), [`kompix_editor\components\tilt.kompix`](../Kablix/kompix_editor/components/tilt.kompix) (gestes en tête de B2).                                                 | Aucune propriété.                                                                                                                         | ⬜ refaits (v2026.10.0.159) : à refaire en K40.1 à K40.7 |
 | B2.14 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (gestes en tête de B2).                                                                                                                                        | `voltage` 3/5/6/9/12/24 V inscrite sur le dessin 2D et sur le volume.                                                                  | ⬜ refait (v2026.10.0.160) : à refaire en K41.1 à K41.3 |
 | B2.15 | Ouvrir [`kompix_editor\components\pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix) (gestes en tête de B2).                                                                                                                                       | Cases `ad0`…`ad5` (cochées par défaut = 0x7F), 54 pattes ; volume de la vraie carte.                                                              | ⬜ refait (v2026.10.0.161) : à refaire en K42.1 à K42.5 |
-| B2.16 | Question : cotes et simplifications des composants 3D.                                                                                                                                                         | Cotes et simplifications à valider : points 58-163 du `todo.md` de Kompix Editor.                                                         | ⬜ tous refaits, sauf le Grove Shield pour Uno (P28.10b). À juger en K37 à K45 : ouvrir le composant, le comparer à sa photo, dire ce qui cloche — ton constat : Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. <br>→ noté (28/12), todo P28.2 à P28.10. |
+| B2.16 | Question : cotes et simplifications des composants 3D.                                                                                                                                                         | Cotes et simplifications à valider : points 58-163 du `todo.md` de Kompix Editor.                                                         | ⬜ tous refaits. À juger en K37 à K46 : ouvrir le composant, le comparer à sa photo, dire ce qui cloche — ton constat : Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. <br>→ noté (28/12), todo P28.2 à P28.10. |
 
 ## B3. Fabrication (On passe ça en dernier)
 
@@ -1247,6 +1247,23 @@ Refait la ligne B2.16 pour ces deux composants (P28.10). Avant de commencer : in
 | 6 | Même fichier : mettre la propriété Taille sur Grande, puis sur Mini. | Grande : même platine, 63 colonnes.<br>Mini : petite platine blanche à bord chanfreiné, sans rails ni inscriptions. | ⬜ |
 | 7 | Comparer la platine avec une vraie. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 8 | Question : le shield du dessin fait 57,8 × 62,8 mm, la vraie carte environ 56 × 56 mm.<br>[A] Garder la taille du dessin : les broches 3D restent sur les pattes du schéma.<br>[B] Passer à la taille réelle : il faudra redessiner aussi le composant plat. | Ta réponse. | ⬜ |
+
+---
+
+## K46. Grove Shield pour Uno (v2026.10.0.165, Kompix Editor)
+
+Dernier composant de la ligne B2.16 (P28.10b). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.165 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\grove-uno.kompix`](../Kablix/kompix_editor/components/grove-uno.kompix).<br>Regarder le volume de dessus. | Carte noire, barrettes bleues en haut et en bas.<br>Quatre prises blanches couchées à gauche (A0 à A3), douze prises debout.<br>En bas à gauche : interrupteur gris, bouton, LED verte.<br>Noms des prises et des contacts en blanc. | ⬜ |
+| 2 | Même fichier : tourner la vue pour voir le dos. | Longues broches dorées sous les barrettes bleues.<br>Une prise noire à six trous (ICSP).<br>Points de soudure et inscriptions. | ⬜ |
+| 3 | Même fichier : cocher Axes. | Un axe `patte-1` sur la première broche de la barrette bleue du bas, à gauche.<br>Un axe `uno` juste dessous, sous la carte.<br>Un axe `dessous` au centre. | ⬜ |
+| 4 | Comparer avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
+| 5 | Créer un `.kompix` vide.<br>Depuis la bibliothèque, y glisser l'Arduino Uno, puis le Grove Shield (Uno). | Les deux cartes sont dans la vue. | ⬜ |
+| 6 | Bouton « Liaison » de la barre.<br>Premier clic : axe `uno` du shield.<br>Second clic : axe `patte-1` de l'Uno.<br>Type « Pivot », puis « Appliquer ». | Le shield se pose au-dessus de l'Uno.<br>Ses broches entrent dans les barrettes de l'Uno. | ⬜ |
+| 7 | Tourner la vue, regarder de côté entre les deux cartes. | Rien ne se touche : la prise USB et le jack passent sous le shield. | ⬜ |
+| 8 | Question : 12,5 mm séparent les deux cartes. Les broches ne vont pas au fond, pour laisser passer le jack.<br>[A] Garder ainsi.<br>[B] Une autre distance, mesurée sur tes cartes : donner la valeur. | Ta réponse. | ⬜ |
 
 ---
 
