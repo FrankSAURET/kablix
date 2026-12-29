@@ -37,20 +37,20 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 10. ✅ **Kompix Editor** — en deux lots :
     - ✅ P28.10, v2026.10.0.164 (Kompix Editor), recette K45 — **Grove Shield pour Pico** et **platine d'essai** (trois tailles).
     - ✅ P28.10b, v2026.10.0.165 (Kompix Editor), recette K46 — **Grove Shield pour Uno** (`grove-uno`, Base Shield V2) : paquet créé, volume réaliste, à enficher sur l'Uno.
-11. 🔧 **Kablix** — bulle x, y ou z au survol d'une flèche de déplacement dans la vue 3D (2).
+11. ⏳ **Kablix** — bulle x, y ou z au survol d'une flèche de déplacement dans la vue 3D (2). Rien où poser la bulle : la vue 3D de Kablix n'a aucune flèche de déplacement, on déplace sur la feuille. En attente du choix de Frank, recette C.6.
 12. 🔧 **Kompix Editor** — **roue folle** en 3D sur le modèle de la photo donnée au point 7 (platine, chape, roue ou bille selon la photo), pièce mécanique avec ses axes de liaison.
 13. 🔧 **Kompix Editor** — roue (K12.5) : garder la forme de la roue de 65 mm quand on l'agrandit ; « épaisseur » renommée **« largeur »**, distincte du diamètre. Contraindre (K13.1) : la pièce ne doit **pas se retourner toute seule**.
 14. ✅ v2026.11.5.518, recette A10.6c, A10.7c à A10.7e, A10.8a, A10.8b — **Kablix** — fin de course **sans volume 3D dans Kablix** alors qu'il est validé dans Kompix Editor (A10.6c, A10.7c) ; **barre-led-3d** qui ne s'allume pas en 3D (A10.8a) ; bras du servo qui ne touche jamais le galet (A10.6b, point 2.2.29, débloqué : Frank a enregistré ses projets, garder ses retouches). Refaire l'essai de Frank dans les mêmes conditions que lui (extension installée, bibliothèque installée), pas seulement au banc.
 15. 🔧 **Kompix Editor** — après les points 2 à 10 : un **fichier 3D qui contient tous les composants avec leur nom**, et une rubrique de la recette par composant pour les valider (3).
 16. 🔧 **Kompix Editor** — deux exemples complets (K6.6 « bras robot » de la partie K10) : (a) bras robot avec dessins SVG faits par Claude, cartes électroniques câblables et imports 3D en couleurs ; (b) assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
-17. 🔧 **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
+17. ✅ v2026.11.5.519 — **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
 19. 🔧 **Kablix** — suite de P28.2, P28.3 et P28.7 : ré-embarquer les paquets `led` `2026.12.1`, `hcsr04` `2026.12.2` et `hall` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04`, `hall` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`). Suite de P28.10b : remplacer le paquet plat `kablix_components/grove-uno.kompix` par celui de Kompix Editor (même dessin, mêmes 95 pattes, volume en plus) une fois validé par Frank ; vérifier alors l'interrupteur sur la feuille, dont le curseur s'appelle désormais `grove-uno-switch-button`.
 
 ## Points neufs de Frank
 
 1. ✅ (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; P28.6 ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; P28.7 ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; P28.8 ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; P28.9 ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; P28.10 ✅ v2026.10.0.164 (Kompix Editor), recette K45 ; P28.10b ✅ v2026.10.0.165 (Kompix Editor), recette K46) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
-2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
+2. ⏳ (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; P28.11 pour Kablix en attente, recette C.6) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
 5. ✅ (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; PCA9685 et Hall ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; Arduino Uno et Mega ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; Arduino Nano et les quatre Pico ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; Grove Shield pour Pico et platine d'essai ✅ v2026.10.0.164 (Kompix Editor), recette K45 ; Grove Shield pour Uno ✅ v2026.10.0.165 (Kompix Editor), recette K46) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
@@ -59,8 +59,8 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
 9. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — 0 degrés de liberté doit apparaitre sur un fond contrasté. (rectangle arrondi)
 10. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans l'arborescence de kompix, un composant placé sur un autre doit être indenté
-11. 🔧 (P28.17) — Détaille les items K non encore validés cvomme précédemment avec les liens pour ouvrir les fichiers et dossiers concernés et du pas à pas.
-12. 🔧 (P28.17) — Dans ce qui n'est pas encvore traité dans la recette retire ce qui est redondant
+11. ✅ v2026.11.5.519, recette K6, K12, K15 à K17 (P28.17) — Détaille les items K non encore validés cvomme précédemment avec les liens pour ouvrir les fichiers et dossiers concernés et du pas à pas.
+12. ✅ v2026.11.5.519 (P28.17) — Dans ce qui n'est pas encvore traité dans la recette retire ce qui est redondant
 13. ✅ v2026.11.5.494, recette R.20 à R.23 — Reprend la recette quand je dois ouvir un fichier tu me mets un lien directe qui l'ouvre (dans vscode ou avec l'outil par défaut)
 14. ✅ v2026.11.5.492, recette A5.7 — Faire en sorte qu'un déplacement dans kablix soit reproduit dans 3D. Par exemple bouger l'aimant.
 15. ✅ v2026.10.0.138 (Kompix Editor), recette K34 — Améliorer les composant 3D 
@@ -371,7 +371,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 25. ⏳ Paquet `.vsix` : README d'extension en anglais avant publication.
 26. ✅ `kompix-editor.ico` sert d'icône aux `.kompix` associés dans l'Explorateur Windows, comme `.projix` dans Kablix (v2026.10.0.69, sur accord de l'utilisateur seulement) ; recette K1.8.
 27. ⏳ D1 : commande « exporter le montage vers un .projix » dans l'éditeur, sur demande de Frank (le module `system.ts` est prêt).
-28. ⏳ D1 : `systemFromAssembly(model, assembly)` (ensemble `model3d.json` → pièces `kompix` posées) non fait : une pièce d'ensemble est une plaque, pas un composant de bibliothèque ; sens en attente de la décision de Frank, recette D2.2.
+28. ⏳ D1 : `systemFromAssembly(model, assembly)` (ensemble `model3d.json` → pièces `kompix` posées) existe dans `kompix-core/src/insert.ts`, mais aucune commande ne l'appelle et les plaques dessinées y sont ignorées ; sort des plaques en attente de la décision de Frank, recette D2.2.
 29. ⏳ `components/led-strip.kompix` modifié hors lot (10 → 12 LED par défaut) fait échouer le test `led-strip.kompix : v2 valide…` (attend 10) ; garder la modification et corriger le test, ou revenir à 10 : en attente de la décision de Frank, recette B2.4.
 30. ⏳ D2 : animer les liaisons du montage dans la visionneuse (curseurs par variable, roulage), sur demande de Frank (le module `kinematics.ts` est prêt).
 32. ⏳ D5 : `checkRoles` (contrôles sur tout le montage : doublons, type de `source`) pas encore affiché : il attend l'éditeur du document système (point 27) ; l'inspecteur n'affiche que `parseRole`.
@@ -788,6 +788,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.519 — P28.17 : recette détaillée pas à pas, redondances retirées (29/12/2026)
+
+1. ⏳ **P28.11, demandé d'abord, non fait** : la vue 3D de Kablix n'a aucune flèche de déplacement, donc rien où mettre une bulle x, y ou z. Choix posé en recette C.6. Le lot faisable suivant a été pris : P28.17.
+2. ✅ **Lignes ❓ réécrites**, constats gardés : B7.5, K6.15 à K6.20, K12.8, K12.9, K15.4 à K15.7 (gestes numérotés, fichiers en lien, résultat attendu étape par étape). K16.4 à K16.7 et K17 détaillées aussi. Lignes neuves : K6.19b, K6.20b, K6.20c, K15.5b, K15.5c. K18 à K46 étaient déjà pas à pas : relues par sondage, laissées.
+3. ✅ **Questions reformulées**, une phrase simple et des choix [A] / [B] : C.1, C.2 (coupée en C.2, C.2b, C.2c), C.4, C.5, D1.4, D2.1, D2.2. A10.7b passée à ✅ ℹ️ : la réponse est appliquée depuis la v2026.11.5.497.
+4. ✅ **Trois volumes d'essai** dans `docs/exemples/recette/` (hors du `.vsix`) : `essai-montage` (châssis, Uno, moteur, roue), `essai-introuvable` (paquet inexistant), `essai-stl` (roulement en STL). Frank n'a plus rien à préparer ni à modifier à la main.
+5. ✅ **12 lignes redondantes retirées** : B1.9, B2.10 à B2.16, B7.6, K16.1 à K16.3. Copie mot pour mot, constats compris, dans `A Examiner/recette-lignes-redondantes-v519.md`. Partout où ce todo dit « recette B2.16 », lire : cotes jugées composant par composant en K34 à K46.
+6. ✅ **Marqueurs « traité »** posés sur 14 sections toutes ✅ : R, A5, A9, A11, B1, « B1.7 en détail », B2, B3, B4, B5, B6, K4, K11, K14. Deux chemins abîmés de K35 (lignes 1 et 5) réparés.
+7. ℹ️ **Contrôles** : résultats attendus calculés avec le code de Kompix Editor (poses, inversions, boucle refusée, collisions, nombre de pièces des STEP), pas essayés à la souris dans la vraie fenêtre. Non calculés : les libellés et messages, lus dans le code, et l'aspect à l'écran.
+8. ℹ️ Partie « GLB à plusieurs pièces » retirée de K6.19 : aucun fichier de ce genre dans les dépôts. Cas « axe sans direction » et « axe déjà typé » retirés de K16 : couverts par les tests automatiques.
+9. ℹ️ CHANGELOG inchangé : rien ne change pour l'utilisateur. Pas de `.vsix` (nuit, lot sans code).
 
 ---
 

@@ -1,0 +1,30 @@
+{
+  "assemblies": {
+    "essai-stl": {
+      "source": "editor",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "axes": {},
+      "pieces": [
+        {
+          "name": "roulement",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 7,
+          "pos": {
+            "x": 0,
+            "y": 0,
+            "z": 3.5
+          },
+          "w": 22,
+          "h": 22,
+          "poly": [],
+          "mesh": "meshes/608zz_ball_bearing.stl"
+        }
+      ]
+    }
+  }
+}

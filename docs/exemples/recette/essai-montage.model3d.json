@@ -1,0 +1,358 @@
+{
+  "assemblies": {
+    "essai-montage": {
+      "source": "editor",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "axes": {
+        "moteur-gauche": {
+          "x": -45,
+          "y": -45,
+          "z": 12.75,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "moteur-droit": {
+          "x": 45,
+          "y": -45,
+          "z": 12.75,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "roue-folle": {
+          "x": 0,
+          "y": 62,
+          "z": 24,
+          "dir": "z",
+          "piece": "chassis-2-roues"
+        },
+        "moteur-gauche-fixation-1": {
+          "x": -45,
+          "y": -25,
+          "z": 21.5,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "moteur-gauche-fixation-2": {
+          "x": -45,
+          "y": -25,
+          "z": 4,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "moteur-droit-fixation-1": {
+          "x": 45,
+          "y": -25,
+          "z": 21.5,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "moteur-droit-fixation-2": {
+          "x": 45,
+          "y": -25,
+          "z": 4,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "roue-gauche": {
+          "x": -73.5,
+          "y": -45,
+          "z": 12.75,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "roue-droite": {
+          "x": 73.5,
+          "y": -45,
+          "z": 12.75,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "roue-folle-1": {
+          "x": -15,
+          "y": 62,
+          "z": 24,
+          "dir": "z",
+          "piece": "chassis-2-roues"
+        },
+        "roue-folle-2": {
+          "x": 15,
+          "y": 62,
+          "z": 24,
+          "dir": "z",
+          "piece": "chassis-2-roues"
+        },
+        "servo": {
+          "x": 0,
+          "y": -68,
+          "z": 27,
+          "dir": "z",
+          "piece": "chassis-2-roues"
+        },
+        "servo-fixation-1": {
+          "x": -8.45,
+          "y": -68,
+          "z": 27,
+          "dir": "z",
+          "piece": "chassis-2-roues"
+        },
+        "servo-fixation-2": {
+          "x": 19.45,
+          "y": -68,
+          "z": 27,
+          "dir": "z",
+          "piece": "chassis-2-roues"
+        },
+        "bord-avant": {
+          "x": 0,
+          "y": -80,
+          "z": 27,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "bord-arriere": {
+          "x": 0,
+          "y": 80,
+          "z": 27,
+          "dir": "x",
+          "piece": "chassis-2-roues"
+        },
+        "bord-gauche": {
+          "x": -60,
+          "y": 0,
+          "z": 27,
+          "dir": "y",
+          "piece": "chassis-2-roues"
+        },
+        "bord-droit": {
+          "x": 60,
+          "y": 0,
+          "z": 27,
+          "dir": "y",
+          "piece": "chassis-2-roues"
+        },
+        "axe1": {
+          "x": 57.5,
+          "y": -37,
+          "z": 12,
+          "dir": "z",
+          "piece": "chassis-2-roues",
+          "inverse": true
+        },
+        "patte-1": {
+          "x": -3.175,
+          "y": -24.13,
+          "z": 102.9,
+          "dir": "z",
+          "piece": "arduino-uno"
+        },
+        "fixation-1": {
+          "x": -17.145,
+          "y": -24.13,
+          "z": 101.3,
+          "dir": "z",
+          "piece": "arduino-uno"
+        },
+        "fixation-2": {
+          "x": -15.875,
+          "y": 24.13,
+          "z": 101.3,
+          "dir": "z",
+          "piece": "arduino-uno"
+        },
+        "fixation-3": {
+          "x": 34.925,
+          "y": -19.05,
+          "z": 101.3,
+          "dir": "z",
+          "piece": "arduino-uno"
+        },
+        "fixation-4": {
+          "x": 34.925,
+          "y": 8.89,
+          "z": 101.3,
+          "dir": "z",
+          "piece": "arduino-uno"
+        },
+        "usb": {
+          "x": -37.465,
+          "y": 11.43,
+          "z": 108.35,
+          "dir": "x",
+          "piece": "arduino-uno",
+          "inverse": true
+        },
+        "dessous": {
+          "x": 3.175,
+          "y": 0,
+          "z": 101.3,
+          "dir": "z",
+          "piece": "arduino-uno"
+        },
+        "arbre": {
+          "x": 120,
+          "y": -61,
+          "z": 11.25,
+          "dir": "x",
+          "piece": "moteur-dc"
+        },
+        "fixation-1_2": {
+          "x": 120,
+          "y": -41,
+          "z": 20,
+          "dir": "x",
+          "piece": "moteur-dc"
+        },
+        "fixation-2_2": {
+          "x": 120,
+          "y": -41,
+          "z": 2.5,
+          "dir": "x",
+          "piece": "moteur-dc"
+        },
+        "moyeu": {
+          "x": 120,
+          "y": 60,
+          "z": 32.5,
+          "dir": "x",
+          "piece": "roue"
+        }
+      },
+      "pieces": [
+        {
+          "name": "chassis-2-roues",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 27,
+          "pos": {
+            "x": 0,
+            "y": 0,
+            "z": 13.5
+          },
+          "w": 120,
+          "h": 160,
+          "poly": [],
+          "kompix": {
+            "type": "chassis-2-roues",
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": -10.5
+            },
+            "version": "2026.12.0",
+            "axes": {
+              "moteur-gauche": "moteur-gauche",
+              "moteur-droit": "moteur-droit",
+              "roue-folle": "roue-folle",
+              "moteur-gauche-fixation-1": "moteur-gauche-fixation-1",
+              "moteur-gauche-fixation-2": "moteur-gauche-fixation-2",
+              "moteur-droit-fixation-1": "moteur-droit-fixation-1",
+              "moteur-droit-fixation-2": "moteur-droit-fixation-2",
+              "roue-gauche": "roue-gauche",
+              "roue-droite": "roue-droite",
+              "roue-folle-1": "roue-folle-1",
+              "roue-folle-2": "roue-folle-2",
+              "servo": "servo",
+              "servo-fixation-1": "servo-fixation-1",
+              "servo-fixation-2": "servo-fixation-2",
+              "bord-avant": "bord-avant",
+              "bord-arriere": "bord-arriere",
+              "bord-gauche": "bord-gauche",
+              "bord-droit": "bord-droit",
+              "axe1": "axe1"
+            }
+          }
+        },
+        {
+          "name": "arduino-uno",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 13.9,
+          "pos": {
+            "x": 0,
+            "y": 0,
+            "z": 106.95
+          },
+          "w": 74.93,
+          "h": 53.34,
+          "poly": [],
+          "kompix": {
+            "type": "arduino-uno",
+            "center": {
+              "x": -3.175,
+              "y": 0,
+              "z": 5.65
+            },
+            "version": "2026.12.1",
+            "axes": {
+              "patte-1": "patte-1",
+              "fixation-1": "fixation-1",
+              "fixation-2": "fixation-2",
+              "fixation-3": "fixation-3",
+              "fixation-4": "fixation-4",
+              "usb": "usb",
+              "dessous": "dessous"
+            }
+          }
+        },
+        {
+          "name": "moteur-dc",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 22.5,
+          "pos": {
+            "x": 120,
+            "y": -40,
+            "z": 11.25
+          },
+          "w": 36.8,
+          "h": 64,
+          "poly": [],
+          "kompix": {
+            "type": "moteur-dc",
+            "center": {
+              "x": 0,
+              "y": 21,
+              "z": 0
+            },
+            "version": "2026.11.0",
+            "axes": {
+              "arbre": "arbre",
+              "fixation-1": "fixation-1_2",
+              "fixation-2": "fixation-2_2"
+            }
+          }
+        },
+        {
+          "name": "roue",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 65,
+          "pos": {
+            "x": 120,
+            "y": 60,
+            "z": 32.5
+          },
+          "w": 29.116,
+          "h": 65,
+          "poly": [],
+          "kompix": {
+            "type": "roue",
+            "center": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "version": "2026.12.0",
+            "axes": {
+              "moyeu": "moyeu"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
