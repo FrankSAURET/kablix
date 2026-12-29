@@ -33,7 +33,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 6. ✅ v2026.10.0.160 (Kompix Editor), recette K41 — **Kompix Editor** — relais (B2.14) et relais SRD, marquage visible sur le volume aussi (K35.5).
 7. ✅ v2026.10.0.161 (Kompix Editor), recette K42 — **Kompix Editor** — pca9685 (B2.15) et capteur Hall (B1.9), puis tout autre composant encore marqué « à refaire » dans la recette.
 8. ✅ v2026.10.0.162 (Kompix Editor), recette K43 — **Kompix Editor** — cartes Arduino **Uno et Mega** (B7.6).
-9. 🔧 **Kompix Editor** — cartes Arduino **Nano**, **Pico** et Pico W (B7.6).
+9. ✅ v2026.10.0.163 (Kompix Editor), recette K44 — **Kompix Editor** — cartes Arduino **Nano**, **Pico** et Pico W (B7.6).
 10. 🔧 **Kompix Editor** — **Grove Shield** (toutes les versions) et **platine d'essai**.
 11. 🔧 **Kablix** — bulle x, y ou z au survol d'une flèche de déplacement dans la vue 3D (2).
 12. 🔧 **Kompix Editor** — **roue folle** en 3D sur le modèle de la photo donnée au point 7 (platine, chape, roue ou bille selon la photo), pièce mécanique avec ses axes de liaison.
@@ -47,11 +47,11 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 
 ## Points neufs de Frank
 
-1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; P28.6 ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; P28.7 ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; P28.8 ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; reste P28.9 et P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; P28.6 ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; P28.7 ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; P28.8 ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; P28.9 ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; reste P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
 2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
-5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; PCA9685 et Hall ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; Arduino Uno et Mega ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; reste chaque lot de composants, P28.9 et P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
+5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; PCA9685 et Hall ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; Arduino Uno et Mega ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; Arduino Nano et les quatre Pico ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; reste P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
 6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
 7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
 8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
@@ -786,6 +786,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.163 (Kompix Editor) — P28.9 : cartes Arduino Nano et Raspberry Pi Pico réalistes (29/12/2026)
+
+1. ✅ **Arduino Nano** (B7.6), paquet `arduino-nano` `2026.12.1` : la vraie carte au lieu de blocs. Prise mini-USB, ATmega328P en losange, reset, LED, ICSP ; puce USB, régulateur et petits composants au dos ; barrettes soudées.
+2. ✅ **Pico, Pico W, Pico 2 et Pico 2 W** (B7.6), paquets `2026.12.1` : bord crénelé, 40 pastilles dorées percées, micro-USB, BOOTSEL, microcontrôleur marqué, mémoire, quartz ; capot métallique et zone d'antenne sur les modèles W ; noms des broches au dos. La Pico 2 et la Pico 2 W n'étaient pas nommées dans le point : faites avec, car elles partagent le même dessin.
+3. ✅ **Point d'ancrage** (point neuf 5) : axe `patte-1` au bout de la broche 1 (Nano), sur la pastille 1 (Pico). Positions des autres axes inchangées ; les quatre Pico restent interchangeables.
+4. ✅ **Briques neuves** : `boutonOvale`, `boutonCapot`, `quartzCMS`, `diodePlate`, `boitierPlat`, `blindage`, `pastilleCrenelee`, `trouDore`, `plageCarree`, `pointMesure`, `framboise`. Mode d'emploi dans [briques.md](../Kablix/kompix_editor/docs/briques.md).
+5. ✅ **Contrôles** : typage et construction verts. Tests rouges sur les anciens paquets. Uno, Mega, PCA9685, PIR et les capteurs de gaz, son et flamme régénérés : identiques au même octet. Volumes regardés avec le rendu de Kompix Editor et celui de la vue 3D de Kablix, comparés à des photos.
+6. ✅ **Défaut trouvé et corrigé pendant le lot** : la Pico réaliste touchait la plaque de l'araignée assemblée (plages de 0,03 mm sous le circuit). Elles sont maintenant hors collisions ; un test le garde.
+7. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc de la visionneuse (`npm run bench`) : 10 échecs, les mêmes qu'avant le lot.
+8. ⏳ **Choix faits sans Frank** : (a) barrettes du Nano soudées vers le bas : question K44.9 ; (b) Pico sans barrettes, comme elles sont vendues ; (c) trous du Nano passés de Ø 1,78 à 1,65, cote du plan officiel ; (d) inscriptions du dos du Nano faites sans photo ; (e) place des composants des Pico relevée sur photos, à 0,2 mm près ; (f) framboise simplifiée, textes tout en capitales ; (g) pistes de cuivre non dessinées, même question que K43.9 ; (h) vignettes de la bibliothèque inchangées, avec les blocs d'avant.
+9. ℹ️ Les paquets passent de 4 à 86 ko (Nano) et 143 à 151 ko (Pico). Pas de `.vsix` (nuit). La planche `briques.png` n'a pas les briques neuves ; la doc le dit.
 
 ---
 

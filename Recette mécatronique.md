@@ -442,7 +442,7 @@ Solveur cinématique dans Kompix Editor (pas d'animation dans la visionneuse : p
 
 ## B7. Cartes Arduino Uno, Mega et Pico en 3D (v2026.10.0.87, Béta)
 
-Uno et Mega sont réalistes depuis la v2026.10.0.162 : voir K43. Les autres cartes restent sommaires : aucun modèle 3D de licence libre utilisable (STEP officiels sans licence de redistribution). Circuit et trous aux cotes officielles.
+Uno et Mega sont réalistes depuis la v2026.10.0.162 (voir K43), Nano et les quatre Pico depuis la v2026.10.0.163 (voir K44). Cartes dessinées pour le projet : aucun modèle 3D de licence libre utilisable (STEP officiels sans licence de redistribution). Circuit et trous aux cotes officielles.
 
 | #    | Faire                                                                        | Attendu                                                                                          | Résultat                                                                                                                                                                                                                                         |
 | ---- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -451,7 +451,7 @@ Uno et Mega sont réalistes depuis la v2026.10.0.162 : voir K43. Les autres cart
 | B7.3 | Liste des axes d'une carte.                                                  | `fixation-1…`, `usb` (vers −X), `dessous`, portés par la carte.                                  | ✅ Quand je supprime une carte les axe et sphères restent <br>→ noté (18/12), todo priorité 2.2 → corrigé en v2026.10.0.128, essai en K28. |
 | B7.4 | Coaxial `fixation-1` sur un trou de la plaque du châssis, puis `fixation-2`. | Trous concordants.                                                                               | ✅                                                                                                                                                                                                                                               |
 | B7.5 | Poser la carte à plat sur la plaque (« plan sur plan » = face contre face).<br>Dans le `.model3d.json` de B7.4 (carte et châssis insérés) : clic sur la carte, flèche Z de l'outil « Déplacer » → la monter de 10 mm au-dessus de la plaque.<br>Bouton « Contraindre » de la barre.<br>Premier clic = pièce qui bouge : la face du DESSOUS de la carte (tourner la vue par en dessous ; bulle « face »).<br>Second clic = pièce fixe : la face du DESSUS de la plaque du châssis.<br>Dans le panneau d'étapes en bas de la vue : type « Face sur face », Décalage 0, « Appliquer ». | La carte redescend et se pose à plat sur la plaque : dessous de la carte collé au dessus de la plaque, sans pénétration (case « Collisions » : aucune paire carte / plaque), trous toujours concordants si B7.4 a été fait juste avant.<br>Décalage 5 au lieu de 0 → carte à 5 mm au-dessus (entretoises).<br>Ctrl+Z défait. | ❓ réécrite v2026.10.0.112 (Kompix Editor), à refaire — ton constat : ❓ pas compris Fait moiun eemple omplet e déaillé <br>→ noté (28/12), todo P28.17. |
-| B7.6 | Juger l'allure des trois cartes.                                             | À retoucher par toi (blocs USB, jack, puces, connecteurs).                                       | ⬜ Uno et Mega refaites en v2026.10.0.162 (Kompix Editor) : à juger en K43. Pico à venir (todo P28.9) — ton constat : a refaire en réaliste |
+| B7.6 | Juger l'allure des trois cartes.                                             | À retoucher par toi (blocs USB, jack, puces, connecteurs).                                       | ⬜ Uno et Mega refaites en v2026.10.0.162 (Kompix Editor) : à juger en K43. Pico et Nano refaites en v2026.10.0.163 (Kompix Editor) : à juger en K44 — ton constat : a refaire en réaliste |
 
 ---
 
@@ -1212,6 +1212,24 @@ Refait la ligne B7.6 pour l'Uno et la Mega (P28.8). Avant de commencer : install
 | 7 | Même fichier : tourner la vue pour voir le dos, puis cocher Axes. | Soudures et inscriptions au dos.<br>Six axes de fixation, et `patte-1` au bout gauche du connecteur d'alimentation. | ⬜ |
 | 8 | Comparer la Mega avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 9 | Question : les pistes de cuivre, visibles sous le vernis des vraies cartes, ne sont pas dessinées.<br>[A] Garder ainsi.<br>[B] Ajouter les pistes principales, en plus foncé (paquets plus lourds). | Ta réponse. | ⬜ |
+
+---
+
+## K44. Cartes Arduino Nano et Raspberry Pi Pico refaites (v2026.10.0.163, Kompix Editor)
+
+Refait la ligne B7.6 pour le Nano et les quatre Pico (P28.9). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.163 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\arduino-nano.kompix`](../Kablix/kompix_editor/components/arduino-nano.kompix).<br>Regarder le volume de dessus. | Petite carte bleu-vert, prise mini-USB à gauche.<br>Circuit noir en losange au milieu, bouton reset, quatre LED.<br>Six broches dorées debout à droite.<br>Nom de chaque broche en blanc. | ⬜ |
+| 2 | Même fichier : tourner la vue pour voir le dos. | Deux barrettes noires, broches dorées vers le bas.<br>Circuit noir long et petits composants entre les deux. | ⬜ |
+| 3 | Comparer le Nano avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
+| 4 | Ouvrir [`kompix_editor\components\pico.kompix`](../Kablix/kompix_editor/components/pico.kompix).<br>Regarder le volume de dessus. | Carte verte à bord crénelé, pastilles dorées percées.<br>Prise micro-USB à gauche, bouton blanc BOOTSEL.<br>Circuit noir carré avec la framboise. | ⬜ |
+| 5 | Même fichier : tourner la vue pour voir le dos. | Nom de chaque broche en blanc, lisible à l'endroit. | ⬜ |
+| 6 | Même fichier : cocher Axes. | Un axe sous chacun des quatre trous, un à la prise USB, un au centre.<br>Un axe `patte-1` sur la pastille 1. | ⬜ |
+| 7 | Ouvrir [`kompix_editor\components\picow.kompix`](../Kablix/kompix_editor/components/picow.kompix).<br>Comparer avec la vraie carte ou sa photo. | Comme la Pico, avec un capot métallique à droite du circuit noir.<br>Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
+| 8 | Ouvrir [`kompix_editor\components\pico2.kompix`](../Kablix/kompix_editor/components/pico2.kompix), puis [`kompix_editor\components\pico2w.kompix`](../Kablix/kompix_editor/components/pico2w.kompix). | Mêmes cartes que la Pico et la Pico W.<br>Le circuit noir est marqué RP2350. | ⬜ |
+| 9 | Question : le Nano est dessiné avec ses barrettes soudées, broches vers le bas.<br>[A] Garder ainsi.<br>[B] Sans barrettes, comme les Pico : la carte se pose à plat. | Ta réponse. | ⬜ |
 
 ---
 
