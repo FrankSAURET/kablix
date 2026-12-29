@@ -34,7 +34,9 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 7. ✅ v2026.10.0.161 (Kompix Editor), recette K42 — **Kompix Editor** — pca9685 (B2.15) et capteur Hall (B1.9), puis tout autre composant encore marqué « à refaire » dans la recette.
 8. ✅ v2026.10.0.162 (Kompix Editor), recette K43 — **Kompix Editor** — cartes Arduino **Uno et Mega** (B7.6).
 9. ✅ v2026.10.0.163 (Kompix Editor), recette K44 — **Kompix Editor** — cartes Arduino **Nano**, **Pico** et Pico W (B7.6).
-10. 🔧 **Kompix Editor** — **Grove Shield** (toutes les versions) et **platine d'essai**.
+10. 🔧 **Kompix Editor** — en deux lots :
+    - ✅ P28.10, v2026.10.0.164 (Kompix Editor), recette K45 — **Grove Shield pour Pico** et **platine d'essai** (trois tailles).
+    - 🔧 P28.10b — **Grove Shield pour Uno** (`grove-uno`, Base Shield V2) : il n'a pas encore de paquet dans Kompix Editor, seulement un composant plat dans Kablix. Paquet et volume réaliste à créer.
 11. 🔧 **Kablix** — bulle x, y ou z au survol d'une flèche de déplacement dans la vue 3D (2).
 12. 🔧 **Kompix Editor** — **roue folle** en 3D sur le modèle de la photo donnée au point 7 (platine, chape, roue ou bille selon la photo), pièce mécanique avec ses axes de liaison.
 13. 🔧 **Kompix Editor** — roue (K12.5) : garder la forme de la roue de 65 mm quand on l'agrandit ; « épaisseur » renommée **« largeur »**, distincte du diamètre. Contraindre (K13.1) : la pièce ne doit **pas se retourner toute seule**.
@@ -47,11 +49,11 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 
 ## Points neufs de Frank
 
-1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; P28.6 ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; P28.7 ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; P28.8 ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; P28.9 ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; reste P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; P28.6 ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; P28.7 ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; P28.8 ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; P28.9 ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; P28.10 ✅ v2026.10.0.164 (Kompix Editor), recette K45 ; reste P28.10b) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
 2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
-5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; PCA9685 et Hall ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; Arduino Uno et Mega ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; Arduino Nano et les quatre Pico ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; reste P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
+5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; PCA9685 et Hall ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; Arduino Uno et Mega ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; Arduino Nano et les quatre Pico ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; Grove Shield pour Pico et platine d'essai ✅ v2026.10.0.164 (Kompix Editor), recette K45 ; reste P28.10b) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
 6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
 7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
 8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
@@ -786,6 +788,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.164 (Kompix Editor) — P28.10 : Grove Shield pour Pico et platine d'essai réalistes (29/12/2026)
+
+1. ✅ **Grove Shield pour Pico**, paquet `grove-pico` `2026.12.1` : la vraie carte au lieu de blocs. Dix prises Grove blanches avec leurs contacts, deux barrettes femelles 2 × 20, barrette SPI, prise DEBUG, interrupteur à capot métallique, inscriptions du dessin ; soudures au dos.
+2. ✅ **Platine d'essai**, paquet `breadboard` `2026.12.1`, trois tailles. Moyenne et grande crème : trous à fond sombre, numéros, lettres, + et −, traits rouges et bleus, rainure ouverte, tenons d'assemblage. Mini blanche à bord chanfreiné. Mousse collante dessous.
+3. ✅ **Point d'ancrage** (point neuf 5) : axe `patte-1` sur le contact GP0 du shield, sur le trou a1 de la platine. Autres axes, pattes et noms inchangés.
+4. ✅ **Briques neuves** : `priseGroveDroite`, `interrupteurGlissiere`, et pas réglable sur les barrettes droites. Mode d'emploi dans [briques.md](../Kablix/kompix_editor/docs/briques.md).
+5. ✅ **Contrôles** : typage et construction verts. Tests des deux composants rouges sur l'ancien code, verts sur le neuf. Tous les autres paquets identiques au même octet ; Uno, Mega, Nano, les quatre Pico, PCA9685, PIR, flamme, gaz et son régénérés pour le vérifier. Volumes regardés avec le rendu de Kompix Editor et celui de la vue 3D de Kablix, comparés à des photos.
+6. ℹ️ **Écart constaté** : « toutes les versions » du Grove Shield, c'est la Pico et l'Uno. Celui de l'Uno n'existe que dans la bibliothèque de Kablix, à plat, sans paquet dans Kompix Editor : c'est un composant à créer, noté P28.10b.
+7. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc de la visionneuse (`npm run bench`) non relancé.
+8. ⏳ **Choix faits sans Frank** : (a) shield gardé à la taille du dessin (57,8 × 62,8 mm) alors que la vraie carte fait environ 56 × 56 : question K45.8 ; (b) prises Grove de 8 mm de haut ; (c) prise DEBUG ajoutée au volume, sans patte dans Kablix ; (d) platine crème en moyenne et grande, blanche en mini ; (e) tenons hors du cadre du dessin et hors collisions ; (f) rainure de la mini fermée aux deux bouts, comme sur les vraies, alors que le dessin la montre ouverte ; (g) mousse collante comprise dans les 8,5 mm de haut ; (h) curseur du shield toujours sur 3,3 V dans le volume.
+9. ℹ️ Les paquets passent de 111 à 224 ko (shield) et de 15 à 45 ko (platine). Aucun des deux n'est embarqué dans l'extension Kablix : rien à y faire suivre. Pas de `.vsix` (nuit). La planche `briques.png` n'a pas les briques neuves ; la doc le dit.
 
 ---
 

@@ -386,7 +386,7 @@ Pour chacun : ouvrir, tourner, comparer le dessin 2D et les pattes à Kablix (ca
 | B2.13 | Ouvrir [`kompix_editor\components\ntc-temp.kompix`](../Kablix/kompix_editor/components/ntc-temp.kompix), [`kompix_editor\components\heartbeat.kompix`](../Kablix/kompix_editor/components/heartbeat.kompix), [`kompix_editor\components\tilt.kompix`](../Kablix/kompix_editor/components/tilt.kompix) (gestes en tête de B2).                                                 | Aucune propriété.                                                                                                                         | ⬜ refaits (v2026.10.0.159) : à refaire en K40.1 à K40.7 |
 | B2.14 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (gestes en tête de B2).                                                                                                                                        | `voltage` 3/5/6/9/12/24 V inscrite sur le dessin 2D et sur le volume.                                                                  | ⬜ refait (v2026.10.0.160) : à refaire en K41.1 à K41.3 |
 | B2.15 | Ouvrir [`kompix_editor\components\pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix) (gestes en tête de B2).                                                                                                                                       | Cases `ad0`…`ad5` (cochées par défaut = 0x7F), 54 pattes ; volume de la vraie carte.                                                              | ⬜ refait (v2026.10.0.161) : à refaire en K42.1 à K42.5 |
-| B2.16 | Question : cotes et simplifications des composants 3D.                                                                                                                                                         | Cotes et simplifications à valider : points 58-163 du `todo.md` de Kompix Editor.                                                         | ❌ Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. <br>→ noté (28/12), todo P28.2 à P28.10. |
+| B2.16 | Question : cotes et simplifications des composants 3D.                                                                                                                                                         | Cotes et simplifications à valider : points 58-163 du `todo.md` de Kompix Editor.                                                         | ⬜ tous refaits, sauf le Grove Shield pour Uno (P28.10b). À juger en K37 à K45 : ouvrir le composant, le comparer à sa photo, dire ce qui cloche — ton constat : Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. <br>→ noté (28/12), todo P28.2 à P28.10. |
 
 ## B3. Fabrication (On passe ça en dernier)
 
@@ -1230,6 +1230,23 @@ Refait la ligne B7.6 pour le Nano et les quatre Pico (P28.9). Avant de commencer
 | 7 | Ouvrir [`kompix_editor\components\picow.kompix`](../Kablix/kompix_editor/components/picow.kompix).<br>Comparer avec la vraie carte ou sa photo. | Comme la Pico, avec un capot métallique à droite du circuit noir.<br>Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 8 | Ouvrir [`kompix_editor\components\pico2.kompix`](../Kablix/kompix_editor/components/pico2.kompix), puis [`kompix_editor\components\pico2w.kompix`](../Kablix/kompix_editor/components/pico2w.kompix). | Mêmes cartes que la Pico et la Pico W.<br>Le circuit noir est marqué RP2350. | ⬜ |
 | 9 | Question : le Nano est dessiné avec ses barrettes soudées, broches vers le bas.<br>[A] Garder ainsi.<br>[B] Sans barrettes, comme les Pico : la carte se pose à plat. | Ta réponse. | ⬜ |
+
+---
+
+## K45. Grove Shield pour Pico et platine d'essai refaits (v2026.10.0.164, Kompix Editor)
+
+Refait la ligne B2.16 pour ces deux composants (P28.10). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.164 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\grove-pico.kompix`](../Kablix/kompix_editor/components/grove-pico.kompix).<br>Regarder le volume de dessus. | Carte verte, cinq prises Grove blanches en haut et cinq en bas.<br>Deux longues barrettes noires au milieu.<br>Broches SPI dorées en bas à gauche, interrupteur métallique en haut à gauche.<br>Noms des prises en blanc. | ⬜ |
+| 2 | Même fichier : tourner la vue pour voir le dos. | Un point de soudure par broche. | ⬜ |
+| 3 | Même fichier : cocher Axes. | Un axe `patte-1` sur le premier contact de la barrette noire du bas, à gauche (GP0).<br>Un axe `dessous`, un axe `socle`. | ⬜ |
+| 4 | Comparer le shield avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
+| 5 | Ouvrir [`kompix_editor\components\breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix).<br>Regarder le volume de dessus. | Platine crème, trous à fond sombre, rainure au milieu.<br>Numéros de colonnes, lettres a à j, + et −.<br>Traits rouges et bleus le long des rails, petits tenons sur deux bords. | ⬜ |
+| 6 | Même fichier : mettre la propriété Taille sur Grande, puis sur Mini. | Grande : même platine, 63 colonnes.<br>Mini : petite platine blanche à bord chanfreiné, sans rails ni inscriptions. | ⬜ |
+| 7 | Comparer la platine avec une vraie. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
+| 8 | Question : le shield du dessin fait 57,8 × 62,8 mm, la vraie carte environ 56 × 56 mm.<br>[A] Garder la taille du dessin : les broches 3D restent sur les pattes du schéma.<br>[B] Passer à la taille réelle : il faudra redessiner aussi le composant plat. | Ta réponse. | ⬜ |
 
 ---
 
