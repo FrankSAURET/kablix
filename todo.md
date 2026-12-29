@@ -11,15 +11,15 @@
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
 1. 🔧 (P29.1) — Faire gérer une liste de récent à kompix editor
-2. 🔧 (P29.2) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
+2. ✅ (P29.2, v2026.10.0.173 Kompix Editor, recette K53) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
 3. ⏳ (P29.6, à faire de jour) — Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
 
 ## Suite du 29/12/2026 (points neufs 1 à 3 ci-dessus et réponses de la recette)
 
-Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.25.md`.
+Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.26.md`.
 
 1. 🔧 **P29.1, Kompix Editor** — liste des fichiers récents.
-2. 🔧 **P29.2, Kompix Editor** — bibliothèque en accordéon : une seule catégorie dépliée à la fois.
+2. ✅ v2026.10.0.173 **P29.2, Kompix Editor** — bibliothèque en accordéon : une seule catégorie dépliée à la fois. Essais : K53.
 3. ✅ v2026.10.0.172 **P29.3, Kompix Editor** — roue (recette K12.5) : diamètre et largeur (bande de roulement) séparés, diamètre d'essieu avec 0, 1 ou 2 méplats, dessin 2D = vue de droite, imprimable en une pièce ou en deux (pneu et jante). Remplace la règle « même forme à tout diamètre » de P28.13. Essais : K52.
    - 🔧 **Kablix** : ré-embarquer `roue` (`node scripts/embarquer-paquets3d.mjs`), puis vérifier `robot-deux-roues` (la vue 3D a déjà été regardée avec le paquet neuf, sans défaut).
 4. 🔧 **P29.4, Kablix** — fin de course (A10.7d) : le levier doit être poussé par le bras. Son angle se calcule d'après la position réelle du palonnier (contact du bras sur le galet), au lieu de basculer d'un coup de 5° ; le contact électrique se ferme à un angle donné.
@@ -812,6 +812,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.173 (Kompix Editor) — P29.2 : bibliothèque en accordéon (29/12/2026)
+
+1. ✅ **Accordéon** (`library-panel.ts`) : déplier une catégorie replie les autres. Recliquer la catégorie dépliée replie tout. Le titre cliqué et sa première ligne restent visibles, même quand la liste était défilée.
+2. ✅ **Recherche** : inchangée, elle montre ses résultats dans toutes les catégories, même repliées. Effacée, elle rend l'état d'avant.
+3. ✅ **Réouverture** : la catégorie dépliée est retrouvée. Un état gardé d'avant ce lot, avec plusieurs catégories dépliées, n'en garde que la première.
+4. ✅ **Contrôles** : typage et construction verts. `npm test` : les 9 échecs connus (question K36.11). Banc à vraie souris : les 10 échecs connus, essais de l'accordéon verts ; contre-épreuve sur l'ancien code : 13 échecs de plus. Images regardées.
+5. ℹ️ **Le banc s'arrête à son 10e échec connu** (araignée) : la suite n'est pas jouée d'habitude. Jouée cette fois avec une copie temporaire, elle montre un 11e échec, présent aussi sur l'ancien code : plaque du châssis 2 roues, 6 degrés de liberté attendus (section 31 de `bench.ts`). Cause non cherchée.
+6. ⏳ **Choix fait sans Frank** : au premier lancement, la première catégorie est dépliée (question K53.6).
+7. ℹ️ Pas de `.vsix` (nuit). Pas essayé dans VS Code, seulement au banc.
 
 ---
 

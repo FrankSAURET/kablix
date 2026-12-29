@@ -1440,6 +1440,21 @@ Ton constat de K12.5 (P29.3). La roue du `.model3d.json` ne marchait pas parce q
 
 ---
 
+## K53. Bibliothèque en accordéon (v2026.10.0.173, Kompix Editor)
+
+Ta demande du 29/12 (P29.2). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.173 ou plus), puis recharger la fenêtre de VS Code. Tout fermer à la fin sans enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Commande « Nouveau volume 3D ».<br>Regarder la bibliothèque, à gauche. | Une seule catégorie dépliée, les autres réduites à leur titre. | ⬜ |
+| 2 | Cliquer le titre « Cartes », puis le titre « Électronique ». | À chaque clic, la catégorie s'ouvre et l'autre se ferme.<br>Le titre cliqué reste visible. | ⬜ |
+| 3 | Recliquer le titre « Électronique ». | Tout est replié : il ne reste que les titres. | ⬜ |
+| 4 | Taper `roue` dans la recherche, puis effacer. | Les résultats se voient, même si leur catégorie était repliée.<br>Effacé : tout est de nouveau replié. | ⬜ |
+| 5 | Déplier « Cartes ».<br>Fermer l'onglet, puis rouvrir le fichier. | « Cartes » est dépliée, seule. | ⬜ |
+| 6 | Question : à la toute première ouverture, avant ton premier clic.<br>**[A]** Garder : la première catégorie est dépliée.<br>**[B]** Tout replié : tu ne vois que les titres. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
