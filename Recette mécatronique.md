@@ -700,7 +700,7 @@ Recette à la main de toute l'extension, à dérouler avant de déclarer Kompix 
 | 3 | Sens d'« habillage » (§ K6.5). | Renommé « Décor (sans collision) ». | ✅ |
 | 4 | Araignée et patte converties. | Sortie de Béta ? **NON** — restent Béta. | ✅ |
 | 5 | Ruban de LED converti. | Sortie de Béta ? **NON** — reste Béta. | ✅ |
-| 6 | Kompix Editor entièrement validé | Feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)). | ⬜ Le bras robot est monté : l'essayer en K49. Il est câblé et programmé dans Kablix : l'essayer en K50. L'assemblage importé d'un coup (P28.16c) vient dans le lot suivant — ton constat : Prépare moi un exemple complet de création de bras robot qui contient à la fois des dessins svg (que tu fais), des cartes électroniques qu'on  peut cabler, des imports 3d en couleurs.<br>Et un autre ou j'importe directement tout un assemblage 3d (en couleur) et que je ne lui ajoute que l'électronique <br>→ noté (28/12), todo P28.16. |
+| 6 | Kompix Editor entièrement validé | Feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)). | ⬜ Le bras robot est monté : l'essayer en K49. Il est câblé et programmé dans Kablix : l'essayer en K50. L'assemblage importé d'un coup : l'essayer en K51 — ton constat : Prépare moi un exemple complet de création de bras robot qui contient à la fois des dessins svg (que tu fais), des cartes électroniques qu'on  peut cabler, des imports 3d en couleurs.<br>Et un autre ou j'importe directement tout un assemblage 3d (en couleur) et que je ne lui ajoute que l'électronique <br>→ noté (28/12), todo P28.16. |
 
 <!-- #region ✅ K11. Axes et points d'ancrage (v2026.10.0.83) : traité -->
 
@@ -1391,6 +1391,22 @@ Ta demande de K10.6 (P28.16b), deuxième partie : l'électronique. Avant de comm
 | 6 | Ctrl+Z dans le programme pour remettre les `170`.<br>Supprimer le fil rouge entre l'alimentation et la carte, puis relancer. | Les servos ne bougent plus : ils n'ont plus de courant. | ⬜ |
 | 7 | Ctrl+Z sur la feuille pour remettre le fil.<br>Lire dans le guide [`README.md`](../Kablix/kompix_editor/docs/exemples/bras-robot/README.md) la partie « Le faire bouger dans Kablix ». | Le câblage et les angles décrits sont ceux que tu vois. Sinon, dire lesquels. | ⬜ |
 | 8 | Question : Kablix n'a pas le volume 3D du Pico ni de la PCA9685. Je les ai mis dans le projet.<br>**[A]** Garder ainsi : le projet s'ouvre partout, mais déplacer une carte sur la feuille ne la bouge pas en 3D.<br>**[B]** Ajouter ces deux volumes à Kablix, dans un prochain lot : les cartes suivront la feuille, l'extension sera un peu plus lourde. | Ta réponse : A ou B. | ⬜ |
+
+## K51. Bras robot importé d'un coup (v2026.10.0.171, Kompix Editor)
+
+Ta demande de K10.6 (P28.16c), deuxième exemple : un assemblage 3D complet en couleurs, auquel on n'ajoute que l'électronique. Avant de commencer : installer un Kompix Editor et un Kablix à jour, puis recharger la fenêtre de VS Code. Dossier de l'exemple : [`kompix_editor\docs\exemples\bras-robot-importe`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/). Tout fermer à la fin sans enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`bras-importe.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/bras-importe.model3d.json) avec Kompix Editor. | Un bras blanc, orange et graphite, avec quatre servos et deux cartes sur le socle. | ⬜ |
+| 2 | Dans l'arbre des pièces, cliquer sur ▶ sous chacun des quatre pivots. | Le socle tourne, l'épaule et le coude plient, la pince s'ouvre.<br>Les pièces portées suivent. | ⬜ |
+| 3 | Commande « Nouveau volume 3D ». Menu ☰ → « Importer un fichier (maillage, STEP, SVG)… », choisir [`bras-complet.glb`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/imports/bras-complet.glb). | Huit pièces en couleurs, déjà à leur place. | ⬜ |
+| 4 | Ctrl+Z, puis Ctrl+Y. | Les huit pièces partent d'un coup, puis reviennent d'un coup. | ⬜ |
+| 5 | Dans ce volume, suivre les étapes 2 à 6 du guide [`README.md`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/README.md), au moins pour `servo-base`. | Chaque étape se fait comme écrit et le plateau tourne avec ▶. Sinon, dire à quelle étape tu bloques. | ⬜ |
+| 6 | Ouvrir [`bras-importe.projix`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/bras-importe.projix) avec Kablix, puis bouton **3D** de la barre. | Schéma câblé, et le même bras en couleurs dans la vue 3D. Aucune pièce signalée en défaut. | ⬜ |
+| 7 | Garder la vue 3D ouverte et lancer la simulation. | Le bras ouvre la pince, descend, serre, remonte, tourne, dépose et revient, en boucle. | ⬜ |
+| 8 | Importer un de tes assemblages STEP en couleurs dans un projet Kablix neuf (commande « Importer un assemblage STEP dans un projet Kablix… »), puis ouvrir la vue 3D de Kablix. | Chaque pièce garde la couleur du STEP. | ⬜ |
+| 9 | Question : pour passer un volume monté dans un projet Kablix, il faut aujourd'hui un script.<br>**[A]** Ajouter une commande dans Kompix Editor : ton propre bras passera dans Kablix en un clic.<br>**[B]** Laisser ainsi : seuls les exemples fournis passent dans Kablix. | Ta réponse : A ou B. Dire aussi si l'allure du robot te va. | ⬜ |
 
 ---
 

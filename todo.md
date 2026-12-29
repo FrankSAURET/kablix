@@ -42,13 +42,15 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 13. ✅ v2026.10.0.167 (Kompix Editor), recette K12.5, K13.1 et K48 — **Kompix Editor** — roue (K12.5) : garder la forme de la roue de 65 mm quand on l'agrandit ; « épaisseur » renommée **« largeur »**, distincte du diamètre. Contraindre (K13.1) : la pièce ne doit **pas se retourner toute seule**.
 14. ✅ v2026.11.5.518, recette A10.6c, A10.7c à A10.7e, A10.8a, A10.8b — **Kablix** — fin de course **sans volume 3D dans Kablix** alors qu'il est validé dans Kompix Editor (A10.6c, A10.7c) ; **barre-led-3d** qui ne s'allume pas en 3D (A10.8a) ; bras du servo qui ne touche jamais le galet (A10.6b, point 2.2.29, débloqué : Frank a enregistré ses projets, garder ses retouches). Refaire l'essai de Frank dans les mêmes conditions que lui (extension installée, bibliothèque installée), pas seulement au banc.
 15. ✅ v2026.10.0.168 (Kompix Editor), recette L — **Kompix Editor** — après les points 2 à 10 : un **fichier 3D qui contient tous les composants avec leur nom**, et une rubrique de la recette par composant pour les valider (3).
-16. 🔧 **Kompix Editor** — deux exemples complets (ligne 6 de la partie K10), en trois lots :
+16. ✅ **Kompix Editor** — deux exemples complets (ligne 6 de la partie K10), en trois lots :
     - ✅ P28.16, v2026.10.0.169 (Kompix Editor), recette K49 — exemple (a), partie mécanique : import des dessins SVG dans l'éditeur, bras robot monté (plaques SVG faites par Claude, pièces 3D en couleurs, servos, Pico et PCA9685 de la bibliothèque), guide pas à pas.
     - ✅ P28.16b, v2026.10.0.170 (Kompix Editor), recette K50 — exemple (a), partie électronique : le même bras dans un projet Kablix (`.projix`) avec le schéma câblé et un programme qui fait bouger les quatre servos.
-    - 🔧 P28.16c — exemple (b) : assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
+    - ✅ P28.16c, v2026.10.0.171 (Kompix Editor), recette K51 — exemple (b) : assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique ; couleurs d'un STEP gardées dans Kablix.
 17. ✅ v2026.11.5.519 — **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
 19. 🔧 **Kablix** — suite de P28.2, P28.3, P28.7 et P28.13 : ré-embarquer les paquets `roue` `2026.12.1` (même forme à tout diamètre), `led` `2026.12.1`, `hcsr04` `2026.12.2` et `hall` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04`, `hall` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`). Suite de P28.10b : remplacer le paquet plat `kablix_components/grove-uno.kompix` par celui de Kompix Editor (même dessin, mêmes 95 pattes, volume en plus) une fois validé par Frank ; vérifier alors l'interrupteur sur la feuille, dont le curseur s'appelle désormais `grove-uno-switch-button`.
+20. 🔧 **Kablix** — suite de P28.16c : `scripts/_exemple-step.mjs` (ligne 61) pose la couleur au mauvais endroit, l'exemple `robot-step` s'affiche donc sans elle. Écrire `p.extra = { ...p.extra, extra: { ...p.extra?.extra, couleur: COULEURS[p.id] } }`, puis regénérer `robot-step` et regarder la vue 3D.
+21. ⏳ **Kompix Editor** — P28.16d, suite de P28.16c : commande qui passe un volume monté dans un projet Kablix (attend la réponse K51.9) ; collisions exactes entre deux pièces importées, aujourd'hui comparées par leurs boîtes.
 
 ## Points neufs de Frank
 
@@ -791,6 +793,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.171 (Kompix Editor) — P28.16c : bras robot importé d'un coup, en couleurs (29/12/2026)
+
+1. ✅ **Exemple** `kompix_editor/docs/exemples/bras-robot-importe/` : toute la mécanique (huit pièces en couleurs) dans un seul fichier, `imports/bras-complet.glb`. On n'ajoute que quatre servos, un Pico et une carte PCA9685 de la bibliothèque. Volume monté, projet `bras-importe.projix` câblé, programme `bras-importe.py`.
+2. ✅ **Guide** `README.md` du même dossier : import, contraintes, servos, pivots, simulation, et conseils pour partir de son propre modèle. Exemple refait par `packages/kompix-core/scripts/build-bras-importe.ts`.
+3. ✅ **Couleur des pièces STEP** : écrite là où Kablix la lit (`extra.couleur` du fichier). Un projet déjà fait se relit sans perte ; réimporter le STEP pour retrouver ses couleurs. Test neuf, en échec sur l'ancien code.
+4. ✅ **Contrôles** : typage et construction verts, neuf tests neufs. Projet lu sans défaut par le code de Kablix ; neuf poses à moins de 0,05 mm de celles de l'éditeur ; programme joué sur Pico et Pico 2. Aucune collision au départ, aux butées ni pendant le programme. Images de l'éditeur, de la vue 3D et du schéma regardées.
+5. ℹ️ **`npm test` : 19 échecs, dont 9 connus** (question K36.11). Les 10 autres viennent de `components/meca/roue.kompix`, modifié par Frank et non enregistré : avec la roue d'origine, il n'en reste que 9. Fichier laissé tel quel ; voir le point neuf 3 (ménage). Banc de la visionneuse non relancé : l'éditeur n'a pas changé.
+6. ℹ️ **Coude limité à −55°** (−60° sur le premier bras) : entre deux pièces importées, l'éditeur compare des boîtes et annonce une fausse collision à −60°, alors qu'il reste 7,5 mm. Suite : P28.16d.
+7. ℹ️ **Limites** : montage à la souris non essayé dans VS Code ; pièces jamais fabriquées en vrai.
+8. ⏳ **Choix faits sans Frank** : (a) fichier GLB plutôt que STEP, il garde plusieurs couleurs par pièce ; (b) allure de robot du commerce, blanc, orange et graphite ; (c) plots des cartes moulés dans le socle ; (d) mêmes cotes, schéma et programme que le premier bras. Question K51.9.
+9. ℹ️ Pas de `.vsix` (nuit).
 
 ---
 
