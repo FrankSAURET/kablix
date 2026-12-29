@@ -10,7 +10,8 @@
 //
 // Volumes : `system.json` + `system/` du projet ; paquets `.kompix` cherchés
 // dans `components/meca/` de Kompix Editor (KOMPIX_EDITOR pour l'indiquer),
-// comme les bancs. Un projet sans paquet (montage STEP) n'en a pas besoin.
+// comme les bancs, puis dans `media/paquets3d/`. Propriétés de la feuille
+// (`diagram.json`) appliquées, comme dans Kablix. Un projet sans paquet (montage STEP) n'en a pas besoin.
 //
 // Usage :
 //   node scripts/_capture-vue3d.mjs <projet.projix> <sortie.webp> [options]
@@ -114,6 +115,12 @@ function octetsDe(travail) {
   return readFileSync(join(dossier, travail.genere, `${travail.genere}.projix`));
 }
 
+/** Paquet embarqué dans Kablix (`media/paquets3d/`), secours de Kompix Editor. */
+function embarque(type) {
+  const f = join(ROOT, 'media/paquets3d', `${type}.kompix`);
+  return existsSync(f) ? readFileSync(f) : undefined;
+}
+
 /** Données de la vue pour un `.projix` (comme l'extension : document lu + volumes). */
 async function donneesDe(travail) {
   const projet = travail.projet ?? travail.git ?? travail.genere;
@@ -126,9 +133,13 @@ async function donneesDe(travail) {
   for (const [chemin, f] of Object.entries(zip.files)) {
     if (!f.dir && chemin.startsWith('system/')) fichiers.push({ path: chemin.slice(7), data: await f.async('uint8array') });
   }
-  const manquants = [...new Set(systeme.pieces.filter((q) => q.source.kind === 'kompix' && !paquets.has(q.source.type)).map((q) => q.source.type))];
+  // Propriétés de la feuille : couleur, longueur des pattes, teinte…
+  const feuille = zip.file('diagram.json');
+  const parts = feuille ? JSON.parse(await feuille.async('string')).parts ?? [] : [];
+  const attrs = new Map(parts.map((q) => [q.id, q.attrs]));
+  const manquants = [...new Set(systeme.pieces.filter((q) => q.source.kind === 'kompix' && !paquets.has(q.source.type) && !embarque(q.source.type)).map((q) => q.source.type))];
   if (manquants.length) console.warn(`  ⚠ paquets introuvables (${manquants.join(', ')}) : pièces en défaut sur l'image${editeur ? '' : ' — KOMPIX_EDITOR pour indiquer Kompix Editor'}`);
-  const volumes = await M.volumesDuSysteme(systeme, (t) => paquets.get(t), fichiers);
+  const volumes = await M.volumesDuSysteme(systeme, (t) => paquets.get(t), fichiers, undefined, embarque, (r) => attrs.get(r));
   return { doc: systeme, volumes, problemes: [] };
 }
 
@@ -198,7 +209,8 @@ async function capturer(travail) {
     try { ws?.close(); } catch { /* déjà fermé */ }
     proc.kill();
     await attendre(300);
-    rmSync(profil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    // Chrome peut tenir encore son profil (EPERM) : l'image est déjà écrite.
+    try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* effacé à la capture suivante */ }
   }
 }
 

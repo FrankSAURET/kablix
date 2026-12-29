@@ -8123,7 +8123,7 @@ export class Editor {
     label.textContent = t(prop.label);
     host.appendChild(label);
 
-    const current = first.attrs?.[prop.attr] ?? '';
+    const current = first.attrs?.[prop.attr] ?? prop.fallback ?? '';
     if (prop.attr === 'fenetre' && prop.kind === 'checkbox') {
       const box = document.createElement('input');
       box.type = 'checkbox';

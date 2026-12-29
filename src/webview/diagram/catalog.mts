@@ -102,6 +102,11 @@ export interface PropDef {
   min?: number;
   max?: number;
   step?: number;
+  /**
+   * Valeur montrée tant que l'attribut n'est pas posé (composant neuf ou ancien
+   * schéma). Rien n'est écrit dans le schéma : c'est le défaut du paquet 3D.
+   */
+  fallback?: string;
   /** Autorise les suffixes SI (p n µ m k M G) dans la valeur (champ texte). */
   suffixes?: boolean;
   /** Pour kind 'text' : nombre de lignes de la zone de saisie (défaut 2). */
@@ -810,6 +815,20 @@ const CHANNEL_PROP = (attr: string, label: string): PropDef =>
 const grouped = (group: string, props: readonly PropDef[], note?: string): readonly PropDef[] =>
   props.map((p) => ({ ...p, group, ...(note ? { groupNote: note } : {}) }));
 
+/**
+ * Aspect du composant dans la vue 3D : paramètres du paquet 3D embarqué
+ * (`media/paquets3d/`), sous le même nom. Sans effet sur la feuille ni sur la
+ * simulation. Bornes et défauts : ceux du paquet (contrôlés par verify:paquets3d).
+ */
+const ASPECT_3D = '3D appearance';
+const LEGS_3D = (max: number): PropDef =>
+  ({ attr: 'legLength', label: 'Leg length (mm)', kind: 'number', min: 2, max, step: 0.5, fallback: String(max) });
+const TINT_3D: PropDef = {
+  attr: 'tint', label: 'Package tint', kind: 'select', options: ['clear', 'light-blue', 'blue', 'dark-blue', 'black'],
+  optionLabels: { clear: 'Clear', 'light-blue': 'Light blue', blue: 'Blue', 'dark-blue': 'Dark blue', black: 'Black' },
+  fallback: 'clear',
+};
+
 /** Colore les champs dont l'attribut parle de coxa (violet) ou de patella (vert), comme le connecteur. */
 const tintServos = (props: readonly PropDef[]): readonly PropDef[] =>
   props.map((p) => {
@@ -858,6 +877,7 @@ export const CATALOG: readonly PartDef[] = [
     type: 'led', label: 'LED', tag: 'kablix-led', kind: 'led', attrs: { color: 'red' },
     props: [
       { attr: 'color', label: 'Color', kind: 'select', options: ['red', 'green', 'blue', 'yellow', 'orange', 'white', 'purple'] },
+      ...grouped(ASPECT_3D, [LEGS_3D(27)]),
     ],
   },
   {
@@ -868,6 +888,13 @@ export const CATALOG: readonly PartDef[] = [
         attr: 'common', label: 'Common pin', kind: 'select', options: ['cathode', 'anode'],
         optionLabels: { cathode: 'Common cathode (K)', anode: 'Common anode (A)' },
       },
+      ...grouped(ASPECT_3D, [
+        LEGS_3D(28),
+        {
+          attr: 'finish', label: 'Package', kind: 'select', options: ['diffused', 'clear'],
+          optionLabels: { diffused: 'Diffused', clear: 'Clear' }, fallback: 'diffused',
+        },
+      ]),
     ],
   },
   {
@@ -967,6 +994,7 @@ export const CATALOG: readonly PartDef[] = [
       { attr: 'eemax', label: 'Max irradiance (mW/cm²)', kind: 'number', min: 0.01, max: 1000, step: 0.1 },
       { attr: 'ron', label: 'Resistance at max irradiance (Ω)', kind: 'number', min: 1, max: 100_000_000, step: 1, suffixes: true },
       { attr: 'rdark', label: 'Dark resistance (Ω)', kind: 'number', min: 1000, max: 1_000_000_000, step: 1000, suffixes: true },
+      ...grouped(ASPECT_3D, [TINT_3D]),
     ],
   },
   {
@@ -979,6 +1007,7 @@ export const CATALOG: readonly PartDef[] = [
       { attr: 'eemax', label: 'Max irradiance (mW/cm²)', kind: 'number', min: 0.01, max: 1000, step: 0.1 },
       { attr: 'ron', label: 'Resistance at max irradiance (Ω)', kind: 'number', min: 1, max: 1_000_000, step: 1, suffixes: true },
       { attr: 'rdark', label: 'Dark resistance (Ω)', kind: 'number', min: 1000, max: 100_000_000, step: 1000, suffixes: true },
+      ...grouped(ASPECT_3D, [TINT_3D]),
     ],
   },
   {

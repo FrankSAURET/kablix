@@ -1110,6 +1110,14 @@ const FR: Record<string, string> = {
     'Régulateur trop chaud : {0} W dissipés, jonction à {1} °C',
   'The regulator dissipates (Vin − Vout) × I as heat. Lower the input voltage or the current, or add a heatsink (Heatsink property).':
     'Le régulateur dissipe (Ventrée − Vsortie) × I en chaleur. Baisser la tension d\'entrée ou le courant, ou ajouter un radiateur (propriété Radiateur).',
+  // Aspect d'un composant dans la vue 3D (P28.19)
+  '3D appearance': 'Aspect en 3D',
+  'Leg length (mm)': 'Longueur des pattes (mm)',
+  'Package tint': 'Teinte du boîtier',
+  'Clear': 'Transparent',
+  'Diffused': 'Diffusant',
+  'Light blue': 'Bleu clair',
+  'Dark blue': 'Bleu nuit',
   // Vue 3D du montage (lot D6c)
   '3D view of the assembly':
     'Vue 3D du montage',

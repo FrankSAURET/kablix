@@ -18,10 +18,11 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Paquets embarqués, nommés par Frank (recette A10.4c et A10.4e). `palier`
- *  n'existe plus chez Kompix Editor (rangé dans son `A Examiner/`). */
+ *  n'existe plus chez Kompix Editor (rangé dans son `A Examiner/`). `photodiode`,
+ *  `phototransistor` et `rgb-led` : leur aspect 3D se règle sur la feuille. */
 export const PAQUETS_3D = [
 	'aimant', 'chassis-2-roues', 'engrenage', 'fin-de-course', 'hall', 'hcsr04',
-	'led', 'led-bar', 'moteur-dc', 'roue', 'servo',
+	'led', 'led-bar', 'moteur-dc', 'photodiode', 'phototransistor', 'rgb-led', 'roue', 'servo',
 ];
 
 export const DOSSIER_EMBARQUE = join(ROOT, 'media/paquets3d');

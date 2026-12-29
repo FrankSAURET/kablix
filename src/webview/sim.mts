@@ -6050,6 +6050,7 @@ editor.onChange = () => {
       vscode.postMessage({ type: 'docEdit', diagram: editor.serialize(), board });
     }
   }
+  if (!loadingProject && !engine) vue3dPage.proprietes();
   if (engine) rebind();
   else if (pilesExplosees.size > 0 && signatureFils() !== filsALExplosion) effacerPilesExplosees();
   // Sondes de l'analyseur : une pince posée, déplacée ou étiquetée doit

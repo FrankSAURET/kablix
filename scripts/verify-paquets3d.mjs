@@ -1,6 +1,6 @@
 // Paquets 3D embarqués dans Kablix (recette A10.4e, réponse [A] de Frank).
 //
-// Six étages :
+// Huit étages :
 //   A. `media/paquets3d/` contient exactement la liste de `embarquer-paquets3d.mjs` ;
 //   B. chaque type `kompix` des exemples 3D (`docs/exemples/mecanique/`) y est ;
 //   C. bibliothèque VIDE : chaque exemple 3D a tous ses volumes, sans problème ;
@@ -8,7 +8,9 @@
 //      ou sans version (paquet fait par l'utilisateur) → bibliothèque gardée ;
 //   E. un type qui ressemble à un chemin n'est jamais lu ;
 //   F. `.vscodeignore` laisse les paquets dans le .vsix ;
-//   G. copies à jour avec Kompix Editor (avis seulement, dépôt absent = sauté).
+//   G. copies à jour avec Kompix Editor (avis seulement, dépôt absent = sauté) ;
+//   H. section « Aspect en 3D » de l'inspecteur : mêmes bornes, choix et défauts
+//      que le paquet embarqué, et chaque réglage change vraiment le volume.
 //
 // Usage : node scripts/verify-paquets3d.mjs
 import esbuild from 'esbuild';
@@ -41,6 +43,7 @@ await esbuild.build({
     contents: [
       `export { problemesVolumes } from ${p('src/webview/mecanique/volumes.mts')};`,
       `export { lireSysteme } from ${p('src/systeme.ts')};`,
+      `export { CATALOG } from ${p('src/webview/diagram/catalog.mts')};`,
       `export { volumesDuSysteme, paquetEmbarque } from ${p('src/systemeVolumes.ts')};`,
     ].join('\n'),
     resolveDir: ROOT, loader: 'ts',
@@ -170,6 +173,35 @@ if (depot) {
   else console.log('  ✓ toutes à jour');
 } else {
   console.log('G. ⚠ dépôt de Kompix Editor absent : comparaison sautée');
+}
+
+// ------------------------------------------------ H. aspect en 3D
+console.log('H. réglages « Aspect en 3D » de la feuille');
+const reglages = M.CATALOG.flatMap((d) => (d.props ?? []).filter((q) => q.group === '3D appearance').map((q) => [d.type, q]));
+check(reglages.length === 5, `cinq réglages au catalogue (${reglages.map(([t, q]) => `${t}.${q.attr}`).join(' ')})`);
+for (const [type, q] of reglages) {
+  const octets = embarque(type);
+  check(!!octets, `${type} : paquet embarqué`);
+  if (!octets) continue;
+  const m = JSON.parse(await (await JSZip.loadAsync(octets)).file('manifest.json').async('string'));
+  const par = (m.params ?? []).find((x) => x.name === q.attr);
+  check(!!par, `${type}.${q.attr} : paramètre du paquet`);
+  if (!par) continue;
+  check(String(par.value) === q.fallback, `${type}.${q.attr} : même défaut`, `${par.value} / ${q.fallback}`);
+  if (q.kind === 'number') check(par.min === q.min && par.max === q.max, `${type}.${q.attr} : mêmes bornes`, JSON.stringify([par.min, par.max]));
+  else {
+    const choix = (par.choices ?? par.options ?? []).map((c) => String(c?.value ?? c));
+    check(JSON.stringify(choix) === JSON.stringify(q.options), `${type}.${q.attr} : mêmes choix`, JSON.stringify(choix));
+  }
+  const { systeme } = M.lireSysteme({ format: 'kablix-system', version: 1, pieces: [{ id: 'p', ref: 'X1', source: { kind: 'kompix', type } }], liaisons: [] });
+  const volume = async (attrs) => {
+    const v = await M.volumesDuSysteme(systeme, () => undefined, [], undefined, embarque, () => attrs);
+    return JSON.stringify(v.parPiece?.p?.model ?? v.paquets[type]?.model);
+  };
+  const base3d = await volume({});
+  check(!!base3d && (await volume({ [q.attr]: q.fallback })) === base3d, `${type}.${q.attr} : défaut = volume du paquet`);
+  const autres = q.kind === 'number' ? [String(q.min)] : q.options.filter((o) => o !== q.fallback);
+  for (const o of autres) check((await volume({ [q.attr]: o })) !== base3d, `${type}.${q.attr} = ${o} : volume changé`);
 }
 
 console.log(`\n${ok} vérification(s) réussie(s), ${fails.length} échec(s)`);

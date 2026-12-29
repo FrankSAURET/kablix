@@ -8,7 +8,9 @@
 //  - un réglage modifié dans une section dépliée la laisse dépliée (l'inspecteur
 //    est reconstruit à chaque changement d'attribut) ;
 //  - un composant sans groupe (résistance, PCA9685 nu) garde ses propriétés au
-//    fil, sans section — le PCA nu n'a que ses six cases, les cacher serait pire.
+//    fil, sans section — le PCA nu n'a que ses six cases, les cacher serait pire ;
+//  - LED : section « Aspect en 3D », défaut affiché sans être écrit dans le
+//    schéma, et vue 3D ouverte reconstruite quand une propriété change (P28.19).
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -24,6 +26,8 @@ import { partDef } from '../../src/webview/diagram/catalog.mjs';
 import '../../src/webview/composants/araignee-element.mjs';
 import '../../src/webview/composants/pca9685-element.mjs';
 import '../../src/webview/composants/resistor-element.mjs';
+import '../../src/webview/composants/led-element.mjs';
+import { brancherVue3D } from '../../src/webview/vue3d-page.mjs';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, cond, detail = '') => checks.push({ name, ok: !!cond, detail: String(detail) });
@@ -284,6 +288,46 @@ async function run() {
 	ok('une section laissée OUVERTE se retrouve ouverte en revenant',
 		controlesVisibles() === 3, controlesVisibles());
 
+	// --- 10. LED : aspect en 3D (P28.19) -----------------------------------------
+	const led = editor.addPart('led', 900, 200);
+	await wait(80);
+	editor.select({ kind: 'part', id: led.id });
+	await wait(80);
+	const attrsLed = () => editor.diagram.parts.find((p) => p.id === led.id).attrs || {};
+	ok('LED : une seule section, repliée', entetes().length === 1 && entetes()[0].classList.contains('inspector__group--collapsed'), titres().join(' | '));
+	entetes()[0].click();
+	await wait(60);
+	const pattes = () => entetes()[0].nextElementSibling.querySelector('input[type=number]');
+	ok('LED : longueur des pattes affichée à 27 (défaut du paquet)', pattes().value === '27', pattes().value);
+	ok('LED : le défaut n est pas écrit dans le schéma', !('legLength' in attrsLed()), JSON.stringify(attrsLed()));
+
+	// Vue 3D ouverte, moteur de rendu remplacé par un témoin.
+	const demandes = [];
+	let cadre;
+	window.KablixVue3D = { ouvrir: async (_s, _d, _t, options) => { cadre = options && options.cadrage; return { fermer() {}, arreter() {}, simuler: () => null, cadrage: () => 'point de vue' }; } };
+	const vue = brancherVue3D((m) => demandes.push(m), () => editor.serialize());
+	const donnees = { doc: { pieces: [{ id: 'a', ref: led.id }, { id: 'b' }] }, volumes: {}, problemes: [] };
+	editor.onChange = () => vue.proprietes();
+	editor.updatePartAttr(led.id, 'color', 'green');
+	await wait(300);
+	ok('vue 3D fermée : une propriété changée ne demande rien', demandes.length === 0, demandes.length);
+	await vue.recevoir(donnees);
+	const moins = entetes()[0].nextElementSibling.querySelector('.inspector__stepper-btn');
+	moins.click(); moins.click();
+	await wait(300);
+	ok('LED : deux clics sur − donnent 26 mm', attrsLed().legLength === '26', attrsLed().legLength);
+	ok('vue 3D ouverte : une seule reconstruction pour les deux clics', demandes.length === 1, demandes.length);
+	ok('vue 3D : la demande porte la nouvelle longueur',
+		!!demandes[0] && demandes[0].diagram.parts.find((p) => p.id === led.id).attrs.legLength === '26');
+	await vue.recevoir(donnees);
+	ok('vue 3D : le point de vue est gardé', cadre === 'point de vue', cadre);
+	editor.updatePartAttr(r.id, 'value', '470');
+	await wait(300);
+	ok('composant absent du montage : pas de reconstruction', demandes.length === 1, demandes.length);
+	editor.undo(); editor.undo();
+	await wait(300);
+	ok('annulation : la vue 3D suit aussi', demandes.length === 2, demandes.length + ' ' + JSON.stringify(attrsLed()));
+
 	const out = document.createElement('pre');
 	out.id = 'measures';
 	out.textContent = JSON.stringify(checks);
@@ -311,6 +355,7 @@ writeFileSync(
 	`<aside id="palette" class="palette"></aside>` +
 	`<div id="canvas" class="canvas" style="width:900px;height:700px"><svg id="wires" class="wires"></svg></div>` +
 	`<aside id="inspector" class="inspector"></aside></div>` +
+	`<button id="view-3d"></button><div id="vue3d" hidden><button id="vue3d-close"></button><div id="vue3d-scene"></div></div>` +
 	`<script>${b.outputFiles[0].text}</script></body>`
 );
 const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(existsSync);

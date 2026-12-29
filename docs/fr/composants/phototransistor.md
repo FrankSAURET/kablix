@@ -19,6 +19,7 @@ Phototransistor **nu**, à deux pattes, dans un boîtier transparent : il laisse
 | `ron` | Résistance sous l'éclairement maximal (Ω) | 200 |
 | `rdark` | Résistance dans le noir complet (Ω) | 10 000 000 |
 | `ee` | Éclairement du point de repos (mW/cm²) | 1 |
+| `tint` | Teinte du boîtier dans la vue 3D : transparent, bleu clair, bleu, bleu nuit ou noir (section « Aspect en 3D ») | transparent |
 
 ## En simulation
 

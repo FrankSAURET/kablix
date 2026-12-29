@@ -55,6 +55,8 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Le glisser gauche fait tourner la vue sans butée : on passe par-dessus ou par-dessous le montage et on peut faire un tour complet, comme dans Kompix Editor.
 - Dans la vue 3D, une pièce dont le composant de bibliothèque est plus ancien que celui qu'attend le projet est signalée dans sa bulle, avec le conseil de copier le dernier dans la bibliothèque. Les projets d'exemple à servo attendent le servo qui tourne dans le sens de la feuille.
 - Un composant de bibliothèque à forme calculée prend en 3D les propriétés réglées sur la feuille : un transistor mis en boîtier TO-220 apparaît en TO-220, et non plus dans le boîtier par défaut.
+- Aspect en 3D réglable depuis l'inspecteur : longueur des pattes de la LED et de la LED RVB, boîtier transparent ou diffusant de la LED RVB, teinte du boîtier de la photodiode et du phototransistor. Une vue 3D ouverte suit aussitôt.
+- Pièces 3D embarquées remises à jour (LED à vrai dôme, HC-SR04, capteur à effet Hall, roue, châssis) ; la LED RVB, la photodiode et le phototransistor s'y ajoutent.
 
 **LED**
 

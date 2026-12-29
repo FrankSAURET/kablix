@@ -10,9 +10,23 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. Faire gérer une liste de récent à kompix editor
-2. La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
-3. Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
+1. 🔧 (P29.1) — Faire gérer une liste de récent à kompix editor
+2. 🔧 (P29.2) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
+3. ⏳ (P29.6, à faire de jour) — Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
+
+## Suite du 29/12/2026 (points neufs 1 à 3 ci-dessus et réponses de la recette)
+
+Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.24.md`.
+
+1. 🔧 **P29.1, Kompix Editor** — liste des fichiers récents.
+2. 🔧 **P29.2, Kompix Editor** — bibliothèque en accordéon : une seule catégorie dépliée à la fois.
+3. 🔧 **P29.3, Kompix Editor** — roue (recette K12.5) : la roue du `.model3d.json` d'essai ne marche pas ; dans `roue.kompix`, tout grandit ensemble. Diamètre et largeur (bande de roulement) séparés, diamètre d'essieu avec 1 ou 2 méplats, dessin 2D = vue de droite, imprimable en une pièce ou en deux (pneu et jante). Remplace la règle « même forme à tout diamètre » de P28.13. Ensuite, ré-embarquer `roue` dans Kablix (`node scripts/embarquer-paquets3d.mjs`).
+4. 🔧 **P29.4, Kablix** — fin de course (A10.7d) : le levier doit être poussé par le bras. Son angle se calcule d'après la position réelle du palonnier (contact du bras sur le galet), au lieu de basculer d'un coup de 5° ; le contact électrique se ferme à un angle donné.
+5. 🔧 **P29.5, Kablix** — contact calculé aussi quand la vue 3D est fermée (A10.7e, réponse B). À faire après P29.4, avec le même calcul.
+6. ⏳ **P29.6, Kablix et Kompix Editor** — ménage des fichiers d'essai (point neuf 3). Pas fait la nuit : la consigne de nuit interdit de toucher aux fichiers de Frank. À faire de jour. Liste :
+   - Kablix, racine, non suivis : `aimant`, `chassis-2-roues`, `engrenage`, `femur`, `fin-de-course`, `hall`, `hcsr04`, `moteur-dc`, `plaque-corps`, `relais-srd`, `roue`, `roulement`, `servo`, `tibia` (`.kompix`), `nouveau-volume.model3d.json`.
+   - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (sert encore à K48, à remettre en état), `.vscode/arduino.yaml`.
+   - Kompix Editor, non suivis : `meshes/`, `sources/`, `nouveau-volume.model3d3.model3d.json`, `nouveau-volume.model3d3.stl`, `nouveau-volume2.model3d.json`. Modifié : `components/meca/roue.kompix` (à régler avec P29.3).
 
 ## Priorité du 28/12/2026 (points neufs 1 à 12 ci-dessous et réponses de la recette du 28/12) — AVANT tout le reste
 
@@ -52,8 +66,8 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
     - ✅ P28.16c, v2026.10.0.171 (Kompix Editor), recette K51 — exemple (b) : assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique ; couleurs d'un STEP gardées dans Kablix.
 17. ✅ v2026.11.5.519 — **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
-19. 🔧 **Kablix** — suite de P28.2, P28.3, P28.7 et P28.13 : ré-embarquer les paquets `roue` `2026.12.1` (même forme à tout diamètre), `led` `2026.12.1`, `hcsr04` `2026.12.2` et `hall` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04`, `hall` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`). Suite de P28.10b : remplacer le paquet plat `kablix_components/grove-uno.kompix` par celui de Kompix Editor (même dessin, mêmes 95 pattes, volume en plus) une fois validé par Frank ; vérifier alors l'interrupteur sur la feuille, dont le curseur s'appelle désormais `grove-uno-switch-button`.
-20. 🔧 **Kablix** — suite de P28.16c : `scripts/_exemple-step.mjs` (ligne 61) pose la couleur au mauvais endroit, l'exemple `robot-step` s'affiche donc sans elle. Écrire `p.extra = { ...p.extra, extra: { ...p.extra?.extra, couleur: COULEURS[p.id] } }`, puis regénérer `robot-step` et regarder la vue 3D.
+19. ✅ v2026.11.5.520, recette A10.9 et A10.9a ; reste ⏳ le remplacement de `grove-uno.kompix`, qui attend la validation de Frank (recette K46) — **Kablix** — suite de P28.2, P28.3, P28.7 et P28.13 : ré-embarquer les paquets `roue` `2026.12.1` (même forme à tout diamètre), `led` `2026.12.1`, `hcsr04` `2026.12.2` et `hall` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04`, `hall` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`). Suite de P28.10b : remplacer le paquet plat `kablix_components/grove-uno.kompix` par celui de Kompix Editor (même dessin, mêmes 95 pattes, volume en plus) une fois validé par Frank ; vérifier alors l'interrupteur sur la feuille, dont le curseur s'appelle désormais `grove-uno-switch-button`.
+20. ✅ v2026.11.5.520 (constat inexact, voir le journal : l'exemple livré avait déjà ses couleurs) — **Kablix** — suite de P28.16c : `scripts/_exemple-step.mjs` (ligne 61) pose la couleur au mauvais endroit, l'exemple `robot-step` s'affiche donc sans elle. Écrire `p.extra = { ...p.extra, extra: { ...p.extra?.extra, couleur: COULEURS[p.id] } }`, puis regénérer `robot-step` et regarder la vue 3D.
 21. ⏳ **Kompix Editor** — P28.16d, suite de P28.16c : commande qui passe un volume monté dans un projet Kablix (attend la réponse K51.9) ; collisions exactes entre deux pièces importées, aujourd'hui comparées par leurs boîtes.
 
 ## Points neufs de Frank
@@ -797,6 +811,22 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.11.5.520 — P28.19 et P28.20 : paquets 3D ré-embarqués, aspect 3D réglable sur la feuille (29/12/2026)
+
+1. ✅ **Paquets 3D embarqués** : `led`, `hall`, `hcsr04`, `roue` et `chassis-2-roues` remplacés ; `photodiode`, `phototransistor` et `rgb-led` ajoutés.
+2. ✅ **Réglages 3D sur la feuille** : rubrique « Aspect 3D » dans les propriétés de ces composants. La vue 3D suit les valeurs de la feuille.
+3. ✅ **`robot-step` en couleurs** : projet régénéré par `scripts/_exemple-step.mjs`, qui écrit maintenant le système par `writeSystem`. Le constat de P28.20 était inexact : la version enregistrée avait déjà `extra.couleur` au bon endroit, c'est la régénération qui le perdait. Feuille et programme inchangés.
+4. ✅ **Outil de capture** `scripts/_capture-vue3d.mjs` : cherche aussi les paquets dans `media/paquets3d/` et applique les propriétés de la feuille. Images regardées : LED à pattes courtes et longues, rouge et verte ; `robot-step`. `docs/img/recette/A7.1.webp` non refaite.
+5. ✅ **Fiches d'aide FR** des quatre composants optiques, recette A10.9 et A10.9a.
+6. ✅ **Saisies de Frank relevées** : points P29.1 à P29.6. P29.1 à P29.3 relèvent de Kompix Editor : consigne déposée dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.24.md`.
+7. ✅ **Contrôles** : typage et construction verts, `verify:paquets3d` 97, `verify:proprietes` 58, `verify:recette` 74/74. Contre-épreuve : les deux premiers échouent sur l'ancien code.
+8. ℹ️ **`verify:all` : 183/193.** Cinq bancs de l'analyseur (`-sans-declenchement`, `-voies-partagees`, `-marqueurs`, `-i2c-pose`, `-dht-vue`) rouges sous charge, verts rejoués seuls. `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN) attendent la publication. `verify:linter` (ruban Pico) et `verify:volumes` : mêmes échecs sur l'ancien code. `verify:relais-marquage` : même échec que celui noté en v2026.11.5.519 (60 V par défaut, question K36.11) ; non reproduit sur l'ancien code, la copie d'essai ne trouvait pas le paquet.
+9. 🔧 **Kablix, bancs à reprendre** : `verify:volumes` semble attendre les volumes d'avant P28.8 à P28.10 (Nano, Pico W, grove-pico, platines) : à confirmer puis recaler. Chercher la cause de `verify:linter` (ruban : 30 LED pilotées, 60 dessinées).
+10. ⏳ Traductions ES, ZH et `docs/en` des nouveaux réglages : avant publication. Remplacement de `grove-uno.kompix` : attend la validation de Frank (recette K46).
+11. ℹ️ Pas de `.vsix` : le lanceur de nuit le construit en fin de nuit.
 
 ---
 

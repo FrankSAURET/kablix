@@ -41,6 +41,7 @@ const core = join(editeur, 'packages/kompix-core');
 const STEP = join(core, 'test/fixtures/robot-mini.step');
 // kompix-core est en TypeScript : Node 24 retire les types à l'import.
 const { stepToSystem } = await import(pathToFileURL(join(core, 'src/step.ts')).href);
+const { writeSystem } = await import(pathToFileURL(join(core, 'src/system.ts')).href);
 const occtimportjs = createRequire(join(core, 'package.json'))('occt-import-js');
 const occt = await occtimportjs();
 
@@ -53,12 +54,14 @@ if (problems.length) {
 }
 // Le STEP de FreeCAD ne porte aucune couleur : tout sortait gris, pièces
 // indiscernables (recette A8.1). Couleurs posées après l'import, comme le ferait
-// l'utilisateur (`extra.couleur`, lue par la vue 3D) ; la conversion reste celle
-// de Kompix Editor.
+// l'utilisateur ; la conversion reste celle de Kompix Editor. Place : champ
+// `extra.couleur` du FICHIER, seul lu par la vue 3D. En mémoire, `p.extra` tient
+// les champs inconnus de kompix-core, que `writeSystem` remet à la racine de la
+// pièce : d'où `p.extra.extra` ici, et l'écriture par `writeSystem` plus bas.
 const COULEURS = {
   chassis: '#d08c3c', 'servo-s1': '#2f5fa8', 'aimant-a1': '#c0392b', 'hall-u3': '#2b2b2b', entretoise: '#c9a227',
 };
-for (const p of doc.pieces) if (COULEURS[p.id]) p.extra = { ...p.extra, couleur: COULEURS[p.id] };
+for (const p of doc.pieces) if (COULEURS[p.id]) p.extra = { ...p.extra, extra: { ...p.extra?.extra, couleur: COULEURS[p.id] } };
 
 const fil = (id, a, pa, b, pb, color) => ({ id, a: { partId: a, pin: pa }, b: { partId: b, pin: pb }, color });
 const diagram = {
@@ -133,7 +136,7 @@ if (process.argv.includes('--avant-import')) {
 // Projet déjà là : feuille et programme gardés, seule la 3D réécrite (règle
 // commune de _projix-demonstrateur.mjs) ; `--complet` refait tout.
 const fait = await ecrireDemonstrateur({
-  dossier: DOSSIER, nom: NOM, app, diagram, system: doc, code,
+  dossier: DOSSIER, nom: NOM, app, diagram, system: writeSystem(doc), code,
   systemFiles: [...files].map(([path, data]) => ({ path, data })),
   complet: process.argv.includes('--complet'),
 });

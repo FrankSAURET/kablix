@@ -91,6 +91,9 @@ export interface Vue3DPage {
   /** Montage changé par l'extension (composant déplacé sur la feuille) : la
    *  vue ouverte se reconstruit, au même point de vue. Fermée : rien. */
   rafraichir(): void;
+  /** Schéma changé : la vue ouverte se reconstruit si une propriété d'un
+   *  composant du montage a changé (couleur, longueur des pattes, teinte…). */
+  proprietes(): void;
 }
 
 /** Branche le bouton et le panneau. `schema()` rend le schéma courant. */
@@ -103,8 +106,24 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
   let jeton = 0; // une réponse tardive d'un ancien projet ne rouvre rien
   let cadrage: Cadrage | undefined; // point de vue à reprendre à la prochaine réponse
 
+  let reperes = new Set<string>(); // composants de la feuille présents dans le montage
+  let montrees = ''; // leurs propriétés, telles que la vue les montre
+  let attente: ReturnType<typeof setTimeout> | undefined;
+
+  /** Propriétés des composants du montage, en une chaîne comparable. */
+  const signature = (): string => {
+    const parts = (schema() as { parts?: Array<{ id: string; type: string; attrs?: unknown }> } | undefined)?.parts ?? [];
+    return JSON.stringify(parts.filter((p) => reperes.has(p.id)).map((p) => [p.id, p.type, p.attrs ?? {}]));
+  };
+  const rafraichir = (): void => {
+    if (!ouverte) return;
+    cadrage = ouverte.cadrage();
+    poster({ type: 'vue3dDemande', diagram: schema() });
+  };
+
   const fermer = (): void => {
     jeton++;
+    clearTimeout(attente);
     ouverte?.fermer();
     ouverte = undefined;
     if (panneau) panneau.hidden = true;
@@ -152,7 +171,11 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
           },
         }, reprise ? { cadrage: reprise } : {});
         if (moi !== jeton) vue.fermer();
-        else ouverte = vue;
+        else {
+          ouverte = vue;
+          reperes = new Set(donnees.doc.pieces.flatMap((p) => (p.ref ? [p.ref] : [])));
+          montrees = signature();
+        }
       } catch (e) {
         console.error('Vue 3D :', e);
         const p = document.createElement('p');
@@ -169,10 +192,14 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
     arreter() {
       ouverte?.arreter();
     },
-    rafraichir() {
-      if (!ouverte) return;
-      cadrage = ouverte.cadrage();
-      poster({ type: 'vue3dDemande', diagram: schema() });
+    rafraichir,
+    proprietes() {
+      if (!ouverte || signature() === montrees) return;
+      // Clics répétés sur + ou − : une seule reconstruction, à la fin.
+      clearTimeout(attente);
+      attente = setTimeout(() => {
+        if (ouverte && signature() !== montrees) rafraichir();
+      }, 200);
     },
   };
 }
