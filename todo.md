@@ -42,7 +42,10 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 13. ✅ v2026.10.0.167 (Kompix Editor), recette K12.5, K13.1 et K48 — **Kompix Editor** — roue (K12.5) : garder la forme de la roue de 65 mm quand on l'agrandit ; « épaisseur » renommée **« largeur »**, distincte du diamètre. Contraindre (K13.1) : la pièce ne doit **pas se retourner toute seule**.
 14. ✅ v2026.11.5.518, recette A10.6c, A10.7c à A10.7e, A10.8a, A10.8b — **Kablix** — fin de course **sans volume 3D dans Kablix** alors qu'il est validé dans Kompix Editor (A10.6c, A10.7c) ; **barre-led-3d** qui ne s'allume pas en 3D (A10.8a) ; bras du servo qui ne touche jamais le galet (A10.6b, point 2.2.29, débloqué : Frank a enregistré ses projets, garder ses retouches). Refaire l'essai de Frank dans les mêmes conditions que lui (extension installée, bibliothèque installée), pas seulement au banc.
 15. ✅ v2026.10.0.168 (Kompix Editor), recette L — **Kompix Editor** — après les points 2 à 10 : un **fichier 3D qui contient tous les composants avec leur nom**, et une rubrique de la recette par composant pour les valider (3).
-16. 🔧 **Kompix Editor** — deux exemples complets (K6.6 « bras robot » de la partie K10) : (a) bras robot avec dessins SVG faits par Claude, cartes électroniques câblables et imports 3D en couleurs ; (b) assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
+16. 🔧 **Kompix Editor** — deux exemples complets (ligne 6 de la partie K10), en trois lots :
+    - ✅ P28.16, v2026.10.0.169 (Kompix Editor), recette K49 — exemple (a), partie mécanique : import des dessins SVG dans l'éditeur, bras robot monté (plaques SVG faites par Claude, pièces 3D en couleurs, servos, Pico et PCA9685 de la bibliothèque), guide pas à pas.
+    - 🔧 P28.16b — exemple (a), partie électronique : le même bras dans un projet Kablix (`.projix`) avec le schéma câblé et un programme qui fait bouger les quatre servos.
+    - 🔧 P28.16c — exemple (b) : assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
 17. ✅ v2026.11.5.519 — **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
 19. 🔧 **Kablix** — suite de P28.2, P28.3, P28.7 et P28.13 : ré-embarquer les paquets `roue` `2026.12.1` (même forme à tout diamètre), `led` `2026.12.1`, `hcsr04` `2026.12.2` et `hall` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04`, `hall` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`). Suite de P28.10b : remplacer le paquet plat `kablix_components/grove-uno.kompix` par celui de Kompix Editor (même dessin, mêmes 95 pattes, volume en plus) une fois validé par Frank ; vérifier alors l'interrupteur sur la feuille, dont le curseur s'appelle désormais `grove-uno-switch-button`.
@@ -788,6 +791,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.169 (Kompix Editor) — P28.16 : import des dessins SVG, exemple de bras robot monté (29/12/2026)
+
+1. ✅ **Import SVG** : « Importer un fichier (maillage, STEP, SVG)… », dépôt avec Maj et clic droit dans l'Explorateur acceptent un `.svg`. Une plaque de 3 mm par contour fermé, à la taille réelle, avec couleur, nom et trous. Contour blanc, sans remplissage ou de la couleur de la plaque = trou ; autre couleur = décor posé dessus. Autre épaisseur : `data-ep` dans le dessin. Textes, images, clones et traits ouverts : non importés, et l'éditeur le dit.
+2. ✅ **Exemple** `kompix_editor/docs/exemples/bras-robot/` : 31 pièces. Dix plaques et décors venus de trois dessins SVG, quinze pièces 3D en couleurs (pieds, entretoises, pince), quatre servos, un Pico, une carte PCA9685. 35 contraintes, 8 liaisons, quatre pivots bornés : base ±90°, épaule ±60°, coude ±60°, pince 0 à 45°.
+3. ✅ **Guide** `README.md` du même dossier, pour refaire le montage étape par étape. Exemple refait par `packages/kompix-core/scripts/build-bras-robot.ts` ; les dessins SVG, eux, sont faits à la main.
+4. ✅ **Contrôles** : typage et construction verts. Tests neufs en échec sur l'ancien code, verts sur le nouveau. Aucune collision à la pose de départ ni aux butées de chaque pivot, les autres à 0 ; le bras enfoncé exprès dans la joue est bien vu. Images regardées dans le rendu de l'éditeur et dans celui de Kablix. Aucun paquet modifié.
+5. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, les 9 mêmes (question K36.11). Banc de la visionneuse : les 10 mêmes, vérifié en le relançant sur la v2026.10.0.168.
+6. ℹ️ **Écarts trouvés dans le code** : Kompix Editor n'importait pas de SVG ; rien ne passe un `.model3d.json` dans un `.projix`, d'où le lot P28.16b à part.
+7. ℹ️ **Limites** : l'import SVG et le montage du guide n'ont pas été essayés à la souris dans VS Code. Le contrôle des collisions compare deux pièces importées par leurs boîtes : la pince est donc en trois pièces, et la vis des entretoises s'arrête dans l'épaisseur de la carte, pour ne pas annoncer de fausses collisions. Le palonnier dessiné sur un servo ne tourne pas avec la pièce qu'il porte.
+8. ⏳ **Choix faits sans Frank** : (a) exemple coupé en trois lots, mécanique d'abord ; (b) plaques de 3 mm, servos SG90, pilotage par Pico et PCA9685 ; (c) l'exemple n'est pas livré dans l'extension, il est dans `docs/` ; (d) entraxes et découpes calculés sur les volumes de la bibliothèque, aucune pièce réelle découpée ni imprimée : question K49.9.
+9. ℹ️ Rien à suivre côté Kablix. Pas de `.vsix` (nuit).
 
 ---
 

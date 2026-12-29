@@ -700,7 +700,7 @@ Recette à la main de toute l'extension, à dérouler avant de déclarer Kompix 
 | 3 | Sens d'« habillage » (§ K6.5). | Renommé « Décor (sans collision) ». | ✅ |
 | 4 | Araignée et patte converties. | Sortie de Béta ? **NON** — restent Béta. | ✅ |
 | 5 | Ruban de LED converti. | Sortie de Béta ? **NON** — reste Béta. | ✅ |
-| 6 | Kompix Editor entièrement validé | Feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)). | ❌ Prépare moi un exemple complet de création de bras robot qui contient à la fois des dessins svg (que tu fais), des cartes électroniques qu'on  peut cabler, des imports 3d en couleurs.<br>Et un autre ou j'importe directement tout un assemblage 3d (en couleur) et que je ne lui ajoute que l'électronique <br>→ noté (28/12), todo P28.16. |
+| 6 | Kompix Editor entièrement validé | Feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)). | ⬜ Le bras robot est monté : l'essayer en K49. Le câblage (P28.16b) et l'assemblage importé d'un coup (P28.16c) viennent dans les lots suivants — ton constat : Prépare moi un exemple complet de création de bras robot qui contient à la fois des dessins svg (que tu fais), des cartes électroniques qu'on  peut cabler, des imports 3d en couleurs.<br>Et un autre ou j'importe directement tout un assemblage 3d (en couleur) et que je ne lui ajoute que l'électronique <br>→ noté (28/12), todo P28.16. |
 
 <!-- #region ✅ K11. Axes et points d'ancrage (v2026.10.0.83) : traité -->
 
@@ -1356,6 +1356,24 @@ Tes constats de K12.5 et K13.1 (P28.13). Avant de commencer : installer un Kompi
 | 7 | Ctrl+Z deux fois.<br>Refaire la ligne 4, puis touche F, encore F, Échap. | Premier F : le moteur se retourne et se plaque dehors, contre l'équerre.<br>Second F : il revient dans son sens.<br>Échap : il reprend sa place de départ. | ⬜ |
 | 8 | Question : la largeur de la roue suit son diamètre, le trou de l'arbre aussi.<br>Il n'est à la taille de l'arbre du moteur que pour la roue de 65.<br>**[A]** Garder ainsi : la forme est exactement la même.<br>**[B]** Pouvoir régler la largeur à part, dans un prochain lot (il faut aussi modifier Kablix). | Ta réponse : A ou B. | ⬜ |
 | 9 | Question : quand les deux trous regardent du même côté, la pièce entre dans l'épaisseur de l'autre, d'où le `-3` de la ligne 5.<br>**[A]** Garder : tu tapes le décalage.<br>**[B]** Proposer d'office l'épaisseur de la pièce fixe comme décalage. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## K49. Bras robot et import des dessins SVG (v2026.10.0.169, Kompix Editor)
+
+Ta demande de K10.6 (P28.16), première partie : la mécanique. Le câblage dans Kablix et l'assemblage importé d'un coup viendront ensuite. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.169 ou plus), puis recharger la fenêtre de VS Code. Dossier de l'exemple : [`kompix_editor\docs\exemples\bras-robot`](../Kablix/kompix_editor/docs/exemples/bras-robot/). Tout fermer à la fin sans enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`bras-robot.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.model3d.json).<br>Tourner autour. | Un bras complet : base sombre sur quatre pieds, plateau rond, bras, avant-bras, pince.<br>La carte PCA9685 et le Pico sont à l'arrière, sur des entretoises en laiton. | ⬜ |
+| 2 | Dans l'arbre des pièces, déplier `plateau`.<br>▶ sous son pivot. | Tout le haut du bras tourne sur la base, d'un quart de tour de chaque côté. Les cartes ne bougent pas. | ⬜ |
+| 3 | De même, ▶ sous le pivot de `bras`, puis d'`avant-bras`, puis de `machoire-mobile`. | L'épaule et le coude se penchent, la pince s'ouvre vers le bas.<br>Aucune collision annoncée quand une seule articulation bouge. | ⬜ |
+| 4 | Ouvrir le dessin [`bras.svg`](../Kablix/kompix_editor/docs/exemples/bras-robot/svg/bras.svg) dans Inkscape, le regarder, le fermer. | Un bras orange et un avant-bras vert, à l'échelle 1. Les trous sont en blanc. | ⬜ |
+| 5 | Palette de commandes, « Nouveau volume 3D », nom `essai-svg` dans un dossier jetable.<br>Menu ☰, « Importer un fichier (maillage, STEP, SVG)… », choisir `bras.svg`. | Deux plaques de 3 mm percées, de la couleur du dessin, avec un chevron clair sur chacune.<br>Dans l'arbre : `bras`, `bras-chevron`, `avant-bras`, `avant-bras-chevron`. | ⬜ |
+| 6 | Ctrl+Z, puis Ctrl+Y. | Les quatre pièces partent d'un coup, puis reviennent. | ⬜ |
+| 7 | Dans le même volume, importer [`imports\pince.glb`](../Kablix/kompix_editor/docs/exemples/bras-robot/imports/pince.glb). | Trois pièces en couleurs : support et mâchoire bleus, mâchoire mobile orange, garnitures noires. | ⬜ |
+| 8 | Lire le guide [`README.md`](../Kablix/kompix_editor/docs/exemples/bras-robot/README.md) et refaire les étapes 1 à 7 (jusqu'au plateau qui tourne). | Chaque étape se fait comme écrit. Sinon, dire laquelle bloque. | ⬜ |
+| 9 | Question : les cotes viennent des volumes de la bibliothèque, rien n'a été découpé en vrai.<br>**[A]** L'exemple reste une démonstration à l'écran.<br>**[B]** Tu veux le fabriquer : un lot prépare les fichiers de découpe et d'impression, avec tes jeux de montage. | Ta réponse : A ou B. | ⬜ |
 
 ---
 
