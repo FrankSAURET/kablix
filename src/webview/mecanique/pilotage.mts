@@ -151,6 +151,14 @@ export class Pilotage {
     return { solution, saturees: solution.saturated, problemes: solution.problems, sansSource: [], palonniers };
   }
 
+  /** Continue le mouvement d'un autre pilotage du même montage (tours des
+   *  moteurs, robot qui a roulé) : vue 3D ouverte en cours de simulation. */
+  reprendre(autre: Pilotage): void {
+    this.tours = { ...autre.tours };
+    this.precedent = { ...autre.precedent };
+    if (this.roule && autre.roule) this.roule = { ...autre.roule };
+  }
+
   /** Une image : `dt` secondes écoulées depuis la précédente. */
   pas(etat: EtatSimulation, dt: number): ImagePilotee {
     const q: Record<string, number> = {};

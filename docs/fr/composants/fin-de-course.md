@@ -38,10 +38,10 @@ Câblage le plus courant, comme un bouton-poussoir : patte 1 vers une entrée nu
 
 ## Dans la vue 3D
 
-Dans un montage 3D, une pièce nommée `fdc:S1` représente le fin de course `S1` du schéma. Pendant la simulation, vue 3D ouverte, une autre pièce qui pousse son galet enfonce le levier peu à peu ; le contact bascule en cours de course (environ 1 mm au galet). Elle s'écarte, le levier revient et le contact est relâché. Voir la [fiche de la vue 3D](../3D-view.md).
+Dans un montage 3D, une pièce nommée `fdc:S1` représente le fin de course `S1` du schéma. Pendant la simulation, vue 3D ouverte ou fermée, une autre pièce qui pousse son galet enfonce le levier peu à peu ; le contact bascule en cours de course (environ 1 mm au galet). Elle s'écarte, le levier revient et le contact est relâché. Voir la [fiche de la vue 3D](../3D-view.md).
 
 ## Exemples
 
 - `testkablix/Arduino/fin-de-course-uno/` : contact NO, à la souris.
 - `testkablix/fin-de-course-pico.py` : contact NF, à la souris.
-- `docs/exemples/mecanique/fin-de-course-3d/` : contact NO, actionné dans la vue 3D par une came montée sur un servo.
+- `docs/exemples/mecanique/fin-de-course-3d/` : contact NO, actionné par une came montée sur un servo, vue 3D ouverte ou fermée.

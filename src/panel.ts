@@ -2285,6 +2285,8 @@ ${err instanceof Error ? err.message : String(err)}`
     /** Repère changé dans l'inspecteur : ancien et nouveau. */
     from?: unknown;
     to?: unknown;
+    /** Montage 3D demandé par la simulation, vue fermée : numéro de la demande. */
+    calcul?: unknown;
   }): void {
     // Toute interaction de la webview marque cette session comme « active » :
     // les commandes globales (Enregistrer, Wokwi…) la ciblent.
@@ -2448,7 +2450,8 @@ ${err instanceof Error ? err.message : String(err)}`
       case 'vue3dDemande':
         // Bouton « Vue 3D » (piste 11, lot D6c) : la webview fournit son schéma
         // du moment, pour contrôler le montage contre les repères posés.
-        void this.envoyerVue3D(msg.diagram);
+        // `calcul` : demande de la simulation, vue fermée (P29.5).
+        void this.envoyerVue3D(msg.diagram, typeof msg.calcul === 'number' ? msg.calcul : undefined);
         break;
       case 'partRenamed':
         // Repère changé dans l'inspecteur (recette A1.12) : les pièces du
@@ -2970,15 +2973,16 @@ ${err instanceof Error ? err.message : String(err)}`
    * Données de la vue 3D (lot D6c) : document lu, volumes des pièces (paquets
    * de la bibliothèque dépliés, maillages de `system/`) et problèmes contrôlés
    * contre le schéma de la webview. Document illisible : l'avertissement
-   * habituel, et rien n'est envoyé.
+   * habituel, et rien n'est envoyé. `calcul` : numéro d'une demande faite vue
+   * fermée, rendu tel quel ; elle reste silencieuse.
    */
-  private async envoyerVue3D(diagram: unknown): Promise<void> {
+  private async envoyerVue3D(diagram: unknown, calcul?: number): Promise<void> {
     const s = this.systemeDuProjet;
     if (!s) return;
     const { systeme } = lireSysteme(s.brut);
     const problemes = SimulatorPanel.problemesSysteme(s.brut, diagram, s.fichiers);
     if (!systeme) {
-      void vscode.window.showWarningMessage(SimulatorPanel.messageSysteme(problemes));
+      if (calcul === undefined) void vscode.window.showWarningMessage(SimulatorPanel.messageSysteme(problemes));
       return;
     }
     const lib = SimulatorPanel.library as { paquetDe?: (type: string) => Uint8Array | undefined } | undefined;
@@ -2997,7 +3001,7 @@ ${err instanceof Error ? err.message : String(err)}`
       systeme, (type) => lib?.paquetDe?.(type), s.fichiers, undefined,
       (type) => paquetEmbarque(dossier, type), (repere) => attrsParRepere.get(repere),
     );
-    this.post({ type: 'vue3d', donnees: { doc: systeme, volumes, problemes } });
+    this.post({ type: 'vue3d', donnees: { doc: systeme, volumes, problemes }, ...(calcul === undefined ? {} : { calcul }) });
   }
 
   /**

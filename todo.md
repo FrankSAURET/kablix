@@ -23,7 +23,7 @@ Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : 
 3. ✅ v2026.10.0.172 **P29.3, Kompix Editor** — roue (recette K12.5) : diamètre et largeur (bande de roulement) séparés, diamètre d'essieu avec 0, 1 ou 2 méplats, dessin 2D = vue de droite, imprimable en une pièce ou en deux (pneu et jante). Remplace la règle « même forme à tout diamètre » de P28.13. Essais : K52.
    - ✅ v2026.11.5.521 **Kablix** : ré-embarquer `roue` (`node scripts/embarquer-paquets3d.mjs`), puis vérifier `robot-deux-roues` (la vue 3D a déjà été regardée avec le paquet neuf, sans défaut).
 4. ✅ v2026.11.5.521 **P29.4, Kablix** — fin de course (A10.7d) : le levier doit être poussé par le bras. Son angle se calcule d'après la position réelle du palonnier (contact du bras sur le galet), au lieu de basculer d'un coup de 5° ; le contact électrique se ferme à un angle donné. Essais : recette A10.7d, A10.7f.
-5. 🔧 **P29.5, Kablix** — contact calculé aussi quand la vue 3D est fermée (A10.7e, réponse B). À faire avec le calcul de P29.4 : `src/webview/mecanique/levier.mts`, module pur sans three.js ; il lui faut les triangles des pièces et la pose de chaque image, aujourd'hui fournis par `vue3d.mts`.
+5. ✅ v2026.11.5.522 **P29.5, Kablix** — contact calculé aussi quand la vue 3D est fermée (A10.7e, réponse B). Essais : recette A10.7g, A10.7h.
 6. ⏳ **P29.6, Kablix et Kompix Editor** — ménage des fichiers d'essai (point neuf 3). Pas fait la nuit : la consigne de nuit interdit de toucher aux fichiers de Frank. À faire de jour. Liste :
    - Kablix, racine, non suivis : `aimant`, `chassis-2-roues`, `engrenage`, `femur`, `fin-de-course`, `hall`, `hcsr04`, `moteur-dc`, `plaque-corps`, `relais-srd`, `roue`, `roulement`, `servo`, `tibia` (`.kompix`), `nouveau-volume.model3d.json`.
    - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (sert encore à K48, à remettre en état), `.vscode/arduino.yaml`.
@@ -812,6 +812,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.522 — P29.5 : le fin de course suit le bras, vue 3D fermée comprise (29/12/2026)
+
+1. ✅ **Calcul sans affichage** (`src/webview/mecanique/calcul3d.mts`, module neuf) : le montage piloté, ses leviers et ses capteurs, sortis de `vue3d.mts`. La vue ouverte et la vue fermée se servent du même calcul.
+2. ✅ **Vue fermée** (`vue3d-page.mts`) : au lancement, la page demande le montage à l'extension sans rien afficher, une seule fois. Seulement si le projet a un montage et la feuille un fin de course : les autres projets ne chargent rien de plus.
+3. ✅ **Ouvrir ou fermer en pleine simulation** : le mouvement continue où il en était (moteurs et robot qui roule compris), le contact ne saute pas. Tout est oublié à l'arrêt.
+4. ℹ️ **Vue fermée, seul le fin de course est lu.** Le capteur à effet Hall revient à la feuille et le télémètre garde sa dernière distance, comme avant. Le contact arrive un court instant après le lancement, le temps de charger le montage.
+5. ✅ **Contrôles** : typage et construction verts. `verify:fdc3d` 30/30 ; contre-épreuve `COUPE=fermee` (sans le calcul vue fermée) : 7 échecs. `verify:vue3d` 152, `verify:systeme` 84 (quatre contrôles neufs sur la réponse de l'extension), `verify:recette` 74/74, `verify:docs` 38. Pas essayé dans VS Code, seulement au banc.
+6. ℹ️ **`verify:all` : 187/193.** `verify:analyseur-sans-declenchement` vert rejoué seul. `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN de la 3D) attendent la publication. `verify:relais-marquage`, `verify:linter` et `verify:volumes` : déjà rouges au lot précédent. `verify:sonde-fil` vert cette fois, toujours instable (point 8 de v2026.11.5.521).
+7. ⏳ `docs/en` : avant publication. Pas de `.vsix` : le lanceur de nuit le construit en fin de nuit.
+
+---
 
 # v2026.11.5.521 — P29.4 : le bras pousse vraiment le levier du fin de course (29/12/2026)
 

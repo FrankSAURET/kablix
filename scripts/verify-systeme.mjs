@@ -337,6 +337,34 @@ const panneau = () => {
     'C : enregistré, l’aimant a glissé de 10 mm, le reste du montage intact', JSON.stringify(doc?.pieces[2].pose));
 }
 
+// Demande de la simulation, vue 3D fermée (P29.5) : même réponse, son numéro rendu ;
+// montage illisible → silence (la vue, elle, avertit).
+{
+  const p = panneau();
+  const recus = [];
+  p.post = (m) => recus.push(m);
+  p.extensionUri = { fsPath: ROOT };
+  await p.openProjectFromBytes(await P.packProject({ manifest, diagramJson: JSON.stringify(schema), system: systeme(),
+    systemFiles: [{ path: 'meshes/chassis.stl', data: maillage }] }), { fsPath: 'W:/projet/ferme.projix' });
+  const demander = async (msg) => {
+    recus.length = 0;
+    globalThis.__avertis.length = 0;
+    p.onMessage({ type: 'vue3dDemande', diagram: schema, ...msg });
+    for (let i = 0; i < 100 && !recus.length && !globalThis.__avertis.length; i++) await new Promise((r) => setTimeout(r, 20));
+    return recus.find((m) => m.type === 'vue3d');
+  };
+  const vue = await demander({});
+  check(vue && !('calcul' in vue), 'C : vue 3D ouverte → réponse sans numéro');
+  const fond = await demander({ calcul: 7 });
+  check(fond?.calcul === 7 && fond.donnees?.doc?.pieces?.length === systeme().pieces.length,
+    'C : vue 3D fermée → le montage est rendu avec le numéro de la demande', JSON.stringify(Object.keys(fond ?? {})));
+  p.systemeDuProjet = { brut: { n: 'importe quoi' }, fichiers: [] };
+  await demander({ calcul: 8 });
+  check(!recus.length && !globalThis.__avertis.length, 'C : montage illisible, vue fermée → silence', globalThis.__avertis.join(' | '));
+  await demander({});
+  check(globalThis.__avertis.length === 1, 'C : montage illisible, vue ouverte → avertissement');
+}
+
 // Le routage du message « newProject » est privé : on vérifie au moins qu'il oublie le montage.
 {
   const src = (await import('node:fs')).readFileSync(join(ROOT, 'src/panel.ts'), 'utf8');

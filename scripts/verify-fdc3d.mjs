@@ -7,7 +7,9 @@
 // (D2, contact NO vers GND) sur la LED de la carte. Contrôlé :
 //   - à 90° la came actionne le contact et la LED s'allume ; à 0° non ;
 //   - la VRAIE souris actionne toujours le fin de course, vue ouverte ;
-//   - vue fermée, ou simulation arrêtée : contact relâché.
+//   - vue JAMAIS ouverte, ou fermée en route : la came actionne quand même le
+//     contact (P29.5), sans sursaut quand la vue s'ouvre ou se ferme ;
+//   - simulation arrêtée : contact relâché, vue ouverte ou non.
 //
 // Conditions de Frank (recette A10.7c) : paquets embarqués, et une bibliothèque
 // dont le `fin-de-course` est plus récent mais n'a que son dessin 2D.
@@ -16,7 +18,8 @@
 // `CAPTURES=<dossier>` : enregistre les images des deux vues.
 //
 // Contre-épreuves : `COUPE=1` neutralise la liaison scène → feuille dans le
-// paquet chargé, `COUPE=barre` l'envoi de la barre à la scène — le banc DOIT échouer.
+// paquet chargé, `COUPE=barre` l'envoi de la barre à la scène,
+// `COUPE=fermee` le calcul vue fermée (comme avant P29.5) — le banc DOIT échouer.
 import esbuild from 'esbuild';
 import JSZip from 'jszip';
 import { spawn } from 'node:child_process';
@@ -139,6 +142,7 @@ await esbuild.build({
 let code = sim.outputFiles[0].text;
 if (process.env.COUPE) {
 	const coupe = process.env.COUPE === 'barre' ? code.replace(/ \|\| kind === "led-bar"\) \{/, ') {')
+		: process.env.COUPE === 'fermee' ? code.replace(/suivie: \(\) => ouverte !== void 0 \|\| aFinDeCourse\(\)/, 'suivie: () => ouverte !== void 0')
 		: code.replace(/lireFdcVue3d\(lectures\?\.fdc \?\? \{\}\);/, '');
 	if (coupe === code) throw new Error('COUPE : code à neutraliser introuvable');
 	code = coupe;
@@ -151,7 +155,12 @@ window.addEventListener('error', (e) => window.__err.push('ERR ' + e.message));
 // Garde la vue ouverte sous la main du banc (window.__vue), sans changer la page.
 { let api; Object.defineProperty(window, 'KablixVue3D', { configurable: true, get: () => api, set: (v) => {
 	api = { ...v, ouvrir: async (...a) => (window.__vue = await v.ouvrir(...a)) }; } }); }
-window.acquireVsCodeApi = () => ({ postMessage: (m) => window.__msgs.push(m), getState: () => undefined, setState: () => {} });
+window.acquireVsCodeApi = () => ({ postMessage: (m) => {
+	window.__msgs.push(m);
+	// Demande silencieuse de la simulation (vue fermée) : l'extension répond avec le même numéro.
+	if (m && m.type === 'vue3dDemande' && m.calcul !== undefined && window.__donnees)
+		setTimeout(() => window.postMessage({ type: 'vue3d', donnees: window.__donnees, calcul: m.calcul }, '*'), 50);
+}, getState: () => undefined, setState: () => {} });
 `);
 const { buildWebviewHtml } = await import(pathToFileURL(join(tmp, 'html.mjs')).href);
 const html = buildWebviewHtml({ asWebviewUri: (u) => String(u), cspSource: 'file:' }, pathToFileURL(ROOT).href)
@@ -222,6 +231,34 @@ try {
 		await reduireVue();
 		return ok;
 	};
+	// Vue jamais ouverte (P29.5) : le montage est calculé sans être affiché.
+	await ev(`window.__donnees = ${JSON.stringify(donnees)}, 0`);
+	const SANS_VUE = `!document.querySelector('#vue3d-scene canvas') && document.getElementById('vue3d').hidden`;
+	const silencieuses = () => ev(`window.__msgs.filter((m) => m && m.type === 'vue3dDemande' && m.calcul !== undefined).length`);
+	const paliers = (l) => {
+		const ok = l.filter(([a], i) => i >= 40 && l.slice(i - 40, i).every(([b]) => Math.abs(a - b) < 0.5));
+		return [ok.filter(([a]) => a < 5), ok.filter(([a]) => a > 88 && a < 92)];
+	};
+	await lancer();
+	check(await jusqua(`${FDC}.pressed`), 'vue jamais ouverte : la came actionne le fin de course de la feuille');
+	const [j0, j90] = paliers(await relever(9000));
+	check(j0.length > 5 && j90.length > 5 && j0.every(([, c, l]) => !c && !l) && j90.every(([, c, l]) => c && l),
+		'vue jamais ouverte : contact et LED de la carte suivent le bras, 0° et 90°', `${j0.length} / ${j90.length} relevés`);
+	check(await ev(SANS_VUE), 'vue jamais ouverte : aucun affichage 3D créé');
+	check(await silencieuses() === 1, 'une seule demande de montage par lancement', String(await silencieuses()));
+	check(await jusqua(`${FDC}.pressed`, 20000, `document.getElementById('stop').click()`), 'vue jamais ouverte : contact actionné, puis arrêt');
+	check(await jusqua(`!${FDC}.pressed`, 1000), 'arrêt, vue jamais ouverte : le contact est relâché');
+
+	// Vue ouverte puis fermée pendant que la came TIENT le contact : aucun relâchement.
+	await lancer([6000]);
+	check(await jusqua(`${ANGLE} > 89 && ${FDC}.pressed`), 'servo tenu à 90°, vue fermée : contact actionné');
+	await ev(`window.__sauts = 0, ${FDC}.addEventListener('button-release', () => window.__sauts++), 0`);
+	check(await ouvrirVue(), 'vue 3D ouverte en simulation');
+	await patienter(1500);
+	await ev(`document.getElementById('vue3d-close').click()`);
+	await patienter(1500);
+	check(await ev(`${FDC}.pressed && window.__sauts === 0 && ${SANS_VUE}`), 'vue ouverte puis fermée : le contact tient sans sursaut', String(await ev('window.__sauts')));
+
 	check(await ouvrirVue(), 'vue 3D ouverte');
 	await lancer();
 
@@ -254,13 +291,12 @@ try {
 	await souris('mouseReleased', 0);
 	check(await jusqua(`!${FDC}.pressed`, 5000), 'clic relâché : au repos');
 
-	// Vue fermée pendant que la came touche : relâché, puis plus jamais actionné.
+	// Vue fermée pendant que la came touche : le montage calculé prend la suite.
 	// Fermeture faite DANS la page, à l'instant où le contact est actionné.
 	await lancer();
 	check(await jusqua(`${FDC}.pressed`, 20000, `document.getElementById('vue3d-close').click()`), 'came de nouveau sur le levier, vue fermée');
-	check(await jusqua(`!${FDC}.pressed`, 1000), 'vue fermée : le contact est relâché');
-	const f = await relever(5000);
-	check(f.some(([a]) => a > 88) && f.every(([, c]) => !c), 'vue fermée : le servo ne l\'actionne plus');
+	const [f0, f90] = paliers(await relever(9000));
+	check(f0.length > 5 && f90.length > 5 && f0.every(([, c]) => !c) && f90.every(([, c]) => c), 'vue fermée en route : le contact suit toujours le bras', `${f0.length} / ${f90.length} relevés`);
 
 	// Simulation arrêtée pendant que la came touche.
 	await ouvrirVue();

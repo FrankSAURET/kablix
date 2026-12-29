@@ -261,6 +261,14 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   im = pr.pas({ servos: {}, moteurs: { M1: 1 } }, 0.25);
   check(im.sansSource.join() === 'Pd', 'moteur absent de la simulation : liaison signalée', JSON.stringify(im.sansSource));
   check(pr.pas({ servos: {}, moteurs: { M1: 1, M2: 1 } }, 0).solution.values.Pg === im.solution.values.Pg, 'temps nul : rien ne tourne');
+  // Vue ouverte en cours de simulation (P29.5) : le pilotage neuf continue l'ancien.
+  const suite = pilote({ doc: dr, volumes: vr, problemes: [] });
+  suite.reprendre(pr);
+  const etatSuite = { servos: {}, moteurs: { M1: 1, M2: 0.5 } };
+  const poseDe = (i) => JSON.stringify([i.solution.values, i.solution.poses.chassis.pos, i.solution.poses.chassis.rot]);
+  const attendue = poseDe(pr.pas(etatSuite, 0.2));
+  const continuee = poseDe(suite.pas(etatSuite, 0.2));
+  check(continuee === attendue, 'vue ouverte en route : moteurs et robot continuent où ils en étaient', `${continuee} pour ${attendue}`);
 
   // Servo + aimant : pivot borné, servo absolu, pièce inerte.
   const servoDoc = (nomServo, max) => M.lireSysteme({

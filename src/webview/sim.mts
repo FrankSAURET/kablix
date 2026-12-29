@@ -1060,6 +1060,8 @@ function tickBehaviors(): void {
 // élément, PCA9685 compris) et vitesse de chaque moteur (fraction du nominal,
 // 0 s'il a grillé), à chaque image, tant que la vue est ouverte. Le temps est
 // celui de la simulation quand le moteur le donne (pause et ralenti compris).
+// Vue fermée, le montage est encore calculé si la feuille a un fin de course
+// (P29.5) : lui seul est alors lu.
 let vue3dHorloge: number | undefined;
 // Capteurs Hall lus dans la scène 3D (lot D7a) : un capteur dont le repère a
 // une pièce `hall:` dans le montage voit l'aimant de la SCÈNE (écart des
@@ -1102,7 +1104,7 @@ function lumieresDe(part: { id: string; type: string; attrs?: Record<string, str
 }
 
 function piloterVue3d(): void {
-  if (!engine || !vue3dPage.ouverte()) {
+  if (!engine || !vue3dPage.suivie()) {
     vue3dHorloge = undefined;
     if (hallsVue3d.size) lireHallVue3d({});
     if (fdcVue3d.size) lireFdcVue3d({});
@@ -1114,6 +1116,7 @@ function piloterVue3d(): void {
   const servos: Record<string, number> = {};
   const moteurs: Record<string, number> = {};
   const lumieres: Record<string, Lumiere[]> = {};
+  const affichee = vue3dPage.ouverte();
   for (const part of editor.diagram.parts) {
     const kind = partDef(part.type).kind;
     if (kind === 'servo') {
@@ -1126,7 +1129,7 @@ function piloterVue3d(): void {
     } else if (kind === 'led' || kind === 'rgb-led' || kind === 'neopixel' || kind === 'led-bar') {
       // LED allumées en 3D (halo3d.mts) : relues sur l'élément de la feuille,
       // déjà mis à jour par refreshVisuals (grillage et PWM compris).
-      const l = lumieresDe(part, kind);
+      const l = affichee ? lumieresDe(part, kind) : undefined;
       if (l) lumieres[part.id] = l;
     }
   }
@@ -1138,8 +1141,9 @@ function piloterVue3d(): void {
 // Fins de course lus dans la scène 3D (lot D7c) : une pièce `fdc:` dont le
 // levier est touché actionne le contact du schéma, par les mêmes événements
 // que la souris (`button-press` / `button-release`). Seul un CHANGEMENT de la
-// scène agit : la souris garde la main entre deux. Vue fermée : un contact
-// actionné par la scène est relâché.
+// scène agit : la souris garde la main entre deux. Vue fermée : pareil, le
+// montage est calculé sans être affiché. Repère absent des lectures (montage
+// retiré) : un contact actionné par la scène est relâché.
 const fdcVue3d = new Map<string, boolean>();
 type FdcScene = HTMLElement & { pressed: boolean };
 function lireFdcVue3d(lectures: Record<string, boolean>): void {
@@ -6988,7 +6992,7 @@ window.addEventListener('message', (event: MessageEvent) => {
       break;
     }
     case 'vue3d':
-      void vue3dPage.recevoir(msg.donnees);
+      void vue3dPage.recevoir(msg.donnees, typeof msg.calcul === 'number' ? msg.calcul : undefined);
       break;
     case 'systemeDeplace':
       // Composant déplacé sur la feuille : sa pièce a bougé dans le montage 3D.
