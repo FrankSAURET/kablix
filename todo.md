@@ -32,7 +32,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
    - ✅ P28.5b, v2026.10.0.159 (Kompix Editor), recette K40 — ntc-temp, heartbeat, tilt (B2.13) ; et, au passage, inscriptions du `pir` et du `hcsr04` peintes en bleu clair au lieu de blanc (point 6 du journal v2026.10.0.158).
 6. ✅ v2026.10.0.160 (Kompix Editor), recette K41 — **Kompix Editor** — relais (B2.14) et relais SRD, marquage visible sur le volume aussi (K35.5).
 7. ✅ v2026.10.0.161 (Kompix Editor), recette K42 — **Kompix Editor** — pca9685 (B2.15) et capteur Hall (B1.9), puis tout autre composant encore marqué « à refaire » dans la recette.
-8. 🔧 **Kompix Editor** — cartes Arduino **Uno et Mega** (B7.6).
+8. ✅ v2026.10.0.162 (Kompix Editor), recette K43 — **Kompix Editor** — cartes Arduino **Uno et Mega** (B7.6).
 9. 🔧 **Kompix Editor** — cartes Arduino **Nano**, **Pico** et Pico W (B7.6).
 10. 🔧 **Kompix Editor** — **Grove Shield** (toutes les versions) et **platine d'essai**.
 11. 🔧 **Kablix** — bulle x, y ou z au survol d'une flèche de déplacement dans la vue 3D (2).
@@ -47,11 +47,11 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 
 ## Points neufs de Frank
 
-1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; P28.6 ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; P28.7 ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; reste P28.8 à P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
+1. 🔧 (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; P28.6 ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; P28.7 ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; P28.8 ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; reste P28.9 et P28.10) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
 2. 🔧 (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; reste P28.11 pour Kablix) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
 3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
-5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; PCA9685 et Hall ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; reste chaque lot de composants, P28.8 à P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
+5. 🔧 (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; PCA9685 et Hall ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; Arduino Uno et Mega ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; reste chaque lot de composants, P28.9 et P28.10) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
 6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
 7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
 8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
@@ -786,6 +786,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.162 (Kompix Editor) — P28.8 : cartes Arduino Uno et Mega réalistes (29/12/2026)
+
+1. ✅ **Arduino Uno R3** (B7.6), paquet `arduino-uno` `2026.12.1` : la vraie carte au lieu de blocs. ATmega328P sur son support, ATmega16U2, prise USB, jack, connecteurs avec le nom des broches, quartz, régulateur, condensateurs, LED, bouton reset ; soudures et inscriptions au dos.
+2. ✅ **Arduino Mega 2560 R3** (B7.6), paquet `arduino-mega` `2026.12.1` : même travail, avec l'ATmega2560 et la double barrette 22-53. Le circuit était un rectangle ; il a maintenant son vrai décrochement.
+3. ✅ **Point d'ancrage** (point neuf 5) : axe `patte-1` sur la première broche du connecteur d'alimentation. Trous de fixation et autres axes inchangés : les montages existants restent en place.
+4. ✅ **Briques neuves** : `supportDIP`, `boitierQFN`, `boitierSOT235`, `reseauResistances`, `fusibleCMS`, `resonateurCMS`, `boutonCMS`, `diodeSMB`, `signeInfini` et le boîtier `MSOP`. Mode d'emploi dans [briques.md](../Kablix/kompix_editor/docs/briques.md).
+5. ✅ **Contrôles** : typage et construction verts ; seuls les deux paquets du lot changent, les autres sont identiques au même octet. Tests rouges sur les anciens paquets et l'ancien code. Volumes regardés dans Kompix Editor et dans la vue 3D de Kablix, comparés à des photos des vraies cartes.
+6. ℹ️ **Échecs déjà là avant ce lot**, vérifiés sur une copie de l'ancien code : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc de la visionneuse relancé : 10 échecs, les mêmes avant et après (boîte de l'araignée, case d'une liaison cachée, cube d'orientation, glisser du corps).
+7. 🔧 **Kompix Editor** — trouver la cause de ces 10 échecs du banc de la visionneuse (`npm run bench`), et des 9 de `npm test` une fois K36.11 tranchée.
+8. ⏳ **Choix faits sans Frank** : (a) pistes de cuivre non dessinées : question K43.9 ; (b) cale de plastique transparent, vendue avec la carte, non dessinée ; (c) condensateurs de la Mega marqués comme ceux de l'Uno ; (d) la vignette de la bibliothèque garde les blocs d'avant, donc un contour rectangulaire.
+9. ℹ️ **Inscriptions de la Mega** : A6 s'écrit « 6 » sur le circuit, car le trou de fixation mange le A, comme sur la vraie carte ; A6 est entier sur la barrette. Les numéros impairs 23 à 29 n'ont pas la place d'être écrits sur le circuit.
+10. ℹ️ Les paquets passent de 4 à 178 et 214 ko. Pas de `.vsix` (nuit). La planche `briques.png` n'a pas les briques neuves ; la doc le dit.
 
 ---
 
