@@ -736,7 +736,7 @@ Sur une pièce extrudée (ex. [`kompix_editor\components\meca\chassis-2-roues.ko
 | 2 | Taper « hcsr » dans la recherche | HC-SR04 seul. | ✅ |
 | 3 | Glisser le châssis dans la vue | Posé au sol sous la souris (au mm). Lâché hors de la vue ou Échap → rien. | ✅ |
 | 4 | Double-clic deux fois sur le moteur TT | `moteur-dc` à l'origine, puis `moteur-dc-2` décalé. | ✅ |
-| 5 | Choisir une roue | Partie Composant de l'inspecteur (type, version) ; changer le diamètre → la roue grandit sans changer de forme, Ctrl+Z la remet.<br>Champ « Largeur (mm) » : la largeur de la roue, pas son diamètre.<br>« Ouvrir le paquet » ouvre le [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix) de la bibliothèque. | ❌ corrigé v2026.10.0.167, à refaire : pas à pas en K48.1 à K48.3 — ton constat : OK. Mais ça ne va pas. A l'agrandissement elle change de forme. Garde celle de la roue de 65mm. épaisseur doit être la largeur (renomme en  largeur) et pas le diametre.<br>La roue dans le modele 3d.json ne marche pas. Celle de components\meca\roue.kompix s'agrandit toute entière. Il faut plus de parametres : Largeur de la roue (= largeur de la bande de rouement ), on garde diametre mais il ne change que le diametre de la roue. on ajoute aussi diametre essieu avec 1 ou 2 méplatt possible. Le dessin 2 D reprend la vue de droite. Elle doit etre imprimable en  2 pièces (pneu et jante ou une)<br>→ noté (29/12), todo P29.3. |
+| 5 | Choisir une roue | Partie Composant de l'inspecteur (type, version) ;<br>changer le diamètre → seul le diamètre change, pas la largeur ;<br>Ctrl+Z la remet.<br>Champ « Largeur (mm) » : la largeur de la bande de roulement.<br>« Ouvrir le paquet » ouvre le [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix) de la bibliothèque. | ⬜ refait v2026.10.0.172, à refaire : pas à pas en K48.1 à K48.3, puis K52 — ton constat : OK. Mais ça ne va pas. A l'agrandissement elle change de forme. Garde celle de la roue de 65mm. épaisseur doit être la largeur (renomme en  largeur) et pas le diametre.<br>La roue dans le modele 3d.json ne marche pas. Celle de components\meca\roue.kompix s'agrandit toute entière. Il faut plus de parametres : Largeur de la roue (= largeur de la bande de rouement ), on garde diametre mais il ne change que le diametre de la roue. on ajoute aussi diametre essieu avec 1 ou 2 méplatt possible. Le dessin 2 D reprend la vue de droite. Elle doit etre imprimable en  2 pièces (pneu et jante ou une)<br>→ fait (29/12), todo P29.3. |
 | 6 | Ctrl+Z après une insertion | La pièce disparaît en un pas. | ✅ |
 | 7 | Enregistrer, fermer, rouvrir | Identique. | ✅ |
 | 8 | Un composant dont le paquet n'existe pas. Fichier fourni, rien à modifier.<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\recette\essai-introuvable.model3d.json`](docs/exemples/recette/essai-introuvable.model3d.json) : un châssis, et une roue dont le type `roue-inconnue` n'existe pas.<br>**2.** Lire le message, puis clic sur la boîte grise.<br>**3.** Fermer sans enregistrer. | Étape 1 : le châssis est normal ; à côté, une boîte grise de la taille de la roue.<br>Étape 2 : un avertissement dit que le paquet `roue-inconnue` est introuvable et que rien n'est perdu. | ✅ réécrite v2026.11.5.519 — ton constat : je ne sais pas quoi faire |
@@ -1353,18 +1353,18 @@ Point 7 de tes demandes du 28/12 (P28.12). Avant de commencer : installer un Kom
 
 ## K48. Roue agrandie et pièce qui ne se retourne plus (v2026.10.0.167, Kompix Editor)
 
-Tes constats de K12.5 et K13.1 (P28.13). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.167 ou plus), puis recharger la fenêtre de VS Code. Fichier d'essai : [`Kablix-mecatronique\docs\exemples\recette\essai-montage.model3d.json`](docs/exemples/recette/essai-montage.model3d.json). Le fermer à la fin sans enregistrer.
+Tes constats de K12.5 et K13.1 (P28.13). Lignes 1 à 3 et 8 réécrites pour la nouvelle roue (v2026.10.0.172). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.172 ou plus), puis recharger la fenêtre de VS Code. Fichier d'essai : [`Kablix-mecatronique\docs\exemples\recette\essai-montage.model3d.json`](docs/exemples/recette/essai-montage.model3d.json). Le fermer à la fin sans enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir le fichier d'essai.<br>Clic sur la roue, lire l'inspecteur. | Diamètre : 65.<br>« Largeur (mm) » : 29,116, en gris (elle se lit, elle ne se règle pas). | ⬜ |
-| 2 | Diamètre : taper `100`, Entrée.<br>Puis `40`, Entrée. | La même roue jaune à pneu cranté, plus grande, puis plus petite.<br>Largeur : 44,79 environ, puis 17,92 environ. | ⬜ |
+| 1 | Ouvrir le fichier d'essai.<br>Clic sur la roue, lire l'inspecteur. | Diamètre : 65.<br>« Largeur (mm) » : 25,2 environ, en gris (elle se règle plus bas, dans « Largeur (bande de roulement) »). | ⬜ |
+| 2 | Diamètre : taper `100`, Entrée.<br>Puis `40`, Entrée. | La roue est plus haute, puis plus basse.<br>Largeur : toujours 25,2. Le moyeu ne grossit pas. | ⬜ |
 | 3 | Ctrl+Z deux fois.<br>Clic sur le moteur, lire l'inspecteur. | La roue revient à 65.<br>Pour le moteur, le champ s'appelle toujours « Épaisseur (mm) ». | ⬜ |
 | 4 | Se placer à droite du montage, pour voir le flanc du moteur et l'équerre la plus à droite du châssis.<br>« Contraindre ». Clic sur le bord du trou de vis du haut, sur ce flanc du moteur.<br>Clic sur le bord du trou du haut de l'équerre.<br>Ne pas appliquer. | Le moteur vient à l'équerre sans se retourner : il montre toujours le même flanc.<br>Les deux trous sont l'un sur l'autre, les deux faces dans le même plan. | ⬜ |
 | 5 | Taper `-3` dans « Décalage » (l'épaisseur de l'équerre), puis « Appliquer ». | Le moteur se range entre les deux équerres de droite. | ⬜ |
 | 6 | Refaire « Contraindre » avec les trous du bas, Décalage `-3`, « Appliquer ». | Rien ne bouge. | ⬜ |
 | 7 | Ctrl+Z deux fois.<br>Refaire la ligne 4, puis touche F, encore F, Échap. | Premier F : le moteur se retourne et se plaque dehors, contre l'équerre.<br>Second F : il revient dans son sens.<br>Échap : il reprend sa place de départ. | ⬜ |
-| 8 | Question : la largeur de la roue suit son diamètre, le trou de l'arbre aussi.<br>Il n'est à la taille de l'arbre du moteur que pour la roue de 65.<br>**[A]** Garder ainsi : la forme est exactement la même.<br>**[B]** Pouvoir régler la largeur à part, dans un prochain lot (il faut aussi modifier Kablix). | Ta réponse : A ou B. | ⬜ |
+| 8 | Clic sur la roue.<br>« Largeur (bande de roulement) » : taper `40`, Entrée. Puis Ctrl+Z. | La roue s'élargit, son diamètre reste le même.<br>Ctrl+Z la remet à 25,2. | ⬜ |
 | 9 | Question : quand les deux trous regardent du même côté, la pièce entre dans l'épaisseur de l'autre, d'où le `-3` de la ligne 5.<br>**[A]** Garder : tu tapes le décalage.<br>**[B]** Proposer d'office l'épaisseur de la pièce fixe comme décalage. | Ta réponse : A ou B. | ⬜ |
 
 ---
@@ -1420,6 +1420,26 @@ Ta demande de K10.6 (P28.16c), deuxième exemple : un assemblage 3D complet en c
 
 ---
 
+## K52. Roue réglable et imprimable (v2026.10.0.172, Kompix Editor)
+
+Ton constat de K12.5 (P29.3). La roue du `.model3d.json` ne marchait pas parce que ton Kompix Editor installé contient encore une ancienne roue. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.172 ou plus), puis recharger la fenêtre de VS Code. Tout fermer à la fin sans enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix).<br>Lire le panneau Propriétés. | Diamètre 65, largeur 25,2, essieu 5,4, deux méplats de 0,85, impression en deux pièces. | ⬜ |
+| 2 | « Diamètre » à `120`. | Roue plus haute. Largeur, moyeu et trou inchangés. | ⬜ |
+| 3 | « Largeur (bande de roulement) » à `40`. | Pneu et jante plus larges. Diamètre inchangé. | ⬜ |
+| 4 | « Diamètre de l'essieu » à `8`, puis « Méplats de l'essieu » sur « 1 méplat », puis sur « Aucun (rond) ».<br>Regarder le trou, côté moyeu. | Trou plus grand, puis en forme de D, puis rond.<br>En rond, « Profondeur du méplat » disparaît. | ⬜ |
+| 5 | Regarder le dessin 2D du même fichier. | La roue vue de droite : pneu, jante, cinq branches. | ⬜ |
+| 6 | Remettre les valeurs de la ligne 1.<br>Commande « Exporter en STL pour l'impression 3D », choisir `jante`. Recommencer avec `pneu`. | Deux fichiers. Dans Bambu Studio, chacun est une pièce entière, posée à plat. | ⬜ |
+| 7 | « Impression 3D » sur « Une seule pièce ».<br>Exporter en STL, choisir `roue`. | Un seul fichier, la roue entière, posée sur la face des branches. | ⬜ |
+| 8 | Imprimer la jante et le pneu (pneu en matière souple, TPU par exemple). Essayer sur le motoréducteur. | Le pneu s'enfile sur la jante et y reste.<br>L'arbre entre dans le trou sans jeu gênant. | ⬜ |
+| 9 | Question : le trou a la taille exacte de l'essieu, sans jeu.<br>**[A]** Garder : tu ajoutes le jeu toi-même (5,6 pour un essieu de 5,4).<br>**[B]** Ajouter un réglage « Jeu de l'essieu », à 0,2 au départ. | Ta réponse : A ou B. | ⬜ |
+| 10 | Question : quand la largeur change, la roue s'élargit des deux côtés, donc aussi vers le moteur.<br>**[A]** Garder.<br>**[B]** L'élargir seulement vers l'extérieur : le côté moteur ne bouge pas. | Ta réponse : A ou B. | ⬜ |
+| 11 | Question : la jante a un rebord de chaque côté, il faut un pneu souple.<br>**[A]** Garder : le pneu ne peut pas sortir.<br>**[B]** Un seul rebord : un pneu rigide s'enfile aussi, à coller. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
@@ -1468,12 +1488,12 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.168 ou plus)
 
 ### L1.4 Roue de robot (roue)
 
-Détails, axes et essais : K48. Ici, seulement l'avis d'ensemble.
+Détails, réglages et impression : K48 et K52. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\meca\roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix).<br>Tourner autour du volume. | Pneu noir cranté, jante jaune.<br>Taille : environ 29,1 × 65 × 65 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Diamètre » à `100`. | Même forme, plus grande. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Diamètre » à `100`. | Roue plus haute, même largeur, même moyeu. | ⬜ |
 | 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
 
 ### L1.5 Roue folle (roue-folle)

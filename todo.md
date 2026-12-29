@@ -16,17 +16,18 @@
 
 ## Suite du 29/12/2026 (points neufs 1 à 3 ci-dessus et réponses de la recette)
 
-Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.24.md`.
+Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.25.md`.
 
 1. 🔧 **P29.1, Kompix Editor** — liste des fichiers récents.
 2. 🔧 **P29.2, Kompix Editor** — bibliothèque en accordéon : une seule catégorie dépliée à la fois.
-3. 🔧 **P29.3, Kompix Editor** — roue (recette K12.5) : la roue du `.model3d.json` d'essai ne marche pas ; dans `roue.kompix`, tout grandit ensemble. Diamètre et largeur (bande de roulement) séparés, diamètre d'essieu avec 1 ou 2 méplats, dessin 2D = vue de droite, imprimable en une pièce ou en deux (pneu et jante). Remplace la règle « même forme à tout diamètre » de P28.13. Ensuite, ré-embarquer `roue` dans Kablix (`node scripts/embarquer-paquets3d.mjs`).
+3. ✅ v2026.10.0.172 **P29.3, Kompix Editor** — roue (recette K12.5) : diamètre et largeur (bande de roulement) séparés, diamètre d'essieu avec 0, 1 ou 2 méplats, dessin 2D = vue de droite, imprimable en une pièce ou en deux (pneu et jante). Remplace la règle « même forme à tout diamètre » de P28.13. Essais : K52.
+   - 🔧 **Kablix** : ré-embarquer `roue` (`node scripts/embarquer-paquets3d.mjs`), puis vérifier `robot-deux-roues` (la vue 3D a déjà été regardée avec le paquet neuf, sans défaut).
 4. 🔧 **P29.4, Kablix** — fin de course (A10.7d) : le levier doit être poussé par le bras. Son angle se calcule d'après la position réelle du palonnier (contact du bras sur le galet), au lieu de basculer d'un coup de 5° ; le contact électrique se ferme à un angle donné.
 5. 🔧 **P29.5, Kablix** — contact calculé aussi quand la vue 3D est fermée (A10.7e, réponse B). À faire après P29.4, avec le même calcul.
 6. ⏳ **P29.6, Kablix et Kompix Editor** — ménage des fichiers d'essai (point neuf 3). Pas fait la nuit : la consigne de nuit interdit de toucher aux fichiers de Frank. À faire de jour. Liste :
    - Kablix, racine, non suivis : `aimant`, `chassis-2-roues`, `engrenage`, `femur`, `fin-de-course`, `hall`, `hcsr04`, `moteur-dc`, `plaque-corps`, `relais-srd`, `roue`, `roulement`, `servo`, `tibia` (`.kompix`), `nouveau-volume.model3d.json`.
    - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (sert encore à K48, à remettre en état), `.vscode/arduino.yaml`.
-   - Kompix Editor, non suivis : `meshes/`, `sources/`, `nouveau-volume.model3d3.model3d.json`, `nouveau-volume.model3d3.stl`, `nouveau-volume2.model3d.json`. Modifié : `components/meca/roue.kompix` (à régler avec P29.3).
+   - Kompix Editor, non suivis : `meshes/`, `sources/`, `nouveau-volume.model3d3.model3d.json`, `nouveau-volume.model3d3.stl`, `nouveau-volume2.model3d.json`. `components/meca/roue.kompix` : réglé avec P29.3, la version de Frank est gardée dans `A Examiner/components/meca/`.
 
 ## Priorité du 28/12/2026 (points neufs 1 à 12 ci-dessous et réponses de la recette du 28/12) — AVANT tout le reste
 
@@ -811,6 +812,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.172 (Kompix Editor) — P29.3 : roue réglable cote par cote, imprimable en une ou deux pièces (29/12/2026)
+
+1. ✅ **Roue** (K12.5), paquet `roue` `2026.12.2` : diamètre, largeur de la bande de roulement, diamètre d'essieu, méplats (0, 1 ou 2) et leur profondeur se règlent chacun à part. Le diamètre ne change que le diamètre. Roue redessinée en volume calculé aux cotes de la vraie roue : le maillage importé ne pouvait que grandir d'un bloc. Par défaut, la roue de 65 mm du motoréducteur TT ; axe `moyeu` inchangé.
+2. ✅ **Impression** : deux pièces (pneu et jante, 0,2 mm de jeu) ou une seule. L'export STL propose `jante`, `pneu` ou `roue`, chacun d'un bloc, posé à plat. Vaut pour toute pièce faite de tranches empilées de même nom.
+3. ✅ **Dessin 2D** : la roue vue de droite.
+4. ✅ **« La roue dans le modele 3d.json ne marche pas »** : cause trouvée. Un `.model3d.json` prend la roue dans l'extension installée ; celle du poste de Frank contient encore le paquet `2026.12.0`, d'avant v2026.10.0.167. Il faut installer un `.vsix` à jour.
+5. ℹ️ **`roue.kompix` de Frank** : seule différence, le diamètre par défaut passé de 65 à 91. Pris pour un essai, non repris. Copie dans `A Examiner/components/meca/roue.kompix`.
+6. ✅ **Contrôles** : typage et construction verts. `npm test` : 9 échecs, tous connus (question K36.11) ; les 10 dus à la roue de Frank ont disparu. Banc : les 10 échecs connus. Contre-épreuve : les tests neufs échouent sur l'ancien code. Paquets non concernés inchangés ; planche `tous-les-composants` refaite, seule la roue y change. Images regardées : paquet, fichiers STL, éditeur, vue 3D de `robot-deux-roues`.
+7. ℹ️ `chassis-2-roues.kompix` contient un axe `axe1` enregistré par Frank (enregistrement d54a91f) : non reconstruit, pour ne pas le perdre. C'est l'un des 9 échecs connus.
+8. ⏳ **Choix faits sans Frank** : (a) trou à la cote exacte de l'essieu, sans jeu (question K52.9) ; (b) la roue s'élargit des deux côtés de son axe (question K52.10) ; (c) jante à deux rebords, donc pneu souple (question K52.11) ; (d) essieu rond et profondeur du méplat ajoutés aux réglages ; (e) deux pièces par défaut ; (f) hauteur du pneu proportionnelle au diamètre. La question K48.8 n'a plus d'objet : ligne remplacée par un essai.
+9. ℹ️ Roue jamais imprimée en vrai. Pas de `.vsix` (nuit).
 
 ---
 
