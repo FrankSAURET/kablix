@@ -44,7 +44,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 15. ✅ v2026.10.0.168 (Kompix Editor), recette L — **Kompix Editor** — après les points 2 à 10 : un **fichier 3D qui contient tous les composants avec leur nom**, et une rubrique de la recette par composant pour les valider (3).
 16. 🔧 **Kompix Editor** — deux exemples complets (ligne 6 de la partie K10), en trois lots :
     - ✅ P28.16, v2026.10.0.169 (Kompix Editor), recette K49 — exemple (a), partie mécanique : import des dessins SVG dans l'éditeur, bras robot monté (plaques SVG faites par Claude, pièces 3D en couleurs, servos, Pico et PCA9685 de la bibliothèque), guide pas à pas.
-    - 🔧 P28.16b — exemple (a), partie électronique : le même bras dans un projet Kablix (`.projix`) avec le schéma câblé et un programme qui fait bouger les quatre servos.
+    - ✅ P28.16b, v2026.10.0.170 (Kompix Editor), recette K50 — exemple (a), partie électronique : le même bras dans un projet Kablix (`.projix`) avec le schéma câblé et un programme qui fait bouger les quatre servos.
     - 🔧 P28.16c — exemple (b) : assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
 17. ✅ v2026.11.5.519 — **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
@@ -791,6 +791,22 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.170 (Kompix Editor) — P28.16b : bras robot en projet Kablix, câblé et programmé (29/12/2026)
+
+1. ✅ **Projet** `kompix_editor/docs/exemples/bras-robot/bras-robot.projix` : le montage de 31 pièces, le schéma câblé (Pico, PCA9685 en I2C à l'adresse 0x7F, quatre servos sur P1 à P4, alimentation 5 V / 3 A à part, masse commune) et le lien vers le programme.
+2. ✅ **Programme** `bras-robot.py`, sans bibliothèque à installer : neuf étapes en boucle (ouvrir, descendre, serrer, lever, tourner, poser, lâcher, relever, revenir). Chaque angle est borné aux butées du montage.
+3. ✅ **Conversion** neuve `modelToSystem` (`packages/kompix-core/src/model-system.ts`) : montage d'un `.model3d.json` → montage d'un `.projix`. Projet refait par `build-bras-robot-projix.ts`, qui garde la feuille et le programme déjà là ; `--complet` refait tout.
+4. ✅ **Guide** complété : ouverture, câblage avec image du schéma, angles et sens de chaque servo, changer le mouvement, lier une pièce à un servo.
+5. ✅ **Contrôles avec le code de Kablix** : projet lu sans défaut avec les seuls paquets embarqués ; positions comparées à celles de l'éditeur dans neuf poses, écart sous 0,05 mm ; programme joué sur le cœur Pico et le cœur Pico 2, avec la PCA9685 simulée. Images de la vue 3D et du schéma regardées.
+6. ✅ **Collisions du programme** : aucune, contrôlée tous les quarts de trajet ; la pince reste à plus de 2 mm de la table. Typage et construction verts. Contre-épreuves : quatre erreurs mises exprès, chacune fait échouer un test.
+7. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, 9 comme avant (question K36.11). Banc de la visionneuse non relancé : l'éditeur n'a pas changé.
+8. ℹ️ **Écarts trouvés dans le code** : (a) Kablix n'embarque pas les paquets 3D `pico` et `pca9685` : les deux cartes sont donc gravées en fichiers 3D dans le projet ; (b) Kompix Editor écrit la couleur d'une pièce STEP à un endroit que Kablix ne lit pas : un STEP importé dans un `.projix` y perd sa couleur unie. À corriger dans P28.16c.
+9. ℹ️ **Limites** : projet non essayé à la souris dans VS Code. Épaule et coude tous deux près de 30° font entrer la pince dans le socle : les butées protègent une articulation à la fois, le guide le dit. Aucun objet n'est saisi : le bras fait les gestes à vide.
+10. ⏳ **Choix faits sans Frank** : (a) les cartes ne sont pas liées à la feuille, les déplacer ne bouge rien en 3D ; (b) canaux 0 à 3 dans l'ordre base, épaule, coude, pince ; (c) réglage d'usine de la carte Grove, 0x7F ; (d) programme sans bibliothèque. Question K50.8.
+11. ℹ️ Pas de `.vsix` (nuit).
 
 ---
 

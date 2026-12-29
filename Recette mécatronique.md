@@ -700,7 +700,7 @@ Recette à la main de toute l'extension, à dérouler avant de déclarer Kompix 
 | 3 | Sens d'« habillage » (§ K6.5). | Renommé « Décor (sans collision) ». | ✅ |
 | 4 | Araignée et patte converties. | Sortie de Béta ? **NON** — restent Béta. | ✅ |
 | 5 | Ruban de LED converti. | Sortie de Béta ? **NON** — reste Béta. | ✅ |
-| 6 | Kompix Editor entièrement validé | Feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)). | ⬜ Le bras robot est monté : l'essayer en K49. Le câblage (P28.16b) et l'assemblage importé d'un coup (P28.16c) viennent dans les lots suivants — ton constat : Prépare moi un exemple complet de création de bras robot qui contient à la fois des dessins svg (que tu fais), des cartes électroniques qu'on  peut cabler, des imports 3d en couleurs.<br>Et un autre ou j'importe directement tout un assemblage 3d (en couleur) et que je ne lui ajoute que l'électronique <br>→ noté (28/12), todo P28.16. |
+| 6 | Kompix Editor entièrement validé | Feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)). | ⬜ Le bras robot est monté : l'essayer en K49. Il est câblé et programmé dans Kablix : l'essayer en K50. L'assemblage importé d'un coup (P28.16c) vient dans le lot suivant — ton constat : Prépare moi un exemple complet de création de bras robot qui contient à la fois des dessins svg (que tu fais), des cartes électroniques qu'on  peut cabler, des imports 3d en couleurs.<br>Et un autre ou j'importe directement tout un assemblage 3d (en couleur) et que je ne lui ajoute que l'électronique <br>→ noté (28/12), todo P28.16. |
 
 <!-- #region ✅ K11. Axes et points d'ancrage (v2026.10.0.83) : traité -->
 
@@ -1374,6 +1374,23 @@ Ta demande de K10.6 (P28.16), première partie : la mécanique. Le câblage dans
 | 7 | Dans le même volume, importer [`imports\pince.glb`](../Kablix/kompix_editor/docs/exemples/bras-robot/imports/pince.glb). | Trois pièces en couleurs : support et mâchoire bleus, mâchoire mobile orange, garnitures noires. | ⬜ |
 | 8 | Lire le guide [`README.md`](../Kablix/kompix_editor/docs/exemples/bras-robot/README.md) et refaire les étapes 1 à 7 (jusqu'au plateau qui tourne). | Chaque étape se fait comme écrit. Sinon, dire laquelle bloque. | ⬜ |
 | 9 | Question : les cotes viennent des volumes de la bibliothèque, rien n'a été découpé en vrai.<br>**[A]** L'exemple reste une démonstration à l'écran.<br>**[B]** Tu veux le fabriquer : un lot prépare les fichiers de découpe et d'impression, avec tes jeux de montage. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## K50. Bras robot câblé et programmé dans Kablix (v2026.10.0.170, Kompix Editor)
+
+Ta demande de K10.6 (P28.16b), deuxième partie : l'électronique. Avant de commencer : installer un Kablix à jour, puis recharger la fenêtre de VS Code. Dossier de l'exemple : [`kompix_editor\docs\exemples\bras-robot`](../Kablix/kompix_editor/docs/exemples/bras-robot/). Tout fermer à la fin sans enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`bras-robot.projix`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.projix) avec Kablix. | Quatre servos en haut, la carte PCA9685 au milieu, le Pico dessous, l'alimentation à droite.<br>Fils rangés, aucun fil en l'air. Le programme `bras-robot.py` est associé. | ⬜ |
+| 2 | Bouton **3D** de la barre. | Le bras complet, en couleurs, avec ses deux cartes à l'arrière. Aucune pièce signalée en défaut. | ⬜ |
+| 3 | Garder la vue 3D ouverte et lancer la simulation. | Le bras ouvre la pince, descend, serre, remonte, tourne, dépose et revient.<br>Il recommence en boucle. | ⬜ |
+| 4 | Regarder le moniteur série et les servos de la feuille. | Le nom de chaque étape et ses quatre angles.<br>Les palonniers de la feuille tournent en même temps que le bras. | ⬜ |
+| 5 | Arrêter. Dans [`bras-robot.py`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.py), remplacer les quatre `170` par `10` (Tourner, Poser, Lâcher, Relever).<br>Relancer. | Le bras tourne et dépose de l'autre côté. | ⬜ |
+| 6 | Ctrl+Z dans le programme pour remettre les `170`.<br>Supprimer le fil rouge entre l'alimentation et la carte, puis relancer. | Les servos ne bougent plus : ils n'ont plus de courant. | ⬜ |
+| 7 | Ctrl+Z sur la feuille pour remettre le fil.<br>Lire dans le guide [`README.md`](../Kablix/kompix_editor/docs/exemples/bras-robot/README.md) la partie « Le faire bouger dans Kablix ». | Le câblage et les angles décrits sont ceux que tu vois. Sinon, dire lesquels. | ⬜ |
+| 8 | Question : Kablix n'a pas le volume 3D du Pico ni de la PCA9685. Je les ai mis dans le projet.<br>**[A]** Garder ainsi : le projet s'ouvre partout, mais déplacer une carte sur la feuille ne la bouge pas en 3D.<br>**[B]** Ajouter ces deux volumes à Kablix, dans un prochain lot : les cartes suivront la feuille, l'extension sera un peu plus lourde. | Ta réponse : A ou B. | ⬜ |
 
 ---
 
