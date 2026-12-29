@@ -28,6 +28,7 @@ Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : 
    - Kablix, racine, non suivis : `aimant`, `chassis-2-roues`, `engrenage`, `femur`, `fin-de-course`, `hall`, `hcsr04`, `moteur-dc`, `plaque-corps`, `relais-srd`, `roue`, `roulement`, `servo`, `tibia` (`.kompix`), `nouveau-volume.model3d.json`.
    - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (sert encore à K48, à remettre en état), `.vscode/arduino.yaml`.
    - Kompix Editor, non suivis : `meshes/`, `sources/`, `nouveau-volume.model3d3.model3d.json`, `nouveau-volume.model3d3.stl`, `nouveau-volume2.model3d.json`. `components/meca/roue.kompix` : réglé avec P29.3, la version de Frank est gardée dans `A Examiner/components/meca/`.
+7. 🔧 **P29.7, Kompix Editor** — trouver la cause des 10 échecs connus du banc de la visionneuse (`npm run bench`), les régler, et faire jouer le banc jusqu'au bout (il s'arrête au dixième). Vient du point 7 du journal v2026.10.0.162. Les 9 échecs de `npm test` restent en attente de K36.11. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.27.md`.
 
 ## Priorité du 28/12/2026 (points neufs 1 à 12 ci-dessous et réponses de la recette du 28/12) — AVANT tout le reste
 
@@ -1047,7 +1048,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 4. ✅ **Briques neuves** : `supportDIP`, `boitierQFN`, `boitierSOT235`, `reseauResistances`, `fusibleCMS`, `resonateurCMS`, `boutonCMS`, `diodeSMB`, `signeInfini` et le boîtier `MSOP`. Mode d'emploi dans [briques.md](../Kablix/kompix_editor/docs/briques.md).
 5. ✅ **Contrôles** : typage et construction verts ; seuls les deux paquets du lot changent, les autres sont identiques au même octet. Tests rouges sur les anciens paquets et l'ancien code. Volumes regardés dans Kompix Editor et dans la vue 3D de Kablix, comparés à des photos des vraies cartes.
 6. ℹ️ **Échecs déjà là avant ce lot**, vérifiés sur une copie de l'ancien code : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc de la visionneuse relancé : 10 échecs, les mêmes avant et après (boîte de l'araignée, case d'une liaison cachée, cube d'orientation, glisser du corps).
-7. 🔧 **Kompix Editor** — trouver la cause de ces 10 échecs du banc de la visionneuse (`npm run bench`), et des 9 de `npm test` une fois K36.11 tranchée.
+7. 🔧 **Kompix Editor** — trouver la cause de ces 10 échecs du banc de la visionneuse (`npm run bench`) : pris en P29.7. Les 9 de `npm test` : une fois K36.11 tranchée.
 8. ⏳ **Choix faits sans Frank** : (a) pistes de cuivre non dessinées : question K43.9 ; (b) cale de plastique transparent, vendue avec la carte, non dessinée ; (c) condensateurs de la Mega marqués comme ceux de l'Uno ; (d) la vignette de la bibliothèque garde les blocs d'avant, donc un contour rectangulaire.
 9. ℹ️ **Inscriptions de la Mega** : A6 s'écrit « 6 » sur le circuit, car le trou de fixation mange le A, comme sur la vraie carte ; A6 est entier sur la barrette. Les numéros impairs 23 à 29 n'ont pas la place d'être écrits sur le circuit.
 10. ℹ️ Les paquets passent de 4 à 178 et 214 ko. Pas de `.vsix` (nuit). La planche `briques.png` n'a pas les briques neuves ; la doc le dit.
