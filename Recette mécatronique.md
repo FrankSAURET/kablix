@@ -1324,6 +1324,23 @@ Dernier composant de la ligne B2.16 (P28.10b). Avant de commencer : installer un
 
 ---
 
+## K47. Roue folle (v2026.10.0.166, Kompix Editor)
+
+Point 7 de tes demandes du 28/12 (P28.12). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.166 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\roue-folle.kompix`](../Kablix/kompix_editor/components/meca/roue-folle.kompix).<br>Tourner autour du volume. | Platine grise à quatre oreilles percées, en haut.<br>Dessous, une chape grise à deux joues.<br>Un galet blanc entre les joues, un peu en arrière. | ⬜ |
+| 2 | Comparer avec la photo de ton lien (point 7 des demandes). | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
+| 3 | Même fichier : cocher Axes. | `pose` au centre du dessus de la platine.<br>`fixation-1` à `fixation-4` au centre des trous.<br>`pivot` sous le rivet, `moyeu` au centre du galet. | ⬜ |
+| 4 | Créer un `.kompix` vide.<br>Depuis la bibliothèque, y glisser le châssis 2 roues, puis la roue folle. | Les deux pièces sont dans la vue. | ⬜ |
+| 5 | Bouton « Liaison » de la barre.<br>Premier clic : axe `pose` de la roue folle.<br>Second clic : axe `roue-folle` du châssis.<br>Type « Pivot », puis « Appliquer ». | La roue folle se plaque sous le châssis, à l'arrière. | ⬜ |
+| 6 | Section « Contraintes » : taper `-45` dans « Angle (°) » de cette liaison.<br>Cocher « Collisions ». | Deux trous de la platine tombent en face des deux trous du châssis.<br>Aucune collision. | ⬜ |
+| 7 | Question : le vendeur ne donne pas les cotes. Hauteur 43,75 mm, galet Ø 30 × 14, trous à 30 mm en diagonale : estimés.<br>**[A]** Garder : elle va pile sous le châssis 2 roues.<br>**[B]** Prendre les cotes de la tienne : donner hauteur, diamètre et largeur du galet, entraxe des trous. | Ta réponse : A ou B. | ⬜ |
+| 8 | Question : la roue folle est d'un seul bloc. En simulation, elle ne pivote pas et son galet ne tourne pas.<br>**[A]** Laisser ainsi.<br>**[B]** La faire pivoter et rouler avec le robot, dans un prochain lot. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # C. Points en attente de Frank rencontrés pendant la recette
 
 | # | Faire | Attendu | Résultat |

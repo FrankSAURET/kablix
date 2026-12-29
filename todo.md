@@ -38,7 +38,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
     - ✅ P28.10, v2026.10.0.164 (Kompix Editor), recette K45 — **Grove Shield pour Pico** et **platine d'essai** (trois tailles).
     - ✅ P28.10b, v2026.10.0.165 (Kompix Editor), recette K46 — **Grove Shield pour Uno** (`grove-uno`, Base Shield V2) : paquet créé, volume réaliste, à enficher sur l'Uno.
 11. ⏳ **Kablix** — bulle x, y ou z au survol d'une flèche de déplacement dans la vue 3D (2). Rien où poser la bulle : la vue 3D de Kablix n'a aucune flèche de déplacement, on déplace sur la feuille. En attente du choix de Frank, recette C.6.
-12. 🔧 **Kompix Editor** — **roue folle** en 3D sur le modèle de la photo donnée au point 7 (platine, chape, roue ou bille selon la photo), pièce mécanique avec ses axes de liaison.
+12. ✅ v2026.10.0.166 (Kompix Editor), recette K47 — **Kompix Editor** — **roue folle** en 3D sur le modèle de la photo donnée au point 7 (platine, chape, roue ou bille selon la photo), pièce mécanique avec ses axes de liaison.
 13. 🔧 **Kompix Editor** — roue (K12.5) : garder la forme de la roue de 65 mm quand on l'agrandit ; « épaisseur » renommée **« largeur »**, distincte du diamètre. Contraindre (K13.1) : la pièce ne doit **pas se retourner toute seule**.
 14. ✅ v2026.11.5.518, recette A10.6c, A10.7c à A10.7e, A10.8a, A10.8b — **Kablix** — fin de course **sans volume 3D dans Kablix** alors qu'il est validé dans Kompix Editor (A10.6c, A10.7c) ; **barre-led-3d** qui ne s'allume pas en 3D (A10.8a) ; bras du servo qui ne touche jamais le galet (A10.6b, point 2.2.29, débloqué : Frank a enregistré ses projets, garder ses retouches). Refaire l'essai de Frank dans les mêmes conditions que lui (extension installée, bibliothèque installée), pas seulement au banc.
 15. 🔧 **Kompix Editor** — après les points 2 à 10 : un **fichier 3D qui contient tous les composants avec leur nom**, et une rubrique de la recette par composant pour les valider (3).
@@ -55,7 +55,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
 5. ✅ (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; PCA9685 et Hall ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; Arduino Uno et Mega ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; Arduino Nano et les quatre Pico ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; Grove Shield pour Pico et platine d'essai ✅ v2026.10.0.164 (Kompix Editor), recette K45 ; Grove Shield pour Uno ✅ v2026.10.0.165 (Kompix Editor), recette K46) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
 6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
-7. 🔧 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
+7. ✅ v2026.10.0.166 (Kompix Editor), recette K47 (P28.12) — Fais moi une roue folle de ce type [https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA](https://es-online.tn/produit/roue-libre-pour-smart-car-piece-de-rechange-essentielle-electronic-shop?srsltid=AY6E96272m_-k2J6p7P_hoDjcff3cV7dF2F2mRlvywMHRc42YUYYw0kA) en 3d
 8. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Les bulles des menu de kompix editor doivent commencer par leur nom par exemple "Contraindre : ...)
 9. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — 0 degrés de liberté doit apparaitre sur un fond contrasté. (rectangle arrondi)
 10. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans l'arborescence de kompix, un composant placé sur un autre doit être indenté
@@ -788,6 +788,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.166 (Kompix Editor) — P28.12 : roue folle en 3D (29/12/2026)
+
+1. ✅ **Roue folle**, paquet neuf `roue-folle` `2026.12.0`, Béta, dans la bibliothèque mécanique : platine zinguée à quatre oreilles percées, chape emboutie sur son rivet, galet de nylon blanc Ø 30 × 14, essieu creux riveté. Dessinée d'après la photo du point neuf 7.
+2. ✅ **Axes** : `pose` (dessus de la platine, point d'ancrage), `fixation-1` à `fixation-4` (les trous), `pivot` (axe de pivotement), `moyeu` (essieu du galet).
+3. ✅ **Montage** : elle se fixe sous le châssis 2 roues, sur ses deux trous, et le met à l'horizontale avec des roues de 65 mm. Calculé avec le code de l'éditeur : liaison pivot puis angle −45, trous en face, aucune collision. Non essayé à la souris.
+4. ✅ **Contrôles** : typage et construction verts. Tests neufs rouges sans le paquet et sur six versions faussées, verts sur la bonne. Les 77 autres paquets inchangés. Volume regardé dans le rendu de Kompix Editor et celui de la vue 3D de Kablix, comparé à la photo.
+5. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc de la visionneuse (`npm run bench`) non relancé.
+6. ⏳ **Choix faits sans Frank** : (a) le vendeur ne donne aucune cote : proportions prises sur la photo, question K47.7 ; (b) hauteur 43,75 mm et trous à 30 mm en diagonale, choisis pour aller sur le châssis 2 roues ; (c) platine posée tournée de 45°, elle dépasse d'environ 1 mm derrière le châssis ; (d) pièce d'un seul bloc : ni la chape ni le galet ne tournent en simulation, question K47.8.
+7. ℹ️ `build-meca.ts` lancé vers un dossier temporaire, puis seule la roue folle copiée : relancé sur `components/meca`, il effacerait l'axe `axe1` que Frank a ajouté au châssis 2 roues. Pas de `.vsix` (nuit).
 
 ---
 
