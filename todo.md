@@ -10,7 +10,7 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. 🔧 (P29.1) — Faire gérer une liste de récent à kompix editor
+1. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
 2. ✅ (P29.2, v2026.10.0.173 Kompix Editor, recette K53) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
 3. ⏳ (P29.6, à faire de jour) — Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
 
@@ -18,7 +18,7 @@
 
 Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.26.md`.
 
-1. 🔧 **P29.1, Kompix Editor** — liste des fichiers récents.
+1. ✅ v2026.10.0.174 **P29.1, Kompix Editor** — liste des fichiers récents : vue de la barre d'activité, menu ☰ et palette. Essais : K54.
 2. ✅ v2026.10.0.173 **P29.2, Kompix Editor** — bibliothèque en accordéon : une seule catégorie dépliée à la fois. Essais : K53.
 3. ✅ v2026.10.0.172 **P29.3, Kompix Editor** — roue (recette K12.5) : diamètre et largeur (bande de roulement) séparés, diamètre d'essieu avec 0, 1 ou 2 méplats, dessin 2D = vue de droite, imprimable en une pièce ou en deux (pneu et jante). Remplace la règle « même forme à tout diamètre » de P28.13. Essais : K52.
    - 🔧 **Kablix** : ré-embarquer `roue` (`node scripts/embarquer-paquets3d.mjs`), puis vérifier `robot-deux-roues` (la vue 3D a déjà été regardée avec le paquet neuf, sans défaut).
@@ -812,6 +812,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.174 (Kompix Editor) — P29.1 : fichiers récents (29/12/2026)
+
+1. ✅ **Liste** (`recent.ts`, `recent-files.ts`) : les 15 derniers volumes et paquets ouverts, le plus récent en tête, chacun une seule fois. Gardée par VS Code d'une séance à l'autre.
+2. ✅ **Deux accès** : vue « Fichiers récents » de la barre d'activité, sous « Démarrer » ; commande « Ouvrir un fichier récent… » (menu ☰ › Fichier, palette), avec une liste au clavier.
+3. ✅ **Retirer** : une croix par ligne ; un bouton vide toute la liste, après une question. Les fichiers eux-mêmes ne sont pas touchés.
+4. ✅ **Fichier disparu** : marqué « introuvable », sans erreur. Le choisir propose de le retirer.
+5. ✅ **Contrôles** : typage et construction verts. `npm test` : les 9 échecs connus (question K36.11), 11 essais neufs verts. Banc à vraie souris : les 10 échecs connus, clic sur la ligne du menu ☰ vert. Contre-épreuve sur l'ancien code : l'essai du raccordement et celui du menu échouent ; les autres essais neufs portent sur des fichiers qui n'existaient pas.
+6. ⏳ **Choix faits sans Frank** : (a) deux accès, vue et commande (question K54.8) ; (b) un fichier disparu reste dans la liste (question K54.9) ; (c) 15 fichiers au plus ; (d) les composants livrés avec l'extension n'entrent pas dans la liste, leur dossier change à chaque mise à jour.
+7. ℹ️ La vue et la liste au clavier appartiennent à VS Code : le banc ne les montre pas. Essayées avec un faux VS Code seulement, à voir en vrai (K54). Pas de `.vsix` (nuit).
 
 ---
 

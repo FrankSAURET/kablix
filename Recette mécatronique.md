@@ -1455,6 +1455,24 @@ Ta demande du 29/12 (P29.2). Avant de commencer : installer un Kompix Editor à 
 
 ---
 
+## K54. Fichiers récents (v2026.10.0.174, Kompix Editor)
+
+Ta demande du 29/12 (P29.1). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.174 ou plus), puis recharger la fenêtre de VS Code. Au départ la liste est vide : elle se remplit à partir de cette version.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Cliquer l'icône Kompix Editor de la barre d'activité. | Deux parties : « Démarrer » et, dessous, « Fichiers récents ». | ⬜ |
+| 2 | Commande « Nouveau volume 3D », l'appeler `essai-a`.<br>Recommencer avec `essai-b`. | Les deux fichiers sont dans « Fichiers récents », `essai-b` en tête, avec leur dossier. | ⬜ |
+| 3 | Fermer les deux onglets.<br>Dans « Fichiers récents », cliquer `essai-a`. | Il s'ouvre dans Kompix Editor et passe en tête de la liste. | ⬜ |
+| 4 | Dans l'éditeur : menu ☰, « Ouvrir un fichier récent… ».<br>Choisir `essai-b` au clavier, puis Entrée. | La même liste s'affiche en haut de la fenêtre.<br>`essai-b` s'ouvre. | ⬜ |
+| 5 | Fermer l'onglet `essai-b`.<br>Dans l'Explorateur, renommer le fichier `essai-b`.<br>Dans « Fichiers récents », cliquer l'ancien nom. | Un message dit que le fichier est introuvable et propose « Retirer de la liste ».<br>La ligne est marquée « introuvable ». | ⬜ |
+| 6 | Survoler une ligne de « Fichiers récents », cliquer sa croix. | La ligne disparaît. Le fichier existe toujours sur le disque. | ⬜ |
+| 7 | Survoler le titre « Fichiers récents », cliquer le bouton « Vider les fichiers récents… ».<br>Répondre « Vider ». | Une question est posée, puis la liste est vide.<br>Les fichiers existent toujours. | ⬜ |
+| 8 | Question : où veux-tu la liste ?<br>**[A]** Garder les deux : la barre d'activité et le menu ☰.<br>**[B]** Le menu ☰ seulement. | Ta réponse : A ou B. | ⬜ |
+| 9 | Question : un fichier effacé ou déplacé.<br>**[A]** Garder : il reste dans la liste, marqué « introuvable » (utile pour une clé USB débranchée).<br>**[B]** Il disparaît tout seul de la liste. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
