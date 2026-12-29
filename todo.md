@@ -813,6 +813,16 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ## ne pas faire pour l'instant
 
+# v2026.11.5.523 — Trois bancs rouges repris : linter, volumes, sonde-fil (30/12/2026)
+
+1. ✅ **`verify:linter`, vrai défaut du logiciel** (`src/webview/linter.mts`) : dans un programme MicroPython aux fins de ligne Windows, deux contrôles ne voyaient rien : le ruban APA102 plus long que piloté, et la boucle qui attend une broche avec `pass` à la ligne. Le retour chariot est remplacé par une espace, les numéros de ligne restent exacts. Quatre contrôles neufs ; contre-épreuve sur l'ancien code : les deux contrôles Pico en fins de ligne Windows échouent. Essai : recette A12.1.
+2. ✅ **`verify:volumes`, banc en retard** : attentes recalées sur les paquets de P28.8 à P28.10 (Nano 16 pièces, Grove Shield 19, Pico W et Pico 2 W 17, Pico 2 16). Platines moyenne et grande : trous comptés sur leurs quatre blocs. Variantes de la Pico comparées par les noms de pièces, plus par leur nombre (Pico et Pico 2 en ont autant). 146/146.
+3. ✅ **`verify:sonde-fil`, défaut du banc** : il posait la pince hors grille alors que le recollage sur la grille, lancé par l'ouverture du schéma, n'était pas toujours fini ; la pince était alors décrochée. Le banc coupe ce recollage avant de la poser. Vert 12 fois sur 12 ; recollage forcé exprès : les 2 échecs reviennent. Le produit n'est pas en cause.
+4. ✅ **Contrôles** : typage et construction verts, `verify:recette` 74/74. `verify:all` : 189/193. `verify:analyseur-i2c-pose` vert rejoué seul (machine chargée). `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN de la 3D) attendent la publication. `verify:relais-marquage` : 60 V au départ, question K36.11.
+5. ⏳ Pas de `.vsix` : le lanceur de nuit le construit en fin de nuit.
+
+---
+
 # v2026.11.5.522 — P29.5 : le fin de course suit le bras, vue 3D fermée comprise (29/12/2026)
 
 1. ✅ **Calcul sans affichage** (`src/webview/mecanique/calcul3d.mts`, module neuf) : le montage piloté, ses leviers et ses capteurs, sortis de `vue3d.mts`. La vue ouverte et la vue fermée se servent du même calcul.
@@ -834,7 +844,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 5. ✅ **Roue de P29.3** ré-embarquée : `media/paquets3d/roue.kompix` passe de 1 052 705 à 8 110 octets. Les autres paquets étaient déjà à jour. Vue du robot deux roues regardée : roues en place.
 6. ✅ **Contrôles** : typage et construction verts. `verify:vue3d` 151/151, balayage du bras de 60° à 120° compris ; contre-épreuve sur l'ancien code : 5 échecs. `verify:fdc3d`, `verify:paquets3d`, `verify:exemples-meca`, `verify:systeme`, `verify:assemblage-systeme`, `verify:halo3d` et `verify:docs` verts. Images du bras à 77° et à 90° regardées.
 7. ℹ️ **`verify:all` : 186/193.** `verify:analyseur-bouton` vert rejoué seul. `verify:sonde-fil` instable même seul : rouge deux fois, vert une fois (déjà noté plus bas dans ce journal, « la pince s'y accroche »). `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN de la 3D) attendent la publication. `verify:relais-marquage` (60 V par défaut, question K36.11), `verify:linter` et `verify:volumes` : bancs déjà rouges au lot v2026.11.5.520, non rejoués cette fois sur l'ancien code.
-8. 🔧 **Kablix, banc à reprendre** : `verify:sonde-fil`, chercher pourquoi la pince ne s'accroche pas une fois sur deux. S'ajoute à `verify:volumes` et `verify:linter` (point 9 de v2026.11.5.520).
+8. ✅ (v2026.11.5.523) **Kablix, banc à reprendre** : `verify:sonde-fil`, chercher pourquoi la pince ne s'accroche pas une fois sur deux. S'ajoute à `verify:volumes` et `verify:linter` (point 9 de v2026.11.5.520).
 
 ---
 
@@ -886,7 +896,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 6. ✅ **Saisies de Frank relevées** : points P29.1 à P29.6. P29.1 à P29.3 relèvent de Kompix Editor : consigne déposée dans `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.24.md`.
 7. ✅ **Contrôles** : typage et construction verts, `verify:paquets3d` 97, `verify:proprietes` 58, `verify:recette` 74/74. Contre-épreuve : les deux premiers échouent sur l'ancien code.
 8. ℹ️ **`verify:all` : 183/193.** Cinq bancs de l'analyseur (`-sans-declenchement`, `-voies-partagees`, `-marqueurs`, `-i2c-pose`, `-dht-vue`) rouges sous charge, verts rejoués seuls. `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN) attendent la publication. `verify:linter` (ruban Pico) et `verify:volumes` : mêmes échecs sur l'ancien code. `verify:relais-marquage` : même échec que celui noté en v2026.11.5.519 (60 V par défaut, question K36.11) ; non reproduit sur l'ancien code, la copie d'essai ne trouvait pas le paquet.
-9. 🔧 **Kablix, bancs à reprendre** : `verify:volumes` semble attendre les volumes d'avant P28.8 à P28.10 (Nano, Pico W, grove-pico, platines) : à confirmer puis recaler. Chercher la cause de `verify:linter` (ruban : 30 LED pilotées, 60 dessinées).
+9. ✅ (v2026.11.5.523) **Kablix, bancs à reprendre** : `verify:volumes` semble attendre les volumes d'avant P28.8 à P28.10 (Nano, Pico W, grove-pico, platines) : à confirmer puis recaler. Chercher la cause de `verify:linter` (ruban : 30 LED pilotées, 60 dessinées).
 10. ⏳ Traductions ES, ZH et `docs/en` des nouveaux réglages : avant publication. Remplacement de `grove-uno.kompix` : attend la validation de Frank (recette K46).
 11. ℹ️ Pas de `.vsix` : le lanceur de nuit le construit en fin de nuit.
 

@@ -130,9 +130,9 @@ if (editeur) {
     // Nano : son paquet `arduino-nano`, mêmes axes nommés que le Uno, sa puce.
     check(demandes.includes('nano') && demandes.includes('arduino-nano'), 'Nano : type exact demandé d\'abord, puis `arduino-nano`', demandes.join());
     const axN = Object.keys(M.axesDePiece(dc.pieces[6], vc) ?? {}).sort().join();
-    check(axN === 'dessous,fixation-1,fixation-2,fixation-3,fixation-4,usb', 'Nano : axes fixation-1 à 4, usb, dessous', axN);
+    check(axN === 'dessous,fixation-1,fixation-2,fixation-3,fixation-4,patte-1,usb', 'Nano : axes fixation-1 à 4, patte-1, usb, dessous', axN);
     const idsN = Object.values(vc.paquets.nano?.model?.assemblies ?? {}).flatMap((a) => a.pieces).map((p) => String(p.id ?? p.name ?? ''));
-    check(idsN.length === 36 && idsN.some((i) => i.includes('atmega328p')), 'Nano : 36 pièces, puce atmega328p', `${idsN.length} : ${idsN.join()}`);
+    check(idsN.length === 16 && idsN.some((i) => i.includes('atmega328p')), 'Nano : 16 pièces, puce atmega328p', `${idsN.length} : ${idsN.join()}`);
     const kc = M.montageCinematique(dc, vc);
     check(!kc.problems.some((q) => q.code === 'axe-absent'), 'encastrement sur fixation-1 / dessous : axes trouvés', JSON.stringify(kc.problems));
   } else {
@@ -470,7 +470,7 @@ if (sonde && existsSync(sonde)) {
 }
 
 // Le vrai Grove Shield pour Pico de Kompix Editor (C6ba, relecture du 26/12/2026) :
-// volume fixe de 22 pièces quel que soit le rail choisi ; 126 pattes dans l'ordre
+// volume fixe de 19 pièces quel que soit le rail choisi ; 126 pattes dans l'ordre
 // de `groveShieldPins()` ; attribut et choix `pwr` = catalogue ; `kind` = Kablix ;
 // la Pico encastrée sur l'axe `socle` se pose sur le shield, pas dedans.
 const grove = editeur && join(editeur, 'components/grove-pico.kompix');
@@ -480,7 +480,7 @@ if (grove && existsSync(grove) && existsSync(picoG)) {
   const octetsPi = readFileSync(picoG);
   const vgr = await M.volumeDePaquet(octetsGr, undefined, { pwr: '3v3' });
   const pieces = Object.values(vgr.model?.assemblies ?? {}).flatMap((a) => a.pieces);
-  check(vgr.type === 'grove-pico' && vgr.origine === 'model3d' && !vgr.propre && pieces.length === 22, `grove-pico.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(vgr.erreur));
+  check(vgr.type === 'grove-pico' && vgr.origine === 'model3d' && !vgr.propre && pieces.length === 19, `grove-pico.kompix : volume fixe, ${pieces.length} pièces`, JSON.stringify(vgr.erreur));
   const docGr = { ...docCames, pieces: [{ id: 'gr', ref: 'SH1', source: { kind: 'kompix', type: 'grove-pico' }, pose: pose0 }] };
   const vs = await M.volumesDuSysteme(docGr, (t) => (t === 'grove-pico' ? octetsGr : undefined), [], undefined, undefined, () => ({ pwr: '5v' }));
   check(!vs.parPiece && M.volumeDePiece(docGr.pieces[0], vs).de === 'paquet' && M.problemesVolumes(docGr, vs).length === 0, 'Grove Shield sur le rail 5 V : volume du paquet, aucun défaut, pas de copie par pièce');
@@ -551,8 +551,12 @@ if (platine && existsSync(platine)) {
     const d = M.breadboardDims(size);
     check(r.width === d.width && r.height === d.height, `platine ${size} : même cadre que \`breadboardDims()\` (${d.width} × ${d.height} px)`, `${r.width} × ${r.height}`);
     const a = r.model3d.assemblies.breadboard;
-    const plateau = a.pieces.find((q) => q.name === 'plateau');
-    check(plateau && plateau.holes.length === kablix.length + 1, `platine ${size} : un trou par patte dans le plateau, plus la rainure`, String(plateau?.holes.length));
+    // Mini : un seul plateau, la rainure centrale est un trou de plus. Moyenne et
+    // grande : quatre blocs percés (deux plateaux, deux rubans), rainure ouverte.
+    const perces = a.pieces.filter((q) => /^(plateau|ruban)/.test(q.name));
+    const trous = perces.reduce((s, q) => s + (q.holes?.length ?? 0), 0);
+    const mini = perces.length === 1;
+    check(mini === (size === 'mini') && trous === kablix.length + (mini ? 1 : 0), `platine ${size} : un trou par patte${mini ? ', plus la rainure' : ', sur quatre blocs'}`, `${perces.length} blocs, ${trous} trous`);
     check(near(a.box.x, d.width * 0.254, 1e-3) && near(a.box.y, d.height * 0.254, 1e-3), `platine ${size} : volume aux cotes du dessin (${a.box.x} × ${a.box.y} mm)`, JSON.stringify(a.box));
     // Bandes des rails : présentes seulement avec les rails.
     const rails = a.pieces.filter((q) => q.name.startsWith('rail-')).length;
@@ -580,9 +584,9 @@ if (platine && existsSync(platine)) {
 // celui du Pico, d'où qu'il vienne ; sans lui, repli sur `pico`.
 const picoK = editeur && join(editeur, 'components/pico.kompix');
 for (const { type, nom, pieces, puce, wifi } of [
-  { type: 'picow', nom: 'Pico W', pieces: 51, wifi: true },
-  { type: 'pico2', nom: 'Pico 2', pieces: 49, puce: 'rp2350', wifi: false },
-  { type: 'pico2w', nom: 'Pico 2 W', pieces: 51, puce: 'rp2350', wifi: true },
+  { type: 'picow', nom: 'Pico W', pieces: 17, wifi: true },
+  { type: 'pico2', nom: 'Pico 2', pieces: 16, puce: 'rp2350', wifi: false },
+  { type: 'pico2w', nom: 'Pico 2 W', pieces: 17, puce: 'rp2350', wifi: true },
 ]) {
   const fichier = editeur && join(editeur, `components/${type}.kompix`);
   if (!(fichier && existsSync(fichier) && existsSync(picoK))) {
@@ -591,32 +595,31 @@ for (const { type, nom, pieces, puce, wifi } of [
   }
   const octetsV = readFileSync(fichier);
   const octetsP = readFileSync(picoK);
-  const nb = (v) => Object.values(v?.model?.assemblies ?? {}).flatMap((a) => a.pieces).length;
+  // Par les NOMS de pièces : Pico et Pico 2 en ont le même nombre.
+  const noms = (v) => Object.values(v?.model?.assemblies ?? {}).flatMap((a) => a.pieces).map((p) => String(p.id ?? p.name ?? ''));
   const docV = { ...docCames, pieces: [{ id: 'v', ref: 'U1', source: { kind: 'kompix', type }, pose: pose0 }, { id: 'p', ref: 'U2', source: { kind: 'kompix', type: 'pico' }, pose: pose0 }] };
   const bib = (t) => (t === type ? octetsV : t === 'pico' ? octetsP : undefined);
   const vv = await M.volumesDuSysteme(docV, bib, []);
-  const nV = nb(vv.paquets[type]);
-  const nP = nb(vv.paquets.pico);
-  check(vv.paquets[type]?.origine === 'model3d' && nV === pieces && nP !== nV, `${nom} : son propre paquet (${nV} pièces), pas celui du Pico (${nP})`, JSON.stringify(vv.paquets[type]?.erreur));
+  const ids = noms(vv.paquets[type]);
+  const idsP = noms(vv.paquets.pico);
+  check(vv.paquets[type]?.origine === 'model3d' && ids.length === pieces && ids.join() !== idsP.join(), `${nom} : son propre paquet (${ids.length} pièces), pas celui du Pico (${idsP.length})`, `${ids.length} : ${ids.join()} ${JSON.stringify(vv.paquets[type]?.erreur)}`);
   check(M.problemesVolumes(docV, vv).length === 0, `${nom} et Pico posées : aucun défaut`);
   const axV = Object.keys(M.axesDePiece(docV.pieces[0], vv) ?? {}).sort().join();
   const axP = Object.keys(M.axesDePiece(docV.pieces[1], vv) ?? {}).sort().join();
   check(axV && axV === axP, `${nom} : mêmes axes nommés que le Pico`, `${axV} ≠ ${axP}`);
   if (puce) {
     // Puce propre à la variante : présente, et plus de RP2040.
-    const ids = Object.values(vv.paquets[type]?.model?.assemblies ?? {}).flatMap((a) => a.pieces).map((p) => String(p.id ?? p.name ?? ''));
     check(ids.some((i) => i.includes(puce)) && !ids.some((i) => i.includes('rp2040')), `${nom} : puce ${puce}, pas de rp2040`, ids.join());
   }
   if (wifi !== undefined) {
-    // Capot du module radio : présent sur les variantes W seulement.
-    const ids = Object.values(vv.paquets[type]?.model?.assemblies ?? {}).flatMap((a) => a.pieces).map((p) => String(p.id ?? p.name ?? ''));
-    check(ids.some((i) => i.includes('wifi')) === wifi, `${nom} : capot wifi ${wifi ? 'présent' : 'absent'}`, ids.join());
+    // Blindage du module radio : présent sur les variantes W seulement.
+    check(ids.some((i) => i.includes('blindage-radio')) === wifi, `${nom} : capot wifi ${wifi ? 'présent' : 'absent'}`, ids.join());
   }
   const sans = await M.volumesDuSysteme(docV, (t) => (t === 'pico' ? octetsP : undefined), []);
-  check(nb(sans.paquets[type]) === nP, `bibliothèque sans ${type} : repli sur le paquet du Pico`);
+  check(noms(sans.paquets[type]).join() === idsP.join(), `bibliothèque sans ${type} : repli sur le paquet du Pico`);
   // Variante embarquée contre Pico de bibliothèque plus récente : le type exact gagne.
   const vieux = await M.volumesDuSysteme(docV, (t) => (t === 'pico' ? octetsP : undefined), [], undefined, (t) => (t === type ? octetsV : undefined));
-  check(nb(vieux.paquets[type]) === pieces, `${nom} embarquée : passe avant le repli sur le Pico de la bibliothèque`, String(nb(vieux.paquets[type])));
+  check(noms(vieux.paquets[type]).join() === ids.join(), `${nom} embarquée : passe avant le repli sur le Pico de la bibliothèque`, noms(vieux.paquets[type]).join());
 }
 
 console.log(`\n${ok}/${ok + fails.length} vérifications passées.`);

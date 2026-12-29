@@ -72,9 +72,12 @@ function nomSchema(board: BoardId, n: number): string {
 
 /**
  * Remplace commentaires et chaînes par des espaces (les sauts de ligne sont
- * gardés : les numéros de ligne restent exacts).
+ * gardés : les numéros de ligne restent exacts). Le `\r` des fins de ligne
+ * Windows devient une espace : gardé, il empêche les motifs finis par `$`
+ * (boucles MicroPython) de reconnaître la ligne.
  */
-export function nettoyer(src: string, lang: LintLang): string {
+export function nettoyer(source: string, lang: LintLang): string {
+  const src = source.replace(/\r/g, ' ');
   let out = '';
   let i = 0;
   const n = src.length;

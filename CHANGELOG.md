@@ -80,6 +80,10 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Un composant de bibliothèque retouché puis réenregistré depuis l'atelier garde son volume 3D ; il le perdait jusqu'ici.
 - « Ouvrir la bibliothèque de composants » ouvre l'explorateur dans la bibliothèque ; il ouvrait le dossier au-dessus, et les composants copiés là n'étaient jamais chargés.
 
+**Contrôle du code**
+
+- Programme MicroPython enregistré avec des fins de ligne Windows : le ruban APA102 plus long que ce que pilote le code et la boucle qui attend une broche sans rien faire sont de nouveau signalés.
+
 **LED**
 
 - Une LED en série avec un potentiomètre monté en rhéostat (curseur et une seule extrémité branchés) s'allume enfin : le potentiomètre règle sa luminosité, et la LED grille si sa résistance devient trop faible.

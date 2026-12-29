@@ -243,6 +243,10 @@ async function run() {
 	const ptP = [...editor.rendered.get(posee.id).hotspots.keys()][0];
 	const a8 = editor.hotspotCenter({ partId: posee.id, pin: ptP });
 	const b8 = editor.hotspotCenter({ partId: picoId, pin: gps[6] });
+	// Le chargement recolle les sondes sur la grille pendant 8 passes ; il peut en
+	// rester (Chrome sans fenêtre donne peu d'images). La pince est calée ici HORS
+	// grille : une passe pendant l'attente la décrocherait, une fois sur deux.
+	editor.snapSettleLeft = 0;
 	posee.x += b8.x - a8.x;
 	posee.y += b8.y - a8.y;
 	editor.rerenderPart(posee.id);

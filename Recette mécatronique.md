@@ -344,6 +344,12 @@ Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 
 
 <!-- #endregion -->
 
+## A12. Contrôle du code sur un programme Pico (v2026.11.5.523)
+
+| #     | Faire | Attendu | Résultat |
+| ----- | ----- | ------- | -------- |
+| A12.1 | Ruban plus long que ce que pilote le programme.<br>**1.** Ouvrir [`Kablix-mecatronique\testkablix\led-strip-apa102-pico.projix`](testkablix/led-strip-apa102-pico.projix) + `led-strip-apa102-pico.py` (même dossier).<br>**2.** Dans VS Code, barre du bas, vérifier que le `.py` est en « CRLF ».<br>**3.** Cliquer le ruban, mettre le nombre de LED à 60.<br>**4.** Lancer la simulation.<br>**5.** Fermer sans enregistrer. | Le ruban est encadré en rouge.<br>Le message dit que le code pilote 30 LED mais que le ruban en compte 60. | ⬜ |
+
 ---
 
 # B. Kompix Editor

@@ -119,8 +119,15 @@ egal(regles('from machine import Pin\nl = Pin(14, Pin.OUT)', 'py', schema('pico'
     return { parts, wires };
   };
   const longueur = (src, lang, d) => lint(src, lang, d).filter((f) => f.rule === 'strip-length').map((f) => `${f.partId}:${f.args.join('/')}`);
-  const ino = readFileSync(join(ROOT, 'testkablix/Arduino/led-strip-apa102-uno/led-strip-apa102-uno.ino'), 'utf8');
-  const py = readFileSync(join(ROOT, 'testkablix/led-strip-apa102-pico.py'), 'utf8');
+  // Lus en LF : sinon les cas dérivés par `replace` (motifs avec `\n`) ne
+  // changeraient rien sur un dépôt extrait en CRLF. Le CRLF est essayé à part.
+  const lireLf = (f) => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+  const crlf = (s) => s.replace(/\n/g, '\r\n');
+  const ino = lireLf('testkablix/Arduino/led-strip-apa102-uno/led-strip-apa102-uno.ino');
+  const py = lireLf('testkablix/led-strip-apa102-pico.py');
+  egal(longueur(crlf(ino), 'cpp', ruban('uno', 60)), ['R0:10/30/60'], 'ruban : fins de ligne Windows (Arduino)');
+  egal(longueur(crlf(py), 'py', ruban('pico', 60)), ['R0:11/30/60'], 'ruban : fins de ligne Windows (Pico)');
+  check(py.includes('N = 30\n') && py.includes('for i in range(N):\n        on'), 'ruban : les motifs des cas dérivés existent dans le programme Pico');
   egal(longueur(ino, 'cpp', ruban('uno', 60)), ['R0:10/30/60'], 'ruban : 30 LED pilotées, 60 dessinées (Arduino)');
   egal(longueur(py, 'py', ruban('pico', 60)), ['R0:11/30/60'], 'ruban : 30 LED pilotées, 60 dessinées (Pico)');
   egal(longueur(ino, 'cpp', ruban('uno', 30)), [], 'ruban : même nombre, rien');
@@ -148,6 +155,7 @@ egal(boucles('void loop(){ while (digitalRead(p) == LOW); }', 'cpp', B2), [], 'b
 egal(boucles('void loop(){ // while (digitalRead(2) == LOW);\n}', 'cpp', B2), [], 'boucle : en commentaire = rien');
 egal(boucles(py('b = Pin(15, Pin.IN)\nwhile b.value() == 0: pass'), 'py', schema('pico', { GP15: 'pushbutton' })), ['GP15:L:3'], 'py : while b.value() == 0: pass');
 egal(boucles(py('b = Pin(15, Pin.IN)\nwhile not b.value():\n    pass'), 'py', schema('pico', { GP15: 'pushbutton' })), ['GP15:L:3'], 'py : while not b.value(): pass (ligne suivante)');
+egal(boucles(py('b = Pin(15, Pin.IN)\nwhile not b.value():\n    pass').replace(/\n/g, '\r\n'), 'py', schema('pico', { GP15: 'pushbutton' })), ['GP15:L:3'], 'py : même boucle, fins de ligne Windows');
 egal(boucles(py('b = Pin(15, Pin.IN)\nwhile b.value() == 0:\n    print(1)'), 'py', schema('pico', { GP15: 'pushbutton' })), [], 'py : corps non vide = rien');
 egal(boucles(py('b = Pin(i, Pin.IN)\nwhile b.value(): pass'), 'py', schema('pico', {})), [], 'py : variable de broche inconnue = rien');
 egal(piegesExecution('void setup(){pinMode(8,OUTPUT);} void loop(){ while (digitalRead(2)==LOW); digitalWrite(8,HIGH);}', 'cpp', D2('2', '8')).pilotees, ['8', '8'], 'pilotées : les broches que le code écrit');
