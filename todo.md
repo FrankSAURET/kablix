@@ -10,6 +10,10 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
+1. Faire gérer une liste de récent à kompix editor
+2. La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
+3. Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
+
 ## Priorité du 28/12/2026 (points neufs 1 à 12 ci-dessous et réponses de la recette du 28/12) — AVANT tout le reste
 
 Ordre de Frank (28/12) : travail en continu jusqu'au **mercredi 30/12/2026 12 h**, le todo d'abord, la recette ensuite. Un point P28.N = un lot (à couper en plusieurs s'il est trop gros : P28.5a, P28.5b…). Les points **Kompix Editor** ont leur consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.NN.md`) ; une session Kablix prend les points **Kablix**. Point livré = ✅ ici avec son numéro de version, ✅ sur le point neuf correspondant quand tous ses lots sont faits, lignes ajoutées à la recette, et la ligne ❌ / ❓ de Frank remise à ⬜ avec l'étape à refaire.
