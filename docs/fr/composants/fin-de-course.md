@@ -38,7 +38,7 @@ Câblage le plus courant, comme un bouton-poussoir : patte 1 vers une entrée nu
 
 ## Dans la vue 3D
 
-Dans un montage 3D, une pièce nommée `fdc:S1` représente le fin de course `S1` du schéma. Pendant la simulation, vue 3D ouverte, une autre pièce qui touche son levier l'actionne ; elle s'écarte, il est relâché. Voir la [fiche de la vue 3D](../3D-view.md).
+Dans un montage 3D, une pièce nommée `fdc:S1` représente le fin de course `S1` du schéma. Pendant la simulation, vue 3D ouverte, une autre pièce qui pousse son galet enfonce le levier peu à peu ; le contact bascule en cours de course (environ 1 mm au galet). Elle s'écarte, le levier revient et le contact est relâché. Voir la [fiche de la vue 3D](../3D-view.md).
 
 ## Exemples
 

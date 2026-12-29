@@ -127,6 +127,7 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
         `export * from ${p('src/webview/mecanique/pilotage.mts')};`,
         `export { montageCinematique } from ${p('src/webview/mecanique/volumes.mts')};`,
         `export * from ${p('src/webview/mecanique/capteurs.mts')};`,
+        `export * from ${p('src/webview/mecanique/levier.mts')};`,
       ].join('\n'),
       resolveDir: ROOT, loader: 'ts',
     },
@@ -377,11 +378,23 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   check(JSON.stringify(pcf.fdc) === '[{"piece":"f1","repere":"S1"},{"piece":"f4","repere":"S4"}]', 'tri : un fin de course par repère, inertes écartés', JSON.stringify(pcf.fdc));
   const luF = M.lireCapteurs(pcf, () => null, () => null, (id) => (id === 'f1' ? true : null));
   check(JSON.stringify(luF.fdc) === '{"S1":true}', 'levier touché lu ; pièce sans levier : non lue', JSON.stringify(luF.fdc));
-  check(M.levierTouche([bx(0, 0, 0)], [bx(10.4, 0, 0)]) && !M.levierTouche([bx(0, 0, 0)], [bx(10.6, 0, 0)]), 'contact : jeu de 0,5 mm entre levier et pièce');
-  check(!M.levierTouche([bx(0, 0, 0)], []) && !M.levierTouche([], [bx(0, 0, 0)]), 'rien à toucher, ou pas de levier : non actionné');
+  // Levier poussé (P29.4) : barre de 20 mm articulée en x = 0, obstacle au-dessus.
+  const pave = (x0, y0, z0, x1, y1, z1) => {
+    const q = (i) => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0];
+    return [[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4], [2, 6, 3], [3, 6, 7], [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]].flat().flatMap(q);
+  };
+  const barre = [M.convexeDe(pave(0, -2, -1, 20, 2, 0))];
+  const axeB = { x: 0, y: 0, z: 0, dir: 'y' };
+  const angleB = (...o) => M.angleLevier(barre, axeB, o);
+  check(angleB() === 0 && angleB(pave(18, -1, 0, 19, 1, 5)) === 0 && angleB(pave(18, 3, -1, 19, 5, 5)) === 0, 'levier : rien, pièce posée dessus ou passant à côté → 0°');
+  const [e1, e2] = [angleB(pave(18, -1, -0.5, 19, 1, 5)), angleB(pave(18, -1, -1, 19, 1, 5))];
+  const th = (h) => Math.atan(h / 19) * 180 / Math.PI;
+  check(Math.abs(e1 - th(0.5)) < 0.15 && Math.abs(e2 - th(1)) < 0.15, "levier : angle proportionnel à l'enfoncement (0,5 puis 1 mm)", `${e1.toFixed(2)} / ${e2.toFixed(2)} pour ${th(0.5).toFixed(2)} / ${th(1).toFixed(2)}`);
+  check(angleB(pave(18, -1, -9, 19, 1, 5)) === M.BUTEE_LEVIER_FDC && angleB(pave(-50, -50, -50, 50, 50, 50)) === M.BUTEE_LEVIER_FDC, 'levier : enfoncé trop loin, ou noyé dans une pièce → butée');
+  check(M.angleLevier(barre, { ...axeB, inverse: true }, [pave(18, -1, -5, 19, 1, -0.5)]) > 1, 'levier : axe `inverse` → pivote dans l’autre sens');
   check(!!paquets.get('fin-de-course'), 'paquet fin-de-course présent dans la bibliothèque mécanique de Kompix Editor');
-  // Montage pour Chrome : fin de course seul, puis un aimant posé SUR le galet
-  // du levier (actionné), 5 mm au-dessus (non) ou contre le dessous du boîtier
+  // Montage pour Chrome : fin de course seul, puis un aimant qui enfonce le
+  // galet de 1,2 mm (actionné), de 0,3 mm (levier poussé, contact ouvert), 5 mm au-dessus (non) ou contre le dessous du boîtier
   // (non : seul le levier compte, pas la pièce qui porte le fin de course).
   const { Box3 } = await import('three');
   const fdcBrut = (aimantZ) => ({
@@ -413,9 +426,10 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   const bA = new Box3().setFromObject(scA.pieces.get('a'));
   scA.dispose();
   const cx = (bL.min.x + bL.max.x) / 2;
-  // Aimant centré sur le galet en X, son dessous 0,2 mm sous le haut du galet.
+  // Aimant centré sur le galet en X, son dessous plus ou moins bas.
   const pose = (dessous) => ({ x: cx - (bA.min.x + bA.max.x) / 2, z: dessous - bA.min.z });
-  donneesFdc.sur = await charger(fdcBrut(pose(bL.max.z - 0.2)));
+  donneesFdc.sur = await charger(fdcBrut(pose(bL.max.z - 1.2)));
+  donneesFdc.effleure = await charger(fdcBrut(pose(bL.max.z - 0.3)));
   donneesFdc.loin = await charger(fdcBrut(pose(bL.max.z + 5)));
   // Sous le boîtier : le haut de l'aimant contre le dessous du fin de course.
   donneesFdc.dessous = await charger(fdcBrut({ x: -(bA.min.x + bA.max.x) / 2, z: bF.min.z - bA.max.z }));
@@ -856,39 +870,51 @@ if (!donnees) {
       }
 
       // F2. fin de course dans la vraie scène : aimant sur le levier, ou pas.
-      for (const [cle, attendu] of [['sur', true], ['loin', false], ['dessous', false]]) {
+      const libelles = { sur: 'enfonce le galet de 1,2 mm : actionné', effleure: 'enfonce le galet de 0,3 mm : pas encore actionné', loin: '5 mm au-dessus du galet : non actionné', dessous: 'contre le dessous du boîtier : non actionné' };
+      for (const [cle, attendu, mini, maxi] of [['sur', true, 3, 5], ['effleure', false, 0.3, 2], ['loin', false, 0, 0], ['dessous', false, 0, 0]]) {
         if (!donneesFdc[cle]) continue;
         await ev(`KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), ${JSON.stringify(donneesFdc[cle]).replace(/</g, '<')}, ${JSON.stringify(textes)}).then((v) => { window.vue = v; })`, true);
         const t = await ev('String(window.vue.simuler({ servos: {}, moteurs: {} }, 0.02).fdc.S1)');
-        check(t === String(attendu), `fin de course, aimant ${cle === 'sur' ? 'posé sur le galet : actionné' : cle === 'loin' ? '5 mm au-dessus du galet : non actionné' : 'contre le dessous du boîtier : non actionné'}`, t);
-        // Recette A10.7b : le levier bascule quand il est actionné, et le
-        // contact se lit levier au repos (une 2e image ne le relâche pas).
+        check(t === String(attendu), `fin de course, aimant ${libelles[cle]}`, t);
+        // Recettes A10.7b et A10.7d : le levier est poussé d'autant, et la
+        // 2e image rend la même chose (pas de battement).
         const lv = JSON.parse(await ev('JSON.stringify(window.vue.levier("f"))'));
         const t2 = await ev('String(window.vue.simuler({ servos: {}, moteurs: {} }, 0.02).fdc.S1)');
-        check(lv?.angle === (attendu ? 5 : 0) && t2 === t, `levier ${attendu ? 'basculé de 5°' : 'au repos'}, contact stable à l'image suivante`, JSON.stringify({ lv, t2 }));
-        if (cle === 'sur' || cle === 'loin') galetsFdc[cle] = lv?.galet;
+        check(lv && lv.angle >= mini && lv.angle <= maxi && t2 === t, `levier entre ${mini} et ${maxi}°, contact stable à l'image suivante`, JSON.stringify({ lv, t2 }));
+        galetsFdc[cle] = lv?.galet;
         await ev('window.vue.fermer()');
       }
-      check(galetsFdc.sur && galetsFdc.loin && galetsFdc.loin[2] - galetsFdc.sur[2] > 1 && galetsFdc.loin[2] - galetsFdc.sur[2] < 2.5,
-        'levier actionné : le galet descend de 1 à 2,5 mm (vers le boîtier)', JSON.stringify(galetsFdc));
+      const descente = (c) => (galetsFdc.loin?.[2] ?? NaN) - (galetsFdc[c]?.[2] ?? NaN);
+      check(Math.abs(descente('sur') - 1.2) < 0.1 && Math.abs(descente('effleure') - 0.3) < 0.1,
+        "le galet descend juste de ce dont l'aimant l'enfonce (1,2 et 0,3 mm)", `${descente('sur').toFixed(2)} / ${descente('effleure').toFixed(2)}`);
       // Démonstrateur : la came ne pousse le galet qu'à 90°.
       if (donneesFdc.demo) {
         await ev(`KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), ${JSON.stringify(donneesFdc.demo).replace(/</g, '<')}, ${JSON.stringify(textes)}).then((v) => { window.vue = v; })`, true);
         const idFdc = donneesFdc.demo.doc.pieces.find((p) => /^fdc:/.test(p.nom ?? ''))?.id;
         const lu = async (a) => ev(`(() => { const s = String(window.vue.simuler({ servos: { Act1: ${a} }, moteurs: {} }, 0.02).fdc.S1);
-          return s + '/' + (window.vue.levier(${JSON.stringify(idFdc)})?.angle ?? 'sans levier'); })()`);
+          return s + '/' + (window.vue.levier(${JSON.stringify(idFdc)})?.angle?.toFixed(2) ?? 'sans levier'); })()`);
         const r = [await lu(0), await lu(90), await lu(180), await lu(90)];
-        check(r.join() === 'false/0,true/5,false/0,true/5', 'démonstrateur fin-de-course-3d : actionné et levier basculé à 90° seulement (0°, 90°, 180°, 90°)', r.join());
+        const net = (x) => x === 'false/0.00';
+        const pousse = (x) => x.startsWith('true/') && Number(x.slice(5)) >= 3 && Number(x.slice(5)) < 6.5;
+        check(net(r[0]) && pousse(r[1]) && net(r[2]) && r[3] === r[1], 'démonstrateur fin-de-course-3d : levier poussé à 90° seulement (0°, 90°, 180°, 90°)', r.join());
+        // Recette A10.7d : le levier suit le bras, il ne saute pas d'un coup.
+        const balayage = [];
+        for (let a = 60; a <= 120; a += 1) balayage.push([a, ...(await lu(a)).split('/')]);
+        const angles = balayage.map((q) => Number(q[2]));
+        const saut = Math.max(...angles.slice(1).map((v, i) => Math.abs(v - angles[i])));
+        const partiels = balayage.filter((q) => Number(q[2]) > 0.05 && q[1] === 'false').length;
+        console.log('    ' + balayage.filter((q) => Number(q[2]) > 0).map((q) => `${q[0]}°→${q[2]}${q[1] === 'true' ? '*' : ''}`).join(' '));
+        check(partiels >= 4 && saut < 1, 'balayage du servo : levier poussé peu à peu, contact fermé en cours de course', `${partiels} angles intermédiaires, saut ${saut.toFixed(2)}°`);
+        check(balayage.every((q) => (q[1] === 'true') === (Number(q[2]) >= 3)), 'contact fermé à partir de 3°, et seulement là');
         // Bout du bras à x = 18. Au repos, le galet est EN TRAVERS du passage du
-        // bras (au moins 1 mm) ; basculé, il s'appuie contre lui. Le seul contact
-        // ne suffit pas : son jeu de 0,5 mm acceptait un bras passant à côté.
+        // bras (au moins 1 mm) ; basculé, il s'appuie contre lui.
         const bordGalet = async (a) => { await lu(a); return JSON.parse(await ev(`JSON.stringify(window.vue.levier(${JSON.stringify(idFdc)}).galet)`))[0] - 2.4; };
         const [g0, g90] = [await bordGalet(0), await bordGalet(90)];
-        check(g0 < 17 && Math.abs(g90 - 18) < 0.5, 'démonstrateur : galet en travers du bras au repos, contre son bout une fois basculé', `${g0.toFixed(2)} → ${g90.toFixed(2)}`);
+        check(g0 < 17 && Math.abs(g90 - 18) < 0.1, 'démonstrateur : galet en travers du bras au repos, contre son bout une fois basculé', `${g0.toFixed(2)} → ${g90.toFixed(2)}`);
         await ev('window.vue.fermer()');
         await ev(`KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), ${JSON.stringify(donneesFdc.demoSansCame).replace(/</g, '<')}, ${JSON.stringify(textes)}).then((v) => { window.vue = v; })`, true);
         const rb = [await lu(0), await lu(90), await lu(180)];
-        check(rb.join() === 'false/0,true/5,false/0', 'démonstrateur sans came : le bras du servo touche le galet à 90°', rb.join());
+        check(net(rb[0]) && pousse(rb[1]) && net(rb[2]), 'démonstrateur sans came : le bras du servo pousse le galet à 90°', rb.join());
         await ev('window.vue.fermer()');
       }
 

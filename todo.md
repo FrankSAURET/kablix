@@ -21,9 +21,9 @@ Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : 
 1. ✅ v2026.10.0.174 **P29.1, Kompix Editor** — liste des fichiers récents : vue de la barre d'activité, menu ☰ et palette. Essais : K54.
 2. ✅ v2026.10.0.173 **P29.2, Kompix Editor** — bibliothèque en accordéon : une seule catégorie dépliée à la fois. Essais : K53.
 3. ✅ v2026.10.0.172 **P29.3, Kompix Editor** — roue (recette K12.5) : diamètre et largeur (bande de roulement) séparés, diamètre d'essieu avec 0, 1 ou 2 méplats, dessin 2D = vue de droite, imprimable en une pièce ou en deux (pneu et jante). Remplace la règle « même forme à tout diamètre » de P28.13. Essais : K52.
-   - 🔧 **Kablix** : ré-embarquer `roue` (`node scripts/embarquer-paquets3d.mjs`), puis vérifier `robot-deux-roues` (la vue 3D a déjà été regardée avec le paquet neuf, sans défaut).
-4. 🔧 **P29.4, Kablix** — fin de course (A10.7d) : le levier doit être poussé par le bras. Son angle se calcule d'après la position réelle du palonnier (contact du bras sur le galet), au lieu de basculer d'un coup de 5° ; le contact électrique se ferme à un angle donné.
-5. 🔧 **P29.5, Kablix** — contact calculé aussi quand la vue 3D est fermée (A10.7e, réponse B). À faire après P29.4, avec le même calcul.
+   - ✅ v2026.11.5.521 **Kablix** : ré-embarquer `roue` (`node scripts/embarquer-paquets3d.mjs`), puis vérifier `robot-deux-roues` (la vue 3D a déjà été regardée avec le paquet neuf, sans défaut).
+4. ✅ v2026.11.5.521 **P29.4, Kablix** — fin de course (A10.7d) : le levier doit être poussé par le bras. Son angle se calcule d'après la position réelle du palonnier (contact du bras sur le galet), au lieu de basculer d'un coup de 5° ; le contact électrique se ferme à un angle donné. Essais : recette A10.7d, A10.7f.
+5. 🔧 **P29.5, Kablix** — contact calculé aussi quand la vue 3D est fermée (A10.7e, réponse B). À faire avec le calcul de P29.4 : `src/webview/mecanique/levier.mts`, module pur sans three.js ; il lui faut les triangles des pièces et la pose de chaque image, aujourd'hui fournis par `vue3d.mts`.
 6. ⏳ **P29.6, Kablix et Kompix Editor** — ménage des fichiers d'essai (point neuf 3). Pas fait la nuit : la consigne de nuit interdit de toucher aux fichiers de Frank. À faire de jour. Liste :
    - Kablix, racine, non suivis : `aimant`, `chassis-2-roues`, `engrenage`, `femur`, `fin-de-course`, `hall`, `hcsr04`, `moteur-dc`, `plaque-corps`, `relais-srd`, `roue`, `roulement`, `servo`, `tibia` (`.kompix`), `nouveau-volume.model3d.json`.
    - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (sert encore à K48, à remettre en état), `.vscode/arduino.yaml`.
@@ -812,6 +812,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.521 — P29.4 : le bras pousse vraiment le levier du fin de course (29/12/2026)
+
+1. ✅ **Angle calculé** (`src/webview/mecanique/levier.mts`, module neuf sans three.js) : le levier prend le plus petit angle pour lequel aucune autre pièce n'entre dans la lame ni dans le galet. Il s'enfonce peu à peu avec le bras, puis revient avec lui. La bascule d'un coup de 5° a disparu.
+2. ✅ **Contact** : fermé quand la pièce pousse le levier d'au moins 3°, et non plus quand une pièce passe à moins de 0,5 mm. Dans l'exemple `fin-de-course-3d`, il se ferme quand le bras est entre 79° et 102° ; le levier est à 5,3° quand le bras est à 90°.
+3. ⏳ **Choix faits sans Frank** : contact à 3° (environ 1 mm de course au galet), butée à 6,5° (galet contre le boîtier). Question A10.7f.
+4. ℹ️ **Limites** : le poussoir du boîtier ne descend pas avec le levier. Sur la feuille, le levier n'a que deux positions et s'abaisse au moment du contact.
+5. ✅ **Roue de P29.3** ré-embarquée : `media/paquets3d/roue.kompix` passe de 1 052 705 à 8 110 octets. Les autres paquets étaient déjà à jour. Vue du robot deux roues regardée : roues en place.
+6. ✅ **Contrôles** : typage et construction verts. `verify:vue3d` 151/151, balayage du bras de 60° à 120° compris ; contre-épreuve sur l'ancien code : 5 échecs. `verify:fdc3d`, `verify:paquets3d`, `verify:exemples-meca`, `verify:systeme`, `verify:assemblage-systeme`, `verify:halo3d` et `verify:docs` verts. Images du bras à 77° et à 90° regardées.
+7. ℹ️ **`verify:all` : 186/193.** `verify:analyseur-bouton` vert rejoué seul. `verify:sonde-fil` instable même seul : rouge deux fois, vert une fois (déjà noté plus bas dans ce journal, « la pince s'y accroche »). `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN de la 3D) attendent la publication. `verify:relais-marquage` (60 V par défaut, question K36.11), `verify:linter` et `verify:volumes` : bancs déjà rouges au lot v2026.11.5.520, non rejoués cette fois sur l'ancien code.
+8. 🔧 **Kablix, banc à reprendre** : `verify:sonde-fil`, chercher pourquoi la pince ne s'accroche pas une fois sur deux. S'ajoute à `verify:volumes` et `verify:linter` (point 9 de v2026.11.5.520).
 
 ---
 

@@ -17,10 +17,9 @@
 // lecture est la distance au premier obstacle de la scène, en cm (`Infinity`
 // sans obstacle). Pièce sans axe `faisceau` : inerte.
 //
-// Fin de course : une pièce `fdc:S1` est ACTIONNÉE quand une AUTRE pièce touche
-// son levier (sous-pièces `levier…` du paquet) : écart des boîtes ≤
-// CONTACT_FDC_MM. Les boîtes sont celles des maillages, pas des pièces
-// entières : un bras qui tourne ne grossit pas. Pièce sans levier : inerte.
+// Fin de course : une pièce `fdc:S1` est ACTIONNÉE quand une AUTRE pièce pousse
+// son levier (sous-pièces `levier…` du paquet) au-delà de l'angle de contact ;
+// l'angle se calcule dans `levier.mts`. Pièce sans levier : inerte.
 
 import type { PiecePilotee } from './pilotage.mjs';
 
@@ -45,7 +44,7 @@ export interface LecturesCapteurs {
    */
   ultrason: Record<string, number>;
   /**
-   * Fin de course actionné (une autre pièce touche son levier) ou non. Repère
+   * Fin de course actionné (une autre pièce pousse son levier) ou non. Repère
    * absent = pas de pièce `fdc:` à levier pour lui.
    */
   fdc: Record<string, boolean>;
@@ -58,9 +57,6 @@ export interface PiecesCapteurs {
   ultrason: Array<{ piece: string; repere: string }>;
   fdc: Array<{ piece: string; repere: string }>;
 }
-
-/** Jeu toléré entre le levier et la pièce qui l'actionne (mm) : choix sans Frank. */
-export const CONTACT_FDC_MM = 0.5;
 
 /** Trie les pièces : un seul capteur par repère (le premier), pièces inertes écartées. */
 export function piecesCapteurs(pieces: readonly PiecePilotee[]): PiecesCapteurs {
@@ -91,15 +87,6 @@ export function ecartBoites(a: Boite, b: Boite): number {
   return Math.sqrt(s);
 }
 
-/**
- * Le levier est-il touché ? `leviers` = boîtes des sous-pièces du levier,
- * `autres` = boîtes des maillages des AUTRES pièces (jamais la sienne : le
- * levier touche toujours son propre boîtier).
- */
-export function levierTouche(leviers: readonly Boite[], autres: readonly Boite[], jeu = CONTACT_FDC_MM): boolean {
-  return leviers.some((l) => autres.some((o) => ecartBoites(l, o) <= jeu));
-}
-
 /** Axe nommé d'une pièce (repère local, mm). */
 export type AxeLocal = { x: number; y: number; z: number; dir?: 'x' | 'y' | 'z'; inverse?: true };
 
@@ -115,7 +102,7 @@ export function rayonLocal(axe: AxeLocal): { origine: Point3; direction: Point3 
  * Lectures d'une image. `boite(id)` rend la boîte monde d'une pièce, ou null ;
  * `lancer(id)` rend la distance (mm) du faisceau de la pièce au premier
  * obstacle (`Infinity` sans obstacle), ou null si elle n'a pas de faisceau ;
- * `toucher(id)` dit si le levier du fin de course est touché, ou null s'il
+ * `toucher(id)` dit si le contact du fin de course est actionné, ou null s'il
  * n'a pas de levier.
  */
 export function lireCapteurs(

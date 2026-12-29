@@ -335,8 +335,8 @@ void loop() {
 // (z = 30,7 à 33,7) sont alors tous deux à x = 18.
 // Le fin de course S1 est couché (rot X = 90°, Z = −90°), levier face à l'axe
 // du servo, galet d'axe vertical à cheval sur les deux (z = 29,2 à 32,2) : le
-// bras ET la came poussent le galet, levier basculé de 5° (galet à x = 17,9,
-// 16,2 au repos), et l'enfoncent vers le boîtier. Avant la v2026.11.5.518, le
+// bras ET la came poussent le galet, levier enfoncé de 5,3° à 90° (galet à
+// x = 18, 16,2 au repos), contact fermé de 79° à 102° (`levier.mts`). Avant la v2026.11.5.518, le
 // bras passait 0,3 mm devant le galet sans le toucher (recette A10.6b).
 await ecrire('fin-de-course-3d', {
   diagram: {
