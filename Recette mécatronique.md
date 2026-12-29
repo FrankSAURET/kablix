@@ -476,7 +476,7 @@ Solveur cinématique dans Kompix Editor (pas d'animation dans la visionneuse : p
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | B6.1 | Rien à faire à la main (v2026.11.5.475) : information sur les butées des liaisons (K19) côté Kablix. | Kablix garde désormais les butées min / max d'une liaison quand il convertit un ensemble de Kompix Editor en montage 3D, et son solveur arrête la pièce à la butée (vérifié par `npm run verify:assemblage-systeme`).<br>Cette conversion n'est encore appelée par aucune commande : rien à voir dans la vue 3D tant qu'elle n'est pas branchée.<br>Réponds ok si c'est clair. | ✅ |
-| B6.2 | Rien à faire à la main (v2026.11.5.503) : information sur les composants à forme calculée en 3D (transistor générique, C6ao). | Kablix calcule le volume d'un tel composant avec les propriétés réglées sur la feuille : un transistor mis en TO-220 sort en TO-220 dans la vue 3D, plus dans le TO-92 par défaut.<br>Vérifié par `npm run verify:volumes` avec le vrai paquet `transistor.kompix`.<br>Aucun projet d'exemple n'a encore de transistor dans son montage 3D.<br>Réponds ok si c'est clair. | ✅ |
+| B6.2 | Rien à faire à la main (v2026.11.5.503) : information sur les composants à forme calculée en 3D (transistor générique, C6ao). | Kablix calcule le volume d'un tel composant avec les propriétés réglées sur la feuille : un transistor mis en TO-220 sort en TO-220 dans la vue 3D, plus dans le TO-92 par défaut.<br>Vérifié par `npm run verify:volumes` avec le vrai paquet [`transistor.kompix`](../Kablix/kompix_editor/components/transistor.kompix).<br>Aucun projet d'exemple n'a encore de transistor dans son montage 3D.<br>Réponds ok si c'est clair. | ✅ |
 
 <!-- #endregion -->
 
@@ -1359,11 +1359,693 @@ Tes constats de K12.5 et K13.1 (P28.13). Avant de commencer : installer un Kompi
 
 ---
 
+# L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
+
+Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
+
+- **La planche** : L0. Les 78 composants à leur taille réelle, en sept familles.
+- **Les rubriques** : L1 à L7, dans le même ordre que la planche. Un composant = une rubrique, un lien vers son paquet, une question.
+- **Rien à enregistrer** : fermer chaque fichier sans enregistrer.
+- **Les tailles** sont en millimètres : largeur × profondeur × hauteur.
+
+## L0. La planche de tous les composants
+
+Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.168 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\recette\tous-les-composants.model3d.json`](../Kablix/kompix_editor/recette/tous-les-composants.model3d.json). | Tout apparaît en quelques secondes.<br>Sept planches claires, titrées L1 à L7, avec les composants posés dessus. | ⬜ |
+| 2 | Clic sur la face HAUT du cube, puis zoomer sur une planche. | Devant chaque composant : son nom en bleu foncé, et dessous son type en brun.<br>Rien ne se chevauche. | ⬜ |
+| 3 | Regarder l'arbre des pièces. | Un élément par composant, nommé par son type, rangé sous sa planche. | ⬜ |
+| 4 | Fermer le fichier sans enregistrer. | Rien n'est modifié. | ⬜ |
+
+---
+
+## L1. Mécanique et robots
+
+### L1.1 Aimant néodyme 10 × 3 (aimant)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\aimant.kompix`](../Kablix/kompix_editor/components/meca/aimant.kompix).<br>Tourner autour du volume. | Disque plat, rouge dessus (nord), bleu dessous (sud).<br>Taille : environ 10 × 10 × 3 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.2 Roulement (roulement)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\roulement.kompix`](../Kablix/kompix_editor/components/meca/roulement.kompix).<br>Tourner autour du volume. | Deux bagues grises, joint noir entre les deux, trou de 8 mm au centre.<br>Taille : environ 22 × 22 × 7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.3 Engrenage droit (module 1) (engrenage)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\engrenage.kompix`](../Kablix/kompix_editor/components/meca/engrenage.kompix).<br>Tourner autour du volume. | Roue dentée grise, 20 dents, trou de 5 mm au centre.<br>Taille : environ 22 × 22 × 5 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Dents » à `40`, puis « Épaisseur » à `10`, puis « Alésage » à `8`. | Diamètre : 42 mm.<br>Puis la roue est deux fois plus épaisse.<br>Puis le trou est plus grand. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.4 Roue de robot (roue)
+
+Détails, axes et essais : K48. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix).<br>Tourner autour du volume. | Pneu noir cranté, jante jaune.<br>Taille : environ 29,1 × 65 × 65 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Diamètre » à `100`. | Même forme, plus grande. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.5 Roue folle (roue-folle)
+
+Détails, axes et essais : K47. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\roue-folle.kompix`](../Kablix/kompix_editor/components/meca/roue-folle.kompix).<br>Tourner autour du volume. | Platine grise à quatre oreilles percées, chape grise, galet blanc.<br>Taille : environ 29,2 × 37,6 × 43,75 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.6 Servomoteur SG90 (servo)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\servo.kompix`](../Kablix/kompix_editor/components/meca/servo.kompix).<br>Tourner autour du volume. | Boîtier bleu à deux pattes de fixation, palonnier blanc sur le dessus.<br>Taille : environ 32,2 × 24,1 × 30,7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.7 Motoréducteur TT (moteur-dc)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\moteur-dc.kompix`](../Kablix/kompix_editor/components/meca/moteur-dc.kompix).<br>Tourner autour du volume. | Réducteur jaune, moteur gris, arbre blanc qui sort des deux côtés.<br>Taille : environ 36,8 × 64 × 22,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.8 Ventilateur (ventilo)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\ventilo.kompix`](../Kablix/kompix_editor/components/ventilo.kompix).<br>Tourner autour du volume. | Cadre noir carré, hélice au milieu.<br>Taille : environ 51,7 × 48,8 × 10 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.9 Fin de course (fin-de-course)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\fin-de-course.kompix`](../Kablix/kompix_editor/components/meca/fin-de-course.kompix).<br>Tourner autour du volume. | Boîtier noir, levier gris avec un galet au bout, deux pattes dessous.<br>Taille : environ 22,9 × 6,4 × 20,3 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.10 Châssis 2 roues (chassis-2-roues)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Tourner autour du volume. | Plaque bleu clair à coins ronds.<br>Quatre équerres debout, un trou rond au centre, une découpe rectangulaire pour le servo.<br>Taille : environ 120 × 160 × 27 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.11 Plaque de corps de robot à pattes (plaque-corps)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\plaque-corps.kompix`](../Kablix/kompix_editor/components/meca/plaque-corps.kompix).<br>Tourner autour du volume. | Plaque bleu clair à coins ronds, quatre découpes de servo.<br>Taille : environ 70 × 140 × 3 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Longueur » à `200`, puis « Largeur » à `100`, puis « Épaisseur » à `5`. | La plaque prend ces cotes.<br>Les découpes de servo gardent leur taille. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.12 Fémur de patte de robot (femur)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\femur.kompix`](../Kablix/kompix_editor/components/meca/femur.kompix).<br>Tourner autour du volume. | Pièce bleu clair : une barre plate et un flasque pour le servo de genou.<br>Taille : environ 16 × 87 × 21 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Longueur » à `100`, puis « Épaisseur » à `5`. | La barre s'allonge.<br>Puis elle s'épaissit. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.13 Tibia de patte de robot (tibia)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\tibia.kompix`](../Kablix/kompix_editor/components/meca/tibia.kompix).<br>Tourner autour du volume. | Barre plate bleu clair, debout.<br>Taille : environ 3 × 14 × 100 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Longueur » à `120`, puis « Largeur » à `20`. | Le tibia s'allonge.<br>Puis il s'élargit. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.14 Patte d'araignée (patte)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\patte.kompix`](../Kablix/kompix_editor/components/patte.kompix).<br>Tourner autour du volume. | Patte blanche, avec ses servos violet et vert.<br>Taille : environ 27,5 × 145,5 × 131,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L1.15 Robot araignée (araignee)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\araignee.kompix`](../Kablix/kompix_editor/components/araignee.kompix).<br>Tourner autour du volume. | Corps blanc ovale, quatre pattes.<br>Cartes vertes dessus, deux yeux rouges devant.<br>Taille : environ 197 × 286 × 136 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## L2. Cartes
+
+### L2.1 Carte Arduino Uno R3 (arduino-uno)
+
+Détails, axes et essais : K43. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Tourner autour du volume. | Carte bleu-vert, prise USB grise, jack noir, barrettes noires.<br>Taille : environ 74,9 × 53,3 × 13,9 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.2 Carte Arduino Mega 2560 R3 (arduino-mega)
+
+Détails, axes et essais : K43. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix).<br>Tourner autour du volume. | Comme l'Uno, plus longue, avec une double barrette au bout.<br>Taille : environ 108 × 53,3 × 13,9 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.3 Carte Arduino Nano (arduino-nano)
+
+Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\arduino-nano.kompix`](../Kablix/kompix_editor/components/arduino-nano.kompix).<br>Tourner autour du volume. | Petite carte bleu-vert, deux rangées de broches dessous.<br>Taille : environ 45,1 × 17,8 × 18,6 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.4 Carte Raspberry Pi Pico (pico)
+
+Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\pico.kompix`](../Kablix/kompix_editor/components/pico.kompix).<br>Tourner autour du volume. | Carte verte, bouton blanc, prise USB à un bout.<br>Taille : environ 52,3 × 21 × 3,7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.5 Carte Raspberry Pi Pico W (picow)
+
+Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\picow.kompix`](../Kablix/kompix_editor/components/picow.kompix).<br>Tourner autour du volume. | Comme la Pico, avec un capot argenté (wifi).<br>Taille : environ 52,3 × 21 × 3,7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.6 Carte Raspberry Pi Pico 2 (pico2)
+
+Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\pico2.kompix`](../Kablix/kompix_editor/components/pico2.kompix).<br>Tourner autour du volume. | Carte verte, bouton blanc, prise USB à un bout.<br>Taille : environ 52,3 × 21 × 3,7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.7 Carte Raspberry Pi Pico 2 W (pico2w)
+
+Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\pico2w.kompix`](../Kablix/kompix_editor/components/pico2w.kompix).<br>Tourner autour du volume. | Comme la Pico 2, avec un capot argenté (wifi).<br>Taille : environ 52,3 × 21 × 3,7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.8 Grove Shield (Uno) (grove-uno)
+
+Détails, axes et essais : K46. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\grove-uno.kompix`](../Kablix/kompix_editor/components/grove-uno.kompix).<br>Tourner autour du volume. | Carte noire, seize prises blanches, barrettes bleues.<br>Taille : environ 68,6 × 54,5 × 19,9 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.9 Grove Shield (Pico) (grove-pico)
+
+Détails, axes et essais : K45. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\grove-pico.kompix`](../Kablix/kompix_editor/components/grove-pico.kompix).<br>Tourner autour du volume. | Carte verte, dix prises blanches.<br>Taille : environ 57,8 × 62,8 × 11,4 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.10 Pilote PWM 16 canaux (PCA9685) (pca9685)
+
+Détails, axes et essais : K42. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix).<br>Tourner autour du volume. | Carte bleue, bornier orange, condensateur, rangées de broches pour les servos.<br>Taille : environ 68,5 × 48,2 × 17,7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.11 Carte microSD (SPI) (microsd)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\microsd.kompix`](../Kablix/kompix_editor/components/microsd.kompix).<br>Tourner autour du volume. | Petite carte rouge, lecteur argenté.<br>Taille : environ 21,6 × 20,4 × 11,9 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L2.12 Platine d'essai (breadboard)
+
+Détails, axes et essais : K45. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix).<br>Tourner autour du volume. | Platine crème, trous, rainure au milieu, rails rouges et bleus.<br>Taille : environ 83,4 × 51,9 × 8,6 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Taille » sur Mini, puis sur Grande. | Mini : 48,8 mm de long, sans rails.<br>Grande : 167,2 mm de long. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## L3. LED et afficheurs
+
+### L3.1 LED (led)
+
+Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\led.kompix`](../Kablix/kompix_editor/components/led.kompix).<br>Tourner autour du volume. | Dôme blanchâtre et lisse, l'intérieur se voit.<br>Deux pattes, une plus longue.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par ses sept valeurs.<br>Puis « Longueur des pattes (mm) » à `5`. | Le corps prend la couleur.<br>Puis les pattes raccourcissent. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.2 LED RGB (rgb-led)
+
+Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\rgb-led.kompix`](../Kablix/kompix_editor/components/rgb-led.kompix).<br>Tourner autour du volume. | Dôme blanchâtre et lisse, quatre pattes.<br>Taille : environ 8,1 × 5,8 × 36,6 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Boîtier (3D) » sur Transparent.<br>Puis « Longueur des pattes (mm) » à `5`. | Le dôme devient clair.<br>Puis les pattes raccourcissent. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.3 Barre de LED (led-bar)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\led-bar.kompix`](../Kablix/kompix_editor/components/led-bar.kompix).<br>Tourner autour du volume. | Boîtier long, dix segments vert, jaune et rouge, deux rangées de broches.<br>Taille : environ 10,1 × 25,3 × 12,9 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par toutes ses valeurs (VJR, rouge, vert, bleu, jaune). | Les dix segments prennent la couleur. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.4 Afficheur 7 segments (7seg)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\7seg.kompix`](../Kablix/kompix_editor/components/7seg.kompix).<br>Tourner autour du volume. | Face noire, un chiffre rouge, un point.<br>Taille : environ 12,6 × 19 × 13,1 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Chiffres » sur 2, puis sur 4.<br>Ensuite « Deux-points (horloge) » sur sa seconde valeur.<br>Puis changer « Couleur ». | Deux chiffres, puis quatre.<br>Deux points au milieu.<br>Les segments changent de couleur. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.5 NeoPixel (neopixel)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\neopixel.kompix`](../Kablix/kompix_editor/components/neopixel.kompix).<br>Tourner autour du volume. | Petit carré blanc, puce visible au centre.<br>Taille : environ 5,4 × 5 × 1,6 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.6 Anneau NeoPixel (led-ring)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\led-ring.kompix`](../Kablix/kompix_editor/components/led-ring.kompix).<br>Tourner autour du volume. | Anneau noir, seize LED blanches.<br>Taille : environ 44,4 × 44,4 × 3,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.7 Matrice NeoPixel (neopixel-matrix)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\neopixel-matrix.kompix`](../Kablix/kompix_editor/components/neopixel-matrix.kompix).<br>Tourner autour du volume. | Carte carrée foncée, 8 × 8 LED blanches.<br>Taille : environ 71,1 × 71,1 × 3,1 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.8 Ruban de LED (led-strip)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\led-strip.kompix`](../Kablix/kompix_editor/components/led-strip.kompix).<br>Tourner autour du volume. | Ruban noir enroulé en spirale, dix LED blanches.<br>Taille : environ 60,4 × 66,4 × 3 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Nombre de LED » à `50`. | La spirale grandit : environ 117 × 123 mm. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.9 LCD Texte (lcd)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\lcd.kompix`](../Kablix/kompix_editor/components/lcd.kompix).<br>Tourner autour du volume. | Carte verte, cadre noir, écran jaune-vert.<br>Taille : environ 86 × 36 × 17,4 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Taille » sur 20 × 4.<br>Puis « Interface » sur Parallèle. | Écran plus grand.<br>Puis la petite carte I²C du dos disparaît. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.10 Écran OLED (SSD1306) (oled-ssd1306)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\oled-ssd1306.kompix`](../Kablix/kompix_editor/components/oled-ssd1306.kompix).<br>Tourner autour du volume. | Carte bleue, écran noir, une rangée de broches.<br>Taille : environ 35,1 × 35,6 × 9 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Interface » sur SPI. | Dans l'arbre, les broches changent de nom : SDA devient DATA, SCL devient CLK. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L3.11 Écran TFT (ILI9341, SPI) (ili9341)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\ili9341.kompix`](../Kablix/kompix_editor/components/ili9341.kompix).<br>Tourner autour du volume. | Carte rouge, grand écran noir.<br>Taille : environ 43 × 77,5 × 11,9 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## L4. Capteurs
+
+### L4.1 Capteur temp/humidité (DHT11) (dht11)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\dht11.kompix`](../Kablix/kompix_editor/components/dht11.kompix).<br>Tourner autour du volume. | Boîtier bleu à grille, quatre pattes.<br>Taille : environ 12 × 23,5 × 5,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.2 Capteur temp/humidité (DHT22) (dht22)
+
+Détails, axes et essais : K38. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix).<br>Tourner autour du volume. | Boîtier blanc à grille, marqué, quatre pattes.<br>Taille : environ 15,1 × 33,6 × 7,7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.3 Capteur de température (NTC) (ntc-temp)
+
+Détails, axes et essais : K40. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\ntc-temp.kompix`](../Kablix/kompix_editor/components/ntc-temp.kompix).<br>Tourner autour du volume. | Petite carte bleue, thermistance en goutte au bout.<br>Taille : environ 31,6 × 15 × 6,4 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.4 Capteur de flamme (flame)
+
+Détails, axes et essais : K39. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\flame.kompix`](../Kablix/kompix_editor/components/flame.kompix).<br>Tourner autour du volume. | Petite carte bleue, capteur noir couché au bout, réglage bleu.<br>Taille : environ 48,3 × 14 × 7,9 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.5 Capteur de lumière (photoresistor)
+
+Détails, axes et essais : K39. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\photoresistor.kompix`](../Kablix/kompix_editor/components/photoresistor.kompix).<br>Tourner autour du volume. | Petite carte bleue, photorésistance au bout, réglage bleu.<br>Taille : environ 42,8 × 14 × 7,9 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.6 Capteur de gaz (MQ) (gas-sensor)
+
+Détails, axes et essais : K39. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix).<br>Tourner autour du volume. | Carte bleue, gros capteur cylindrique gris à grille.<br>Taille : environ 45,3 × 21 × 19,9 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.7 Capteur de son (sound)
+
+Détails, axes et essais : K39. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix).<br>Tourner autour du volume. | Carte rouge, micro cylindrique, réglage bleu.<br>Taille : environ 44,9 × 15 × 14,4 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.8 Capteur de pouls (heartbeat)
+
+Détails, axes et essais : K40. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\heartbeat.kompix`](../Kablix/kompix_editor/components/heartbeat.kompix).<br>Tourner autour du volume. | Petite carte bleue, LED et capteur blancs au bout.<br>Taille : environ 25,8 × 21 × 8,8 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.9 Capteur d'inclinaison (tilt)
+
+Détails, axes et essais : K40. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\tilt.kompix`](../Kablix/kompix_editor/components/tilt.kompix).<br>Tourner autour du volume. | Petite carte bleue, interrupteur à bille bleu, en biais.<br>Taille : environ 24,8 × 15 × 7,7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.10 Détecteur de mouvement (PIR) (pir)
+
+Détails, axes et essais : K38. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\pir.kompix`](../Kablix/kompix_editor/components/pir.kompix).<br>Tourner autour du volume. | Carte bleue, dôme blanc à facettes.<br>Taille : environ 32,2 × 24,3 × 26,1 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.11 Capteur à ultrasons HC-SR04 (hcsr04)
+
+Détails, axes et essais : K37. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>Tourner autour du volume. | Carte bleue, deux cylindres argentés à grille, quatre broches coudées.<br>Circuits intégrés noirs au dos.<br>Taille : environ 45 × 26 × 16,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L4.12 Capteur à effet Hall (hall)
+
+Détails, axes et essais : K42. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\meca\hall.kompix`](../Kablix/kompix_editor/components/meca/hall.kompix).<br>Tourner autour du volume. | Petit boîtier noir à face plate marquée, trois pattes.<br>Taille : environ 5,6 × 3,4 × 10,4 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## L5. Boutons et réglages
+
+### L5.1 Bouton (button)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\button.kompix`](../Kablix/kompix_editor/components/button.kompix).<br>Tourner autour du volume. | Capuchon rond vert, base noire carrée, quatre pattes.<br>Taille : environ 18,4 × 12 × 11 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par toutes ses valeurs (vert, rouge, bleu, jaune, noir, blanc). | Le capuchon prend la couleur. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L5.2 Bouton poussoir (6 mm) (button-6mm)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\button-6mm.kompix`](../Kablix/kompix_editor/components/button-6mm.kompix).<br>Tourner autour du volume. | Petit bouton carré, poussoir rouge.<br>Taille : environ 8,2 × 6 × 8,5 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par toutes ses valeurs (vert, rouge, bleu, jaune, noir, blanc). | Le poussoir prend la couleur. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L5.3 Interrupteur glissière (slide-switch)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\slide-switch.kompix`](../Kablix/kompix_editor/components/slide-switch.kompix).<br>Tourner autour du volume. | Boîtier gris, curseur noir, trois pattes.<br>Taille : environ 8,6 × 3,6 × 11 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L5.4 Interrupteur DIP ×8 (dip-switch)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\dip-switch.kompix`](../Kablix/kompix_editor/components/dip-switch.kompix).<br>Tourner autour du volume. | Boîtier rouge, huit leviers blancs.<br>Taille : environ 21,8 × 13 × 9,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L5.5 Potentiomètre (pot)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\pot.kompix`](../Kablix/kompix_editor/components/pot.kompix).<br>Tourner autour du volume. | Corps gris rond, axe long, trois pattes.<br>Taille : environ 16 × 18,2 × 30,5 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Position (%) » à `0`, puis `100`. | L'axe tourne : son méplat change de côté. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L5.6 Potentiomètre ajustable (pot-rot2)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\pot-rot2.kompix`](../Kablix/kompix_editor/components/pot-rot2.kompix).<br>Tourner autour du volume. | Petit boîtier gris, vis de réglage dessus.<br>Taille : environ 6,8 × 10,7 × 8,8 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Position (%) » à `0`, puis `100`. | La vis tourne. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L5.7 Potentiomètre glissière (slide-pot)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\slide-pot.kompix`](../Kablix/kompix_editor/components/slide-pot.kompix).<br>Tourner autour du volume. | Glissière grise, curseur foncé au milieu.<br>Taille : environ 53,3 × 7 × 18,5 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Position (%) » à `0`, puis `100`. | Le curseur va d'un bout à l'autre. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L5.8 Joystick analogique (joystick)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\joystick.kompix`](../Kablix/kompix_editor/components/joystick.kompix).<br>Tourner autour du volume. | Base noire, manette grise.<br>Taille : environ 25,5 × 31,7 × 24,6 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L5.9 Clavier matriciel (keypad)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\keypad.kompix`](../Kablix/kompix_editor/components/keypad.kompix).<br>Tourner autour du volume. | Feuille noire, touches bleues et rouges, nappe.<br>Taille : environ 67,5 × 80 × 2,5 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Colonnes » sur 3.<br>Puis cocher « Touches dures (au lieu de membrane) ». | Une colonne de moins.<br>Puis une carte plus épaisse, à vraies touches. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## L6. Composants de base
+
+### L6.1 Résistance (resistor)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\resistor.kompix`](../Kablix/kompix_editor/components/resistor.kompix).<br>Tourner autour du volume. | Corps beige à quatre anneaux, les trois premiers rouge, rouge, brun, deux pattes pliées.<br>Taille : environ 15,8 × 2,6 × 8,6 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Valeur (Ω) » à `4700`.<br>Puis « Pose » sur Verticale.<br>Puis « Boîtier » sur aluminium, puis sur céramique. | Anneaux jaune, violet, rouge.<br>Puis la résistance est debout.<br>Puis un boîtier à ailettes, puis un bloc de céramique. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.2 Condensateur (condo-np)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\condo-np.kompix`](../Kablix/kompix_editor/components/condo-np.kompix).<br>Tourner autour du volume. | Petit boîtier bleu, deux pattes.<br>Taille : environ 4,3 × 2,5 × 10,4 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Type » sur Tantale, puis sur Chimique. | Une goutte.<br>Puis un cylindre debout. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.3 Diode (diode)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\diode.kompix`](../Kablix/kompix_editor/components/diode.kompix).<br>Tourner autour du volume. | Corps noir couché, bague claire à un bout.<br>Taille : environ 10,7 × 2,5 × 8,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.4 Photorésistance (LDR) (ldr)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\ldr.kompix`](../Kablix/kompix_editor/components/ldr.kompix).<br>Tourner autour du volume. | Pastille ronde à serpentin, deux pattes.<br>Taille : environ 20,9 × 4,3 × 13 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.5 Thermistance CTN (ntc)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\ntc.kompix`](../Kablix/kompix_editor/components/ntc.kompix).<br>Tourner autour du volume. | Goutte verte, deux pattes.<br>Taille : environ 5,5 × 2,5 × 10,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.6 Thermistance CTP (ptc)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\ptc.kompix`](../Kablix/kompix_editor/components/ptc.kompix).<br>Tourner autour du volume. | Goutte orangée, deux pattes.<br>Taille : environ 5,5 × 2,5 × 10,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.7 Photodiode (photodiode)
+
+Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\photodiode.kompix`](../Kablix/kompix_editor/components/photodiode.kompix).<br>Tourner autour du volume. | Dôme transparent, l'intérieur se voit, deux longues pattes.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Teinte du boîtier (3D) » par toutes ses valeurs. | Le dôme va du transparent au noir, en passant par trois bleus. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.8 Phototransistor (phototransistor)
+
+Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\phototransistor.kompix`](../Kablix/kompix_editor/components/phototransistor.kompix).<br>Tourner autour du volume. | Dôme transparent, l'intérieur se voit, deux longues pattes.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Teinte du boîtier (3D) » par toutes ses valeurs. | Le dôme va du transparent au noir, en passant par trois bleus. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.9 Transistor PN2222A (NPN) (pn2222a)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\pn2222a.kompix`](../Kablix/kompix_editor/components/pn2222a.kompix).<br>Tourner autour du volume. | Boîtier noir à face plate marquée, trois pattes.<br>Taille : environ 5,5 × 3,8 × 17,7 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.10 Transistor (transistor)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\transistor.kompix`](../Kablix/kompix_editor/components/transistor.kompix).<br>Tourner autour du volume. | Boîtier noir à face plate, trois pattes.<br>Taille : environ 5,5 × 3,8 × 17,7 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Boîtier » sur TO-220. | Boîtier plus gros, à languette de métal percée. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.11 Buzzer (buzzer)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\buzzer.kompix`](../Kablix/kompix_editor/components/buzzer.kompix).<br>Tourner autour du volume. | Cylindre noir, deux pattes.<br>Taille : environ 12 × 12 × 25,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.12 Relais OMRON G5V (relais)
+
+Détails, axes et essais : K41. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix).<br>Tourner autour du volume. | Boîtier noir marqué.<br>Taille : environ 15,2 × 10,2 × 13,4 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Tension de commande (V) » sur 12. | Le marquage indique 12 V. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L6.13 Relais SANYOU SRD (relais-srd)
+
+Détails, axes et essais : K41. Ici, seulement l'avis d'ensemble.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Tourner autour du volume. | Boîtier bleu marqué.<br>Taille : environ 26 × 20,9 × 19,6 mm. | ⬜ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Tension de commande (V) » sur 12. | Le marquage indique 12 V. | ⬜ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## L7. Alimentations et appareils
+
+### L7.1 Alimentation de laboratoire (alim)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\alim.kompix`](../Kablix/kompix_editor/components/alim.kompix).<br>Tourner autour du volume. | Boîtier gris, face jaune.<br>Taille : environ 74 × 68 × 29 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L7.2 Batterie externe (powerbank)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\powerbank.kompix`](../Kablix/kompix_editor/components/powerbank.kompix).<br>Tourner autour du volume. | Boîtier noir, quatre voyants, prise à droite.<br>Taille : environ 104,6 × 60,5 × 22,4 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L7.3 Générateur BF (gbf)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\gbf.kompix`](../Kablix/kompix_editor/components/gbf.kompix).<br>Tourner autour du volume. | Boîtier noir, face rouge, boutons bleus.<br>Taille : environ 39,4 × 68 × 35,5 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L7.4 Multimètre (multimetre)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\multimetre.kompix`](../Kablix/kompix_editor/components/multimetre.kompix).<br>Tourner autour du volume. | Boîtier gris, face bleue.<br>Taille : environ 67 × 68 × 22,2 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L7.5 Oscilloscope (oscillo)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\oscillo.kompix`](../Kablix/kompix_editor/components/oscillo.kompix).<br>Tourner autour du volume. | Boîtier noir, grand écran gris, boutons bleus.<br>Taille : environ 58,2 × 68 × 77,3 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+### L7.6 Sonde logique (sonde-logique)
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\sonde-logique.kompix`](../Kablix/kompix_editor/components/sonde-logique.kompix).<br>Tourner autour du volume. | Petite sonde vert clair.<br>Taille : environ 17,6 × 17,6 × 8 mm. | ⬜ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # C. Points en attente de Frank rencontrés pendant la recette
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| C.1 | Question : les composants 3D portent la pastille « Béta » tant que tu ne les as pas validés.<br>Tu les juges déjà un par un dans la partie K (K34 à K46).<br>Comment retirer « Béta » ?<br>**[A]** Un composant dont toutes les lignes K sont ✅ est validé : je retire sa pastille.<br>**[B]** Tout reste en Béta jusqu'à ce que tu donnes l'ordre, en une fois. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris |
+| C.1 | Question : les composants 3D portent la pastille « Béta » tant que tu ne les as pas validés.<br>Tu les juges un par un dans la partie L : une rubrique par composant.<br>Comment retirer « Béta » ?<br>**[A]** Un composant auquel tu réponds A dans la partie L est validé : je retire sa pastille.<br>**[B]** Tout reste en Béta jusqu'à ce que tu donnes l'ordre, en une fois. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris |
 | C.2 | Question : le capteur à ultrasons HC-SR04 dans la vue 3D.<br>Il mesure sur une seule ligne droite, devant lui.<br>Le vrai voit dans un cône d'environ 15°.<br>**[A]** Garder la ligne droite : simple, mais un objet un peu de côté n'est pas vu.<br>**[B]** Faire un cône, comme le vrai. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris<br>L'ancienne ligne mélangeait quatre sujets. Le régime de 200 tr/min est déjà réglé (A6.2) ; les autres sont en C.2, C.2b et C.2c. |
 | C.2b | Question : le capteur Hall détecte l'aimant selon la distance entre leurs deux boîtes (les blocs qui les entourent), pas entre leurs centres.<br>**[A]** Garder.<br>**[B]** Mesurer de centre à centre. | Ta réponse : A ou B. | ⬜ |
 | C.2c | Question : une pièce « miroir » est l'image de l'autre dans une glace, gauche et droite échangées.<br>Exemple : la patte droite de l'araignée faite à partir de la gauche.<br>**[A]** Garder : la glace est toujours placée au milieu de la pièce, entre sa gauche et sa droite.<br>**[B]** Pouvoir choisir le sens de la glace (gauche/droite, avant/arrière, haut/bas). | Ta réponse : A ou B. | ⬜ |

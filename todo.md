@@ -41,7 +41,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 12. ✅ v2026.10.0.166 (Kompix Editor), recette K47 — **Kompix Editor** — **roue folle** en 3D sur le modèle de la photo donnée au point 7 (platine, chape, roue ou bille selon la photo), pièce mécanique avec ses axes de liaison.
 13. ✅ v2026.10.0.167 (Kompix Editor), recette K12.5, K13.1 et K48 — **Kompix Editor** — roue (K12.5) : garder la forme de la roue de 65 mm quand on l'agrandit ; « épaisseur » renommée **« largeur »**, distincte du diamètre. Contraindre (K13.1) : la pièce ne doit **pas se retourner toute seule**.
 14. ✅ v2026.11.5.518, recette A10.6c, A10.7c à A10.7e, A10.8a, A10.8b — **Kablix** — fin de course **sans volume 3D dans Kablix** alors qu'il est validé dans Kompix Editor (A10.6c, A10.7c) ; **barre-led-3d** qui ne s'allume pas en 3D (A10.8a) ; bras du servo qui ne touche jamais le galet (A10.6b, point 2.2.29, débloqué : Frank a enregistré ses projets, garder ses retouches). Refaire l'essai de Frank dans les mêmes conditions que lui (extension installée, bibliothèque installée), pas seulement au banc.
-15. 🔧 **Kompix Editor** — après les points 2 à 10 : un **fichier 3D qui contient tous les composants avec leur nom**, et une rubrique de la recette par composant pour les valider (3).
+15. ✅ v2026.10.0.168 (Kompix Editor), recette L — **Kompix Editor** — après les points 2 à 10 : un **fichier 3D qui contient tous les composants avec leur nom**, et une rubrique de la recette par composant pour les valider (3).
 16. 🔧 **Kompix Editor** — deux exemples complets (K6.6 « bras robot » de la partie K10) : (a) bras robot avec dessins SVG faits par Claude, cartes électroniques câblables et imports 3D en couleurs ; (b) assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
 17. ✅ v2026.11.5.519 — **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
@@ -51,7 +51,7 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
 
 1. ✅ (P28.2 ✅ v2026.10.0.155 (Kompix Editor), recette K34 ; P28.3 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; P28.4 ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; P28.5 ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; P28.5b ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; P28.6 ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; P28.7 ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; P28.8 ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; P28.9 ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; P28.10 ✅ v2026.10.0.164 (Kompix Editor), recette K45 ; P28.10b ✅ v2026.10.0.165 (Kompix Editor), recette K46) — Pour les composants, tu refais tous ceux marqués à refaire. Ils doivent être réaliste. Pour les cvomposants hybride (carte avec plusieurs composants) tu fais un lot de composants réutilisable que tu assemble ensuite. Ils doivent ressembler à leur photos. Les cartes **Arduino Uno, Mega, nano, Pico, grove son également à retoucher. La platibe d'essais aussi**
 2. ⏳ (P28.1 ✅ v2026.10.0.154 (Kompix Editor), recette K36 ; P28.11 pour Kablix en attente, recette C.6) — Dans toutes les vues 3D, une bulle avec la lettre x, y ou z soit apparaitre si on s'arrête sur une fleche de déplacement
-3. 🔧 (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
+3. ✅ v2026.10.0.168 (Kompix Editor), recette L (P28.15) — Un fois tous les composant redessinés, tu fais un fichier 3 d qui els contient tous avec leur nom, et une rubrique de la recette par composant qui permet des les vvalider.
 4. ✅ v2026.10.0.156 (Kompix Editor), recette K37 (P28.3) — LES CI du hcsr04 doivent être noire ou gris foncé par gris clair
 5. ✅ (HC-SR04 ✅ v2026.10.0.156 (Kompix Editor), recette K37 ; DHT22 et PIR ✅ v2026.10.0.157 (Kompix Editor), recette K38 ; flamme, lumière, gaz et son ✅ v2026.10.0.158 (Kompix Editor), recette K39 ; thermistance, pouls et inclinaison ✅ v2026.10.0.159 (Kompix Editor), recette K40 ; relais OMRON et SRD ✅ v2026.10.0.160 (Kompix Editor), recette K41 ; PCA9685 et Hall ✅ v2026.10.0.161 (Kompix Editor), recette K42 ; Arduino Uno et Mega ✅ v2026.10.0.162 (Kompix Editor), recette K43 ; Arduino Nano et les quatre Pico ✅ v2026.10.0.163 (Kompix Editor), recette K44 ; Grove Shield pour Pico et platine d'essai ✅ v2026.10.0.164 (Kompix Editor), recette K45 ; Grove Shield pour Uno ✅ v2026.10.0.165 (Kompix Editor), recette K46) — Il faut un point d'ancrage sur la patte 1 de tous les CI et hybrides si pas de patte 1, une masse.
 6. ✅ v2026.10.0.154 (Kompix Editor), recette K36 (P28.1) — Dans kompix editor CTRL+A sélectionne tous les éléments du canva pas le texte de la page
@@ -788,6 +788,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.168 (Kompix Editor) — P28.15 : planche 3D de tous les composants, une rubrique de recette par composant (29/12/2026)
+
+1. ✅ **Planche** `kompix_editor/recette/tous-les-composants.model3d.json` : les 78 composants en volume, rangés en 7 familles, chacun avec son nom et son type écrits devant lui. Elle renvoie aux paquets de `components/` : un composant redessiné y change tout seul. Refaite par `packages/kompix-core/scripts/build-tous-composants.ts` ; un test signale un composant oublié.
+2. ✅ **Recette, partie L** : L0 pour la planche, puis une rubrique par composant (L1.1, L1.2…) : ouvrir et regarder, essayer la propriété qui change le volume, répondre A (validé) ou B (à reprendre). Question C.1 raccordée à cette partie.
+3. ✅ **Ouverture d'un gros assemblage** : la planche bloquait l'éditeur plus de 80 s. Les arêtes déjà calculées sont gardées, et les rechargements rapprochés n'en font plus qu'un. Environ 4 s ensuite.
+4. ✅ **Écriture en volume** : lettres accentuées, `'`, `,` et `×` ajoutés, toujours tracés en capitales.
+5. ✅ **Contrôles** : typage et construction verts. Cinq tests neufs rouges sur l'ancien code, verts sur le nouveau. Images des 7 familles et de l'ensemble regardées : tout est là, noms lisibles. Aucun paquet modifié.
+6. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, les 9 mêmes (question K36.11). Banc de la visionneuse : les 10 mêmes ; il s'arrête au dernier, la fin du banc n'est donc pas jouée.
+7. ℹ️ **Limites** : planche non essayée à la souris. En vue oblique, la roue cache un bout du titre de sa famille et la patte un bout du nom du motoréducteur ; vus de dessus, ils se lisent en entier.
+8. ⏳ **Choix faits sans Frank** : (a) les composants réglables sont montrés à leurs valeurs par défaut, une seule fois ; (b) rangement en 7 familles ; (c) les axes de liaison restent dans les paquets, pas sur la planche ; (d) la planche sert à la recette, elle n'est pas livrée dans l'extension ; (e) tous les composants gardent « Béta » jusqu'à la réponse de Frank, recette C.1.
+9. ℹ️ Rien à suivre côté Kablix. Pas de `.vsix` (nuit).
 
 ---
 
