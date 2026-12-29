@@ -1203,12 +1203,12 @@ Refait la ligne B7.6 pour l'Uno et la Mega (P28.8). Avant de commencer : install
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editorcomponentsarduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Regarder le volume de dessus. | Carte bleu-vert au contour de la vraie Uno.<br>Prise USB et jack à gauche, connecteurs noirs en haut et en bas.<br>Signe de l'infini, ARDUINO et UNO R3 en blanc. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Regarder le volume de dessus. | Carte bleu-vert au contour de la vraie Uno.<br>Prise USB et jack à gauche, connecteurs noirs en haut et en bas.<br>Signe de l'infini, ARDUINO et UNO R3 en blanc. | ⬜ |
 | 2 | Même fichier : zoomer sur le bas à droite de la carte. | Long circuit **noir** marqué ATMEGA328P-PU, posé sur son support.<br>Nom de chaque broche écrit à côté du connecteur. | ⬜ |
 | 3 | Tourner la vue pour voir le dos de la carte. | Soudures sous chaque connecteur.<br>Inscriptions blanches qui se lisent à l'endroit. | ⬜ |
 | 4 | Même fichier : cocher Axes. | Un axe sous chacun des quatre trous, un à la prise USB, un au centre.<br>Un axe `patte-1` au bout gauche du connecteur d'alimentation. | ⬜ |
 | 5 | Comparer l'Uno avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
-| 6 | Ouvrir [`kompix_editorcomponentsarduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix).<br>Regarder le volume de dessus. | Même allure que l'Uno, en plus long.<br>Circuit noir carré ATMEGA2560 au milieu.<br>Double barrette 22 à 53 à droite. | ⬜ |
+| 6 | Ouvrir [`kompix_editor\components\arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix).<br>Regarder le volume de dessus. | Même allure que l'Uno, en plus long.<br>Circuit noir carré ATMEGA2560 au milieu.<br>Double barrette 22 à 53 à droite. | ⬜ |
 | 7 | Même fichier : tourner la vue pour voir le dos, puis cocher Axes. | Soudures et inscriptions au dos.<br>Six axes de fixation, et `patte-1` au bout gauche du connecteur d'alimentation. | ⬜ |
 | 8 | Comparer la Mega avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 9 | Question : les pistes de cuivre, visibles sous le vernis des vraies cartes, ne sont pas dessinées.<br>[A] Garder ainsi.<br>[B] Ajouter les pistes principales, en plus foncé (paquets plus lourds). | Ta réponse. | ⬜ |
