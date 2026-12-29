@@ -39,13 +39,13 @@ Règles communes à tous les lots de composants 3D (points neufs 1, 4 et 5) :
     - ✅ P28.10b, v2026.10.0.165 (Kompix Editor), recette K46 — **Grove Shield pour Uno** (`grove-uno`, Base Shield V2) : paquet créé, volume réaliste, à enficher sur l'Uno.
 11. ⏳ **Kablix** — bulle x, y ou z au survol d'une flèche de déplacement dans la vue 3D (2). Rien où poser la bulle : la vue 3D de Kablix n'a aucune flèche de déplacement, on déplace sur la feuille. En attente du choix de Frank, recette C.6.
 12. ✅ v2026.10.0.166 (Kompix Editor), recette K47 — **Kompix Editor** — **roue folle** en 3D sur le modèle de la photo donnée au point 7 (platine, chape, roue ou bille selon la photo), pièce mécanique avec ses axes de liaison.
-13. 🔧 **Kompix Editor** — roue (K12.5) : garder la forme de la roue de 65 mm quand on l'agrandit ; « épaisseur » renommée **« largeur »**, distincte du diamètre. Contraindre (K13.1) : la pièce ne doit **pas se retourner toute seule**.
+13. ✅ v2026.10.0.167 (Kompix Editor), recette K12.5, K13.1 et K48 — **Kompix Editor** — roue (K12.5) : garder la forme de la roue de 65 mm quand on l'agrandit ; « épaisseur » renommée **« largeur »**, distincte du diamètre. Contraindre (K13.1) : la pièce ne doit **pas se retourner toute seule**.
 14. ✅ v2026.11.5.518, recette A10.6c, A10.7c à A10.7e, A10.8a, A10.8b — **Kablix** — fin de course **sans volume 3D dans Kablix** alors qu'il est validé dans Kompix Editor (A10.6c, A10.7c) ; **barre-led-3d** qui ne s'allume pas en 3D (A10.8a) ; bras du servo qui ne touche jamais le galet (A10.6b, point 2.2.29, débloqué : Frank a enregistré ses projets, garder ses retouches). Refaire l'essai de Frank dans les mêmes conditions que lui (extension installée, bibliothèque installée), pas seulement au banc.
 15. 🔧 **Kompix Editor** — après les points 2 à 10 : un **fichier 3D qui contient tous les composants avec leur nom**, et une rubrique de la recette par composant pour les valider (3).
 16. 🔧 **Kompix Editor** — deux exemples complets (K6.6 « bras robot » de la partie K10) : (a) bras robot avec dessins SVG faits par Claude, cartes électroniques câblables et imports 3D en couleurs ; (b) assemblage 3D en couleurs importé d'un coup, auquel on n'ajoute que l'électronique.
 17. ✅ v2026.11.5.519 — **Kablix** — recette : détailler pas à pas les étapes K non validées, avec les liens vers fichiers et dossiers (11), en retirer ce qui est redondant (12). Réécrire toutes les lignes ❓ : B7.5, K6.15 à K6.20 (tutoriel), K12.8 et K12.9, K15.4 à K15.7, C.1, C.2, C.4, C.5, D1.4, D2.1, D2.2. Partie C, D : la question en une phrase simple, les choix [A] / [B], ce que chacun change. Entourer des marqueurs les sections toutes ✅.
 18. ⏳ C.3 : paquets de composants dans le dépôt officiel, **oui mais à la fin** (réponse de Frank).
-19. 🔧 **Kablix** — suite de P28.2, P28.3 et P28.7 : ré-embarquer les paquets `led` `2026.12.1`, `hcsr04` `2026.12.2` et `hall` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04`, `hall` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`). Suite de P28.10b : remplacer le paquet plat `kablix_components/grove-uno.kompix` par celui de Kompix Editor (même dessin, mêmes 95 pattes, volume en plus) une fois validé par Frank ; vérifier alors l'interrupteur sur la feuille, dont le curseur s'appelle désormais `grove-uno-switch-button`.
+19. 🔧 **Kablix** — suite de P28.2, P28.3, P28.7 et P28.13 : ré-embarquer les paquets `roue` `2026.12.1` (même forme à tout diamètre), `led` `2026.12.1`, `hcsr04` `2026.12.2` et `hall` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs` ; `verify:paquets3d` signale `led`, `hcsr04`, `hall` et `chassis-2-roues` en retard) ; regarder si `rgb-led`, `photodiode` et `phototransistor` doivent aussi être embarqués ; donner accès depuis la feuille aux propriétés `legLength`, `finish` et `tint` (la vue 3D les applique déjà quand le composant les porte, sous `<nom>` ou `prm_<nom>`). Suite de P28.10b : remplacer le paquet plat `kablix_components/grove-uno.kompix` par celui de Kompix Editor (même dessin, mêmes 95 pattes, volume en plus) une fois validé par Frank ; vérifier alors l'interrupteur sur la feuille, dont le curseur s'appelle désormais `grove-uno-switch-button`.
 
 ## Points neufs de Frank
 
@@ -788,6 +788,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+---
+
+# v2026.10.0.167 (Kompix Editor) — P28.13 : roue de même forme à tout diamètre, pièce qui ne se retourne plus (29/12/2026)
+
+1. ✅ **Roue** (K12.5), paquet `roue` `2026.12.1` : la vraie roue de 65 mm est agrandie ou réduite d'un seul bloc. Avant, tout autre diamètre montrait une roue dessinée, différente. Maillages inchangés, seule leur échelle varie.
+2. ✅ **« Largeur »** : pour la roue, le champ « Épaisseur » de l'inspecteur s'appelle « Largeur » et donne 29,116 mm à Ø 65, 35,834 à Ø 80. Il donnait le diamètre. Les autres pièces gardent « Épaisseur ».
+3. ✅ **« Contraindre »** (K13.1), « Trou sur trou » et « Face sur face » : deux éléments qui regardent du même côté ne provoquent plus de demi-tour, la pièce s'aligne dans le même plan. ⇅ ou F la retourne. Deux éléments face à face : plaqués comme avant.
+4. ℹ️ **Cause** : la règle « deux faces se plaquent toujours l'une contre l'autre » était appliquée même quand Frank montrait deux trous vus du même côté. Le format ne change pas, les montages enregistrés gardent leur pose.
+5. ✅ **Contrôles** : typage et construction verts. Tests neufs rouges sur l'ancien code, verts sur le nouveau. Roues de 65 et de 80 photographiées du même point de vue dans la visionneuse et comparées : même forme. Cas moteur et équerre de K13.1 calculé avec le code de l'éditeur, non essayé à la souris. Les autres paquets inchangés.
+6. ℹ️ **Échecs déjà là avant ce lot** : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc de la visionneuse : les 10 mêmes (boîte de l'araignée, liaison cachée, cube, corps glissé) ; il s'arrête au dernier, la fin du banc n'est donc pas jouée.
+7. ⏳ **Choix faits sans Frank** : (a) la largeur et l'alésage suivent le diamètre, donc l'alésage n'est à la cote de l'arbre TT qu'à Ø 65 ; « Largeur » se lit mais ne se règle pas. La régler à part demande une échelle par axe, que ni le format ni Kablix ne lisent : question K48.8 ; (b) deux trous vus du même côté : le moteur entre dans les 3 mm de l'équerre ; Décalage `-3` le met à sa place, rien n'est proposé d'office : question K48.9.
+8. ℹ️ Kablix garde l'ancienne roue embarquée tant que le point 19 de la priorité n'est pas fait. Pas de `.vsix` (nuit).
 
 ---
 

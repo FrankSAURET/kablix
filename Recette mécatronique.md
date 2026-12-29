@@ -726,7 +726,7 @@ Sur une pièce extrudée (ex. [`kompix_editor\components\meca\chassis-2-roues.ko
 | 2 | Taper « hcsr » dans la recherche | HC-SR04 seul. | ✅ |
 | 3 | Glisser le châssis dans la vue | Posé au sol sous la souris (au mm). Lâché hors de la vue ou Échap → rien. | ✅ |
 | 4 | Double-clic deux fois sur le moteur TT | `moteur-dc` à l'origine, puis `moteur-dc-2` décalé. | ✅ |
-| 5 | Choisir une roue | Partie Composant de l'inspecteur (type, version) ; changer le diamètre → la roue grandit, Ctrl+Z la remet.<br>« Ouvrir le paquet » ouvre le [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix) de la bibliothèque. | ❌ OK. Mais ça ne va pas. A l'agrandissement elle change de forme. Garde celle de la roue de 65mm. épaisseur doit être la largeur (renomme en  largeur) et pas le diametre. <br>→ noté (28/12), todo P28.13. |
+| 5 | Choisir une roue | Partie Composant de l'inspecteur (type, version) ; changer le diamètre → la roue grandit sans changer de forme, Ctrl+Z la remet.<br>Champ « Largeur (mm) » : la largeur de la roue, pas son diamètre.<br>« Ouvrir le paquet » ouvre le [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix) de la bibliothèque. | ⬜ corrigé v2026.10.0.167, à refaire : pas à pas en K48.1 à K48.3 — ton constat : OK. Mais ça ne va pas. A l'agrandissement elle change de forme. Garde celle de la roue de 65mm. épaisseur doit être la largeur (renomme en  largeur) et pas le diametre. |
 | 6 | Ctrl+Z après une insertion | La pièce disparaît en un pas. | ✅ |
 | 7 | Enregistrer, fermer, rouvrir | Identique. | ✅ |
 | 8 | Un composant dont le paquet n'existe pas. Fichier fourni, rien à modifier.<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\recette\essai-introuvable.model3d.json`](docs/exemples/recette/essai-introuvable.model3d.json) : un châssis, et une roue dont le type `roue-inconnue` n'existe pas.<br>**2.** Lire le message, puis clic sur la boîte grise.<br>**3.** Fermer sans enregistrer. | Étape 1 : le châssis est normal ; à côté, une boîte grise de la taille de la roue.<br>Étape 2 : un avertissement dit que le paquet `roue-inconnue` est introuvable et que rien n'est perdu. | ⬜ réécrite v2026.11.5.519 — ton constat : je ne sais pas quoi faire |
@@ -738,7 +738,7 @@ Insérer châssis, moteur TT et roue (K12). Mode « Contraindre » : premier cli
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | « Contraindre », survoler un trou du moteur | Repère jaune et bulle ; clic, puis clic sur un trou de l'équerre → moteur plaqué, trous confondus.<br>Même chose sur le second trou → rien ne bouge (déjà en place). | ❌ la piece ne doit pas se retourner toute seul <br>→ noté (28/12), todo P28.13. |
+| 1 | « Contraindre », survoler un trou du moteur | Repère jaune et bulle ; clic, puis clic sur un trou de l'équerre → trous confondus, le moteur ne se retourne pas tout seul.<br>Même chose sur le second trou → rien ne bouge (déjà en place). | ⬜ corrigé v2026.10.0.167, à refaire : pas à pas en K48.4 à K48.7 — ton constat : la piece ne doit pas se retourner toute seul |
 | 2 | Face sur face avec un décalage de 2 | Écart de 2 mm. | ✅ |
 | 3 | Arête sur arête : milieux confondus ; avec Maj | Bouts confondus. Arête parallèle avec décalage, arête sur face : à essayer aussi. | ✅ |
 | 4 | Deux éléments de la même pièce | Refusé. Pièce tournée d'un angle qui n'est pas un quart de tour → « Tourner la pièce d'abord ». | ✅ |
@@ -1338,6 +1338,24 @@ Point 7 de tes demandes du 28/12 (P28.12). Avant de commencer : installer un Kom
 | 6 | Section « Contraintes » : taper `-45` dans « Angle (°) » de cette liaison.<br>Cocher « Collisions ». | Deux trous de la platine tombent en face des deux trous du châssis.<br>Aucune collision. | ⬜ |
 | 7 | Question : le vendeur ne donne pas les cotes. Hauteur 43,75 mm, galet Ø 30 × 14, trous à 30 mm en diagonale : estimés.<br>**[A]** Garder : elle va pile sous le châssis 2 roues.<br>**[B]** Prendre les cotes de la tienne : donner hauteur, diamètre et largeur du galet, entraxe des trous. | Ta réponse : A ou B. | ⬜ |
 | 8 | Question : la roue folle est d'un seul bloc. En simulation, elle ne pivote pas et son galet ne tourne pas.<br>**[A]** Laisser ainsi.<br>**[B]** La faire pivoter et rouler avec le robot, dans un prochain lot. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## K48. Roue agrandie et pièce qui ne se retourne plus (v2026.10.0.167, Kompix Editor)
+
+Tes constats de K12.5 et K13.1 (P28.13). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.167 ou plus), puis recharger la fenêtre de VS Code. Fichier d'essai : [`Kablix-mecatronique\docs\exemples\recette\essai-montage.model3d.json`](docs/exemples/recette/essai-montage.model3d.json). Le fermer à la fin sans enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir le fichier d'essai.<br>Clic sur la roue, lire l'inspecteur. | Diamètre : 65.<br>« Largeur (mm) » : 29,116, en gris (elle se lit, elle ne se règle pas). | ⬜ |
+| 2 | Diamètre : taper `100`, Entrée.<br>Puis `40`, Entrée. | La même roue jaune à pneu cranté, plus grande, puis plus petite.<br>Largeur : 44,79 environ, puis 17,92 environ. | ⬜ |
+| 3 | Ctrl+Z deux fois.<br>Clic sur le moteur, lire l'inspecteur. | La roue revient à 65.<br>Pour le moteur, le champ s'appelle toujours « Épaisseur (mm) ». | ⬜ |
+| 4 | Se placer à droite du montage, pour voir le flanc du moteur et l'équerre la plus à droite du châssis.<br>« Contraindre ». Clic sur le bord du trou de vis du haut, sur ce flanc du moteur.<br>Clic sur le bord du trou du haut de l'équerre.<br>Ne pas appliquer. | Le moteur vient à l'équerre sans se retourner : il montre toujours le même flanc.<br>Les deux trous sont l'un sur l'autre, les deux faces dans le même plan. | ⬜ |
+| 5 | Taper `-3` dans « Décalage » (l'épaisseur de l'équerre), puis « Appliquer ». | Le moteur se range entre les deux équerres de droite. | ⬜ |
+| 6 | Refaire « Contraindre » avec les trous du bas, Décalage `-3`, « Appliquer ». | Rien ne bouge. | ⬜ |
+| 7 | Ctrl+Z deux fois.<br>Refaire la ligne 4, puis touche F, encore F, Échap. | Premier F : le moteur se retourne et se plaque dehors, contre l'équerre.<br>Second F : il revient dans son sens.<br>Échap : il reprend sa place de départ. | ⬜ |
+| 8 | Question : la largeur de la roue suit son diamètre, le trou de l'arbre aussi.<br>Il n'est à la taille de l'arbre du moteur que pour la roue de 65.<br>**[A]** Garder ainsi : la forme est exactement la même.<br>**[B]** Pouvoir régler la largeur à part, dans un prochain lot (il faut aussi modifier Kablix). | Ta réponse : A ou B. | ⬜ |
+| 9 | Question : quand les deux trous regardent du même côté, la pièce entre dans l'épaisseur de l'autre, d'où le `-3` de la ligne 5.<br>**[A]** Garder : tu tapes le décalage.<br>**[B]** Proposer d'office l'épaisseur de la pièce fixe comme décalage. | Ta réponse : A ou B. | ⬜ |
 
 ---
 
