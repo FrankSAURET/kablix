@@ -18,7 +18,7 @@
 6. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
 7. 🔧 (P30.6 ; Kompix Editor ✅ v2026.10.0.180, recette K59 ; reste Kablix) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
 8. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
-9. 🔧 (P30.8) — On doit pouvoir rajouter le broches aux pico (pico W)
+9. 🔧 (P30.8 ; Kompix Editor ✅ v2026.10.0.182, recette K61 ; reste Kablix) — On doit pouvoir rajouter le broches aux pico (pico W)
 10. 🔧 (P30.9) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
 11. 
 12. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
@@ -47,8 +47,8 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
    - 🔧 **Kablix** : ré-embarquer les paquets changés (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`), après le lot Kompix Editor.
 7. ✅ v2026.10.0.181 (Kompix Editor), recette K60 — **P30.7, Kompix Editor et Kablix** — une carte apparaît comme une seule pièce, sans l'arborescence de ses morceaux, dans les deux logiciels. Consigne : `kompix_editor.33.md`.
    - ✅ **Kablix** : rien à faire. Constat du 30/12/2026, par lecture du code (Kablix non lancé, non modifié) : la vue 3D n'a ni liste ni arborescence de pièces. Chaque composant y est un seul groupe, et tous ses maillages portent l'identifiant du composant (`src/webview/mecanique/scene3d.mts`, `userData.piece`) : la carte y est déjà une seule pièce.
-8. 🔧 **P30.8, Kompix Editor et Kablix** — ajouter ou retirer les broches (barrettes) du Pico et du Pico W. Consigne : `kompix_editor.34.md`.
-   - 🔧 **Kablix** : ré-embarquer les paquets changés, suivre le réglage dans la vue 3D.
+8. ✅ v2026.10.0.182 (Kompix Editor), recette K61 — **P30.8, Kompix Editor et Kablix** — ajouter ou retirer les broches (barrettes) du Pico et du Pico W. Consigne : `kompix_editor.34.md`.
+   - 🔧 **Kablix** : ré-embarquer `pico`, `picow`, `pico2` et `pico2w` `2026.12.3` (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`). Ajouter aux propriétés de ces quatre cartes l'attribut `headers`, libellé « Barrettes de broches » : `none` (« Sans barrettes », départ) ou `soldered` (« Barrettes soudées, broches vers le bas »). La vue 3D lit déjà les attributs `prm_headers` puis `headers` (`src/systemeVolumes.ts`, constat par lecture, non essayé). Pattes électriques et schéma : rien à changer.
 9. 🔧 **P30.9, Kablix** — icône « Recadrer » : reprendre celle de Kompix Editor (`src/webview/mecanique/navcube.mts`, et le bouton de la feuille `media/recentrer.svg` si c'est lui que Frank voit).
 10. 🔧 **P30.10, Kablix** — recette, parties K non traitées : les remettre à jour avec tout ce qui a changé, liens et détails complétés. À faire en dernier dans cette liste, une fois P30.1 à P30.9 livrés. Lire le code de Kompix Editor, sans le modifier. K27.1 et K27.2 sont des explications à lire.
 
@@ -868,6 +868,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.182 (Kompix Editor) — P30.8 : barrettes de broches au choix sur les Pico (30/12/2026)
+
+1. ✅ **Réglage « Barrettes de broches »** (`headers`) sur `pico`, `picow`, `pico2` et `pico2w` (paquets `2026.12.3`) : « Sans barrettes » (départ, volume identique à avant) ou « Barrettes soudées, broches vers le bas ». Libellés EN et FR faits.
+2. ✅ **Barrettes du catalogue de briques** (`barretteMale`) : 2 × 20 broches au pas de 2,54, plastique contre le dessous de la carte, bouts à 8,5 mm dessous, 40 soudures dessus. Pattes, noms et axes d'origine inchangés.
+3. ✅ **Axe de plus avec barrettes, `enfichage`** : dessous du plastique. Niveau contrôlé sur la platine d'essai (axe `dessus`) et sur le Grove Shield pour Pico (axe `socle`) : plastique posé, bouts des broches sans toucher le fond.
+4. ℹ️ **Platine d'essai : décalage de 1,016 mm en Y.** Sur la moyenne et la grande, la rainure n'est pas au milieu du dessin. Après la liaison, le niveau et les colonnes sont justes, mais les broches tombent entre deux rangées ; décalée de 1,016 mm, chaque broche est dans un trou. Écrit dans la description des paquets. Question posée en K61 : ajouter un axe à la platine. Mini non contrôlée (décalage calculé : 0,508 mm).
+5. ℹ️ **Grove Shield pour Pico** : son dessin est au pas de 2,646 et non 2,54. Hauteur juste, mais les broches ne tombent pas toutes en face des trous du shield. Rien changé.
+6. ℹ️ **Conséquence** : le volume de ces quatre paquets est maintenant calculé, comme le relais et la platine. Ouvert seul, il n'est plus modifiable à la main ; seul le réglage change.
+7. ✅ **Choix fait sans Frank** : réglage posé aussi sur Pico 2 et Pico 2 W, qui partagent le même dessin de carte.
+8. ✅ **Essais neufs** : `pico-barrettes.test.ts` (12). Contre-épreuve sur les paquets d'avant : les 12 échouent. Uno, Mega et Nano reconstruits à l'octet près.
+9. ✅ **Contrôles** : typage, construction et banc verts. `npm test` : 8 échecs, les mêmes qu'au lot .181. Images regardées : Pico et Pico W sans et avec barrettes, dessus et dessous, Pico W sur la platine et sur le Grove Shield.
+10. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.10.0.181 (Kompix Editor) — P30.7 : une carte = une seule ligne dans l'arbre des pièces (30/12/2026)
 

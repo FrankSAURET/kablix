@@ -1578,6 +1578,20 @@ Point P30.7. Une carte ou un module de la bibliothèque n'étale plus ses axes d
 | 5 | Fermer l'onglet, puis rouvrir le même fichier. | L'arbre est resté déplié. | ⬜ |
 | 6 | Question : les modules (HC-SR04, PIR, écrans, joystick…) et la platine d'essai sont traités comme des cartes.<br>**[A]** Garder ainsi.<br>**[B]** Seulement les Arduino, les Pico et les Grove Shield. | Ta réponse : A ou B. | ⬜ |
 
+## K61. Des broches sous les Pico (v2026.10.0.182, Kompix Editor)
+
+Point P30.8. Les quatre Pico ont une propriété « Barrettes de broches » : sans, ou soudées avec les broches vers le bas. Dans Kablix, le réglage n'existe pas encore : il est au todo. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.182 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`pico.kompix`](../Kablix/kompix_editor/components/pico.kompix) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/)).<br>Panneau « Propriétés » : lire « Barrettes de broches ». | « Sans barrettes ».<br>La carte est comme avant, sans broche. | ⬜ |
+| 2 | Choisir « Barrettes soudées, broches vers le bas ».<br>Tourner la vue pour voir le dessous. | Deux barrettes noires de 20 broches dorées, vers le bas.<br>Une soudure sur chaque pastille, dessus. | ⬜ |
+| 3 | Même essai avec [`picow.kompix`](../Kablix/kompix_editor/components/picow.kompix), même dossier. | Même résultat, avec le capot métallique du Wi-Fi. | ⬜ |
+| 4 | Créer un volume vide (« Nouveau volume 3D »).<br>Depuis la bibliothèque, y glisser la platine d'essai, puis la Pico W.<br>Choisir la Pico W. Dans ses propriétés, mettre les barrettes soudées. | Les broches apparaissent sous la carte.<br>La carte n'a pas bougé. | ⬜ |
+| 5 | Bouton « Liaison ».<br>Premier clic : bille `enfichage` de la Pico W (au centre, sous la carte).<br>Second clic : bille `dessus` de la platine (au centre, sur le dessus).<br>Type « Encastrement », puis « Appliquer ». | Le plastique noir des barrettes est posé sur la platine.<br>Les broches sont dedans, rien ne dépasse dessous. | ⬜ |
+| 6 | Retirer la liaison (croix, dans la liste des pièces).<br>Choisir la Pico W, ajouter 1,016 à sa position Y. | La carte est à cheval sur la rainure.<br>Chaque broche tombe dans un trou. | ⬜ |
+| 7 | Question : la platine d'essai n'a pas d'axe au milieu de sa rainure, d'où le décalage de l'étape 6.<br>**[A]** Ajouter cet axe à la platine : la Pico s'enfiche alors juste du premier coup.<br>**[B]** Laisser ainsi. | Ta réponse : A ou B. | ⬜ |
+
 ---
 
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
