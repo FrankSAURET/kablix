@@ -10,9 +10,58 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
-2. ✅ (P29.2, v2026.10.0.173 Kompix Editor, recette K53) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
-3. ⏳ (P29.6, à faire de jour) — Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
+1. 🔧 (P30.1) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
+2. 🔧 (P30.2) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
+3. 🔧 (P30.10) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
+4. 🔧 (P30.3) — Traduit horn pour les servo
+5. 🔧 (P30.4) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
+6. 🔧 (P30.5) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
+7. 🔧 (P30.6) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
+8. 🔧 (P30.7) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
+9. 🔧 (P30.8) — On doit pouvoir rajouter le broches aux pico (pico W)
+10. 🔧 (P30.9) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
+11. 
+12. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
+13. ✅ (P29.2, v2026.10.0.173 Kompix Editor, recette K53) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
+14. ⏳ (P29.6, à faire de jour) — Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
+
+## Suite du 30/12/2026 (points neufs 1 à 10 ci-dessus, puis réponses de la recette) — AVANT tout le reste
+
+Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h 30**, le todo d'abord (P30.1 à P30.10), la recette ensuite (P30.11 et suivants). Un point = un lot, à couper s'il est trop gros (P30.6a, P30.6b…).
+
+- **Points Kablix** : une session Kablix les prend dans l'ordre de la liste.
+- **Points Kompix Editor** : ceux du todo ont déjà leur consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/` (`kompix_editor.30.md` à `kompix_editor.34.md`). Ceux de la recette n'en ont pas : quand il ne reste plus de point 🔧 du todo, la session Kablix dépose la consigne suivante (`kompix_editor.35.md`…) avec le premier point **Kompix Editor** à faire, puis prend son propre lot.
+- Point livré = ✅ ici avec son numéro de version, ✅ sur le point neuf correspondant quand tous ses lots sont faits, lignes ajoutées à la recette. Ligne ❌ ou ❓ de Frank corrigée : remise à ⬜ avec l'étape à refaire.
+- Texte exact des réponses de Frank : dans la recette, à la ligne citée. La relire avant de commencer.
+- `media/icones.svg` et `components/relais-srd.kompix` portent des retouches de Frank : les lire, ne pas les écraser.
+
+### Le todo
+
+1. 🔧 **P30.1, Kablix** — icône d'explication : fond du bouton entièrement rouge (le rouge actuel), symbole jaune par-dessus, sans contour ni blanc de bouton autour. Piste à vérifier : `media/erreur.svg` et son bouton (rouge et jaune), et non `media/aide.svg` (point d'interrogation blanc).
+2. 🔧 **P30.2, Kablix** — bouton « 3D » : remplacer le texte (`view-3d` de `src/webview-html.ts`) par le dessin de Frank, groupe « 3D » de `media/icones.svg` (`scripts/_extract-icon.mjs`).
+3. 🔧 **P30.3, Kablix puis Kompix Editor** — « horn » des servos traduit par « palonnier » partout où l'utilisateur le lit (propriétés, aide, noms d'axes). Le nom interne `horn` reste dans les fichiers, sinon les montages existants cassent. Partie Kompix Editor : `kompix_editor.30.md`.
+4. 🔧 **P30.4, Kablix** — coller une image dans la page de la recette, si possible dans la zone de texte. La page n'écrit que la case Résultat : image enregistrée dans un dossier à côté, lien dans la case, vignette affichée. Collage à prouver par `npm run verify:recette`.
+5. 🔧 **P30.5, Kompix Editor** — récupérer les composants 3D : export au format FreeCAD, d'une pièce et d'un assemblage. Répondre aussi à sa question « comment les récupérer » dans la recette. Consigne : `kompix_editor.31.md`.
+6. 🔧 **P30.6, Kompix Editor** — textes des cartes et des composants lissés : au zoom, on voit les traits dont les angles débordent. Polices existantes ou fabriquées, logo Raspberry Pi vectoriel (Wikipédia). Consigne : `kompix_editor.32.md`.
+   - 🔧 **Kablix** : ré-embarquer les paquets changés (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`), après le lot Kompix Editor.
+7. 🔧 **P30.7, Kompix Editor et Kablix** — une carte apparaît comme une seule pièce, sans l'arborescence de ses morceaux, dans les deux logiciels. Consigne : `kompix_editor.33.md`.
+   - 🔧 **Kablix** : même chose dans la vue 3D, si l'arborescence s'y voit.
+8. 🔧 **P30.8, Kompix Editor et Kablix** — ajouter ou retirer les broches (barrettes) du Pico et du Pico W. Consigne : `kompix_editor.34.md`.
+   - 🔧 **Kablix** : ré-embarquer les paquets changés, suivre le réglage dans la vue 3D.
+9. 🔧 **P30.9, Kablix** — icône « Recadrer » : reprendre celle de Kompix Editor (`src/webview/mecanique/navcube.mts`, et le bouton de la feuille `media/recentrer.svg` si c'est lui que Frank voit).
+10. 🔧 **P30.10, Kablix** — recette, parties K non traitées : les remettre à jour avec tout ce qui a changé, liens et détails complétés. À faire en dernier dans cette liste, une fois P30.1 à P30.9 livrés. Lire le code de Kompix Editor, sans le modifier. K27.1 et K27.2 sont des explications à lire.
+
+### La recette
+
+11. 🔧 **P30.11, Kompix Editor** — bibliothèque : le groupe **Mécanique** a disparu (K17.2, K24.9, K24.12 ; reste « Ma bibliothèque », cartes, électronique). Chercher la cause, le remettre, ajouter un essai.
+12. 🔧 **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7).
+13. 🔧 **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`.
+    - 🔧 **Kablix** : ré-embarquer ce qui a changé et vérifier que la simulation suit NO et NF.
+14. 🔧 **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum.
+15. 🔧 **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui.
+16. 🔧 **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12).
+17. 🔧 **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
+18. 🔧 **P30.18, Kablix** — fin de course (A10.7d) : le bouton rouge ne doit pas traverser la tige. A10.7f : réponse A. A13.4 : réponse A, laisser sans lien. A8.3 : Frank demande quoi faire de cette ligne, lui répondre dans la recette.
 
 ## Suite du 29/12/2026 (points neufs 1 à 3 ci-dessus et réponses de la recette)
 
