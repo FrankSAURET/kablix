@@ -11,7 +11,7 @@
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
 1. ✅ (P30.1, v2026.11.5.528, recette A14) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
-2. 🔧 (P30.2) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
+2. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
 3. 🔧 (P30.10) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
 4. 🔧 (P30.3 ; Kompix Editor ✅ v2026.10.0.178, recette K57 ; reste Kablix) — Traduit horn pour les servo
 5. 🔧 (P30.4) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
@@ -38,7 +38,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 ### Le todo
 
 1. ✅ v2026.11.5.528, recette A14 — **P30.1, Kablix** — icône d'explication : fond du bouton entièrement rouge (le rouge actuel), symbole jaune par-dessus, sans contour ni blanc de bouton autour.
-2. 🔧 **P30.2, Kablix** — bouton « 3D » : remplacer le texte (`view-3d` de `src/webview-html.ts`) par le dessin de Frank, groupe « 3D » de `media/icones.svg` (`scripts/_extract-icon.mjs`).
+2. ✅ v2026.11.5.529, recette A15 — **P30.2, Kablix** — bouton « 3D » : le dessin de Frank (groupe « 3D » de `media/icones.svg`) remplace le texte.
 3. ✅ v2026.10.0.178 (Kompix Editor), recette K57 — **P30.3, Kablix puis Kompix Editor** — « horn » des servos traduit par « palonnier » partout où l'utilisateur le lit (propriétés, aide, noms d'axes). Le nom interne `horn` reste dans les fichiers, sinon les montages existants cassent. Partie Kompix Editor : `kompix_editor.30.md`.
    - 🔧 **Kablix** : même traduction dans Kablix (propriétés, aide, noms d'axes de la vue 3D), puis ré-embarquer le paquet `servo` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`).
 4. 🔧 **P30.4, Kablix** — coller une image dans la page de la recette, si possible dans la zone de texte. La page n'écrit que la case Résultat : image enregistrée dans un dossier à côté, lien dans la case, vignette affichée. Collage à prouver par `npm run verify:recette`.
@@ -55,7 +55,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 ### La recette
 
 11. ✅ v2026.10.0.183 (Kompix Editor), recette K17.2, K24.9, K24.12 — **P30.11, Kompix Editor** — bibliothèque : le groupe **Mécanique** a disparu (K17.2, K24.9, K24.12 ; reste « Ma bibliothèque », cartes, électronique). Cause trouvée : le réglage `kompixEditor.libraryFolders` de Frank pointe sur `components\meca`, « Ma bibliothèque » masque donc tous les paquets mécaniques livrés. Le remettre, ajouter un essai. Consigne : `kompix_editor.35.md`.
-12. 🔧 **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7).
+12. 🔧 **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7). Consigne : `kompix_editor.36.md`.
 13. 🔧 **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`.
     - 🔧 **Kablix** : ré-embarquer ce qui a changé et vérifier que la simulation suit NO et NF.
 14. 🔧 **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum.
@@ -868,6 +868,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.529 — P30.2 : dessin de Frank sur le bouton de la vue 3D (30/12/2026)
+
+1. ✅ **Bouton « 3D » de la barre** : le cube bleu entre deux flèches jaunes remplace le texte, à la taille des icônes voisines. Rendu regardé sur fond sombre et clair. Toujours absent quand le projet n'a pas de montage.
+2. ✅ **`media/vue3d.svg`** : extrait de `media/icones.svg`, qui n'est ni modifié ni enregistré (retouches de Frank en cours).
+3. ✅ **Aide française** : le bouton est décrit par son dessin (`USAGE.md`, `3D-view.md`).
+4. ✅ **Essais neufs** dans `verify:fdc3d` (32/32) : bouton absent sans montage, dessin chargé, bonne taille. Contre-épreuve : ils échouent avec l'ancien bouton texte et sans la règle de masquage.
+5. ✅ **P30.12 préparé** : consigne `kompix_editor.36.md` déposée. Cause de la vue éclatée lue dans le code ; pour les blocs gris et les roues absentes, seulement des pistes.
+6. ✅ **Contrôles** : typage et construction verts, `verify:recette` 74/74. `verify:all` : 190/193. `verify:ascenseur` échoue pendant `verify:all`, vert rejoué seul ; restent `verify:i18n` et `verify:help-bars` (avant publication).
+7. 🔧 **`verify:ascenseur`** : échec sur machine chargée, cause non cherchée. `verify:fdc3d` et `verify:analyseur-sans-declenchement`, en échec au lot précédent, sont passés cette fois.
+8. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.10.0.183 (Kompix Editor) — P30.11 : la catégorie « Mécanique » est revenue dans la bibliothèque (30/12/2026)
 

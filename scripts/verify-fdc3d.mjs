@@ -223,8 +223,15 @@ try {
 	const relever = (ms) => ev(`new Promise((fin) => { const l = []; const t = setInterval(() => l.push([${ANGLE}, ${FDC}.pressed === true, !!${LED}]), 20); setTimeout(() => { clearInterval(t); fin(l); }, ${ms}); })`);
 
 	check(await jusqua('(window.__msgs || []).some((m) => m && m.type === "ready")', 60000), 'page prête');
+	// Dessin de Frank sur le bouton (P30.2) : mesuré à l'écran, l'attribut hidden
+	// seul ne prouve rien (un display de la feuille de style l'emporte sur lui).
+	const BOUTON = `document.getElementById('view-3d')`;
+	check(await ev(`getComputedStyle(${BOUTON}).display`) === 'none', 'sans montage, bouton « 3D » absent de la barre');
 	await ev(`window.postMessage(${JSON.stringify({ type: 'loadProject', diagram, board: 'uno', customParts: diagram.customParts ?? [], hasSystem: true })}, '*')`);
 	check(await jusqua(`${FDC} && !document.getElementById('view-3d').hidden`), 'projet chargé, bouton « 3D » visible');
+	const vu = await jusqua(`${BOUTON}.querySelector('img')?.naturalWidth > 0`, 5000) && await ev(`(() => { const i = ${BOUTON}.querySelector('img'), r = i.getBoundingClientRect(), v = document.querySelector('#text-mode img').getBoundingClientRect();
+		return { texte: ${BOUTON}.textContent.trim(), src: i.src.split('/').pop(), l: r.width, h: r.height, voisin: v.height }; })()`);
+	check(vu && vu.texte === '' && vu.src === 'vue3d.svg' && vu.h === vu.voisin && Math.abs(vu.l - vu.h) < 1, 'bouton « 3D » : dessin chargé, à la taille des icônes voisines, sans texte', JSON.stringify(vu));
 	const ouvrirVue = async (d = donnees) => {
 		await ev(`window.__vue = null, window.postMessage(${JSON.stringify({ type: 'vue3d', donnees: d })}, '*')`);
 		const ok = await jusqua(`document.querySelector('#vue3d-scene canvas')`);

@@ -84,6 +84,12 @@ textarea {
   border: none;
 }
 
+/* Le display ci-dessus l'emporterait sur l'attribut hidden : le bouton 3D
+   resterait visible sans montage. */
+.toolbar button.toolbar__icon-btn[hidden] {
+  display: none;
+}
+
 .toolbar__icon-btn img {
   height: 26px;
   width: auto;

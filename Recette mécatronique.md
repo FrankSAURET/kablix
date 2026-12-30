@@ -368,6 +368,15 @@ Point P30.1. Avant de commencer : installer un Kablix à jour (v2026.11.5.528 ou
 | A14.1 | Bouton des explications de défaut.<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\led-3d\led-3d.projix`](docs/exemples/mecanique/led-3d/led-3d.projix).<br>**2.** Regarder la barre en haut à gauche de la feuille : le triangle est le dernier bouton. | Bouton entièrement rouge, triangle jaune par-dessus.<br>Ni contour, ni blanc autour. | ⬜ |
 | A14.2 | **1.** Cliquer ce bouton.<br>**2.** Le recliquer.<br>**3.** Fermer sans enregistrer. | Étape 1 : il s'assombrit, les explications sont masquées.<br>Étape 2 : il redevient rouge vif. | ⬜ |
 
+## A15. Bouton de la vue 3D (v2026.11.5.529)
+
+Point P30.2. Avant de commencer : installer un Kablix à jour (v2026.11.5.529 ou plus), puis recharger la fenêtre de VS Code. Partout dans cette recette, « cliquer « 3D » » désigne ce bouton.
+
+| #     | Faire | Attendu | Résultat |
+| ----- | ----- | ------- | -------- |
+| A15.1 | Ton dessin sur le bouton.<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\led-3d\led-3d.projix`](docs/exemples/mecanique/led-3d/led-3d.projix).<br>**2.** Regarder la barre du haut, à droite du « T ».<br>**3.** Cliquer ce bouton.<br>**4.** Fermer sans enregistrer. | Étape 2 : ton cube bleu entre deux flèches jaunes remplace le texte « 3D ».<br>Même taille que les icônes voisines.<br>Étape 3 : la vue 3D s'ouvre. | ⬜ |
+| A15.2 | Ouvrir [`Kablix-mecatronique\testkablix\led-pico.projix`](testkablix/led-pico.projix), un projet sans montage 3D. | Le bouton n'est pas dans la barre. | ⬜ |
+
 ---
 
 # B. Kompix Editor
