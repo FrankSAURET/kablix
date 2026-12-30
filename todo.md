@@ -29,7 +29,7 @@ Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : 
    - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (sert encore à K48, à remettre en état), `.vscode/arduino.yaml`.
    - Kompix Editor, non suivis : `meshes/`, `sources/`, `nouveau-volume.model3d3.model3d.json`, `nouveau-volume.model3d3.stl`, `nouveau-volume2.model3d.json`. `components/meca/roue.kompix` : réglé avec P29.3, la version de Frank est gardée dans `A Examiner/components/meca/`.
 7. ✅ v2026.10.0.175 **P29.7, Kompix Editor** — trouver la cause des 10 échecs connus du banc de la visionneuse (`npm run bench`), les régler, et faire jouer le banc jusqu'au bout (il s'arrêtait au dixième). Essais : K55. Vient du point 7 du journal v2026.10.0.162. Les 9 échecs de `npm test` restent en attente de K36.11. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.27.md`.
-8. 🔧 **P29.8, Kompix Editor** — aide française des paquets `.kompix` recalée sur les fiches corrigées en v2026.11.5.524. Relevé du 30/12/2026 : 22 paquets en retard (`alim`, `button`, `button-6mm`, `dht11`, `dht22`, `gbf`, `heartbeat`, `keypad`, `ldr`, `led`, `led-ring`, `multimetre`, `neopixel-matrix`, `ntc-temp`, `oled-ssd1306`, `oscillo`, `photodiode`, `phototransistor`, `powerbank`, `rgb-led`, `sonde-logique`, `transistor`), et un essai qui signalera ce retard à l'avenir. Vient du point 6 du journal v2026.11.5.524. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.29.md`.
+8. ✅ v2026.10.0.177 **P29.8, Kompix Editor** — aide française des paquets `.kompix` recalée sur les fiches corrigées en v2026.11.5.524. Relevé du 30/12/2026 : 22 paquets en retard (`alim`, `button`, `button-6mm`, `dht11`, `dht22`, `gbf`, `heartbeat`, `keypad`, `ldr`, `led`, `led-ring`, `multimetre`, `neopixel-matrix`, `ntc-temp`, `oled-ssd1306`, `oscillo`, `photodiode`, `phototransistor`, `powerbank`, `rgb-led`, `sonde-logique`, `transistor`), et un essai qui signalera ce retard à l'avenir. Vient du point 6 du journal v2026.11.5.524. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.29.md`.
    - 🔧 **Kablix**, une fois P29.8 livré : ré-embarquer `led`, `rgb-led`, `photodiode` et `phototransistor` (`node scripts/embarquer-paquets3d.mjs`), puis `npm run verify:paquets3d`.
 
 ## Priorité du 28/12/2026 (points neufs 1 à 12 ci-dessous et réponses de la recette du 28/12) — AVANT tout le reste
@@ -536,7 +536,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 165. ⏳ Consigne C6s : comptes annoncés différents du dessin réel — 267 `<use>` (et non 347, tous dans `<defs>`) ; un seul `<text>` (vide, hors cadre), inscriptions en tracés. Le test vérifie les comptes réels.
 166. ⏳ Clavier matriciel converti (`components/keypad.kompix`, Béta tant que Frank ne l'a pas dit) et ses cotes (recette B2.16), choisies sans lui (à l'échelle du dessin : membrane 3 col 53,12 × 80,01 × 2,5, 4 col 67,52 × 80,01 ; support 0,8, touches 0,2, nappe 0,2, connecteur 2,5 ; touches dures 3 col 53,15 × 71,48 × 10,6, 4 col 67,18 × 71,48, carte 1,6, touches 3 mm, broches 6 mm sous la carte).
 167. ⏳ Clavier : état enfoncé des touches et interaction (clic qui appuie, raccourcis clavier de `wireKeys`) non portés par le format ; restent dans l'élément de Kablix.
-168. ⏳ Clavier : fiche FR de Kablix complétée (`hardkeys`, `columns`) en v2026.11.5.524 ; reste à reprendre l'aide dans `keypad.kompix` côté Kompix Editor.
+168. ⏳ Clavier : fiche FR de Kablix complétée (`hardkeys`, `columns`) en v2026.11.5.524, reprise dans `keypad.kompix` `2026.12.0` en v2026.10.0.177 (P29.8) ; reste la fiche EN, avant publication.
 169. ⏳ C6t côté Kablix : remplacer `<kablix-membrane-keypad>` par `keypad.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (appui des touches en simulation : reste dans l'élément de Kablix).
 170. ⏳ Idée seulement (rien de fait) : touches mobiles dans la scène 3D de Kablix (touche qui s'enfonce à l'appui) : en attente de la décision de Frank, recette D2.13.
 171. ⏳ C6t : libellé, description et libellés de propriétés du paquet `keypad` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `keypad` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
@@ -560,7 +560,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 189. ⏳ Boutons : état enfoncé (`pressed`, cercle `.button-active-circle` visible) non porté par le format ; état de simulation, reste à l'hôte. `label` hors dessin, non porté.
 190. ⏳ Boutons : vis du 12 mm en `fill="#1b1b1"` dans le dessin de Kablix, valeur INVALIDE (rendue noire) ; gardée telle quelle dans le paquet. À corriger dans Kablix ET dans le paquet si Frank le veut (refaire la capture puis le paquet).
 191. ⏳ Boutons : libellés FR incohérents repris de Kablix, « Bouton » (12 mm) et « Bouton poussoir (6 mm) » ; à harmoniser dans Kablix et dans le paquet si Frank le veut.
-192. ⏳ Boutons : fiches FR de Kablix corrigées en v2026.11.5.524 (plus de `label` ni de `key`) ; reste à reprendre l'aide dans les deux paquets côté Kompix Editor, et les fiches EN avant publication.
+192. ⏳ Boutons : fiches FR de Kablix corrigées en v2026.11.5.524 (plus de `label` ni de `key`), reprises dans `button.kompix` et `button-6mm.kompix` `2026.12.0` en v2026.10.0.177 (P29.8) ; restent les fiches EN, avant publication.
 193. ⏳ Bouton-poussoir choisi sans Frank comme troisième composant nu (point 124) — recette B2.16.
 194. ⏳ C6w côté Kablix : remplacer `<kablix-pushbutton>` et `<kablix-pushbutton-6mm>` par `button.kompix` et `button-6mm.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
 195. ⏳ C6w : libellés, descriptions et libellé de propriété des paquets `button` et `button-6mm` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `pushbutton` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
@@ -818,6 +818,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ## ne pas faire pour l'instant
 
+# v2026.10.0.177 (Kompix Editor) — P29.8 : aide française des paquets recalée sur les fiches de Kablix (30/12/2026)
+
+1. ✅ **22 paquets refaits par leur script de conversion**, avec les fiches de `Kablix-mecatronique`. Comparés entrée par entrée aux anciens : seuls `help/fr.md` et la version changent, `led` compris. Versions : `2026.12.0` pour `keypad`, `button` et `button-6mm` ; `2026.12.1` pour `alim`, `dht11`, `dht22`, `gbf`, `heartbeat`, `multimetre`, `ntc-temp`, `oled-ssd1306`, `oscillo`, `powerbank`, `sonde-logique` et `transistor` ; `2026.12.2` pour `ldr`, `led`, `led-ring`, `neopixel-matrix` et `rgb-led` ; `2026.12.3` pour `photodiode` et `phototransistor`. Béta gardé partout.
+2. ✅ **Liens de ces 22 aides** : images et courbe de `ldr` présentes dans le paquet, aucun chemin vers `docs/img/`. Les renvois vers une autre page (`alim.md`, `../USAGE.md`…) gardent leur texte et perdent leur lien (`packages/kompix-core/scripts/lib/aide.ts`), dans `alim`, `dht11`, `gbf`, `ldr`, `oscillo`, `photodiode`, `phototransistor`, `powerbank` et `sonde-logique`.
+3. ⏳ **À confirmer par Frank** : dans Kablix, un renvoi entre fiches (`[alimentation](alim.md)`) ouvrait bien l'autre fiche depuis l'aide d'un paquet ; seul `../USAGE.md` y était mort. La consigne (aucun lien vers une page absente du paquet) retire donc une navigation utile dans ces neuf aides. L'aide EN de tous les paquets et l'aide FR de `araignee`, `ntc`, `patte`, `pca9685`, `pot-rot2` et `ptc` (hors lot) gardent leurs liens. Retour possible : ne plus appeler `liensAide` et refaire les neuf paquets.
+4. ✅ **Essai neuf `aide-fiches.test.ts`** : aide française de tous les paquets comparée aux fiches, et chaque image citée présente dans le paquet. Sauté si le dépôt voisin est absent. Contre-épreuve sur les paquets d'avant le lot : il échoue et nomme les 22.
+5. ℹ️ **Cités dans l'aide, absents du paquet** (rien ajouté) : `etiquette` (`alim`, `gbf`, `multimetre`, `oscillo`, `powerbank`, `sonde-logique`), `fenetre` (`sonde-logique`), `angle` (`dht11`, `transistor`), `ref` (`transistor`).
+6. ℹ️ **Dans le paquet, absents de l'aide** : `symbol` (`transistor`) est un réglage du paquet, donc visible dans l'inspecteur de Kompix Editor. `pixels` (`led-ring`), `cols` et `rows` (`neopixel-matrix`) n'y sont pas : ce sont des attributs fixes, que l'inspecteur n'affiche pas (il ne lit que `params`). Même cas pour `model` (`dht11`, `dht22`), `bpm` (`heartbeat`), `temperature` (`ntc-temp`), `voltage` (`powerbank`) et `accroche` (`sonde-logique`). Constat fait en lisant le code, pas à l'écran.
+7. ✅ `docs/bibliotheque.md` : versions à jour, et la ligne « aucun paquet n'embarque de fiche » limitée aux paquets mécaniques. `recette/tous-les-composants.model3d.json` refait : seules les 22 versions changent.
+8. ✅ **Contrôles** : typage, construction et banc de la visionneuse verts ; `npm test` : les 9 échecs connus (K36.11), pas un de plus.
+9. ℹ️ Pas de section dans la recette : Kompix Editor n'affiche l'aide nulle part. Elle se lit dans Kablix.
+10. ⏳ Aide EN des paquets : avant publication, avec les fiches EN. Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
+
 # v2026.11.5.524 — Fiches d'aide françaises : propriétés exactes (30/12/2026)
 
 1. ✅ **25 fiches de `docs/fr/composants/` recalées sur le catalogue** : propriétés inexistantes retirées (`led`, `button`, `button-6mm`, `neopixel-matrix`, `led-ring`, `ntc-temp`, `heartbeat`), réglages oubliés ajoutés (`servo`, `transistor`, `npn`, `pnp`, `keypad`, `sonde-logique`, `alim`, `gbf`, `multimetre`, `oscillo`, `powerbank`), valeurs de départ de `powerbank` rectifiées. Ce qui se règle au curseur ou à la souris en simulation est dit dans la ligne (`dht11`, `dht22`, `hcsr04`, `ldr`, `photodiode`, `phototransistor`, `oscillo`). Essais : recette A13.2 et A13.3.
@@ -825,7 +840,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 3. ✅ **`verify:docs` compare les fiches au catalogue** (`scripts/verify-docs.mjs`) : propriété inexistante, réglage oublié, valeur par défaut numérique fausse. Contre-épreuve sur les fiches d'avant le lot (`--fiches=<dossier>`) : les trois contrôles échouent.
 4. ✅ Points 105 et 137 soldés : les deux modèles étaient déjà dans la spécification.
 5. ⏳ Fiches EN, ES et ZH à recaler de la même façon avant publication ; le contrôle ne porte que sur le français.
-6. ⏳ Aide des paquets de Kompix Editor reprise des anciennes fiches (points 168 et 192 pour le clavier et les boutons ; les autres composants de l'item 1 sont à vérifier) : lot côté Kompix Editor, devenu P29.8 (« Suite du 29/12/2026 », point 8).
+6. ✅ Aide des paquets de Kompix Editor reprise des anciennes fiches (points 168 et 192 pour le clavier et les boutons, et les autres composants de l'item 1) : faite en v2026.10.0.177 (P29.8, « Suite du 29/12/2026 », point 8).
 7. ✅ **Contrôles** : typage et construction verts, `verify:docs` 41 contrôles, `verify:all` 188/193 (aucun code du logiciel modifié dans ce lot). `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN de la 3D) attendent la publication ; `verify:relais-marquage` : question K36.11.
 8. ⏳ Deux bancs intermittents, rouges dans `verify:all`, verts deux fois sur deux rejoués seuls : `verify:picow-led` (sa contre-épreuve a vu la LED allumée) et `verify:ascenseur` (exception dans la page, ligne 145). Cause non cherchée ; à reprendre s'ils retombent.
 
