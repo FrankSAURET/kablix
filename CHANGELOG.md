@@ -49,6 +49,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 
 - L'aimant se déplace au pixel près, pour le caler précisément sur le palonnier.
 - Alt enfoncé pendant le glisser déplace un composant sans aucun accrochage à la grille.
+- Le bouton des explications de défaut est entièrement rouge, avec son symbole jaune par-dessus, sans contour ni bord blanc.
 
 **Vue 3D**
 

@@ -359,6 +359,15 @@ Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 
 | A13.3 | Fiche du bouton poussoir.<br>**1.** Poser un bouton poussoir.<br>**2.** Ouvrir sa fiche d'aide. | Une seule propriété : la couleur.<br>Plus de texte sous le bouton ni de raccourci clavier. | ✅ |
 | A13.4 | Question : certaines fiches renvoient à une autre (celle du GBF cite l'alimentation).<br>Dans l'aide contenue dans un paquet `.kompix`, ces liens ont été retirés de neuf composants, le texte est resté.<br>Que faire ?<br>**[A]** Laisser sans lien.<br>**[B]** Remettre les liens vers les autres fiches. | [A] : aucun lien mort dans un paquet utilisé seul.<br>[B] : un clic passe d'une fiche à l'autre dans Kablix. | ✅ A |
 
+## A14. Boutons de la barre de simulation (v2026.11.5.528)
+
+Point P30.1. Avant de commencer : installer un Kablix à jour (v2026.11.5.528 ou plus), puis recharger la fenêtre de VS Code.
+
+| #     | Faire | Attendu | Résultat |
+| ----- | ----- | ------- | -------- |
+| A14.1 | Bouton des explications de défaut.<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\led-3d\led-3d.projix`](docs/exemples/mecanique/led-3d/led-3d.projix).<br>**2.** Regarder la barre en haut à gauche de la feuille : le triangle est le dernier bouton. | Bouton entièrement rouge, triangle jaune par-dessus.<br>Ni contour, ni blanc autour. | ⬜ |
+| A14.2 | **1.** Cliquer ce bouton.<br>**2.** Le recliquer.<br>**3.** Fermer sans enregistrer. | Étape 1 : il s'assombrit, les explications sont masquées.<br>Étape 2 : il redevient rouge vif. | ⬜ |
+
 ---
 
 # B. Kompix Editor

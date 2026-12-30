@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Icône « erreur » extraite de media/icones.svg (dessin de Frank). -->
+<!-- Icône « erreur » extraite de media/icones.svg (dessin de Frank), contour du
+     carré retiré à sa demande (P30.1) : à refaire après une nouvelle extraction. -->
 
 <svg
    width="16"
@@ -32,34 +33,11 @@
      inkscape:window-y="-8"
      inkscape:window-maximized="1"
      inkscape:current-layer="svg1" />
-  <defs
-     id="defs1">
-    <linearGradient
-       xlink:href="#linearGradient29"
-       id="linearGradient19"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="matrix(0.97083337,0,0,0.97083337,238.94145,-21.134524)"
-       x1="160.47545"
-       y1="160.35207"
-       x2="225.82753"
-       y2="160.35207" />
-    <linearGradient
-       id="linearGradient29">
-      <stop
-         style="stop-color:#e53e0a;stop-opacity:1;"
-         offset="0"
-         id="stop29" />
-      <stop
-         style="stop-color:#f79c7d;stop-opacity:1;"
-         offset="1"
-         id="stop30" />
-    </linearGradient>
-  </defs>
   <g
      id="erreur"
      transform="translate(0.00563416,0.0043811)">
     <rect
-       style="fill:#e01b24;fill-opacity:1;stroke:url(#linearGradient19);stroke-width:1.85208;stroke-linecap:round"
+       style="fill:#e01b24;fill-opacity:1;stroke:none"
        id="rect29-7"
        width="61.647919"
        height="61.647919"

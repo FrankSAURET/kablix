@@ -967,7 +967,19 @@ textarea {
 .canvas-controls__btn.canvas-controls__btn--grid.is-on,
 .canvas-controls__btn.canvas-controls__btn--faults.is-on {
   opacity: 1;
+}
+
+.canvas-controls__btn.canvas-controls__btn--grid.is-on {
   border-color: var(--vscode-focusBorder, #0e639c);
+}
+
+/* Explications de défaut : bouton tout rouge (le rouge de media/erreur.svg),
+   symbole jaune par-dessus, sans contour ni blanc autour. */
+.canvas-controls__btn.canvas-controls__btn--faults {
+  padding: 0;
+  border: 0;
+  overflow: hidden; /* le carré de l'icône suit l'arrondi du bouton */
+  background: #e01b24;
 }
 
 /* Bouton REPL : texte plus large que la largeur fixe des boutons icône. */

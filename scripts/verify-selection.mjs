@@ -1620,6 +1620,22 @@ rows.push({
 		/\.canvas-controls__btn--faults\.is-on \{/.test(css),
 	detail: 'pas de style allumé/éteint pour le bouton',
 });
+{
+	// Fond tout rouge, symbole jaune, ni contour ni blanc de bouton (P30.1). Le
+	// rouge du bouton est celui du dessin : sinon le carré de l'icône se verrait.
+	const icone = readFileSync(join(ROOT, 'media', 'erreur.svg'), 'utf8');
+	const cadre = /<rect[^>]*>/.exec(icone)?.[0] ?? '';
+	const rouge = /fill:(#[0-9a-f]{6})/i.exec(cadre)?.[1] ?? 'absent';
+	const base = /\.canvas-controls__btn--faults \{([^}]*background[^}]*)\}/.exec(css)?.[1] ?? '';
+	const allume = [...css.matchAll(/([^{}]*)\{([^}]*)\}/g)]
+		.filter((m) => m[1].includes('--faults.is-on')).map((m) => m[2]).join(' ');
+	rows.push({
+		name: 'bouton ⚠ : fond tout rouge, sans contour ni blanc autour',
+		ok: base.includes(`background: ${rouge}`) && /border: 0;/.test(base) && /padding: 0;/.test(base) &&
+			!/border/.test(allume) && /stroke:none/.test(cadre),
+		detail: `rouge du dessin ${rouge} ; bouton « ${base.trim()} » ; allumé « ${allume.trim()} »`,
+	});
+}
 let fail = 0;
 for (const r of rows) {
 	if (!r.ok) fail++;

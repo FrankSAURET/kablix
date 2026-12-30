@@ -119,7 +119,7 @@ if (editeur) {
     const demandes = [];
     const vc = await M.volumesDuSysteme(dc, (t) => (demandes.push(t), cartes.get(t)), []);
     check(Object.keys(vc.paquets).sort().join() === 'mega,nano,pico,pico2,pico2w,picow,uno', 'cartes : un volume par type du schéma, rangé sous ce type', Object.keys(vc.paquets).join());
-    check(vc.paquets.uno?.origine === 'model3d' && vc.paquets.mega?.origine === 'model3d' && vc.paquets.pico?.origine === 'model3d', 'cartes : model3d.json des paquets lus', JSON.stringify(vc.paquets.uno?.erreur));
+    check(vc.paquets.uno?.origine === 'model3d' && vc.paquets.mega?.origine === 'model3d' && vc.paquets.pico?.origine === 'shape', 'cartes : model3d.json lus (Uno, Mega), forme calculée (Pico)', JSON.stringify(vc.paquets.uno?.erreur));
     check(demandes.includes('uno') && demandes.includes('arduino-uno'), 'carte : type exact demandé d\'abord, paquet de la table ensuite', demandes.join());
     const axU = M.axesDePiece(dc.pieces[0], vc);
     check(axU?.['fixation-1']?.dir === 'z' && axU?.usb && axU?.dessous, 'Uno : axes fixation-1, usb, dessous', JSON.stringify(Object.keys(axU ?? {})));
@@ -602,7 +602,8 @@ for (const { type, nom, pieces, puce, wifi } of [
   const vv = await M.volumesDuSysteme(docV, bib, []);
   const ids = noms(vv.paquets[type]);
   const idsP = noms(vv.paquets.pico);
-  check(vv.paquets[type]?.origine === 'model3d' && ids.length === pieces && ids.join() !== idsP.join(), `${nom} : son propre paquet (${ids.length} pièces), pas celui du Pico (${idsP.length})`, `${ids.length} : ${ids.join()} ${JSON.stringify(vv.paquets[type]?.erreur)}`);
+  // Volume calculé depuis le réglage « Barrettes de broches » (P30.8).
+  check(vv.paquets[type]?.origine === 'shape' && ids.length === pieces && ids.join() !== idsP.join(), `${nom} : son propre paquet (${ids.length} pièces), pas celui du Pico (${idsP.length})`, `${ids.length} : ${ids.join()} ${JSON.stringify(vv.paquets[type]?.erreur)}`);
   check(M.problemesVolumes(docV, vv).length === 0, `${nom} et Pico posées : aucun défaut`);
   const axV = Object.keys(M.axesDePiece(docV.pieces[0], vv) ?? {}).sort().join();
   const axP = Object.keys(M.axesDePiece(docV.pieces[1], vv) ?? {}).sort().join();
