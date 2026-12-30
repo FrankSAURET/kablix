@@ -123,15 +123,22 @@ const frame = (cache) => {
   }
   if (cache) m.endModelFrame();
 };
-const mesure = (cache) => {
-  for (let i = 0; i < 50; i++) frame(cache);
+// Tranches courtes et ALTERNÉES, meilleure tranche de chaque côté : une machine
+// chargée ne fait que rallonger des tranches, la plus rapide reste juste. Deux
+// longues mesures à la suite ne subissaient pas la même charge, et le rapport mentait.
+const tranche = (cache) => {
+  const N = 10;
   const t0 = performance.now();
-  const N = 300;
   for (let i = 0; i < N; i++) frame(cache);
   return (performance.now() - t0) / N;
 };
-const avant = mesure(false);
-const apres = mesure(true);
+for (let i = 0; i < 50; i++) { frame(false); frame(true); }
+let avant = Infinity;
+let apres = Infinity;
+for (let i = 0; i < 60; i++) {
+  avant = Math.min(avant, tranche(false));
+  apres = Math.min(apres, tranche(true));
+}
 console.log(`ℹ️ frame (${parts.length} composants, 3 LED) : ${avant.toFixed(3)} ms → ${apres.toFixed(3)} ms (${(avant / apres).toFixed(1)}×)`);
 check('le cache accélère la frame d’au moins 2×', avant / apres >= 2);
 

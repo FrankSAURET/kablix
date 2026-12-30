@@ -22,15 +22,26 @@
 //
 // Usage : node scripts/verify-analyseur-i2c-pose.mjs [--ancien]
 import esbuild from 'esbuild';
-import { mkdtempSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { spawn, execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const tmp = mkdtempSync(join(tmpdir(), 'kablix-i2c-pose-'));
-const PORT = 9439; // port CDP propre à ce banc (9427 = verify-debugvars-e2e, joué en parallèle)
+// Pas dans le dossier temporaire du système : esbuild liste tous les dossiers
+// parents des fichiers qu'il lit, et 26 000 entrées sur un disque dur, à froid,
+// peuvent dépasser à elles seules le délai du banc.
+const CACHE = join(ROOT, 'node_modules', '.cache-i2c-pose');
+mkdirSync(CACHE, { recursive: true });
+// Restes d'un lancement interrompu : une heure d'âge au moins, un autre banc peut tourner.
+for (const n of readdirSync(CACHE).filter((x) => x.startsWith('essai-'))) {
+	const d = join(CACHE, n);
+	if (Date.now() - (statSync(d, { throwIfNoEntry: false })?.mtimeMs ?? Infinity) > 3_600_000) {
+		try { rmSync(d, { recursive: true, force: true }); } catch { /* encore tenu */ }
+	}
+}
+const tmp = mkdtempSync(join(CACHE, 'essai-'));
+let proc = null; // Chrome du banc
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const ancien = process.argv.includes('--ancien') ? ['analyseur'] : [];
 
@@ -39,6 +50,7 @@ let controles = 0;
 let etape = 'démarrage';
 setTimeout(() => {
 	console.log(`  ❌ banc figé (étape : ${etape})`);
+	proc?.kill(); // sinon Chrome survit au banc
 	process.exit(1);
 }, 90_000).unref();
 const check = (nom, ok, detail = '') => {
@@ -69,6 +81,7 @@ const versionHead = {
 };
 if (ancien.length) console.log(`(contre-épreuve : ${ancien.join(', ')} en version HEAD)`);
 
+etape = 'compilation';
 // --- Le bus : un vrai échange I²C, rejoué par le module des moteurs ----------
 await esbuild.build({
 	entryPoints: [join(ROOT, 'src/webview/engines/i2c-fronts.mts')],
@@ -133,16 +146,24 @@ writeFileSync(fichier, html
 
 const chrome = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
 	'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
-const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--force-device-scale-factor=1',
-	`--remote-debugging-port=${PORT}`, `--user-data-dir=${join(tmp, 'profil')}`, '--window-size=1200,800',
+// Port 0 : Chrome en choisit un libre et l'écrit dans DevToolsActivePort.
+const profil = join(tmp, 'profil');
+proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--force-device-scale-factor=1',
+	'--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profil}`, '--window-size=1200,800',
 	`file:///${fichier.replace(/\\/g, '/')}`], { stdio: 'ignore' });
 let ws;
 try {
 	etape = 'connexion à Chrome';
 	let listeCibles = null;
-	for (let i = 0; i < 120 && !listeCibles; i++) {
-		try { listeCibles = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); } catch { await attendre(250); }
+	for (let i = 0; i < 240 && !listeCibles; i++) { // 60 s : Chrome démarre lentement machine chargée
+		try {
+			const port = parseInt(readFileSync(join(profil, 'DevToolsActivePort'), 'utf8'), 10); // 1re ligne
+			const cibles = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+			if (cibles.some((c) => c.type === 'page')) listeCibles = cibles;
+		} catch { /* pas encore prêt */ }
+		if (!listeCibles) await attendre(250);
 	}
+	if (!listeCibles) throw new Error('Chrome ne répond pas sur le port CDP');
 	ws = new WebSocket(listeCibles.find((c) => c.type === 'page').webSocketDebuggerUrl);
 	let id = 0;
 	const attentes = new Map();
@@ -281,10 +302,16 @@ try {
 	echecs++;
 	console.log('  ❌ ÉCHEC', e?.stack ?? e);
 } finally {
+	// Fermeture demandée à Chrome : tué net, il laisse ses fils tenir le profil.
+	const mort = new Promise((r) => proc.once('exit', r));
+	try { ws.send(JSON.stringify({ id: 0, method: 'Browser.close' })); await Promise.race([mort, attendre(5000)]); } catch { /* jamais connecté */ }
 	try { ws?.close(); } catch { /* */ }
-	proc.kill();
-	await attendre(300);
-	try { rmSync(tmp, { recursive: true, force: true }); } catch { /* */ }
+	if (proc.exitCode === null) proc.kill();
+	// Les fils de Chrome lâchent leurs fichiers un peu après le père.
+	for (let i = 0; i < 20; i++) {
+		await attendre(250);
+		try { rmSync(tmp, { recursive: true, force: true }); break; } catch { /* encore tenu */ }
+	}
 }
 const MIN = 12;
 if (controles < MIN) {

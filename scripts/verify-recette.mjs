@@ -167,11 +167,28 @@ titre('rendu', 'Rendu Chrome :');
 const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(existsSync);
 if (!chrome && PARTIE !== 'noyau') console.log('  Chrome introuvable — rendu sauté');
+// Chrome reste parfois muet sans jamais sortir : sans délai, le banc attendait des heures.
+// Un second essai, profil neuf, puis échec franc. DELAI_CHROME (ms) : pour éprouver ce délai.
+const DELAI = Number(process.env.DELAI_CHROME ?? 120_000);
+function lireDom(exe, args, options) {
+  for (let essai = 1; ; essai++) {
+    const dossier = essai === 1 ? profil : `${profil}-${essai}`;
+    try {
+      return execFileSync(exe, args.map((x) => (x.startsWith('--user-data-dir=') ? `--user-data-dir=${dossier}` : x)), { ...options, timeout: DELAI });
+    } catch (e) {
+      if (e.code !== 'ETIMEDOUT') throw e;
+      console.log(`  ℹ️ Chrome muet après ${DELAI / 1000} s (essai ${essai})`);
+      if (essai === 2) throw new Error('Chrome ne rend pas la page');
+    } finally {
+      if (essai > 1) try { rmSync(dossier, { recursive: true, force: true }); } catch { /* encore tenu par Chrome */ }
+    }
+  }
+}
 const cache = join(root, 'node_modules', '.cache-recette'); mkdirSync(cache, { recursive: true });
 const page = html.replace('<script>', `<script>window.RECETTE_TEXTE = ${JSON.stringify(md).replace(/</g, '\\u003c')};</script>\n<script>`);
 if (chrome && PARTIE === 'rendu') {
   writeFileSync(join(cache, 'p.html'), page);
-  const dom = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=5000', '--dump-dom',
+  const dom = lireDom(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=5000', '--dump-dom',
     `file:///${join(cache, 'p.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   // Compter dans <main> seulement : le texte du script de la page figure aussi dans le DOM.
   const corps = dom.slice(dom.indexOf('<main'), dom.indexOf('</main>'));
@@ -194,7 +211,7 @@ if (chrome && PARTIE === 'rendu') {
   verif(lotMd === lot(html, /const PAGE = (\d+);/), 'lot de la page = lot attendu par la recette');
   const caché = (d) => /<button id="b-perimee"[^>]* hidden/.test(d);
   const futur = join(cache, 'v.html'); writeFileSync(futur, html.replace('<script>', `<script>window.RECETTE_TEXTE = '\\u003c!-- page-recette: 99999 -->';</script>\n<script>`));
-  verif(caché(dom) && !caché(execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=1000', '--dump-dom', `file:///${futur.replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })), 'bouton « Page périmée » : caché à jour, visible sinon');
+  verif(caché(dom) && !caché(lireDom(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=1000', '--dump-dom', `file:///${futur.replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })), 'bouton « Page périmée » : caché à jour, visible sinon');
   const vsc = [...corps.matchAll(/<a class="ouvrir vsc" href="([^"]*)"/g)].map((x) => x[1]);
   verif(vsc.length > 100 && vsc.every((u) => /^vscode:\/\/file\/[^/]/.test(u)) && vsc.some((u) => /\.projix$/.test(u)) && vsc.some((u) => /\.kompix$/.test(u)), `liens vers VS Code (${vsc.length})`);
   verif(n(/<a class="ouvrir" href="[^"]*\.webp" target="_blank"/g) > 0 && !vsc.some((u) => /\.(webp|png|svg)$|\/$/.test(u)), 'images : onglet du navigateur');
@@ -205,12 +222,12 @@ if (chrome && PARTIE === 'rendu') {
   writeFileSync(join(cache, 'd.html'), page.replace('</body>', () => `<script>setTimeout(async () => { let recu = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { recu = t; } } });
     const l = document.createElement('p'); l.innerHTML = enLigne('[\`x\`](file:///C:/a%20b/c%C3%A9/)'); document.querySelector('main').append(l); const a = l.querySelector('a'), va = a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     await new Promise((r) => setTimeout(r, 50)); document.body.dataset.essai = [recu, va, a.classList.contains('copie'), getComputedStyle(a).color !== getComputedStyle(document.querySelector('a.vsc')).color].join(';'); }, 300);</script></body>`));
-  const domD = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=1000', '--dump-dom', `file:///${join(cache, 'd.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const domD = lireDom(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=1000', '--dump-dom', `file:///${join(cache, 'd.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const essaiD = /<body[^>]*data-essai="([^"]*)"/.exec(domD)?.[1];
   verif(essaiD === 'C:\\a b\\cé;false;true;true', 'clic sur un dossier : chemin copié, autre couleur', essaiD);
   writeFileSync(join(cache, 'l.html'), page.replace('</body>', () => `<script>setTimeout(() => { const a = document.querySelector('main a.ouvrir.vsc'), c = a?.querySelector('code');
     document.body.dataset.essai = a ? [getComputedStyle(a).color, c && getComputedStyle(c).color, getComputedStyle(document.body).color].join(';') : ''; }, 300);</script></body>`));
-  const domL = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=3000', '--dump-dom',
+  const domL = lireDom(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=3000', '--dump-dom',
     `file:///${join(cache, 'l.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const [lien, codeLien, texteNormal] = (/data-essai="([^"]*)"/.exec(domL)?.[1] ?? '').split(';');
   verif(!!lien && lien === codeLien && lien !== texteNormal, `liens en couleur (${lien}, texte ${texteNormal})`);
@@ -281,7 +298,7 @@ if (chrome && PARTIE === 'focus') {
 })();
 </script>`;
   writeFileSync(join(cache, 'f.html'), page.replace('</body>', essai + '\n</body>'));
-  const domF = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom',
+  const domF = lireDom(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom',
     `file:///${join(cache, 'f.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const brutEssai = /data-essai="([^"]*)"/.exec(domF)?.[1];
   const r = brutEssai ? JSON.parse(brutEssai.replace(/&quot;/g, '"').replace(/&amp;/g, '&')) : {};
@@ -339,7 +356,7 @@ if (chrome && PARTIE === 'fusion') {
 })().catch((e) => { document.body.dataset.essai = JSON.stringify({ erreur: String(e.stack) }); });
 </script>`;
   writeFileSync(join(cache, 'c.html'), html.replace('<script>', `<script>window.RECETTE_TEXTE0 = ${JSON.stringify(md).replace(/</g, '\\u003c')};</script>\n<script>`).replace('</body>', () => essai + '\n</body>'));
-  const domC = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=20000', '--dump-dom',
+  const domC = lireDom(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=20000', '--dump-dom',
     `file:///${join(cache, 'c.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const brut = /data-essai="([^"]*)"/.exec(domC)?.[1];
   const c = brut ? JSON.parse(brut.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')) : {};
@@ -395,7 +412,7 @@ if (chrome && PARTIE === 'recents') {
 })().catch((e) => { document.body.dataset.essai = JSON.stringify({ erreur: String(e.stack) }); });
 </script>`;
   writeFileSync(join(cache, 'r.html'), html.replace('<script>', `<script>window.RECETTE_TEXTE0 = ${JSON.stringify(md).replace(/</g, '\\u003c')};</script>\n<script>`).replace('</body>', () => essai + '\n</body>'));
-  const domR = execFileSync(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom',
+  const domR = lireDom(chrome, ['--headless=new', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', '--virtual-time-budget=8000', '--dump-dom',
     `file:///${join(cache, 'r.html').replace(/\\/g, '/')}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const brut = /data-essai="([^"]*)"/.exec(domR)?.[1];
   const c = brut ? JSON.parse(brut.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')) : {};

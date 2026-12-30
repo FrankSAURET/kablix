@@ -818,6 +818,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ## ne pas faire pour l'instant
 
+# v2026.11.5.527 — Trois bancs instables fiabilisés : analyseur I²C, netcache, recette (30/12/2026)
+
+1. ✅ **`verify:analyseur-i2c-pose`** : banc figé au démarrage, avant même l'ouverture de Chrome, deux fois sur les trois premiers lancements du lot (43 s la troisième fois, puis 5 à 8 s). Cause très probable : ses fichiers étaient dans `V:\Temp`, et esbuild liste tous les dossiers parents de ce qu'il lit (relevé : « Read 26282 entries for directory V:\Temp »), sur un disque dur lent. Blocage à froid non reproduit à volonté. Le banc travaille maintenant dans `node_modules/.cache-i2c-pose/` (plus aucune lecture de `V:`), sur un port libre, ferme Chrome proprement et le tue s'il se fige. 12 lancements simultanés : 12 réussites (l'ancien banc y arrivait aussi : la charge seule n'était pas en cause).
+2. ✅ **`verify:netcache`** : les deux vitesses étaient mesurées l'une après l'autre, donc pas sous la même charge. Tranches courtes et alternées, la meilleure de chaque côté. Sous charge, sur 18 lancements : rapport de 2,3 à 8,2 avant, de 4,1 à 7,3 après (seuil 2, inchangé). Contre-épreuve sans le cache : 0,9, le banc échoue bien.
+3. ✅ **`verify:recette`** : Chrome était lancé sans délai limite ; un exemplaire du banc attendait depuis 00:11. Délai de 120 s, un second essai avec un profil neuf, puis échec franc. Éprouvé avec `DELAI_CHROME=300` : échec en 2 s.
+4. ✅ **Vieux 🔧 du journal soldés** après vérification : aimant au retour (fait en v2026.11.5.500), paquet réenregistré sans volume 3D (fait en v2026.11.5.428), deux ménages de la recette (faits à la cinquième relance du 23/12).
+5. ✅ **Contrôles** : typage et construction verts, `verify:recette` 74/74. `verify:all` : 190/193 ; ne restent que les rouges connus `verify:relais-marquage` (recette K36.11), `verify:i18n` et `verify:help-bars` (avant publication).
+6. ℹ️ Processus restés ouverts depuis 00:06, pas lancés par ce lot et pas touchés : le `verify:recette` bloqué (node 95900, 93356, 89036) et son Chrome sans fenêtre (84060). Ils peuvent être arrêtés.
+7. ℹ️ Une trentaine d'autres bancs placent encore leur faux module `vscode` dans `V:\Temp` : verts, mais ralentis à froid. Vider `V:\Temp` (26 000 entrées) les accélérerait sans doute tous. Sous forte charge, quelques dossiers `essai-*` peuvent rester dans `node_modules/.cache-i2c-pose/` ; le banc les efface au lancement suivant, passé une heure.
+8. ℹ️ Rien de visible pour l'utilisateur : rien au CHANGELOG, pas d'essai à faire.
+9. ⏳ Pas de `.vsix` : le lanceur de nuit le construit en fin de nuit.
+
+---
+
 # v2026.11.5.526 — Bancs intermittents fiabilisés, modèles de simulation dans la spécification (30/12/2026)
 
 1. ✅ **`verify:picow-led`** : la contre-épreuve s'arrêtait après quatre bascules de GP25. Or GP25 est aussi la broche de sélection de la puce Wi-Fi : le pilote l'agite avant la première ligne du programme. Elle s'arrête maintenant sur le journal série. La LED n'avait jamais été vue allumée, le logiciel est hors de cause. Machine chargée (14 bancs en parallèle) : 14 échecs sur 14 avant, 14 réussites sur 14 après.
@@ -1780,7 +1794,7 @@ Première partie de P28.5 (B2.12). Le reste (ntc-temp, heartbeat, tilt, B2.13) e
 6. ⏳ `docs/en/3D-view.md` : avant publication.
 7. ⏳ Rotation d'un composant sur la feuille non reportée en 3D (choix : ambigu pour une pièce portée par une liaison). À voir avec Frank si besoin.
 8. ℹ️ `bras-servo-aimant.projix` : l'aimant déplacé par Frank avant ce lot (674,89 → 675,71) n'est pas rattrapé en 3D ; fichier non enregistré chez lui, pas touché. Refaire le déplacement après rechargement de la fenêtre.
-9. 🔧 Recette A5.1 ❓ de Frank : « l'aimant est détecté à l'aller mais pas au retour, ni dans Kablix ni dans la 3D ». À reprendre au prochain lot (Hall au passage retour 180° → 0°).
+9. ✅ (v2026.11.5.500, recette A5.8) Recette A5.1 ❓ de Frank : « l'aimant est détecté à l'aller mais pas au retour, ni dans Kablix ni dans la 3D ». À reprendre au prochain lot (Hall au passage retour 180° → 0°).
 10. ℹ️ Pas de `.vsix` (mode nuit : le lanceur le construit en fin de nuit).
 
 ---
@@ -1819,7 +1833,7 @@ Première partie de P28.5 (B2.12). Le reste (ntc-temp, heartbeat, tilt, B2.13) e
 # Nuit du 23/12/2026 (troisième relance) : rien de faisable sans Frank (lot sans code)
 
 1. ℹ️ **Constat** : saisies neuves de Frank (532fbd8, 41754b7) : R.12 « ✅ page » et R.15 ✅ enregistrées ; copie de travail : R.16 ✅ (essai des récents en cours, non enregistré). Section « ⚠ Conflits à régler » (X.1) toujours en tête de la recette.
-2. 🔧 Ménage de la recette toujours à faire, une fois la recette enregistrée par Frank : retirer la section « ⚠ Conflits à régler » (X.1 déjà reporté dans R.12), entourer la section R de ses marqueurs ✅ quand R.17 à R.19 le seront. Pas fait : fichier modifié chez Frank, pas touché.
+2. ✅ (cinquième relance) Ménage de la recette toujours à faire, une fois la recette enregistrée par Frank : retirer la section « ⚠ Conflits à régler » (X.1 déjà reporté dans R.12), entourer la section R de ses marqueurs ✅ quand R.17 à R.19 le seront. Pas fait : fichier modifié chez Frank, pas touché.
 3. ⏳ Toujours en attente de Frank : 2.2.19 (A10.4e), 2.2.21 (A10.6d/f), 2.2.22 (A10.6e), choix du fin de course pour la fusion de `main`, suite de C6. Raison dans `C:\Users\Frank\.claude\nuit\etat\Kablix.2026-12-22.bloque`.
 
 ---
@@ -1827,7 +1841,7 @@ Première partie de P28.5 (B2.12). Le reste (ntc-temp, heartbeat, tilt, B2.13) e
 # Nuit du 23/12/2026 (deuxième relance) : rien de faisable sans Frank (lot sans code)
 
 1. ℹ️ **Constat** : saisies neuves de Frank (bc7a769, 1ff0932) : essai R.15 réussi, la section « ⚠ Conflits à régler » est apparue avec X.1, et Frank y a répondu « ✅ page ». Dans la copie de travail (non enregistrée), R.12 vaut « ✅ page » et R.15 « ✅ ».
-2. 🔧 Reste à faire à la prochaine session, une fois la recette enregistrée : reporter X.1 dans R.12 (déjà fait par Frank dans la copie de travail), retirer la section « ⚠ Conflits à régler », remettre R.15 en ✅ propre. Pas fait cette nuit : la recette est modifiée chez Frank, non enregistrée, pas touchée.
+2. ✅ (cinquième relance) Reste à faire à la prochaine session, une fois la recette enregistrée : reporter X.1 dans R.12 (déjà fait par Frank dans la copie de travail), retirer la section « ⚠ Conflits à régler », remettre R.15 en ✅ propre. Pas fait cette nuit : la recette est modifiée chez Frank, non enregistrée, pas touchée.
 3. ⏳ Toujours en attente de Frank : 2.2.19 (A10.4e), 2.2.21 (A10.6d/f), 2.2.22 (A10.6e), choix du fin de course pour la fusion de `main`, suite de C6. Raison dans `C:\Users\Frank\.claude\nuit\etat\Kablix.2026-12-22.bloque`.
 
 ---
@@ -3575,7 +3589,7 @@ Première partie de P28.5 (B2.12). Le reste (ntc-temp, heartbeat, tilt, B2.13) e
 1. ✅ Code relu : à chaque ouverture, la vue redemande ses données (`vue3dDemande`) ; l'extension relit les paquets sur le disque (`paquetDe` → `readFileSync` du chemin connu) ; un paquet absent donne `paquet-absent` puis une boîte rouge (`modeleIntegre` ne couvre que `araignee`/`patte`). Cas déjà contrôlé par `verify:vue3d` (« paquet inconnu : défaut sur x »).
 2. ✅ Relevé sur le disque : `kompix_editor\components\meca\roue.kompix` daté du 02/12 18:50:39 (dossier : 18:50:49) — c'est là que la roue a été retirée puis remise. Le dossier de la bibliothèque de Kablix (`%APPDATA%\Code\User\globalStorage\electropol-fr.kablix\kablix_components`) est daté du 29/11 16:12 : aucune entrée retirée ni ajoutée depuis, la roue y était toujours. Copie identique de la roue (cmp). Restes d'une première copie au mauvais endroit (24/11) dans `globalStorage\electropol-fr.kablix\` même, sans effet (Kablix ne lit que `kablix_components`).
 3. ✅ Recette A4.5 réécrite : commande de palette, chemin exact du dossier, ne retirer que `roue.kompix` (déplacé, pas supprimé), attendu sur les deux roues. Case remise à ⬜ « étape réécrite v423, à refaire ».
-4. 🔧 Défaut latent relevé en relisant l'enregistrement : composant réenregistré depuis l'atelier = paquet sans volume 3D (point 1.13 en tête).
+4. ✅ (v2026.11.5.428) Défaut latent relevé en relisant l'enregistrement : composant réenregistré depuis l'atelier = paquet sans volume 3D (point 1.13 en tête).
 5. ℹ️ Lot sans code : ni `.vsix`, ni entrée au CHANGELOG (rien ne change pour l'utilisateur), ni tests à relancer.
 
 ---
