@@ -11,8 +11,9 @@
 // Editor ; `npm run verify:paquets3d` signale une copie en retard.
 //
 // Usage : node scripts/embarquer-paquets3d.mjs
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,6 +39,15 @@ export function sourceDuPaquet(depot, type) {
 	return [join(depot, 'components/meca', `${type}.kompix`), join(depot, 'components', `${type}.kompix`)].find((f) => existsSync(f));
 }
 
+/** Octets à embarquer : la version ENREGISTRÉE dans git, pas la retouche en
+ *  cours sur le disque (Frank essaie des réglages sur ces fichiers). Repli sur le
+ *  fichier s'il n'est pas suivi ou si git manque. */
+export function octetsDuPaquet(depot, src) {
+	const chemin = relative(depot, src).replace(/\\/g, '/');
+	const r = spawnSync('git', ['-C', depot, 'show', `HEAD:./${chemin}`], { maxBuffer: 256 * 1024 * 1024 });
+	return r.status === 0 && r.stdout.length ? r.stdout : readFileSync(src);
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
 	const depot = depotKompixEditor();
 	if (!depot) {
@@ -54,8 +64,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
 			continue;
 		}
 		const dst = join(DOSSIER_EMBARQUE, `${type}.kompix`);
-		const neuf = !existsSync(dst) || !readFileSync(dst).equals(readFileSync(src));
-		if (neuf) copyFileSync(src, dst);
+		const octets = octetsDuPaquet(depot, src);
+		const neuf = !existsSync(dst) || !readFileSync(dst).equals(octets);
+		if (neuf) writeFileSync(dst, octets);
 		console.log(`${neuf ? '↻' : '='} ${type}.kompix`);
 	}
 	process.exit(manque ? 1 : 0);

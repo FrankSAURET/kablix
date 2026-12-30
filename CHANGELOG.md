@@ -50,6 +50,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - L'aimant se déplace au pixel près, pour le caler précisément sur le palonnier.
 - Alt enfoncé pendant le glisser déplace un composant sans aucun accrochage à la grille.
 - Le bouton des explications de défaut est entièrement rouge, avec son symbole jaune par-dessus, sans contour ni bord blanc.
+- Servomoteur : la propriété « Bras » s'appelle maintenant « Palonnier » (simple, double ou en croix), dans l'inspecteur comme dans l'aide.
 
 **Vue 3D**
 
@@ -57,7 +58,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Dans la vue 3D, une pièce dont le composant de bibliothèque est plus ancien que celui qu'attend le projet est signalée dans sa bulle, avec le conseil de copier le dernier dans la bibliothèque. Les projets d'exemple à servo attendent le servo qui tourne dans le sens de la feuille.
 - Un composant de bibliothèque à forme calculée prend en 3D les propriétés réglées sur la feuille : un transistor mis en boîtier TO-220 apparaît en TO-220, et non plus dans le boîtier par défaut.
 - Aspect en 3D réglable depuis l'inspecteur : longueur des pattes de la LED et de la LED RVB, boîtier transparent ou diffusant de la LED RVB, teinte du boîtier de la photodiode et du phototransistor. Une vue 3D ouverte suit aussitôt.
-- Pièces 3D embarquées remises à jour (LED à vrai dôme, HC-SR04, capteur à effet Hall, roue, châssis) ; la LED RVB, la photodiode et le phototransistor s'y ajoutent.
+- Pièces 3D embarquées remises à jour (LED à vrai dôme, HC-SR04, capteur à effet Hall, roue, châssis) ; la LED RVB, la photodiode et le phototransistor s'y ajoutent. Les inscriptions du HC-SR04 et du capteur à effet Hall restent nettes au zoom.
 
 **LED**
 

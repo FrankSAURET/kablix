@@ -377,6 +377,16 @@ Point P30.2. Avant de commencer : installer un Kablix à jour (v2026.11.5.529 ou
 | A15.1 | Ton dessin sur le bouton.<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\led-3d\led-3d.projix`](docs/exemples/mecanique/led-3d/led-3d.projix).<br>**2.** Regarder la barre du haut, à droite du « T ».<br>**3.** Cliquer ce bouton.<br>**4.** Fermer sans enregistrer. | Étape 2 : ton cube bleu entre deux flèches jaunes remplace le texte « 3D ».<br>Même taille que les icônes voisines.<br>Étape 3 : la vue 3D s'ouvre. | ⬜ |
 | A15.2 | Ouvrir [`Kablix-mecatronique\testkablix\led-pico.projix`](testkablix/led-pico.projix), un projet sans montage 3D. | Le bouton n'est pas dans la barre. | ⬜ |
 
+## A16. Palonnier du servo, inscriptions nettes en 3D (v2026.11.5.530)
+
+Points P30.3 et P30.6. Avant de commencer : installer un Kablix à jour (v2026.11.5.530 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+
+| #     | Faire | Attendu | Résultat |
+| ----- | ----- | ------- | -------- |
+| A16.1 | Le mot « palonnier ».<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\bras-servo-aimant\bras-servo-aimant.projix`](docs/exemples/mecanique/bras-servo-aimant/bras-servo-aimant.projix).<br>**2.** Cliquer le servo et lire ses propriétés.<br>**3.** Dérouler la liste « Palonnier ». | Étape 2 : la propriété s'appelle « Palonnier », plus « Bras ».<br>Étape 3 : « Palonnier simple », « Palonnier double », « Palonnier en croix ». | ⬜ |
+| A16.2 | Même projet.<br>**1.** Cliquer « 3D ».<br>**2.** Lancer la simulation.<br>**3.** Zoomer sur le capteur à effet Hall. | Étape 2 : le palonnier et son aimant tournent comme avant.<br>Étape 3 : inscriptions nettes, aucun angle qui déborde. | ⬜ |
+| A16.3 | **1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\radar-ultrason\radar-ultrason.projix`](docs/exemples/mecanique/radar-ultrason/radar-ultrason.projix).<br>**2.** Cliquer « 3D ».<br>**3.** Zoomer sur la carte du HC-SR04. | Inscriptions nettes, aucun angle qui déborde. | ⬜ |
+
 ---
 
 # B. Kompix Editor

@@ -235,7 +235,7 @@ La palette compte **>200 composants intégrés** (variantes comprises : condensa
 | Composant                             | Comportement simulé                                                                                                      |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Buzzer                                | Note animée quand une tension existe entre ses broches                                                                   |
-| Servomoteur                           | Bras positionné par la largeur d'impulsion (PWM)                                                                         |
+| Servomoteur                           | Palonnier positionné par la largeur d'impulsion (PWM)                                                                    |
 | Ventilateur, moteur à courant continu | Vitesse suivant la tension réellement appliquée ; sous-tension, courant insuffisant et surtension signalés sur le schéma |
 | Relais OMRON G5V                      | Bobine collant à 80 % de sa tension nominale, contact travail/repos ; diode de roue libre obligatoire                    |
 | Pilote PWM 16 canaux (PCA9685)        | Registres I²C émulés : 16 sorties PWM, à condition d'alimenter le bornier V+                                             |

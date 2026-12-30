@@ -98,7 +98,7 @@ Sept projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `do
 - **robot-deux-roues** : deux moteurs, chacun commandé par un transistor PN2222A avec sa diode de roue libre ; dans la vue 3D, le robot roule tout droit puis tourne.
 - **robot-step** : un montage importé du fichier `robot-mini.step` fourni à côté (châssis, servo, aimant, capteur à effet Hall) ; ses pièces sont rangées dans le projet, il s'ouvre sans rien ajouter à la bibliothèque. Le servo balaie sur la feuille, le montage reste fixe en 3D. L'aimant est à 17 mm du capteur : « rien » avec la distance de déclenchement par défaut (10 mm), « AIMANT » en la portant à 20 mm.
 - **radar-ultrason** : un servo fait pivoter un télémètre HC-SR04 devant une boîte et un mur ; pendant la simulation, le curseur « distance » du capteur suit tout seul ce que voit son rayon (environ 10 cm à 0°, 23 cm à 90°, 400 cm à 180°, côté dégagé) et le moniteur série affiche chaque mesure.
-- **fin-de-course-3d** : un servo fait tourner son bras, qui porte une came ; à 90°, le bras et la came poussent peu à peu le galet d'un fin de course, le contact bascule, la LED de la carte s'allume et le moniteur série affiche « ACTIONNE ».
+- **fin-de-course-3d** : un servo fait tourner son palonnier, qui porte une came ; à 90°, le palonnier et la came poussent peu à peu le galet d'un fin de course, le contact bascule, la LED de la carte s'allume et le moniteur série affiche « ACTIONNE ».
 - **led-3d** : deux LED s'allument dans la vue 3D, l'une clignote, l'autre varie en luminosité.
 - **barre-led-3d** : une barre de 10 LED ; la vue 3D montre son vrai volume (boîtier blanc à dessus noir, 10 segments). Pendant la simulation, les segments s'allument un à un puis s'éteignent, avec les couleurs de la feuille.
 

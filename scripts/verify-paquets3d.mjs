@@ -20,7 +20,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { DOSSIER_EMBARQUE, PAQUETS_3D, depotKompixEditor, sourceDuPaquet } from './embarquer-paquets3d.mjs';
+import { DOSSIER_EMBARQUE, PAQUETS_3D, depotKompixEditor, octetsDuPaquet, sourceDuPaquet } from './embarquer-paquets3d.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = mkdtempSync(join(tmpdir(), 'kablix-paquets3d-'));
@@ -167,7 +167,7 @@ if (depot) {
   const retard = PAQUETS_3D.filter((t) => {
     const src = sourceDuPaquet(depot, t);
     const dst = join(DOSSIER_EMBARQUE, `${t}.kompix`);
-    return src && existsSync(dst) && !readFileSync(src).equals(readFileSync(dst));
+    return src && existsSync(dst) && !octetsDuPaquet(depot, src).equals(readFileSync(dst));
   });
   if (retard.length) console.log(`  ⚠ copies en retard sur Kompix Editor : ${retard.join(', ')} — relancer node scripts/embarquer-paquets3d.mjs`);
   else console.log('  ✓ toutes à jour');

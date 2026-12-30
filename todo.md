@@ -13,10 +13,10 @@
 1. ✅ (P30.1, v2026.11.5.528, recette A14) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
 2. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
 3. 🔧 (P30.10) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
-4. 🔧 (P30.3 ; Kompix Editor ✅ v2026.10.0.178, recette K57 ; reste Kablix) — Traduit horn pour les servo
+4. ✅ (P30.3, v2026.10.0.178 Kompix Editor, recette K57 ; v2026.11.5.530 Kablix, recette A16) — Traduit horn pour les servo
 5. 🔧 (P30.4) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
 6. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
-7. 🔧 (P30.6 ; Kompix Editor ✅ v2026.10.0.180, recette K59 ; reste Kablix) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
+7. ✅ (P30.6, v2026.10.0.180 Kompix Editor, recette K59 ; v2026.11.5.530 Kablix, recette A16) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
 8. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
 9. 🔧 (P30.8 ; Kompix Editor ✅ v2026.10.0.182, recette K61 ; reste Kablix) — On doit pouvoir rajouter le broches aux pico (pico W)
 10. 🔧 (P30.9) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
@@ -40,11 +40,11 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 1. ✅ v2026.11.5.528, recette A14 — **P30.1, Kablix** — icône d'explication : fond du bouton entièrement rouge (le rouge actuel), symbole jaune par-dessus, sans contour ni blanc de bouton autour.
 2. ✅ v2026.11.5.529, recette A15 — **P30.2, Kablix** — bouton « 3D » : le dessin de Frank (groupe « 3D » de `media/icones.svg`) remplace le texte.
 3. ✅ v2026.10.0.178 (Kompix Editor), recette K57 — **P30.3, Kablix puis Kompix Editor** — « horn » des servos traduit par « palonnier » partout où l'utilisateur le lit (propriétés, aide, noms d'axes). Le nom interne `horn` reste dans les fichiers, sinon les montages existants cassent. Partie Kompix Editor : `kompix_editor.30.md`.
-   - 🔧 **Kablix** : même traduction dans Kablix (propriétés, aide, noms d'axes de la vue 3D), puis ré-embarquer le paquet `servo` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`).
+   - ✅ v2026.11.5.530, recette A16 — **Kablix** : propriétés et aide traduites, paquet `servo` `2026.12.1` ré-embarqué. La vue 3D n'écrit aucun nom d'axe : rien à y traduire.
 4. 🔧 **P30.4, Kablix** — coller une image dans la page de la recette, si possible dans la zone de texte. La page n'écrit que la case Résultat : image enregistrée dans un dossier à côté, lien dans la case, vignette affichée. Collage à prouver par `npm run verify:recette`.
 5. ✅ v2026.10.0.179 (Kompix Editor), recette K58 — **P30.5, Kompix Editor** — récupérer les composants 3D : export au format FreeCAD, d'une pièce et d'un assemblage. Répondre aussi à sa question « comment les récupérer » dans la recette. Consigne : `kompix_editor.31.md`.
 6. ✅ v2026.10.0.180 (Kompix Editor), recette K59 — **P30.6, Kompix Editor** — textes des cartes et des composants lissés : au zoom, on voit les traits dont les angles débordent. Polices existantes ou fabriquées, logo Raspberry Pi vectoriel (Wikipédia). Consigne : `kompix_editor.32.md`.
-   - 🔧 **Kablix** : ré-embarquer les paquets changés (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`), après le lot Kompix Editor.
+   - ✅ v2026.11.5.530, recette A16 — **Kablix** : `hcsr04` `2026.12.3` et `hall` `2026.12.2` ré-embarqués, les deux seuls paquets embarqués changés par ce point.
 7. ✅ v2026.10.0.181 (Kompix Editor), recette K60 — **P30.7, Kompix Editor et Kablix** — une carte apparaît comme une seule pièce, sans l'arborescence de ses morceaux, dans les deux logiciels. Consigne : `kompix_editor.33.md`.
    - ✅ **Kablix** : rien à faire. Constat du 30/12/2026, par lecture du code (Kablix non lancé, non modifié) : la vue 3D n'a ni liste ni arborescence de pièces. Chaque composant y est un seul groupe, et tous ses maillages portent l'identifiant du composant (`src/webview/mecanique/scene3d.mts`, `userData.piece`) : la carte y est déjà une seule pièce.
 8. ✅ v2026.10.0.182 (Kompix Editor), recette K61 — **P30.8, Kompix Editor et Kablix** — ajouter ou retirer les broches (barrettes) du Pico et du Pico W. Consigne : `kompix_editor.34.md`.
@@ -56,7 +56,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 
 11. ✅ v2026.10.0.183 (Kompix Editor), recette K17.2, K24.9, K24.12 — **P30.11, Kompix Editor** — bibliothèque : le groupe **Mécanique** a disparu (K17.2, K24.9, K24.12 ; reste « Ma bibliothèque », cartes, électronique). Cause trouvée : le réglage `kompixEditor.libraryFolders` de Frank pointe sur `components\meca`, « Ma bibliothèque » masque donc tous les paquets mécaniques livrés. Le remettre, ajouter un essai. Consigne : `kompix_editor.35.md`.
 12. ✅ v2026.10.0.184 (Kompix Editor), recette K15.4, K18.7 — **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7). Consigne : `kompix_editor.36.md`.
-13. 🔧 **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`.
+13. 🔧 **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`. Consigne : `kompix_editor.37.md`.
     - 🔧 **Kablix** : ré-embarquer ce qui a changé et vérifier que la simulation suit NO et NF.
 14. 🔧 **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum.
 15. 🔧 **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui.
@@ -868,6 +868,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.530 — P30.3 et P30.6, partie Kablix : « palonnier », inscriptions nettes en 3D (30/12/2026)
+
+1. ✅ **« Palonnier »** : la propriété du servo et ses trois valeurs ne s'appellent plus « Bras » ; même mot pour les deux calages du robot araignée. Aide française corrigée (`USAGE.md`, `3D-view.md`). Le nom interne `horn` ne change pas.
+2. ℹ️ **Vue 3D de Kablix** : elle n'écrit aucun nom d'axe, rien à y traduire.
+3. ✅ **Paquets ré-embarqués** : `servo` `2026.12.1`, `hall` `2026.12.2`, `hcsr04` `2026.12.3`. Rendu non regardé à l'œil : recette A16.
+4. ✅ **Retouches en cours de Frank protégées** : `embarquer-paquets3d.mjs` prend la version enregistrée dans git de Kompix Editor, plus le fichier du disque. Sinon la retouche de `led.kompix` partait dans Kablix.
+5. ✅ **`montage3d.mts` recopié de Kompix Editor** : P30.12 avait changé l'original (branche « éclaté »), `verify:vue3d` était rouge. Le journal du lot v2026.10.0.184 disait « rien à reprendre » : faux, la copie doit rester identique. Aucun effet visible dans Kablix.
+6. ✅ **Essai neuf** dans `verify:servo` : aucun libellé « horn » du catalogue sans « palonnier ». Contre-épreuve : il échoue avec l'ancien dictionnaire.
+7. ✅ **P30.13 préparé** : consigne `kompix_editor.37.md` déposée (relais).
+8. ✅ **Contrôles** : typage et construction verts, `verify:recette` 74/74. `verify:all` : 188/193, avant la correction du point 5. Rejoués seuls ensuite, verts : `verify:vue3d`, `verify:analyseur-zoom`, `verify:analyseur-sans-declenchement`. Restent `verify:i18n` et `verify:help-bars` (avant publication).
+9. 🔧 **`verify:analyseur-zoom` et `verify:analyseur-sans-declenchement`** : échouent par moments pendant `verify:all`, verts seuls ; cause non cherchée.
+10. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.10.0.184 (Kompix Editor) — P30.12 : blocs gris, vue éclatée, roues de la vue Kablix (30/12/2026)
 

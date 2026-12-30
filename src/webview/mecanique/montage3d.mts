@@ -245,8 +245,29 @@ export type Placement = {
   inst: Instance;
 };
 
-/** Toutes les pièces du volume, montées. `eclate` (mm) écarte chaque pièce le
- *  long de sa normale, du côté où elle se trouve déjà (vue éclatée d'iso3d). */
+/** Pièce qui n'est pas une plaque : composant de bibliothèque ou maillage. */
+const isSolid = (p: AssemblyPiece): boolean => !!(p.kompix || p.mesh);
+
+/**
+ * Éclaté d'un ensemble fait surtout de composants ou de maillages (P30.12).
+ * Leur plan ne dit rien de leur place : poussés le long de leur normale, ils
+ * montaient tous ensemble. Ici l'ensemble se DILATE depuis la pièce fixe, à
+ * défaut depuis le centre de la boîte des centres : la pièce la plus loin
+ * s'écarte de `eclate` mm, les autres en proportion, donc toutes les distances
+ * entre pièces grandissent. `null` : ensemble de plaques, éclaté d'iso3d.
+ */
+function dilatation(pieces: AssemblyPiece[], eclate: number): ((pos: Vec3) => Vec3) | null {
+  if (!eclate || 2 * pieces.filter(isSolid).length <= pieces.length) return null;
+  const all = pieces.flatMap(mirrored);
+  const mid = (k: 'x' | 'y' | 'z') => (Math.min(...all.map((p) => p[k])) + Math.max(...all.map((p) => p[k]))) / 2;
+  const from = pieces.find((p) => p.fixe)?.pos ?? { x: mid('x'), y: mid('y'), z: mid('z') };
+  const far = Math.max(...all.map((p) => { const d = sub(p, from); return Math.sqrt(dot(d, d)); }));
+  return (pos) => (far > 1e-6 ? add(pos, scale(sub(pos, from), eclate / far)) : pos);
+}
+
+/** Toutes les pièces du volume, montées. `eclate` (mm) écarte chaque plaque le
+ *  long de sa normale, du côté où elle se trouve déjà (vue éclatée d'iso3d) ;
+ *  un ensemble de composants s'écarte autour de sa pièce fixe (`dilatation`). */
 export function placements(model: Model3D, eclate = 0): Placement[] {
   const insts = montage(model.assemblies);
   const rang = new Map<string, number>();
@@ -255,11 +276,12 @@ export function placements(model: Model3D, eclate = 0): Placement[] {
     const k = rang.get(inst.nom) ?? 0;
     rang.set(inst.nom, k + 1);
     const A = model.assemblies[inst.nom];
+    const away = dilatation(A.pieces, eclate);
     A.pieces.forEach((piece, pieceIndex) => {
       mirrored(piece).forEach((pos, copy) => {
         const rot = copy ? mirrorRot(piece.rot, piece.miroir!) : piece.rot;
         const n = rotXYZ(planeNormal(piece.plan), rot);
-        const center = add(pos, scale(n, eclate * Math.sign(dot(pos, n))));
+        const center = away ? away(pos) : add(pos, scale(n, eclate * Math.sign(dot(pos, n))));
         out.push({ id: `${inst.nom}#${k}/${pieceIndex}#${copy}`, assembly: inst.nom, instance: k, piece, pieceIndex, copy, center, rot, inst });
       });
     });

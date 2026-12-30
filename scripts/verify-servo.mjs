@@ -16,6 +16,7 @@ const CACHE = join(ROOT, 'node_modules', '.cache-servo');
 const entry = `
 import '../../src/webview/composants/servo-element.mjs';
 import { CATALOG } from '../../src/webview/diagram/catalog.mjs';
+import { initLocale, t } from '../../src/webview/i18n.mjs';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, cond, detail = '') => checks.push({ name, ok: !!cond, detail: String(detail) });
@@ -43,6 +44,16 @@ async function run() {
 	ok('catalogue : 0 autorisé (instantané) et bornée', prop?.min === 0 && prop?.max > 0,
 		\`\${prop?.min}..\${prop?.max}\`);
 	ok('catalogue : défaut 2 s/tour', def?.attrs?.speed === '2', def?.attrs?.speed);
+
+	// « horn » se lit « palonnier » en français (recette P30.3), dans toutes les
+	// propriétés du catalogue : servo et robot araignée.
+	initLocale('fr');
+	const horns = CATALOG.flatMap((p) => p.props ?? [])
+		.flatMap((p) => [p.label, ...Object.values(p.optionLabels ?? {})])
+		.filter((l) => /horn/i.test(l ?? ''));
+	const mauvais = horns.map((l) => t(l)).filter((l) => !/palonnier/i.test(l));
+	ok('français : « horn » traduit par « palonnier » partout', horns.length >= 6 && !mauvais.length,
+		\`\${horns.length} libellé(s) ; \${mauvais.join(', ')}\`);
 
 	// --- 2. La rotation N'EST PLUS instantanée ----------------------------------
 	// 2 s/tour = 180°/s : à 180° de consigne il faut ~1 s.

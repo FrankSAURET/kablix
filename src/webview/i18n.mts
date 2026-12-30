@@ -425,10 +425,10 @@ const FR: Record<string, string> = {
   'Reverse the rear-left patella': 'Inverser la patella arrière-gauche',
   'Reverse the rear-right coxa': 'Inverser la coxa arrière-droite',
   'Reverse the rear-right patella': 'Inverser la patella arrière-droite',
-  // Calage du palonnier (« horn » = le bras du servo, déjà traduit « Bras ») :
+  // Calage du palonnier (« horn », toujours traduit « palonnier ») :
   // l'angle que la pièce DESSINE quand le programme envoie 0°.
-  'Coxa angle at 0° (horn offset)': 'Angle de la coxa à 0° (calage du bras)',
-  'Patella angle at 0° (horn offset)': 'Angle de la patella à 0° (calage du bras)',
+  'Coxa angle at 0° (horn offset)': 'Angle de la coxa à 0° (calage du palonnier)',
+  'Patella angle at 0° (horn offset)': 'Angle de la patella à 0° (calage du palonnier)',
   'Front-left coxa angle at 0°': 'Angle à 0° de la coxa avant-gauche',
   'Front-left patella angle at 0°': 'Angle à 0° de la patella avant-gauche',
   'Front-right coxa angle at 0°': 'Angle à 0° de la coxa avant-droite',
@@ -658,10 +658,10 @@ const FR: Record<string, string> = {
   'Pulse (%)': 'Pouls (%)',
   'Flame detected': 'Flamme détectée',
   'Sound detected': 'Son détecté',
-  'Horn': 'Bras',
-  'Single horn': 'Bras simple',
-  'Double horn': 'Bras double',
-  'Cross horn': 'Bras en croix',
+  'Horn': 'Palonnier',
+  'Single horn': 'Palonnier simple',
+  'Double horn': 'Palonnier double',
+  'Cross horn': 'Palonnier en croix',
   'State (0/1)': 'État (0/1)',
   'Common pin': 'Broche commune',
   'New project': 'Nouveau projet',
