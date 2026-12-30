@@ -56,8 +56,8 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 
 11. ✅ v2026.10.0.183 (Kompix Editor), recette K17.2, K24.9, K24.12 — **P30.11, Kompix Editor** — bibliothèque : le groupe **Mécanique** a disparu (K17.2, K24.9, K24.12 ; reste « Ma bibliothèque », cartes, électronique). Cause trouvée : le réglage `kompixEditor.libraryFolders` de Frank pointe sur `components\meca`, « Ma bibliothèque » masque donc tous les paquets mécaniques livrés. Le remettre, ajouter un essai. Consigne : `kompix_editor.35.md`.
 12. ✅ v2026.10.0.184 (Kompix Editor), recette K15.4, K18.7 — **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7). Consigne : `kompix_editor.36.md`.
-13. 🔧 **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`. Consigne : `kompix_editor.37.md`.
-    - 🔧 **Kablix** : ré-embarquer ce qui a changé et vérifier que la simulation suit NO et NF.
+13. ✅ v2026.10.0.185 (Kompix Editor), recette K21, K41 — **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`. Consigne : `kompix_editor.37.md`.
+    - 🔧 **Kablix** : ré-embarquer ce qui a changé (`relais` `2026.12.2`, `relais-srd` `2026.12.4`) et vérifier que la simulation suit NO et NF. Les projets d'essai `relais-srd-uno` (dans `testkablix/Arduino/`) et `relais-srd-pico` portent leur propre copie du SRD, d'avant l'échange (NF au nord) : la remplacer sans déplacer les composants.
 14. 🔧 **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum.
 15. 🔧 **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui.
 16. 🔧 **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12).
@@ -868,6 +868,23 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.185 (Kompix Editor) — P30.13 : relais OMRON et SRD, pattes droites, NO et NF, polices (30/12/2026)
+
+1. ✅ **Pattes droites en 3D** : six pattes de l'OMRON et cinq broches du SRD carrées de 0,5 mm, droites, à leur vraie place, bout au sol, haut entré dans le boîtier. Plus de pli ni de rallonge. L'axe `patte-1` est au bout de B1. Les pastilles du dessin ne bougent pas.
+2. ✅ **SRD : NO au nord, NF au sud**, dans le dessin, les pattes, le volume, l'aide et la doc. La simulation suit le nom des pattes : au repos Com touche NF, bobine alimentée il touche NO.
+3. ✅ **Tension du SRD** : 5 V par défaut, le choix de Frank ; le script donnait 60.
+4. ✅ **Polices** : « OMRON » en Montserrat, « SONGLE » en Tinos italique, licence SIL OFL 1.1, textes dans `docs/licences/`, sources notées dans les deux `SOURCE.md`. Contours extraits par `tools/extraire-marques.py`.
+5. ℹ️ **Arimo gardée pour les autres textes** des deux relais : c'est déjà la plus proche des photos. Sur le SRD, elle passe en graisse normale.
+6. ✅ **Emblème UL du SRD** : le R à l'envers avait ses faces retournées, corrigé ; il penche maintenant comme sur la photo.
+7. ℹ️ **OMRON, NF au nord** : inchangé. La fiche du G5V-1 (vue de dessous, 1 = NF, 10 = NO) donne l'inverse vu de dessus. Question en K41.11.
+8. ✅ **Essais neufs** : section et verticalité des pattes, aucune rallonge, NO au nord, `patte-1` au bout de B1, polices de marque, lettre en miroir. Contre-épreuve avec les anciens paquets : les essais des deux relais échouent.
+9. ✅ **Paquets** : `relais` `2026.12.2`, `relais-srd` `2026.12.4`, Béta. Planche `recette/tous-les-composants` refaite. Rendus regardés, dessus et dessous.
+10. ✅ **Contrôles** : typage, construction et banc verts. `npm test` : 8 échecs, les mêmes qu'au lot précédent (araignée ×5, `chassis-2-roues`, `led` ×2).
+11. ✅ **Recette** : K21.1, K21.2, K21.4 et K21.5 remises à ⬜ ; K41.2, K41.6, L6.12 et L6.13 mises à jour ; K41.9 a sa réponse ; K41.11 neuve.
+12. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.11.5.530 — P30.3 et P30.6, partie Kablix : « palonnier », inscriptions nettes en 3D (30/12/2026)
 

@@ -913,15 +913,15 @@ Ouvrir [`essai-liaison.model3d.json`](../Kablix/kompix_editor/components/meca/es
 
 ## K21. Relais SANYOU SRD, en plus de l'OMRON (v2026.10.0.121, Kompix Editor)
 
-Ouvrir [`components/relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix) dans Kompix Editor, puis [`components/relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) pour comparer. Le dessin 2D et les rallonges des broches ont été faits sans Frank. Attention : le relais SRD n'est pas encore dans Kablix (priorité du 15/12, point 4 du `todo.md`) ; d'ici là, seul ce tableau se teste, dans Kompix Editor.
+Ouvrir [`components/relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix) dans Kompix Editor, puis [`components/relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) pour comparer. Le dessin 2D a été fait sans Frank. Ce tableau se teste dans Kompix Editor ; le relais SRD dans Kablix se teste en A11.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | [`relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (OMRON). | Le dessin et les six pattes n'ont pas changé.<br>Le volume a été refait depuis : il se vérifie en K41. | ❌ Tu refais les pattes droites. Pour les textes tu prends des polices qui correspondent à peu pres . pattes carrés de coté 0,5 mm. La vue 2 D garde ses pattes écartées |
-| 2 | `relais-srd`. | Pastille « Béta », boîtier bleu marqué « SRD » et la tension dessous (« 60VDC » à l'ouverture), cinq pattes B1 et B2 (bobine, à gauche en haut et en bas), Com (à gauche au milieu), NF et NO (à droite).<br>Les centres des pastilles tombent sur la grille. | ❓ Pour les textes tu prends des polices qui correspondent à peu pres. Tu refais les pattes droites. La vue 2 D garde ses pattes écartées |
+| 1 | À refaire : pattes et textes refaits (v2026.10.0.185).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.185 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (OMRON).<br>**3.** Regarder le volume de dessus, puis de dessous. | Six pattes droites, carrées de 0,5 mm, sous le boîtier.<br>« OMRON » a la forme du vrai logo.<br>Le dessin 2D n'a pas changé : pattes écartées. | ⬜ |
+| 2 | À refaire : pattes et textes refaits (v2026.10.0.185).<br>**1.** Ouvrir [`relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>**2.** Regarder le dessin, panneau « Dessin ».<br>**3.** Regarder le volume de dessus, puis de dessous. | Pastille « Béta », boîtier bleu marqué « SRD » et la tension dessous (« 5VDC » à l'ouverture), cinq pattes écartées : B1 et B2 (bobine, à gauche en haut et en bas), Com (à gauche au milieu), NO (à droite en haut) et NF (à droite en bas).<br>Volume : cinq broches droites, carrées de 0,5 mm ; « SONGLE » en italique à empattements, comme sur le vrai. | ⬜ |
 | 3 | Propriété « tension de bobine » à 12. | L'inscription devient « 12VDC » sur le dessin, « SRD-12VDC-SL-C » sur le volume. | ✅ |
-| 4 | Vue 3D. | Boîtier bleu du relais SRD avec ses inscriptions (détail en K41), cinq broches sous le boîtier, chacune reliée à sa pastille par une rallonge au ras du support.<br>Taille du boîtier proche du vrai (19 × 15,5 × 15,5 mm environ). | ✅ |
-| 5 | NF au nord et NO au sud. | À confirmer sur un vrai SRD (l'empreinte KiCad ne les nomme pas). | ❌ c'est le contraire NO nord et NF sud |
+| 4 | À refaire : les rallonges sont retirées (v2026.10.0.185).<br>`relais-srd`, vue 3D : tourner autour du volume. | Boîtier bleu avec ses inscriptions (détail en K41).<br>Cinq broches droites sous le boîtier, plus rien entre elles et les pastilles.<br>Taille du boîtier proche du vrai (19,6 × 15,4 × 15,5 mm). | ⬜ |
+| 5 | À refaire : contacts échangés (v2026.10.0.185).<br>`relais-srd` : lire le nom des deux pattes de droite. | NO en haut (nord), NF en bas (sud). | ⬜ |
 | 6 | Description (EN et FR) et aide. | La licence CC-BY-SA 4.0 du modèle KiCad est citée. L'aide FR donne 0,36 W et un collage à 75 % de la tension. | ✅ |
 | 7 | Question : le dessin sommaire du SRD convient-il, ou le redessines-tu dans `Composants2D.svg` ? | Ta réponse. | ✅ il convient |
 
@@ -1281,15 +1281,16 @@ Refait les lignes B2.14 et K35.5 (P28.6). Avant de commencer : installer un Komp
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix).<br>Regarder le volume de dessus. | Boîtier **noir** à arêtes arrondies.<br>On lit OMRON, G5V-1, 5VDC et MADE IN CHINA.<br>Un trait blanc à gauche. | ⬜ |
-| 2 | Tourner la vue pour voir les pattes. | Le boîtier est porté par six pattes grises.<br>Chacune descend, puis se plie au sol vers sa pastille. | ⬜ |
+| 2 | Tourner la vue pour voir les pattes. | Le boîtier est porté par six pattes grises.<br>Droites, carrées de 0,5 mm, au pas de 2,54 mm (v2026.10.0.185). | ⬜ |
 | 3 | Même fichier : régler la propriété `voltage` à 24. | « 24VDC » sur le dessin **et** sur le volume. | ⬜ |
 | 4 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Regarder le volume de dessus. | Boîtier **bleu vif** à inscriptions claires : logo, SONGLE, 10A 250VAC…<br>Deux creux ronds.<br>En bas, la référence du relais. | ⬜ |
 | 5 | Même fichier : régler `voltage` à 5, puis à 48. | Sur le volume : « SRD-05VDC-SL-C », puis « SRD-48VDC-SL-C ». | ⬜ |
-| 6 | Dans chacun des deux fichiers, cocher Axes. | Un axe `patte-1` au bout de la patte B1, en haut à gauche. | ⬜ |
+| 6 | Dans chacun des deux fichiers, cocher Axes. | Un axe `patte-1` au bout de la patte B1, au sol, juste sous le boîtier. | ⬜ |
 | 7 | Comparer les deux avec les vrais relais ou leur photo. | Ça ressemble. Sinon, dire lequel et ce qui cloche. | ⬜ |
 | 8 | Question : le relais bleu porte la marque SONGLE, celle des modules pour Arduino.<br>Le composant s'appelle « Relais SANYOU SRD ».<br>[A] Garder SONGLE sur le boîtier.<br>[B] Écrire SANYOU sur le boîtier.<br>[C] Garder SONGLE et renommer le composant « Relais SRD ». | Ta réponse. | ⬜ |
-| 9 | Question : le dessin de l'OMRON est plus large que le vrai relais.<br>Les pattes du volume se plient donc pour rejoindre les pastilles.<br>[A] Garder ainsi.<br>[B] Des pattes droites comme sur le vrai, quitte à déplacer les pastilles du dessin (les schémas existants seront à recâbler). | Ta réponse. | ⬜ |
+| 9 | Question : le dessin de l'OMRON est plus large que le vrai relais.<br>Pattes du volume pliées vers les pastilles, ou droites ? | Ta réponse. | ✅ répondu en K21.1 : pattes droites en 3D, pastilles du dessin inchangées.<br>→ fait (v2026.10.0.185) |
 | 10 | Question : la fiche de l'OMRON G5V-1 donne une bobine de 150 mW, soit 30 mA sous 5 V.<br>Kablix en simule 200, soit 40 mA.<br>[A] Garder 200 mW.<br>[B] Passer à 150 mW. | Ta réponse. | ⬜ |
+| 11 | Question : sur le dessin de l'OMRON, NF est en haut et NO en bas ; la fiche du G5V-1, vue de dessus, donne l'inverse.<br>[A] Échanger, comme sur le SRD (la patte change de place dans les schémas existants).<br>[B] Garder le dessin. | Ta réponse. | ⬜ |
 
 ---
 
@@ -2242,7 +2243,7 @@ Détails, axes et essais : K41. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix).<br>Tourner autour du volume. | Boîtier noir marqué.<br>Taille : environ 15,2 × 10,2 × 13,4 mm. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix).<br>Tourner autour du volume. | Boîtier noir marqué.<br>Taille : environ 12,3 × 7,3 × 13,4 mm, pattes comprises. | ⬜ |
 | 2 | Même fichier.<br>Panneau Propriétés : « Tension de commande (V) » sur 12. | Le marquage indique 12 V. | ⬜ |
 | 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
 
@@ -2252,7 +2253,7 @@ Détails, axes et essais : K41. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Tourner autour du volume. | Boîtier bleu marqué.<br>Taille : environ 26 × 20,9 × 19,6 mm. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Tourner autour du volume. | Boîtier bleu marqué.<br>Taille : environ 19,6 × 15,4 × 19 mm, broches comprises. | ⬜ |
 | 2 | Même fichier.<br>Panneau Propriétés : « Tension de commande (V) » sur 12. | Le marquage indique 12 V. | ⬜ |
 | 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
 
