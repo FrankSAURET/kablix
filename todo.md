@@ -28,7 +28,7 @@ Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : 
    - Kablix, racine, non suivis : `aimant`, `chassis-2-roues`, `engrenage`, `femur`, `fin-de-course`, `hall`, `hcsr04`, `moteur-dc`, `plaque-corps`, `relais-srd`, `roue`, `roulement`, `servo`, `tibia` (`.kompix`), `nouveau-volume.model3d.json`.
    - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (sert encore à K48, à remettre en état), `.vscode/arduino.yaml`.
    - Kompix Editor, non suivis : `meshes/`, `sources/`, `nouveau-volume.model3d3.model3d.json`, `nouveau-volume.model3d3.stl`, `nouveau-volume2.model3d.json`. `components/meca/roue.kompix` : réglé avec P29.3, la version de Frank est gardée dans `A Examiner/components/meca/`.
-7. 🔧 **P29.7, Kompix Editor** — trouver la cause des 10 échecs connus du banc de la visionneuse (`npm run bench`), les régler, et faire jouer le banc jusqu'au bout (il s'arrête au dixième). Vient du point 7 du journal v2026.10.0.162. Les 9 échecs de `npm test` restent en attente de K36.11. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.27.md`.
+7. ✅ v2026.10.0.175 **P29.7, Kompix Editor** — trouver la cause des 10 échecs connus du banc de la visionneuse (`npm run bench`), les régler, et faire jouer le banc jusqu'au bout (il s'arrêtait au dixième). Essais : K55. Vient du point 7 du journal v2026.10.0.162. Les 9 échecs de `npm test` restent en attente de K36.11. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.27.md`.
 
 ## Priorité du 28/12/2026 (points neufs 1 à 12 ci-dessous et réponses de la recette du 28/12) — AVANT tout le reste
 
@@ -849,6 +849,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ---
 
+# v2026.10.0.175 (Kompix Editor) — P29.7 : banc de la visionneuse vert, joué jusqu'au bout (30/12/2026)
+
+1. ✅ **Défaut du logiciel, 2 échecs** (liaison d'une pièce cachée) : les pièces porteuses d'une liaison étaient cherchées dans une boîte qui grossit quand la patte est tournée. Selon l'orientation, la liaison restait visible sur certaines pattes. Corrigé (`scene.ts`) : calcul dans le repère de l'ensemble ; à défaut de pièce touchée, celles que l'axe traverse. Essais : K55.
+2. ✅ **Boîte de l'araignée, 1 échec** : la référence de Kablix est celle de l'araignée nue, le fichier porte maintenant trois cartes (enregistrement « tests » du 28/12). Le banc ôte les cartes en mémoire et garde la même référence.
+3. ✅ **Cube d'orientation, 2 échecs** : la vue ne bougeait pas du tout. Le calcul d'angle du banc trouvait 1,2 millionième de degré entre deux directions identiques, pour un seuil de 1 millionième. Formule remplacée, seuil gardé.
+4. ✅ **Corps glissé, 5 échecs** (dont celui qui arrêtait le banc) : le corps est « pièce fixe » dans `araignee-assemblee.model3d.json` depuis l'enregistrement « tests », donc sans poignées. Le banc le libère en mémoire ; le fichier n'est pas touché.
+5. ✅ **Un 11e échec, caché derrière l'arrêt** (plaque du châssis, section 31) : le paquet n'a plus de contraintes depuis la v2026.10.0.134, et sans aucun lien l'éditeur ne compte pas les mouvements restants. Le banc remet en mémoire les deux contraintes de l'essai d'origine.
+6. ✅ **Arrêt du banc** : les sections 16 bis, 19 bis, 19 ter et 21 à 32 sont isolées. Une erreur y compte pour un échec et la suite est jouée ; vérifié avec une erreur provoquée en section 21.
+7. ✅ **Contrôles** : banc 621 essais verts, aucun échec ; vert aussi avec les fichiers d'avant l'enregistrement « tests ». Contre-épreuve : avec l'ancien `scene.ts`, 3 échecs au banc et 1 essai neuf rouge. Typage et construction verts. Aucun paquet `.kompix` changé. Pas de `.vsix` (nuit).
+8. ⏳ **`npm test` : les 9 échecs connus**, en attente de K36.11. Le banc, lui, ne dépend plus de cette réponse.
+9. ℹ️ **Limite** : les sections 0 à 20 partagent leurs variables et ne sont pas isolées (sauf 16 bis, 19 bis et 19 ter). Une erreur qui les interrompt arrête encore le banc ; un simple échec, non.
+
+---
+
 # v2026.10.0.174 (Kompix Editor) — P29.1 : fichiers récents (29/12/2026)
 
 1. ✅ **Liste** (`recent.ts`, `recent-files.ts`) : les 15 derniers volumes et paquets ouverts, le plus récent en tête, chacun une seule fois. Gardée par VS Code d'une séance à l'autre.
@@ -1048,7 +1062,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 4. ✅ **Briques neuves** : `supportDIP`, `boitierQFN`, `boitierSOT235`, `reseauResistances`, `fusibleCMS`, `resonateurCMS`, `boutonCMS`, `diodeSMB`, `signeInfini` et le boîtier `MSOP`. Mode d'emploi dans [briques.md](../Kablix/kompix_editor/docs/briques.md).
 5. ✅ **Contrôles** : typage et construction verts ; seuls les deux paquets du lot changent, les autres sont identiques au même octet. Tests rouges sur les anciens paquets et l'ancien code. Volumes regardés dans Kompix Editor et dans la vue 3D de Kablix, comparés à des photos des vraies cartes.
 6. ℹ️ **Échecs déjà là avant ce lot**, vérifiés sur une copie de l'ancien code : `npm test`, les 9 mêmes (araignée, châssis 2 roues, LED, relais SRD : question K36.11). Banc de la visionneuse relancé : 10 échecs, les mêmes avant et après (boîte de l'araignée, case d'une liaison cachée, cube d'orientation, glisser du corps).
-7. 🔧 **Kompix Editor** — trouver la cause de ces 10 échecs du banc de la visionneuse (`npm run bench`) : pris en P29.7. Les 9 de `npm test` : une fois K36.11 tranchée.
+7. ✅ (v2026.10.0.175) **Kompix Editor** — cause de ces 10 échecs du banc de la visionneuse (`npm run bench`) trouvée, banc vert : P29.7. Les 9 de `npm test` : une fois K36.11 tranchée.
 8. ⏳ **Choix faits sans Frank** : (a) pistes de cuivre non dessinées : question K43.9 ; (b) cale de plastique transparent, vendue avec la carte, non dessinée ; (c) condensateurs de la Mega marqués comme ceux de l'Uno ; (d) la vignette de la bibliothèque garde les blocs d'avant, donc un contour rectangulaire.
 9. ℹ️ **Inscriptions de la Mega** : A6 s'écrit « 6 » sur le circuit, car le trou de fixation mange le A, comme sur la vraie carte ; A6 est entier sur la barrette. Les numéros impairs 23 à 29 n'ont pas la place d'être écrits sur le circuit.
 10. ℹ️ Les paquets passent de 4 à 178 et 214 ko. Pas de `.vsix` (nuit). La planche `briques.png` n'a pas les briques neuves ; la doc le dit.

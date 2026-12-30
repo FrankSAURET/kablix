@@ -1482,6 +1482,18 @@ Ta demande du 29/12 (P29.1). Avant de commencer : installer un Kompix Editor à 
 
 ---
 
+## K55. Liaisons d'une pièce cachée (v2026.10.0.175, Kompix Editor)
+
+Défaut trouvé en remettant le banc d'essai en état (P29.7). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.175 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`araignee.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/araignee.model3d.json) avec Kompix Editor.<br>Dans l'ensemble `araignee-patte-femur`, décocher la pièce `cotes`. | Les côtés du fémur disparaissent sur les quatre pattes.<br>La liaison `patella-f` disparaît aussi sur les quatre pattes, et sa case se décoche. | ⬜ |
+| 2 | Recocher `cotes`, puis décocher `servo` et `supportservo` du même ensemble. | La liaison `coxa` de cet ensemble se décoche.<br>`patella-f` reste cochée et visible. | ⬜ |
+| 3 | Cliquer « Tout afficher ». | Pièces et liaisons reviennent toutes. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
