@@ -1494,6 +1494,20 @@ Défaut trouvé en remettant le banc d'essai en état (P29.7). Avant de commence
 
 ---
 
+## K56. Collisions entre pièces importées (v2026.10.0.176, Kompix Editor)
+
+Suite de K51 (P28.16d) : deux pièces importées se comparent par leurs vraies formes, et non plus par leurs boîtes. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.176 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`bras-importe.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/bras-importe.model3d.json) avec Kompix Editor.<br>Enfoncer le bouton « Collisions ». | « Aucune collision ». | ⬜ |
+| 2 | Dans l'arbre des pièces, liaison pivot de `avant-bras` : mettre l'angle à −60. | Le coude plie jusqu'à −60 (avant : −55).<br>Toujours « Aucune collision ». | ⬜ |
+| 3 | Garder le coude à −60.<br>Liaison pivot de `bras` : mettre l'angle à −30. | « 4 collision(s) ».<br>`base`, `plateau` et les deux mâchoires sont en rouge : la pince entre vraiment dans le socle. | ⬜ |
+| 4 | Remettre l'angle de `bras` à 0. | « Aucune collision », plus de rouge. | ⬜ |
+| 5 | Question : un essieu importé, un peu plus gros que son trou (emmanché en force).<br>**[A]** Le signaler dès 0,02 mm, comme aujourd'hui.<br>**[B]** Ne rien dire si les deux pièces sont liées par un pivot. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
