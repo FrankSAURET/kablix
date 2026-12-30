@@ -357,6 +357,7 @@ Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 
 | A13.1 | Fiche de l'écran OLED.<br>**1.** Poser un « Écran OLED (SSD1306) » sur la feuille.<br>**2.** Ouvrir sa fiche d'aide depuis l'inspecteur. | Deux tableaux de broches : I²C et SPI.<br>La propriété `pins` (Interface) est décrite. | ⬜ |
 | A13.2 | Fiche du servo.<br>**1.** Poser un servomoteur.<br>**2.** Ouvrir sa fiche d'aide.<br>**3.** Comparer le tableau « Propriétés » à l'inspecteur. | Les deux impulsions et le temps de rotation sont dans la fiche.<br>Mêmes valeurs de départ : 500, 2500 et 2. | ⬜ |
 | A13.3 | Fiche du bouton poussoir.<br>**1.** Poser un bouton poussoir.<br>**2.** Ouvrir sa fiche d'aide. | Une seule propriété : la couleur.<br>Plus de texte sous le bouton ni de raccourci clavier. | ⬜ |
+| A13.4 | Question : certaines fiches renvoient à une autre (celle du GBF cite l'alimentation).<br>Dans l'aide contenue dans un paquet `.kompix`, ces liens ont été retirés de neuf composants, le texte est resté.<br>Que faire ?<br>**[A]** Laisser sans lien.<br>**[B]** Remettre les liens vers les autres fiches. | [A] : aucun lien mort dans un paquet utilisé seul.<br>[B] : un clic passe d'une fiche à l'autre dans Kablix. | ⬜ |
 
 ---
 

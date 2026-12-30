@@ -30,7 +30,7 @@ Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : 
    - Kompix Editor, non suivis : `meshes/`, `sources/`, `nouveau-volume.model3d3.model3d.json`, `nouveau-volume.model3d3.stl`, `nouveau-volume2.model3d.json`. `components/meca/roue.kompix` : réglé avec P29.3, la version de Frank est gardée dans `A Examiner/components/meca/`.
 7. ✅ v2026.10.0.175 **P29.7, Kompix Editor** — trouver la cause des 10 échecs connus du banc de la visionneuse (`npm run bench`), les régler, et faire jouer le banc jusqu'au bout (il s'arrêtait au dixième). Essais : K55. Vient du point 7 du journal v2026.10.0.162. Les 9 échecs de `npm test` restent en attente de K36.11. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.27.md`.
 8. ✅ v2026.10.0.177 **P29.8, Kompix Editor** — aide française des paquets `.kompix` recalée sur les fiches corrigées en v2026.11.5.524. Relevé du 30/12/2026 : 22 paquets en retard (`alim`, `button`, `button-6mm`, `dht11`, `dht22`, `gbf`, `heartbeat`, `keypad`, `ldr`, `led`, `led-ring`, `multimetre`, `neopixel-matrix`, `ntc-temp`, `oled-ssd1306`, `oscillo`, `photodiode`, `phototransistor`, `powerbank`, `rgb-led`, `sonde-logique`, `transistor`), et un essai qui signalera ce retard à l'avenir. Vient du point 6 du journal v2026.11.5.524. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.29.md`.
-   - 🔧 **Kablix**, une fois P29.8 livré : ré-embarquer `led`, `rgb-led`, `photodiode` et `phototransistor` (`node scripts/embarquer-paquets3d.mjs`), puis `npm run verify:paquets3d`.
+   - ✅ v2026.11.5.525 **Kablix** : ré-embarquer `led`, `rgb-led`, `photodiode` et `phototransistor` (`node scripts/embarquer-paquets3d.mjs`), puis `npm run verify:paquets3d`.
 
 ## Priorité du 28/12/2026 (points neufs 1 à 12 ci-dessous et réponses de la recette du 28/12) — AVANT tout le reste
 
@@ -818,11 +818,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ## ne pas faire pour l'instant
 
+# v2026.11.5.525 — P29.8, suite : quatre paquets 3D ré-embarqués (30/12/2026)
+
+1. ✅ **`led`, `rgb-led`, `photodiode` et `phototransistor`** remplacés dans `media/paquets3d/` (`2026.12.2` pour les deux premiers, `2026.12.3` pour les deux autres). Comparés entrée par entrée aux anciens : seuls l'aide française et le numéro de version changent, le volume est identique. Les dix autres étaient à jour.
+2. ℹ️ Rien de visible pour l'utilisateur : Kablix ne lit que le volume de ces paquets, l'aide affichée vient de `docs/`. Donc rien au CHANGELOG et pas d'essai à faire.
+3. ✅ Point 3 du journal v2026.10.0.177 (liens entre fiches retirés de neuf aides) porté dans la recette, question A13.4 : il n'était écrit que dans le todo.
+4. ✅ **Contrôles** : typage et construction verts, `verify:paquets3d` 97 et plus aucune copie en retard, `verify:vue3d` 152, `verify:volumes` 146, `verify:proprietes` 58, `verify:docs` 41, `verify:recette` 74. `verify:all` non rejoué (aucun code modifié).
+5. ⏳ Pas de `.vsix` : le lanceur de nuit le construit en fin de nuit.
+
+---
+
 # v2026.10.0.177 (Kompix Editor) — P29.8 : aide française des paquets recalée sur les fiches de Kablix (30/12/2026)
 
 1. ✅ **22 paquets refaits par leur script de conversion**, avec les fiches de `Kablix-mecatronique`. Comparés entrée par entrée aux anciens : seuls `help/fr.md` et la version changent, `led` compris. Versions : `2026.12.0` pour `keypad`, `button` et `button-6mm` ; `2026.12.1` pour `alim`, `dht11`, `dht22`, `gbf`, `heartbeat`, `multimetre`, `ntc-temp`, `oled-ssd1306`, `oscillo`, `powerbank`, `sonde-logique` et `transistor` ; `2026.12.2` pour `ldr`, `led`, `led-ring`, `neopixel-matrix` et `rgb-led` ; `2026.12.3` pour `photodiode` et `phototransistor`. Béta gardé partout.
 2. ✅ **Liens de ces 22 aides** : images et courbe de `ldr` présentes dans le paquet, aucun chemin vers `docs/img/`. Les renvois vers une autre page (`alim.md`, `../USAGE.md`…) gardent leur texte et perdent leur lien (`packages/kompix-core/scripts/lib/aide.ts`), dans `alim`, `dht11`, `gbf`, `ldr`, `oscillo`, `photodiode`, `phototransistor`, `powerbank` et `sonde-logique`.
-3. ⏳ **À confirmer par Frank** : dans Kablix, un renvoi entre fiches (`[alimentation](alim.md)`) ouvrait bien l'autre fiche depuis l'aide d'un paquet ; seul `../USAGE.md` y était mort. La consigne (aucun lien vers une page absente du paquet) retire donc une navigation utile dans ces neuf aides. L'aide EN de tous les paquets et l'aide FR de `araignee`, `ntc`, `patte`, `pca9685`, `pot-rot2` et `ptc` (hors lot) gardent leurs liens. Retour possible : ne plus appeler `liensAide` et refaire les neuf paquets.
+3. ⏳ **À confirmer par Frank** (recette A13.4) : dans Kablix, un renvoi entre fiches (`[alimentation](alim.md)`) ouvrait bien l'autre fiche depuis l'aide d'un paquet ; seul `../USAGE.md` y était mort. La consigne (aucun lien vers une page absente du paquet) retire donc une navigation utile dans ces neuf aides. L'aide EN de tous les paquets et l'aide FR de `araignee`, `ntc`, `patte`, `pca9685`, `pot-rot2` et `ptc` (hors lot) gardent leurs liens. Retour possible : ne plus appeler `liensAide` et refaire les neuf paquets.
 4. ✅ **Essai neuf `aide-fiches.test.ts`** : aide française de tous les paquets comparée aux fiches, et chaque image citée présente dans le paquet. Sauté si le dépôt voisin est absent. Contre-épreuve sur les paquets d'avant le lot : il échoue et nomme les 22.
 5. ℹ️ **Cités dans l'aide, absents du paquet** (rien ajouté) : `etiquette` (`alim`, `gbf`, `multimetre`, `oscillo`, `powerbank`, `sonde-logique`), `fenetre` (`sonde-logique`), `angle` (`dht11`, `transistor`), `ref` (`transistor`).
 6. ℹ️ **Dans le paquet, absents de l'aide** : `symbol` (`transistor`) est un réglage du paquet, donc visible dans l'inspecteur de Kompix Editor. `pixels` (`led-ring`), `cols` et `rows` (`neopixel-matrix`) n'y sont pas : ce sont des attributs fixes, que l'inspecteur n'affiche pas (il ne lit que `params`). Même cas pour `model` (`dht11`, `dht22`), `bpm` (`heartbeat`), `temperature` (`ntc-temp`), `voltage` (`powerbank`) et `accroche` (`sonde-logique`). Constat fait en lisant le code, pas à l'écran.
