@@ -506,6 +506,19 @@ ok('vsix : matcher .vscodeignore cohérent (src/ exclu, dist/webview.js ré-incl
   ok('fiches FR : valeurs par défaut égales à celles du catalogue', !defauts.length, defauts.join(', '));
 }
 
+// --- Spécification : tout modèle de simulation de Kompix Editor y est décrit ---
+// La liste est lue dans kompix-core (dépôt voisin) ; sans lui, contrôle sauté.
+{
+  const sim = [process.env.KOMPIX_EDITOR, join(root, '../Kablix/kompix_editor'), join(root, 'kompix_editor')]
+    .filter(Boolean).map((d) => join(d, 'packages/kompix-core/src/sim.ts')).find(existsSync);
+  if (sim) {
+    const { SIM_MODELS } = await load(relative(root, sim), 'sim.mjs');
+    const spec = readFileSync(join(root, 'docs/systeme_specification.md'), 'utf8');
+    const absents = Object.keys(SIM_MODELS).filter((m) => !spec.includes('`' + m + '`'));
+    ok('spécification : tous les modèles de simulation de Kompix Editor sont décrits', !absents.length, absents.join(', '));
+  }
+}
+
 let fail = 0;
 let warn = 0;
 for (const r of checks) {

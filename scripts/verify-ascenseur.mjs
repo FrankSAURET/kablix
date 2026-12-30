@@ -15,14 +15,13 @@
 // Mesuré (v2026.8.3) : 37 px par clic, soit une entrée. Avant la correction :
 // 334 px au premier clic, le FOND au cinquième.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild } from 'esbuild';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'node_modules', '.cache-ascenseur');
-const PORT = 9333;
 
 let failures = 0;
 let checks = 0;
@@ -80,25 +79,40 @@ if (!chrome) { console.log('Chrome introuvable — test sauté'); process.exit(0
 
 // --- Pilotage de Chrome par CDP ----------------------------------------------
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-// Un port ET un profil par instance : deux Chrome qui partagent un profil se
-// rejoignent (le second rend la main au premier) et le port du second reste muet.
-let instance = 0;
+// Un profil NEUF à chaque ouverture, jamais réutilisé d'un lancement à l'autre :
+// un Chrome tué met parfois plusieurs secondes à lâcher son profil, et le
+// suivant sort alors sans un mot (code 21, « Failed to create a
+// ProcessSingleton ») ou reste muet sur son port. Port 0 = Chrome en choisit un
+// libre et l'écrit dans DevToolsActivePort.
+const effacer = (dossier) => {
+  try { rmSync(dossier, { recursive: true, force: true }); return true; } catch { return false; }
+};
+// Profils qu'un lancement passé n'a pas pu effacer. Une heure d'âge au moins :
+// un autre banc peut tourner en ce moment.
+for (const n of readdirSync(CACHE).filter((n) => n.startsWith('profil-'))) {
+  const d = join(CACHE, n);
+  const age = Date.now() - (statSync(d, { throwIfNoEntry: false })?.mtimeMs ?? Infinity);
+  if (age > 3_600_000) effacer(d);
+}
 async function ouvrir(query = '') {
-  const port = PORT + instance++;
+  const profil = mkdtempSync(join(CACHE, 'profil-'));
   const proc = spawn(chrome, [
     '--headless=new', '--disable-gpu', '--no-sandbox', '--window-size=900,700',
-    `--remote-debugging-port=${port}`, `--user-data-dir=${join(CACHE, `profil${instance}`)}`,
+    '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profil}`,
     `file:///${page.replace(/\\/g, '/')}${query}`,
   ], { stdio: 'ignore' });
+  let fini = null;
+  const mort = new Promise((r) => proc.on('exit', (code) => { fini = code ?? 'tué'; r(); }));
   let t;
-  for (let i = 0; i < 80 && !t; i++) {
+  for (let i = 0; i < 240 && !t && fini === null; i++) { // 60 s : Chrome démarre lentement machine chargée
     try {
+      const port = parseInt(readFileSync(join(profil, 'DevToolsActivePort'), 'utf8'), 10); // 1re ligne
       const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
       t = list.find((x) => x.type === 'page' && x.webSocketDebuggerUrl);
     } catch { /* pas encore prêt */ }
     if (!t) await pause(250);
   }
-  if (!t) { proc.kill(); throw new Error('Chrome ne répond pas sur le port CDP'); }
+  if (!t) { proc.kill(); throw new Error(`Chrome ne répond pas sur le port CDP (${fini === null ? 'encore en vie' : `sorti, code ${fini}`})`); }
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let id = 0;
@@ -118,13 +132,31 @@ async function ouvrir(query = '') {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.text);
     return r.result.value;
   };
-  await pause(500);
+  // Attendre la page elle-même, pas une durée : machine chargée, 500 ms ne
+  // suffisaient pas toujours et la première lecture tombait sur une page vide.
+  let prete = false;
+  for (let i = 0; i < 240 && !prete; i++) {
+    prete = await evalJs('document.readyState === "complete" && typeof window.__hauts === "function"').catch(() => false);
+    if (!prete) await pause(250);
+  }
+  if (!prete) { ws.close(); proc.kill(); throw new Error('la page du banc ne se charge pas'); }
+  await pause(200); // première mise en page
   return {
     cdp, evalJs,
-    fermer: () => { ws.close(); proc.kill(); },
-    clic: async (x, y, tenirMs = 30) => {
+    // Fermeture demandée à Chrome : tuer le seul processus père laissait parfois
+    // ses fils en vie pendant des jours, profil verrouillé.
+    fermer: async () => {
+      cdp('Browser.close').catch(() => {});
+      await Promise.race([mort, pause(5000)]);
+      ws.close();
+      if (fini === null) proc.kill();
+      // Les fils de Chrome lâchent leurs fichiers un peu après le père.
+      for (let i = 0; i < 20 && !effacer(profil); i++) await pause(250);
+    },
+    // `relacher` : attente bouton enfoncé, 30 ms par défaut.
+    clic: async (x, y, relacher = () => pause(30)) => {
       await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1, buttons: 1 });
-      await pause(tenirMs);
+      await relacher();
       await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1, buttons: 0 });
       await pause(400); // le recalage attend la fin du geste (scrollend / 90 ms)
     },
@@ -146,7 +178,7 @@ const TOP = 'document.getElementById("liste").scrollTop';
   const hauts = await p.evalJs('window.__hauts()');
   if (geo.barre < 2) {
     console.log('SKIP : pas de barre de défilement rendue par ce Chrome.');
-    p.fermer();
+    await p.fermer();
     process.exit(0);
   }
   ok('la liste déborde de sa fenêtre (il y a de quoi défiler)', geo.plafond > 100, `${geo.plafond} px`);
@@ -172,7 +204,11 @@ const TOP = 'document.getElementById("liste").scrollTop';
   // doit bouger tant qu'on tient ; au relâchement, on retombe sur une entrée.
   await p.evalJs(`${TOP} = 0`);
   await pause(200);
-  await p.clic(x, bas, 800);
+  // Relâcher sur la POSITION atteinte, pas après une durée : machine chargée,
+  // « 800 ms » en duraient bien plus et la liste avait le temps d'aller au fond.
+  await p.clic(x, bas, async () => {
+    for (let i = 0; i < 100 && (await p.evalJs(TOP)) < 200; i++) await pause(50);
+  });
   const apres = await p.evalJs(TOP);
   const grille = await p.evalJs('window.__hauts()');
   ok('maintien de la flèche : au relâchement, on retombe pile sur une entrée',
@@ -180,8 +216,7 @@ const TOP = 'document.getElementById("liste").scrollTop';
     `${apres} px`);
   ok('maintien de la flèche : la liste avance vraiment, sans filer au fond',
     apres > 100 && apres < geo.plafond, `${apres} px sur ${geo.plafond}`);
-  p.fermer();
-  await pause(300);
+  await p.fermer();
 }
 
 // --- 2. Sans le module : le navigateur coupe les entrées ----------------------
@@ -197,7 +232,7 @@ const TOP = 'document.getElementById("liste").scrollTop';
   const cale = suite.filter((v) => hauts.some((y) => Math.abs(y - v) < 1.5)).length;
   ok('contre-épreuve : sans le module, le défilement tombe entre deux entrées',
     cale < suite.length, `${JSON.stringify(suite)} — ${cale}/${suite.length} calés`);
-  p.fermer();
+  await p.fermer();
 }
 
 console.log(`\nascenseur : ${checks} contrôles, ${failures} échec(s).`);

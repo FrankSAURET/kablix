@@ -76,9 +76,10 @@ ok('blink-picow.py s adresse bien à la LED PAR SON NOM (le cas qui échouait)',
 /**
  * Fait tourner un sketch dans le simulateur et relève les bascules de GP25 et
  * le journal série. `net` = pont réseau Pico W (activé par défaut chez
- * l'utilisateur : c'est la condition à reproduire).
+ * l'utilisateur : c'est la condition à reproduire). `fini` = condition d'arrêt,
+ * jugée sur les bascules et le journal ; `maxMs` ne sert que de garde-fou.
  */
-async function run(source, { net = true, maxMs = 120_000 } = {}) {
+async function run(source, { net = true, maxMs = 120_000, fini = (t) => t >= 4 } = {}) {
   const program = loadPythonProgram(fw, source, net);
   const engine = new PicoEngine({
     kind: 'flash',
@@ -101,7 +102,7 @@ async function run(source, { net = true, maxMs = 120_000 } = {}) {
   const started = Date.now();
   await new Promise((resolve) => {
     const timer = setInterval(() => {
-      if (toggles >= 4 || Date.now() - started > maxMs) { clearInterval(timer); resolve(); }
+      if (fini(toggles, serial) || Date.now() - started > maxMs) { clearInterval(timer); resolve(); }
     }, 100);
   });
   engine.stop?.();
@@ -141,7 +142,11 @@ const SANS_RUSTINE = [
 // À NE PAS confondre avec les bascules de GP25 : sur Pico W, GP25 est aussi le
 // CS du bus SPI vers la puce Wi-Fi. Le pilote le fait donc remuer en boucle en
 // essayant de la joindre — ce n'est pas la LED qui clignote.
-const c = await run(SANS_RUSTINE, { maxMs: 30_000 });
+// D'où l'arrêt sur le JOURNAL et non sur ces bascules : elles atteignaient 4
+// avant la première écriture du programme, et le banc concluait sur un journal
+// sans aucun « LED … » (échec dès que la machine était chargée).
+const etats = (serie) => (serie.match(/LED (ON|OFF)/g) ?? []).length;
+const c = await run(SANS_RUSTINE, { fini: (_, serie) => etats(serie) >= 3 });
 ok('contre-épreuve : sans la redirection, la LED n est JAMAIS vue allumée',
   /LED OFF/.test(c.serial) && !/LED ON/.test(c.serial),
   `série ${JSON.stringify(c.serial.slice(-160))}`);

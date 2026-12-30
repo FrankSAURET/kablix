@@ -513,7 +513,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 142. ⏳ Aide EN du tilt à refaire côté Kablix avant publication : `docs/en/composants/tilt.md` parle encore d'une propriété `state` qui n'existe plus ; recopiée telle quelle dans le paquet (l'aide FR, corrigée le 27/11, est à jour).
 143. ⏳ C6q côté Kablix : remplacer `<kablix-tilt-switch>` par `tilt.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (commande à la souris et déformation en trapèze en simulation : restent dans l'élément de Kablix).
 144. ⏳ Idée seulement (rien de fait) : l'état incliné du `tilt` pourrait venir un jour de l'orientation de la pièce dans la scène 3D de Kablix (rôle mécanique) : en attente de la décision de Frank, recette D2.13.
-145. ⏳ C6q : libellé et description du paquet `tilt` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `tilt` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+145. ⏳ C6q : libellé et description du paquet `tilt` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `tilt` décrit dans la spécification de Kablix.
 146. ⏳ Relais converti (`components/relais.kompix`, Béta tant que Frank ne l'a pas dit) et ses cotes (recette B2.16), choisies sans lui (à l'échelle du dessin, cadre non entier 80,0002 × 60,0003 : boîtier `#252525` 12,06 × 7,28 au contour arrondi de `rect300-8` ; pattes 0,508 de section).
 147. ⏳ Hauteur du boîtier du relais fixée à 9,6 mm sans Frank (G5V du commerce : 10 mm environ) : recette B2.16.
 148. ⏳ Pattes du relais en barres plates COUCHÉES au sol (z 0 à 0,508), de la pastille à la face du boîtier, au lieu de broches traversantes verticales, que la géométrie fixe ne sait pas plier : recette B2.16.
@@ -521,7 +521,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 150. ⏳ Relais : le schéma interne de Kablix (bobine et contact, vue interne) n'est pas porté par le format `.kompix` ; reste dans l'élément de Kablix.
 151. ⏳ C6r côté Kablix : remplacer `<kablix-relais>` par `relais.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (forme calculée, état du contact en simulation : restent dans l'élément de Kablix).
 152. ⏳ Idée seulement (rien de fait) : le relais pourrait animer la scène 3D de Kablix (contact qui bascule, rôle mécanique piloté par la bobine) : en attente de la décision de Frank, recette D2.13.
-153. ⏳ C6r : libellé, description et libellé de propriété du paquet `relais` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `relais` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+153. ⏳ C6r : libellé, description et libellé de propriété du paquet `relais` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `relais` décrit dans la spécification de Kablix.
 154. ⏳ `relais` choisi comme lot suivant sans Frank (point 124).
 155. ⏳ `tools/capture-kablix.mjs` relève maintenant le style calculé des textes (`texts` dans la capture) : les captures antérieures n'ont pas ce champ ; à refaire seulement si un composant à textes le demande.
 156. ⏳ Pilote PWM PCA9685 converti (`components/pca9685.kompix`, Béta tant que Frank ne l'a pas dit) et ses cotes (recette B2.16), choisies sans lui (à l'échelle du dessin, cadre 300 × 200 : carte `#044b7f` 68,47 × 48,16 × 1,6 au contour de `path114`, 5 trous ; Grove 8,21 × 13,01 × 6,3 ; bornier 9,92 × 10,84 × 10 et vis Ø 2,28 ; puce 9,53 × 4,50 × 1,2 ; embases 2,54 × 7,62 × 2,5 ; broches 0,64 de section, 6 mm au-dessus des embases).
@@ -531,7 +531,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 160. ⏳ PCA9685 : effet « Boum » (fumée à la surtension) non porté ; reste dans l'élément de Kablix.
 161. ⏳ C6s côté Kablix : remplacer `<kablix-pca9685>` par `pca9685.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (adresse par pads, sorties servo et effet de surtension : restent dans l'élément de Kablix).
 162. ⏳ Idée seulement (rien de fait) : un servo 3D de la scène de Kablix piloté par un canal du PCA9685 (rôle mécanique) : en attente de la décision de Frank, recette D2.13.
-163. ⏳ C6s : libellé, description et libellés de propriétés du paquet `pca9685` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `pca9685` et le champ `bool` nouveaux dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+163. ⏳ C6s : libellé, description et libellés de propriétés du paquet `pca9685` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `pca9685` et le champ `bool` décrits dans la spécification de Kablix.
 164. ⏳ `pca9685` choisi comme lot suivant sans Frank (point 124).
 165. ⏳ Consigne C6s : comptes annoncés différents du dessin réel — 267 `<use>` (et non 347, tous dans `<defs>`) ; un seul `<text>` (vide, hors cadre), inscriptions en tracés. Le test vérifie les comptes réels.
 166. ⏳ Clavier matriciel converti (`components/keypad.kompix`, Béta tant que Frank ne l'a pas dit) et ses cotes (recette B2.16), choisies sans lui (à l'échelle du dessin : membrane 3 col 53,12 × 80,01 × 2,5, 4 col 67,52 × 80,01 ; support 0,8, touches 0,2, nappe 0,2, connecteur 2,5 ; touches dures 3 col 53,15 × 71,48 × 10,6, 4 col 67,18 × 71,48, carte 1,6, touches 3 mm, broches 6 mm sous la carte).
@@ -539,7 +539,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 168. ⏳ Clavier : fiche FR de Kablix complétée (`hardkeys`, `columns`) en v2026.11.5.524, reprise dans `keypad.kompix` `2026.12.0` en v2026.10.0.177 (P29.8) ; reste la fiche EN, avant publication.
 169. ⏳ C6t côté Kablix : remplacer `<kablix-membrane-keypad>` par `keypad.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (appui des touches en simulation : reste dans l'élément de Kablix).
 170. ⏳ Idée seulement (rien de fait) : touches mobiles dans la scène 3D de Kablix (touche qui s'enfonce à l'appui) : en attente de la décision de Frank, recette D2.13.
-171. ⏳ C6t : libellé, description et libellés de propriétés du paquet `keypad` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `keypad` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+171. ⏳ C6t : libellé, description et libellés de propriétés du paquet `keypad` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `keypad` décrit dans la spécification de Kablix.
 172. ⏳ `keypad` choisi comme lot suivant sans Frank (point 124).
 173. ⏳ Clavier : `hardkeys` est une case à cocher (booléen) dans le paquet, une chaîne dans Kablix (non vide et différente de « false » = touches dures) ; même désaccord case / chaîne que le point 158, recette C.5.
 174. ⏳ LED 5 mm convertie (`components/led.kompix`, Béta tant que Frank ne l'a pas dit) et ses cotes (recette B2.16), choisies sans lui : collerette Ø 5,8 × 1 à méplat côté cathode, corps Ø 5 de Z = 1 à 5,8, dôme demi-ellipsoïde 2,5 × 2,8 en 4 tranches (sommet à 8,6), pattes 27 (A) et 25 (C) de section 0,5, corps translucide `#rrggbbb3`. La consigne donnait 5,8 + 2,5 + 1 ≠ 8,6 : partie droite comptée depuis le sol (collerette incluse), dôme de 2,8 pour tenir 8,6.
@@ -547,14 +547,14 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 176. ⏳ LED : `flip` laissé au miroir de pose (`flipH`), pas une propriété (absent du catalogue et des projets ; capture retournée = miroir exact) ; `label` hors dessin, non porté. Choix en attente de la décision de Frank, recette B2.16.
 177. ⏳ `led` choisie sans Frank comme premier composant nu (point 124) — recette B2.16.
 178. ⏳ C6u côté Kablix : remplacer `<kablix-led>` par `led.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (éclat, halo et grillage en simulation : restent dans l'élément de Kablix).
-179. ⏳ C6u : libellé, description, libellé de propriété et choix du paquet `led` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `led` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+179. ⏳ C6u : libellé, description, libellé de propriété et choix du paquet `led` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `led` décrit dans la spécification de Kablix.
 180. ⏳ Résistance convertie (`components/resistor.kompix`, Béta tant que Frank ne l'a pas dit), cotes choisies sans lui : couche `corps` Ø 2,5 × 6,5, anneaux Ø 2,6 en habillage (4e or), pattes de section 0,6 repliées à 15,24 mm (couchée) ou patte 2 repliée par-dessus le corps à 5,08 mm (debout) ; `rp1` profil aluminium à 3 ailettes par côté 30 × 16 × 9 (`#dca11d`) ; `rp2` céramique 22 × 10 × 9 ; cosses 0,8 à mi-hauteur ; pattes 6 mm sous les pastilles — recette B2.16.
 181. ⏳ Résistance : défaut des anneaux hérité de Kablix (`breakValue` : 995 Ω → noir-noir-brun, figé par un test de `resistor.test.ts`). À corriger dans Kablix ET dans le paquet si Frank le veut (refaire `shape-logic.mjs` puis le paquet, retoucher le test).
 182. ⏳ Résistance : échauffement (teinte) et grillage (dessin grillé) non portés par le format ; états de simulation, restent dans l'élément de Kablix. Le modèle `resistor` les décrit (seuil 50 %, grillage définitif).
 183. ⏳ Résistance : `showIf` porté (`orientation` montrée seulement pour la couche) ; suffixes SI de la saisie (4k7, 1M) et défaut de puissance selon le boîtier (`resistorDefaultPower`) non portés par le format, le défaut reste ¼ W. Champ de format : en attente de la décision de Frank, recette D3.1.
 184. ⏳ `resistor` choisie sans Frank comme deuxième composant nu (point 124) — recette B2.16.
 185. ⏳ C6v côté Kablix : remplacer `<kablix-resistor>` par `resistor.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
-186. ⏳ C6v : libellé, description, libellés de propriété et choix du paquet `resistor` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `resistor` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+186. ⏳ C6v : libellé, description, libellés de propriété et choix du paquet `resistor` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `resistor` décrit dans la spécification de Kablix.
 187. ⏳ `rp2` ramené à 22 mm de long au lieu des 48 de la fiche (corps dessiné de 21,3 mm, pastilles à 27,94 mm : un corps de 48 ne tient pas entre elles ; format 5 W du commerce). Cote en attente de la décision de Frank, recette B2.16.
 188. ⏳ Boutons-poussoirs convertis (`components/button.kompix` et `components/button-6mm.kompix`, Béta tant que Frank ne l'a pas dit), cotes choisies sans lui : 12 mm `corps` 12 × 12 × 3,5 et `capuchon` Ø 11,5 × 4 ; 6 mm `corps` 6 × 6 × 3,5 et poussoir `capuchon` Ø 3,5 × 1,5 ; pattes en L section 0,6 sorties du flanc à 0,5 du sol, 3,5 sous le sol ; corps `#464646`, pattes `#999999` (12 mm) et `#b3b3b3` (6 mm) — recette B2.16.
 189. ⏳ Boutons : état enfoncé (`pressed`, cercle `.button-active-circle` visible) non porté par le format ; état de simulation, reste à l'hôte. `label` hors dessin, non porté.
@@ -563,7 +563,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 192. ⏳ Boutons : fiches FR de Kablix corrigées en v2026.11.5.524 (plus de `label` ni de `key`), reprises dans `button.kompix` et `button-6mm.kompix` `2026.12.0` en v2026.10.0.177 (P29.8) ; restent les fiches EN, avant publication.
 193. ⏳ Bouton-poussoir choisi sans Frank comme troisième composant nu (point 124) — recette B2.16.
 194. ⏳ C6w côté Kablix : remplacer `<kablix-pushbutton>` et `<kablix-pushbutton-6mm>` par `button.kompix` et `button-6mm.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
-195. ⏳ C6w : libellés, descriptions et libellé de propriété des paquets `button` et `button-6mm` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `pushbutton` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+195. ⏳ C6w : libellés, descriptions et libellé de propriété des paquets `button` et `button-6mm` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `pushbutton` décrit dans la spécification de Kablix.
 196. ⏳ Potentiomètre converti (`components/pot.kompix`, Béta tant que Frank ne l'a pas dit), cotes choisies sans lui : `corps` Ø 16 × 7, `canon` Ø 7 × 5, `axe` Ø 6 × 15 à méplat (à 1,5 du centre), pattes en L section 0,8 sorties à 1 du sol, 3,5 sous le sol, au pas du dessin (2,54 mm) et non au pas de 5 mm d'un vrai 16 mm — recette B2.16.
 197. ⏳ Axe du potentiomètre TOURNANT (méplat qui suit la position, calculé par la forme) plutôt que fixe ; aucun rôle mécanique : en attente de la décision de Frank, recette D3.2.
 198. ⏳ Potentiomètre : repères de pattes affichés par l'éditeur de Kablix (GND « 1 », VCC « 2 », SIG « V ») différents des numéros de `pinInfo` (1, 2, 3), et fiche d'aide FR qui liste VCC/SIG/GND (ordre inverse) ; non portés, à harmoniser côté Kablix si Frank le veut.
@@ -572,7 +572,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 201. ⏳ Potentiomètre choisi sans Frank comme quatrième composant nu (point 124) — recette B2.16.
 202. ⏳ Suivants proposés, rien de commencé : potentiomètre ajustable `pot-rot2`, potentiomètre à glissière `slide-pot`, puis buzzer, LED RVB. Soldé depuis : `pot-rot2`, `slide-pot`, buzzer et LED RVB sont faits (lots C6y à C6ab).
 203. ⏳ C6x côté Kablix : remplacer `<kablix-potentiometer>` par `pot.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (molette et glisser de la position en simulation : restent dans l'élément de Kablix).
-204. ⏳ C6x : libellé, description et libellés de propriétés du paquet `pot` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `potentiometer` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+204. ⏳ C6x : libellé, description et libellés de propriétés du paquet `pot` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `potentiometer` décrit dans la spécification de Kablix.
 205. ⏳ Potentiomètre ajustable converti (`components/pot-rot2.kompix`, Béta tant que Frank ne l'a pas dit), cotes choisies sans lui (Bourns 3362) : `boitier` 6,8 × 6,8 × 4,5, vis Ø 3 (disque 0,5 + 4 secteurs 0,3 autour d'une fente de 0,5), pattes en L section 0,5 sorties à 1 du sol, 3,5 sous le sol, SIG à l'arrière, GND et VCC à l'avant au pas du dessin — recette B2.16.
 206. ⏳ Vis de l'ajustable TOURNANTE (empreinte en 4 secteurs qui suit la position, calculée par la forme) plutôt que fixe ; aucun rôle mécanique : en attente de la décision de Frank, recette D3.2.
 207. ⏳ Ajustable : code EIA (« 103 ») imprimé sur le dessin mais pas sur le volume (le format n'a pas de texte en 3D).
@@ -584,7 +584,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 213. ⏳ C6y : libellé, description et libellés de propriétés du paquet `pot-rot2` en ES/ZH avant publication (EN et FR faits).
 214. ⏳ Potentiomètre à glissière converti (`components/slide-pot.kompix`, Béta tant que Frank ne l'a pas dit), cotes prises à l'échelle du dessin (1 unité du viewBox = 0,96 mm), ni mesurées ni choisies par lui : `boitier` 53,338 × 6,994 × 7, `manette` 8,233 × 4,371 × 8, course 28,8 mm (30 unités), pattes droites 0,8 × 0,8 × 3,5 sous les pastilles — recette B2.16.
 215. ⏳ Manette de la glissière MOBILE (suit la position, calculée par la forme) plutôt que fixe ; aucun rôle mécanique : en attente de la décision de Frank, recette D3.2.
-216. ⏳ Inversion de la glissière portée par une option `invert` (booléen) du modèle `potentiometer`, plutôt qu'un modèle à part ; `pot` et `pot-rot2` inchangés. En attente de la décision de Frank, recette D3.5 ; à reporter dans la spécification de Kablix par la session Kablix.
+216. ⏳ Inversion de la glissière portée par une option `invert` (booléen) du modèle `potentiometer`, plutôt qu'un modèle à part ; `pot` et `pot-rot2` inchangés. En attente de la décision de Frank, recette D3.5 ; déjà décrite dans la spécification de Kablix.
 217. ⏳ Glissière : commentaires de `slide-potentiometer-element.mts` contraires à la formule de `potFraction` (le paquet suit la formule : 0 % → SIG sur VCC) ; à corriger côté Kablix si Frank le veut.
 218. ⏳ Glissière : défaut `value` de l'élément (0) différent du catalogue (50) ; le paquet suit le catalogue. En attente de la décision de Frank, recette D3.3.
 219. ⏳ Glissière : repères de pattes affichés par l'éditeur de Kablix (GND « 1 », VCC « 2 », SIG « V ») inverses des numéros de `pinInfo`, non portés ; à harmoniser côté Kablix si Frank le veut.
@@ -603,7 +603,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 232. ⏳ Buzzer choisi sans Frank comme septième composant nu (point 124) — recette B2.16.
 233. ⏳ Suivant proposé, rien de commencé : LED RVB. Soldé depuis : la LED RVB est faite (lot C6ab).
 234. ⏳ C6aa côté Kablix : remplacer `<kablix-buzzer>` par `buzzer.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (son et note de musique en simulation : restent dans l'élément de Kablix).
-235. ⏳ C6aa : libellé et description du paquet `buzzer` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `buzzer` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+235. ⏳ C6aa : libellé et description du paquet `buzzer` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `buzzer` décrit dans la spécification de Kablix.
 236. ⏳ LED RVB convertie (`components/rgb-led.kompix`, Béta tant que Frank ne l'a pas dit), cotes choisies sans lui (comme la LED 5 mm de C6u) : collerette Ø 5,8 × 1 à méplat, corps Ø 5 et dôme translucides jusqu'à 8,6, pattes carrées de 0,5 de 25 (R, G, B) et 28 (COM) — recette B2.16.
 237. ⏳ Pas des pattes de la LED RVB = pas du dessin (2,54 mm, pattes sous les pastilles, x = −3,81 à 3,81) : les pattes extrêmes sortent de la collerette Ø 5,8 ; une vraie LED RVB 5 mm a souvent un pas plus serré (≈ 1,27). Pas réel ou pas du dessin : en attente de la décision de Frank, recette D3.7.
 238. ⏳ LED RVB : halo (5 cercles, 3 flous) gardé ÉTEINT et non piloté par le paquet ; `rgbLedHalo()` le calcule, l'hôte ne l'applique pas encore. Filtres gardés tels quels pour un hôte futur.
@@ -612,7 +612,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 241. ⏳ LED RVB : ids des 4 filtres préfixés `rgb-led-ledFilter…` dans le paquet (id `ledFilter` déjà pris par flamme, son et lumière) ; à garder en tête si Kablix les cherche par leur nom d'origine.
 242. ⏳ LED RVB choisie sans Frank comme huitième composant nu (point 124) — recette B2.16.
 244. ⏳ C6ab côté Kablix : remplacer `<kablix-rgb-led>` par `rgb-led.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (halo et repères en simulation : restent dans l'élément de Kablix).
-245. ⏳ C6ab : libellés, description, libellé de propriété et choix du paquet `rgb-led` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `rgb-led` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+245. ⏳ C6ab : libellés, description, libellé de propriété et choix du paquet `rgb-led` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `rgb-led` décrit dans la spécification de Kablix.
 246. ⏳ `flame.kompix` à reconstruire un jour : la fiche d'aide `docs/fr/composants/flame.md` de Kablix a changé (DOUT/AOUT/sensibilité) ; le paquet garde l'ancienne aide (non reconstruit dans ce lot).
 247. ⏳ Interrupteur à glissière converti (`components/slide-switch.kompix`, Béta tant que Frank ne l'a pas dit), cotes SS12D00 choisies sans lui : corps 8,6 × 3,6 × 2,7 aluminium sur deux semelles de 0,8, manette noire 1,5 × 1,5 × 4, pattes plates 0,5 × 0,3 de 4,3 au pas de 2,54 — recette B2.16.
 248. ⏳ Interrupteur à glissière : état basculé non porté. Kablix décale le curseur par CSS (`translate(2px)` sur `#handle`), le SVG capturé est identique aux deux positions ; le paquet montre le curseur au repos (côté patte 1), la manette 3D ne suit pas la position.
@@ -621,7 +621,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 251. ⏳ Interrupteur à glissière : id du dégradé `a` préfixé `slide-switch-a` dans le paquet ; à garder en tête si Kablix le cherche par son nom d'origine.
 252. ⏳ Interrupteur à glissière choisi sans Frank comme neuvième composant nu (point 124) — recette B2.16.
 254. ⏳ C6ac côté Kablix : remplacer `<kablix-slide-switch>` par `slide-switch.kompix`, sur demande de Frank seulement.
-255. ⏳ C6ac : libellés et description du paquet `slide-switch` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `slide-switch` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+255. ⏳ C6ac : libellés et description du paquet `slide-switch` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `slide-switch` décrit dans la spécification de Kablix.
 256. ⏳ Paquet `dip-switch` (Béta), cotes en attente de la décision de Frank (DIP 8 positions traversant : corps 21,844 × 10,16 × 5, leviers 1,5 × 1,5 saillants de 1, pattes plates 0,5 × 0,25) — recette B2.16.
 257. ⏳ Interrupteurs DIP : état basculé non porté (leviers toujours ouverts dans le dessin et le volume ; Kablix pose `y = -7.2` sur un levier fermé, course 1,905 mm).
 258. ⏳ Interrupteurs DIP : textes « 1 2 3 4 5 6 7 8 » et « ON » absents du volume (gardés en 2D).
@@ -630,7 +630,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 261. ⏳ Interrupteurs DIP : id `switch` préfixé `dip-switch-switch` et `xlink:href` des huit `use` converti en `href` ; à garder en tête si Kablix cherche le levier par son nom d'origine.
 262. ⏳ Interrupteurs DIP choisis sans Frank comme dixième composant nu (point 124) — recette B2.16.
 264. ⏳ C6ad côté Kablix : remplacer `<kablix-dip-switch-8>` par `dip-switch.kompix`, sur demande de Frank seulement.
-265. ⏳ C6ad : libellés et description du paquet `dip-switch` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `dip-switch` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+265. ⏳ C6ad : libellés et description du paquet `dip-switch` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `dip-switch` décrit dans la spécification de Kablix.
 266. ⏳ C6ad : la consigne situait `dipSwitchBindings` en `diagram/model.mts` l.3950-3966 ; il est en réalité l.3947-3962 (commentaire l.3947, fonction l.3948). Références du code corrigées.
 267. ⏳ Joystick converti (`components/joystick.kompix`, Béta tant que Frank ne l'a pas dit), cotes KY-023 (carte 25,5 × 31,7, boîtier 16 × 16 × 11, capuchon Ø 21,2 × 6) — recette B2.16.
 268. ⏳ Joystick choisi sans Frank comme onzième composant nu (point 124) — recette B2.16.
@@ -638,7 +638,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 270. ⏳ Joystick : sens X repris de Kablix (flèche gauche = x = 1, HORZ monte vers la gauche) : en attente de la décision de Frank, recette D3.8.
 271. ⏳ Joystick : manette au repos seulement en 2D comme en 3D (inclinaison et appui non dessinés) ; filtre `noise` gardé en 2D, absent du volume ; carte dessinée rouge mais volume noir (KY-023) ; base `ellipse39` plus large que la carte, non modelée ; pattes droites (coudées sur le vrai module), trous des pattes non percés.
 273. ⏳ C6ae côté Kablix : remplacer `<kablix-analog-joystick>` par `joystick.kompix`, sur demande de Frank seulement.
-274. ⏳ C6ae : libellés et description du paquet `joystick` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `joystick` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+274. ⏳ C6ae : libellés et description du paquet `joystick` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `joystick` décrit dans la spécification de Kablix.
 275. ⏳ Ventilateur `ventilo` (Béta), cotes choisies sans lui (ventilateur 40 mm type : cadre 48,768 × 10, ouverture Ø 46,6, trous Ø 1,65, moteur Ø 16,874, hélice de 1,5 à 9, pales à r 22,5) — recette B2.16.
 276. ⏳ Ventilateur choisi sans Frank comme douzième composant nu (point 124) — recette B2.16.
 277. ⏳ Ventilateur : physique de Kablix non portée dans kompix-core, laissée à l'hôte : recherche de la source dans la netlist, chute des diodes en série, commande par transistor (Gain × Ib, `chopped`, `limitPartId`).
@@ -649,7 +649,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 282. ⏳ Ventilateur : dégradés renommés `ventilo-…` et `xlink:href` → `href` dans le paquet ; à garder en tête si Kablix cherche un dégradé par son nom d'origine.
 283. ⏳ Ventilateur : volume simplifié — pales en secteurs plats (ni vrillées ni inclinées), restant dans l'ouverture alors que le dessin 2D les fait déborder ; pas de bras de maintien du moteur ; fils courts arrêtés au cadre.
 284. ⏳ C6af côté Kablix : remplacer `<kablix-ventilo>` par `ventilo.kompix`, sur demande de Frank seulement.
-286. ⏳ C6af : libellés, description et propriétés du paquet `ventilo` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `fan` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+286. ⏳ C6af : libellés, description et propriétés du paquet `ventilo` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `fan` décrit dans la spécification de Kablix.
 287. ℹ️ `tools/capture-kablix.mjs` complété : relève l'axe de l'enveloppe `.spin` et le nombre de pales d'une pièce tournante.
 288. ⏳ Diode `diode` (Béta), cotes choisies sans lui à l'échelle de la bibliothèque (corps Ø 2,436 × 6,137, bague Ø 2,536 côté K, pattes 0,508 repliées à ±5,08 jusqu'à −6 ; DO-41 réel : Ø 2,7 × 5,2, fils Ø 0,8) — recette B2.16.
 289. ⏳ Diode choisie sans Frank comme treizième composant nu (point 124) ; nom de lot `C6ag` dans la suite de la convention du `roadmap.md` — recette B2.16.
@@ -657,7 +657,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 291. ⏳ Diode : vue interne de Kablix (`diode-interne.svg`, triangle et barre) non portée par le format v2 ; fichier gardé dans `components/source/diode/`.
 292. ⏳ Diode : dégradés renommés `diode-…`, `xlink:href` → `href`, `enable-background` retirés dans le paquet ; à garder en tête si Kablix cherche un dégradé par son nom d'origine.
 293. ⏳ C6ag côté Kablix : remplacer `<kablix-diode>` par `diode.kompix`, sur demande de Frank seulement.
-294. ⏳ C6ag : libellés, description et propriété du paquet `diode` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `diode` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+294. ⏳ C6ag : libellés, description et propriété du paquet `diode` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `diode` décrit dans la spécification de Kablix.
 295. ⏳ Diode : relevé de la consigne vérifié dans Kablix-mecatronique ; écarts de lignes seulement : `oneWayLinks` poussés l.775-786 (relevé 773-779), `diodeForwardV` l.1523, `flybackFault` l.3486 (relevé 3482).
 297. ⏳ Photodiode `photodiode` (Béta), cotes choisies sans lui : celles de la LED 5 mm dupliquées (collerette Ø 5,8 × 1 à méplat côté K, corps Ø 5 jusqu'à 5,8, dôme jusqu'à 8,6, pattes 0,5 de 25 (K) et 27 (A)), teinte gris clair translucide `#e6e6e6b3` — recette B2.16.
 298. ⏳ Photodiode choisie sans Frank comme quatorzième composant nu (point 124) ; nom de lot `C6ah` dans la suite de la convention du `roadmap.md` — recette B2.16.
@@ -669,7 +669,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 304. ⏳ Photodiode : polarité non contrôlée par Kablix (les deux sens de branchement sont essayés), alors que le commentaire de l'élément (l.38) et l'aide disent « cathode vers le plus » ; le modèle reprend Kablix (non polarisé). En attente de la décision de Frank, recette D3.9.
 305. ⏳ Photodiode : suffixes SI de `ron` et `rdark` (affichage de Kablix) non portés par le format, comme pour `resistor` et `ventilo`.
 306. ⏳ C6ah côté Kablix : remplacer `<kablix-photodiode>` par `photodiode.kompix`, sur demande de Frank seulement.
-307. ⏳ C6ah : libellés, description, propriétés et curseur du paquet `photodiode` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `photo-device` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+307. ⏳ C6ah : libellés, description, propriétés et curseur du paquet `photodiode` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `photo-device` décrit dans la spécification de Kablix.
 308. ℹ️ Photodiode : repère R et catégorie Discretes dans Kablix (`kind` `resistor`, aucune entrée dans `refnames.mts`) ; le paquet n'a pas de champ `category` (aucun paquet n'en a).
 309. ℹ️ Photodiode : volume identique à celui de la LED 5 mm, cotes dupliquées dans `convert-photodiode.ts` (aucun code mis en commun, `led.kompix` inchangé au même octet).
 312. ⏳ Phototransistor `phototransistor` (Béta), cotes choisies sans lui : celles de la LED 5 mm et de la photodiode dupliquées (méplat côté c, pattes 0,5 de 25 (c) et 27 (e)), teinte gris clair translucide `#e6e6e6b3` — recette B2.16.
@@ -818,6 +818,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ## ne pas faire pour l'instant
 
+# v2026.11.5.526 — Bancs intermittents fiabilisés, modèles de simulation dans la spécification (30/12/2026)
+
+1. ✅ **`verify:picow-led`** : la contre-épreuve s'arrêtait après quatre bascules de GP25. Or GP25 est aussi la broche de sélection de la puce Wi-Fi : le pilote l'agite avant la première ligne du programme. Elle s'arrête maintenant sur le journal série. La LED n'avait jamais été vue allumée, le logiciel est hors de cause. Machine chargée (14 bancs en parallèle) : 14 échecs sur 14 avant, 14 réussites sur 14 après.
+2. ✅ **`verify:ascenseur`** : trois causes. Profil de Chrome réutilisé d'un lancement à l'autre, encore verrouillé par le précédent (Chrome sort, code 21, ou reste muet) : profil neuf et port libre à chaque ouverture. Première lecture après 500 ms fixes : le banc attend la page. Flèche maintenue « 800 ms », bien plus en charge : relâchée sur la position atteinte. Dernière version, sous la même charge : 10 réussites sur 10 (25 sur 25 juste avant le déplacement des profils dans `node_modules/.cache-ascenseur/`).
+3. ✅ **Spécification, modèles de simulation de Kompix Editor** (`docs/systeme_specification.md`) : une puce par modèle au lieu d'un seul paragraphe. Ajoutés : `microsd`, `powerbank`, le `nmos` de `bjt`, et les champs `watts`, `pullIn`, `com` et les tensions du SRD pour `relais`. Les 17 points « à reporter dans la spécification » de la liste sont soldés.
+4. ✅ **`verify:docs`** : contrôle neuf, tout modèle de `SIM_MODELS` doit être cité dans la spécification (sauté sans le dépôt voisin). Contre-épreuve sur l'ancienne spécification : il échoue et nomme `microsd` et `powerbank`.
+5. ✅ **Contrôles** : typage et construction verts, `verify:docs` 42, `verify:recette` 74. `verify:all` : 188/193 ; rouges connus `verify:relais-marquage` (recette K36.11), `verify:i18n` et `verify:help-bars` (avant publication) ; `verify:analyseur-i2c-pose` (banc figé au démarrage) et `verify:netcache` (mesure de vitesse) rouges dans la passe complète, verts rejoués seuls. Les profils de `verify:ascenseur` ont été déplacés après cette passe, le banc rejoué ensuite.
+6. ℹ️ Rien de visible pour l'utilisateur : rien au CHANGELOG, pas d'essai à faire.
+7. ℹ️ Restent dans `V:\Temp` environ 100 dossiers `kablix-ascenseur-*`, laissés par les essais de ce lot. Ils peuvent être effacés ; le banc n'écrit plus à cet endroit.
+8. ⏳ Pas de `.vsix` : le lanceur de nuit le construit en fin de nuit.
+
+---
+
 # v2026.11.5.525 — P29.8, suite : quatre paquets 3D ré-embarqués (30/12/2026)
 
 1. ✅ **`led`, `rgb-led`, `photodiode` et `phototransistor`** remplacés dans `media/paquets3d/` (`2026.12.2` pour les deux premiers, `2026.12.3` pour les deux autres). Comparés entrée par entrée aux anciens : seuls l'aide française et le numéro de version changent, le volume est identique. Les dix autres étaient à jour.
@@ -852,7 +865,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 5. ⏳ Fiches EN, ES et ZH à recaler de la même façon avant publication ; le contrôle ne porte que sur le français.
 6. ✅ Aide des paquets de Kompix Editor reprise des anciennes fiches (points 168 et 192 pour le clavier et les boutons, et les autres composants de l'item 1) : faite en v2026.10.0.177 (P29.8, « Suite du 29/12/2026 », point 8).
 7. ✅ **Contrôles** : typage et construction verts, `verify:docs` 41 contrôles, `verify:all` 188/193 (aucun code du logiciel modifié dans ce lot). `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN de la 3D) attendent la publication ; `verify:relais-marquage` : question K36.11.
-8. ⏳ Deux bancs intermittents, rouges dans `verify:all`, verts deux fois sur deux rejoués seuls : `verify:picow-led` (sa contre-épreuve a vu la LED allumée) et `verify:ascenseur` (exception dans la page, ligne 145). Cause non cherchée ; à reprendre s'ils retombent.
+8. ✅ Deux bancs intermittents, rouges dans `verify:all`, verts deux fois sur deux rejoués seuls : `verify:picow-led` (sa contre-épreuve a vu la LED allumée) et `verify:ascenseur` (exception dans la page, ligne 145). Causes trouvées et corrigées en v2026.11.5.526 ; les explications entre parenthèses étaient fausses.
 
 ---
 
