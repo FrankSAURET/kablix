@@ -16,7 +16,7 @@
 4. 🔧 (P30.3 ; Kompix Editor ✅ v2026.10.0.178, recette K57 ; reste Kablix) — Traduit horn pour les servo
 5. 🔧 (P30.4) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
 6. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
-7. 🔧 (P30.6) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
+7. 🔧 (P30.6 ; Kompix Editor ✅ v2026.10.0.180, recette K59 ; reste Kablix) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
 8. 🔧 (P30.7) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
 9. 🔧 (P30.8) — On doit pouvoir rajouter le broches aux pico (pico W)
 10. 🔧 (P30.9) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
@@ -43,7 +43,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
    - 🔧 **Kablix** : même traduction dans Kablix (propriétés, aide, noms d'axes de la vue 3D), puis ré-embarquer le paquet `servo` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`).
 4. 🔧 **P30.4, Kablix** — coller une image dans la page de la recette, si possible dans la zone de texte. La page n'écrit que la case Résultat : image enregistrée dans un dossier à côté, lien dans la case, vignette affichée. Collage à prouver par `npm run verify:recette`.
 5. ✅ v2026.10.0.179 (Kompix Editor), recette K58 — **P30.5, Kompix Editor** — récupérer les composants 3D : export au format FreeCAD, d'une pièce et d'un assemblage. Répondre aussi à sa question « comment les récupérer » dans la recette. Consigne : `kompix_editor.31.md`.
-6. 🔧 **P30.6, Kompix Editor** — textes des cartes et des composants lissés : au zoom, on voit les traits dont les angles débordent. Polices existantes ou fabriquées, logo Raspberry Pi vectoriel (Wikipédia). Consigne : `kompix_editor.32.md`.
+6. ✅ v2026.10.0.180 (Kompix Editor), recette K59 — **P30.6, Kompix Editor** — textes des cartes et des composants lissés : au zoom, on voit les traits dont les angles débordent. Polices existantes ou fabriquées, logo Raspberry Pi vectoriel (Wikipédia). Consigne : `kompix_editor.32.md`.
    - 🔧 **Kablix** : ré-embarquer les paquets changés (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`), après le lot Kompix Editor.
 7. 🔧 **P30.7, Kompix Editor et Kablix** — une carte apparaît comme une seule pièce, sans l'arborescence de ses morceaux, dans les deux logiciels. Consigne : `kompix_editor.33.md`.
    - 🔧 **Kablix** : même chose dans la vue 3D, si l'arborescence s'y voit.
@@ -868,6 +868,24 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.180 (Kompix Editor) — P30.6 : inscriptions en vraies lettres pleines, logo Raspberry Pi vectoriel (30/12/2026)
+
+1. ✅ **Cause** : chaque lettre était faite de traits posés bout à bout, prolongés à leurs bouts ; les angles débordaient. Une lettre est maintenant une seule surface, percée de ses trous.
+2. ✅ **Police Arimo** (SIL Open Font License 1.1), normale et grasse, aux largeurs d'Arial. Licence dans `docs/licences/Arimo-OFL.txt`. Contours extraits par `tools/extraire-contours.py`.
+3. ✅ **Vrai logo Raspberry Pi** sur les quatre Pico, d'après le tracé de Wikipédia, en une couleur. Source notée dans `docs/briques.md`.
+4. ⏳ **Logo, à trancher par Frank avant publication** : il n'est PAS libre. La page de Wikipédia dit « Copyright – utilisation restreinte », marque déposée, et conseille de ne pas le réutiliser sans précaution. Le garder (avec la mention écrite) ou revenir à un dessin neutre : question posée en K59.
+5. ✅ **23 paquets refaits**, tous Béta : Uno, Mega, Nano, quatre Pico, Grove Shield Uno, platine d'essai, PCA9685, relais OMRON et SRD (même police, le reste attend P30.13), DHT22, PIR, flamme, lumière, gaz, son, NTC, battement, inclinaison, HC-SR04, Hall. Ne changent que les maillages d'inscription et la version : pattes, axes, aide et simulation contrôlés identiques. Planche `recette/` et projets des deux bras robots refaits avec.
+6. ℹ️ **Poids des paquets** (Ko, avant → après) : Uno 178 → 246, Mega 214 → 320, Nano 86 → 111, Pico 145 → 200, Pico W 151 → 213, Pico 2 143 → 196, Pico 2 W 148 → 205, Grove Uno 203 → 260, PCA9685 326 → 364, relais SRD 104 → 149, relais OMRON 43 → 52, platine d'essai 45 → 64, HC-SR04 497 → 508 ; les autres, de 1 à 12 Ko de plus.
+7. ℹ️ **Temps de chargement** (Chrome sans carte graphique, mesure à ± 10 % environ) : Uno 773 → 767 ms, Mega 731 → 886, Nano 436 → 406, Pico 690 → 677, Pico 2 W 647 → 647. Seule la Mega ralentit (92 000 → 126 000 triangles). Une image : moins de 0,5 ms, comme avant. Les autres composants n'ont pas été mesurés avant.
+8. ✅ **Images regardées**, en gros plan : Uno, Mega, Nano, Pico, Pico 2 W, DHT22, son, gaz, PCA9685, Grove Uno, les deux relais, platine d'essai, lumière. Lettres nettes, rien ne déborde. Reste une petite jointure au croisement du signe infini d'Arduino : ce n'est pas du texte, pas traitée.
+9. ✅ **Essais neufs** : `lettres.test.ts` (aucun point de l'encre couvert deux fois) et un essai dans `briques.test.ts`. Contre-épreuve sur le code d'avant : échec, 922 points sur 3 471 couverts deux fois pour le seul « A ».
+10. ✅ **Contrôles** : typage, construction et banc de la visionneuse verts. `npm test` : 8 échecs, tous connus (araignée ×5, `chassis-2-roues`, `led` ×2). Les deux de la planche des composants sont réparés.
+11. ℹ️ **`components/relais-srd.kompix`, retouché par Frank** : inscriptions neuves dans son fichier, sa bobine 5 V gardée. L'enregistrement git contient la version du script (60 V) : la retouche de Frank reste à lui, non enregistrée. `led.kompix` pas touché.
+12. ℹ️ **Erreur de ma part, réparée au mieux** : un script lancé avec un mauvais dossier a écrasé `Kablix-mecatronique/relais-srd.kompix` (racine, non suivi par git). Remis depuis git, enregistrement `2d095b2` de Kompix Editor, la version en vigueur à l'heure où ce fichier avait été écrit. Sans doute identique, mais l'original n'existe plus : impossible à prouver. Si Frank y avait fait une retouche, elle est perdue.
+13. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.10.0.179 (Kompix Editor) — P30.5 : export FreeCAD d'une pièce et de l'ensemble (30/12/2026)
 

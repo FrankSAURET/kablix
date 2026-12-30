@@ -1550,6 +1550,21 @@ Une pièce calculée par Kompix Editor arrive en vrai solide. Une pièce import�
 
 ---
 
+## K59. Lettres nettes sur les cartes et les composants (v2026.10.0.180, Kompix Editor)
+
+Point P30.6. Les inscriptions étaient faites de traits dont les angles débordaient. Ce sont maintenant de vraies lettres pleines (police Arimo, libre, proche d'Arial). Les composants sont dans [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.180 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix) avec Kompix Editor.<br>Zoomer à la molette sur « ARDUINO » et « UNO », puis sur les noms des broches. | Lettres pleines, bords nets.<br>Aucun angle ne déborde, même au plus fort du zoom. | ⬜ |
+| 2 | Même chose avec [`arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix), puis [`arduino-nano.kompix`](../Kablix/kompix_editor/components/arduino-nano.kompix). | Même netteté, sur les broches et sur les circuits noirs.<br>La Mega s'ouvre à peu près aussi vite qu'avant. | ⬜ |
+| 3 | Ouvrir [`pico.kompix`](../Kablix/kompix_editor/components/pico.kompix).<br>Zoomer sur le logo Raspberry Pi, puis retourner la carte pour lire le dos. | Le vrai logo, en blanc.<br>« GP0 », « GND »… nets au dos. | ⬜ |
+| 4 | Ouvrir [`dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix), puis [`pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix), puis [`breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix).<br>Zoomer sur les textes. | Lettres et chiffres nets, à la même place qu'avant. | ⬜ |
+| 5 | Ouvrir [`relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Zoomer sur le dessus du boîtier. | Inscriptions nettes.<br>Ta tension de 5 V est gardée : « SRD-05VDC-SL-C ». | ⬜ |
+| 6 | Question : le logo Raspberry Pi est une marque déposée, pas un dessin libre.<br>**[A]** Le garder, avec la mention de la marque dans la documentation.<br>**[B]** Mettre un dessin neutre à la place avant de publier. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
