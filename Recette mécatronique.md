@@ -1565,6 +1565,21 @@ Point P30.6. Les inscriptions étaient faites de traits dont les angles déborda
 
 ---
 
+## K60. Une carte tient en une ligne dans l'arbre (v2026.10.0.181, Kompix Editor)
+
+Point P30.7. Une carte ou un module de la bibliothèque n'étale plus ses axes dans l'arbre des pièces. Kablix n'est pas concerné : sa vue 3D n'a pas d'arbre. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.181 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`Test assemblage.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/Test%20assemblage.model3d.json) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/packages/kompix-core/test/fixtures/`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/)) avec Kompix Editor.<br>Regarder la liste des pièces, dans le panneau latéral. | `arduino-uno`, `arduino-mega` et `pico` : une ligne chacune, sans axe dessous.<br>`chassis-2-roues` garde ses axes. | ⬜ |
+| 2 | Cliquer sur la Mega dans la vue. | La carte entière se teinte.<br>Sa ligne est choisie dans l'arbre. | ⬜ |
+| 3 | Bibliothèque, catégorie « Électronique » : poser une LED, puis la glisser sur la Uno, contre le dessus de la carte. | La LED se range en retrait sous `arduino-uno`.<br>Elle garde ses axes. | ⬜ |
+| 4 | Ouvrir [`arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/)).<br>Cliquer sur la flèche devant `arduino-uno`, dans l'arbre. | À l'ouverture : une seule ligne.<br>Après le clic : tous les morceaux de la carte. | ⬜ |
+| 5 | Fermer l'onglet, puis rouvrir le même fichier. | L'arbre est resté déplié. | ⬜ |
+| 6 | Question : les modules (HC-SR04, PIR, écrans, joystick…) et la platine d'essai sont traités comme des cartes.<br>**[A]** Garder ainsi.<br>**[B]** Seulement les Arduino, les Pico et les Grove Shield. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.

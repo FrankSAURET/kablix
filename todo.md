@@ -17,7 +17,7 @@
 5. 🔧 (P30.4) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
 6. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
 7. 🔧 (P30.6 ; Kompix Editor ✅ v2026.10.0.180, recette K59 ; reste Kablix) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
-8. 🔧 (P30.7) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
+8. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
 9. 🔧 (P30.8) — On doit pouvoir rajouter le broches aux pico (pico W)
 10. 🔧 (P30.9) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
 11. 
@@ -45,8 +45,8 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 5. ✅ v2026.10.0.179 (Kompix Editor), recette K58 — **P30.5, Kompix Editor** — récupérer les composants 3D : export au format FreeCAD, d'une pièce et d'un assemblage. Répondre aussi à sa question « comment les récupérer » dans la recette. Consigne : `kompix_editor.31.md`.
 6. ✅ v2026.10.0.180 (Kompix Editor), recette K59 — **P30.6, Kompix Editor** — textes des cartes et des composants lissés : au zoom, on voit les traits dont les angles débordent. Polices existantes ou fabriquées, logo Raspberry Pi vectoriel (Wikipédia). Consigne : `kompix_editor.32.md`.
    - 🔧 **Kablix** : ré-embarquer les paquets changés (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`), après le lot Kompix Editor.
-7. 🔧 **P30.7, Kompix Editor et Kablix** — une carte apparaît comme une seule pièce, sans l'arborescence de ses morceaux, dans les deux logiciels. Consigne : `kompix_editor.33.md`.
-   - 🔧 **Kablix** : même chose dans la vue 3D, si l'arborescence s'y voit.
+7. ✅ v2026.10.0.181 (Kompix Editor), recette K60 — **P30.7, Kompix Editor et Kablix** — une carte apparaît comme une seule pièce, sans l'arborescence de ses morceaux, dans les deux logiciels. Consigne : `kompix_editor.33.md`.
+   - ✅ **Kablix** : rien à faire. Constat du 30/12/2026, par lecture du code (Kablix non lancé, non modifié) : la vue 3D n'a ni liste ni arborescence de pièces. Chaque composant y est un seul groupe, et tous ses maillages portent l'identifiant du composant (`src/webview/mecanique/scene3d.mts`, `userData.piece`) : la carte y est déjà une seule pièce.
 8. 🔧 **P30.8, Kompix Editor et Kablix** — ajouter ou retirer les broches (barrettes) du Pico et du Pico W. Consigne : `kompix_editor.34.md`.
    - 🔧 **Kablix** : ré-embarquer les paquets changés, suivre le réglage dans la vue 3D.
 9. 🔧 **P30.9, Kablix** — icône « Recadrer » : reprendre celle de Kompix Editor (`src/webview/mecanique/navcube.mts`, et le bouton de la feuille `media/recentrer.svg` si c'est lui que Frank voit).
@@ -868,6 +868,22 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.181 (Kompix Editor) — P30.7 : une carte = une seule ligne dans l'arbre des pièces (30/12/2026)
+
+1. ✅ **Carte ou module posé** : une seule ligne, sans ses axes. Leurs billes restent cliquables dans la vue (bouton Axes). Les composants posés sur la carte restent indentés sous elle.
+2. ✅ **Liaisons et contraintes d'une carte** : rangées sous l'AUTRE pièce. Elles restent sous la carte si l'autre pièce est aussi une carte, ou n'existe plus : rien ne disparaît.
+3. ✅ **Paquet d'une carte ouvert seul** : ensemble replié à l'ouverture, la flèche montre tous les morceaux. Le choix (replié ou déplié) est retenu pour ce fichier. Un paquet dont l'arbre a déjà été replié en partie garde son état.
+4. ✅ **Choisir la carte dans la vue** : elle était déjà une seule pièce, un clic la prend en entier. Prouvé à la vraie souris.
+5. ℹ️ **Choix fait sans Frank, la liste des « cartes »** (`isCard`, `library.ts`) : Uno, Mega, Nano, les quatre Pico, Grove Shield Uno et Pico, platine d'essai, PCA9685, et les modules HC-SR04, PIR, inclinaison, flamme, gaz, lumière, son, battement, NTC, joystick, LCD, OLED, ILI9341, microSD. Pas les autres (LED, relais, servo, roue, châssis, instruments) : ils gardent leurs axes. Question posée en K60.
+6. ℹ️ **Conséquence** : un axe de carte ne se choisit plus par la liste, seulement par sa bille.
+7. ✅ **Kablix** : aucune arborescence dans la vue 3D, rien à changer (constat sous P30.7).
+8. ✅ **Essais neufs** : `tree.test.ts` (2), `library.test.ts` (1), banc section 34 (7 contrôles). Contre-épreuve, règle neutralisée : 4 de ces 7 contrôles échouent. Les 3 autres (composant posé, roue, clic dans la vue) passaient déjà : ils gardent l'existant.
+9. ✅ **Contrôles** : typage, construction et banc verts. `npm test` : 8 échecs, les mêmes qu'au lot .180. Images de l'arbre regardées.
+10. ⏳ La réouverture d'un paquet dans un vrai VS Code (état retenu) n'est pas essayée : à voir en K60, étape 5.
+11. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.10.0.180 (Kompix Editor) — P30.6 : inscriptions en vraies lettres pleines, logo Raspberry Pi vectoriel (30/12/2026)
 
