@@ -821,9 +821,9 @@ Lignes 1 à 3 retirées : elles sont dans K15, ligne 4. Copie des lignes retiré
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | **1.** Barre d'activité de VS Code, icône cube « Kompix Editor », « Nouveau volume 3D ».<br>**2.** L'enregistrer sous `C:\tmp\essai-vue.model3d.json`.<br>**3.** Ne toucher à rien. | La grille se voit tout de suite, sans cliquer « Recadrer ». | ✅ |
+| 1 | **1.** Barre d'activité de VS Code, icône cube « Kompix Editor », « Nouveau volume 3D ».<br>**2.** L'enregistrer sous [`C:\tmp\essai-vue.model3d.json`](file:///C:/tmp/essai-vue.model3d.json).<br>**3.** Ne toucher à rien. | La grille se voit tout de suite, sans cliquer « Recadrer ». | ✅ |
 | 2 | Suite de la ligne 1 : panneau Bibliothèque, groupe Mécanique, double-clic sur « Aimant ». | L'aimant apparaît cadré à l'écran, sans cliquer « Recadrer ». | ❓ plus de groupe mécanique juste ma bib, cartes et électronique mais dans ma bib double clic sur l'aimant est ok |
-| 3 | **1.** Créer un autre volume vide, `C:\tmp\essai-vue-2.model3d.json`.<br>**2.** Ouvrir un autre fichier : il passe devant.<br>**3.** Fermer VS Code en entier, puis le rouvrir.<br>**4.** Clic sur l'onglet `essai-vue-2.model3d.json`. | Étape 4 : la grille se voit. | ✅ |
+| 3 | **1.** Créer un autre volume vide, [`C:\tmp\essai-vue-2.model3d.json`](file:///C:/tmp/essai-vue-2.model3d.json).<br>**2.** Ouvrir un autre fichier : il passe devant.<br>**3.** Fermer VS Code en entier, puis le rouvrir.<br>**4.** Clic sur l'onglet [`essai-vue-2.model3d.json`](file:///C:/tmp/essai-vue-2.model3d.json). | Étape 4 : la grille se voit. | ✅ |
 
 ## K18. Mouvements restants (v2026.10.0.118, Kompix Editor)
 
@@ -1514,6 +1514,21 @@ Suite de K51 (P28.16d) : deux pièces importées se comparent par leurs vraies f
 | 3 | Garder le coude à −60.<br>Liaison pivot de `bras` : mettre l'angle à −30. | « 4 collision(s) ».<br>`base`, `plateau` et les deux mâchoires sont en rouge : la pince entre vraiment dans le socle. | ⬜ |
 | 4 | Remettre l'angle de `bras` à 0. | « Aucune collision », plus de rouge. | ⬜ |
 | 5 | Question : un essieu importé, un peu plus gros que son trou (emmanché en force).<br>**[A]** Le signaler dès 0,02 mm, comme aujourd'hui.<br>**[B]** Ne rien dire si les deux pièces sont liées par un pivot. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## K57. « horn » devient « palonnier » (v2026.10.0.178, Kompix Editor)
+
+Point P30.3. L'axe de sortie des servos se lit « palonnier » dans Kompix Editor en français. Dans les fichiers, il s'appelle toujours `horn` : les montages existants marchent comme avant. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.178 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`servo.kompix`](../Kablix/kompix_editor/components/meca/servo.kompix) avec Kompix Editor.<br>Bouton « Axes » enfoncé. Regarder la liste à gauche. | Trois axes : « palonnier », « fixation-1 », « fixation-2 ».<br>« horn » n'est écrit nulle part. | ⬜ |
+| 2 | Laisser la souris une seconde sur la bille au sommet du servo, sans cliquer. | Bulle : « palonnier (Pivot) ». | ⬜ |
+| 3 | Cliquer cette bille. | En bas à gauche, le titre finit par « palonnier » et le champ « Nom » contient « palonnier ». | ⬜ |
+| 4 | Cliquer le bouton « Vue Kablix ». | L'axe est écrit « palonnier » sur le dessin. | ⬜ |
+| 5 | Ouvrir [`bras-robot.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.model3d.json) avec Kompix Editor.<br>Regarder les axes des quatre servos dans la liste. | « palonnier », « palonnier_2 », « palonnier_3 », « palonnier_4 ».<br>Le bras est monté comme avant. | ⬜ |
+| 6 | Dans ce même bras, changer l'angle d'une liaison pivot. | La pièce tourne autour du palonnier de son servo, comme avant. | ⬜ |
 
 ---
 

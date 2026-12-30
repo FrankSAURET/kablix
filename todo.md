@@ -13,7 +13,7 @@
 1. 🔧 (P30.1) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
 2. 🔧 (P30.2) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
 3. 🔧 (P30.10) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
-4. 🔧 (P30.3) — Traduit horn pour les servo
+4. 🔧 (P30.3 ; Kompix Editor ✅ v2026.10.0.178, recette K57 ; reste Kablix) — Traduit horn pour les servo
 5. 🔧 (P30.4) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
 6. 🔧 (P30.5) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
 7. 🔧 (P30.6) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
@@ -39,7 +39,8 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 
 1. 🔧 **P30.1, Kablix** — icône d'explication : fond du bouton entièrement rouge (le rouge actuel), symbole jaune par-dessus, sans contour ni blanc de bouton autour. Piste à vérifier : `media/erreur.svg` et son bouton (rouge et jaune), et non `media/aide.svg` (point d'interrogation blanc).
 2. 🔧 **P30.2, Kablix** — bouton « 3D » : remplacer le texte (`view-3d` de `src/webview-html.ts`) par le dessin de Frank, groupe « 3D » de `media/icones.svg` (`scripts/_extract-icon.mjs`).
-3. 🔧 **P30.3, Kablix puis Kompix Editor** — « horn » des servos traduit par « palonnier » partout où l'utilisateur le lit (propriétés, aide, noms d'axes). Le nom interne `horn` reste dans les fichiers, sinon les montages existants cassent. Partie Kompix Editor : `kompix_editor.30.md`.
+3. ✅ v2026.10.0.178 (Kompix Editor), recette K57 — **P30.3, Kablix puis Kompix Editor** — « horn » des servos traduit par « palonnier » partout où l'utilisateur le lit (propriétés, aide, noms d'axes). Le nom interne `horn` reste dans les fichiers, sinon les montages existants cassent. Partie Kompix Editor : `kompix_editor.30.md`.
+   - 🔧 **Kablix** : même traduction dans Kablix (propriétés, aide, noms d'axes de la vue 3D), puis ré-embarquer le paquet `servo` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`).
 4. 🔧 **P30.4, Kablix** — coller une image dans la page de la recette, si possible dans la zone de texte. La page n'écrit que la case Résultat : image enregistrée dans un dossier à côté, lien dans la case, vignette affichée. Collage à prouver par `npm run verify:recette`.
 5. 🔧 **P30.5, Kompix Editor** — récupérer les composants 3D : export au format FreeCAD, d'une pièce et d'un assemblage. Répondre aussi à sa question « comment les récupérer » dans la recette. Consigne : `kompix_editor.31.md`.
 6. 🔧 **P30.6, Kompix Editor** — textes des cartes et des composants lissés : au zoom, on voit les traits dont les angles débordent. Polices existantes ou fabriquées, logo Raspberry Pi vectoriel (Wikipédia). Consigne : `kompix_editor.32.md`.
@@ -867,6 +868,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.178 (Kompix Editor) — P30.3 : « horn » des servos affiché « palonnier » (30/12/2026)
+
+1. ✅ **Affichage** : en français, l'axe `horn` se lit « palonnier » dans la liste des axes, la bulle des billes, l'inspecteur (titre, nom, noms proposés, « Emboîter sur », cibles d'alignement), les contraintes, les étapes de « Liaison », la légende des degrés de liberté et la « Vue Kablix ». `horn_2` donne `palonnier_2`. Passe par la table de traduction : « horn » en anglais.
+2. ✅ **Nom interne inchangé** : fichiers, montages et simulation gardent `horn`. « palonnier » tapé dans le champ Nom enregistre `horn`. Si l'ensemble a déjà un axe `horn`, le mot tapé est gardé tel quel.
+3. ✅ **Paquet `servo` en `2026.12.1`** : sa description française dit « palonnier ». Rien d'autre ne change dedans, il reste Béta. Aucun autre paquet ne montrait « horn » en français. `led` et `relais-srd`, retouchés par Frank, n'ont pas été touchés.
+4. ✅ **Guides des deux bras robots** : « axe `palonnier` du servo ».
+5. ℹ️ **Deux « palonnier » possibles** : le fémur et le tibia du robot araignée ont déjà un axe qui s'appelle vraiment `palonnier`. Quand deux lignes d'une liste de choix seraient identiques, la pièce qui porte l'axe est ajoutée.
+6. ℹ️ **Autres noms d'axes, montrés tels quels, non traités** : `pose`, `faisceau`, `pivot`, `arbre`, `alesage`, `moyeu`, `roue-g`, `roue-d`, `roue-folle`, `moteur-gauche`, `moteur-droit`, `fixation-1`, `hanche-…`, `genou`, `pointe`, `patte-1`. Ils sont déjà en français ; c'est en anglais qu'ils ne sont pas traduits.
+7. ✅ **Essais neufs** : `axis-label.test.ts` (5) et section 33 du banc (9, vraie souris sur la bille). Contre-épreuve sur le code d'avant : 2 et 7 échecs. Image du servo regardée.
+8. ✅ **Contrôles** : typage, construction et banc de la visionneuse verts. `npm test` : 10 échecs, exactement les mêmes 10 qu'avant toute modification (araignée ×4, `araignee.kompix`, `chassis-2-roues`, `led` ×2, planche des composants ×2). La consigne en annonçait 9.
+9. ℹ️ **Piège relevé** : `build-meca.ts` refait tous les paquets mécaniques et retire l'axe `axe1` que Frank a ajouté à `chassis-2-roues.kompix`. C'est arrivé pendant ce lot ; le fichier a été remis aussitôt, identique à la version enregistrée. À savoir avant de relancer ce script.
+10. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.11.5.527 — Trois bancs instables fiabilisés : analyseur I²C, netcache, recette (30/12/2026)
 
