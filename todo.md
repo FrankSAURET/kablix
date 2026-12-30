@@ -54,7 +54,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 
 ### La recette
 
-11. 🔧 **P30.11, Kompix Editor** — bibliothèque : le groupe **Mécanique** a disparu (K17.2, K24.9, K24.12 ; reste « Ma bibliothèque », cartes, électronique). Cause trouvée : le réglage `kompixEditor.libraryFolders` de Frank pointe sur `components\meca`, « Ma bibliothèque » masque donc tous les paquets mécaniques livrés. Le remettre, ajouter un essai. Consigne : `kompix_editor.35.md`.
+11. ✅ v2026.10.0.183 (Kompix Editor), recette K17.2, K24.9, K24.12 — **P30.11, Kompix Editor** — bibliothèque : le groupe **Mécanique** a disparu (K17.2, K24.9, K24.12 ; reste « Ma bibliothèque », cartes, électronique). Cause trouvée : le réglage `kompixEditor.libraryFolders` de Frank pointe sur `components\meca`, « Ma bibliothèque » masque donc tous les paquets mécaniques livrés. Le remettre, ajouter un essai. Consigne : `kompix_editor.35.md`.
 12. 🔧 **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7).
 13. 🔧 **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`.
     - 🔧 **Kablix** : ré-embarquer ce qui a changé et vérifier que la simulation suit NO et NF.
@@ -868,6 +868,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.183 (Kompix Editor) — P30.11 : la catégorie « Mécanique » est revenue dans la bibliothèque (30/12/2026)
+
+1. ✅ **Rangement** : un paquet d'un dossier de Frank qui remplace un paquet livré prend la catégorie de celui-ci (Mécanique, Cartes, Électronique). C'est toujours le paquet de Frank qui est lu. « Ma bibliothèque » ne garde que les types que l'extension ne livre pas ; vide, elle ne s'affiche pas. Réglages VS Code non touchés.
+2. ✅ **Bulle** : dernière ligne « Votre version, lue dans vos dossiers de bibliothèque ». Texte EN et FR faits, description du réglage `kompixEditor.libraryFolders` mise à jour.
+3. ✅ **Second défaut trouvé et corrigé** : un paquet de l'utilisateur sans volume faisait disparaître le paquet livré du même type.
+4. ✅ **Essais neufs** dans `library.test.ts` : dossier qui double tous les paquets de `components/meca`, paquet illisible, paquets sans volume. Contre-épreuve : ils échouent sur l'ancien code. Le banc joue maintenant le cas de Frank (dossier en double) et lit la bulle.
+5. ✅ **Contrôles** : typage, construction et banc verts. `npm test` : 8 échecs, les mêmes avant et après le lot (araignée ×5, `chassis-2-roues`, `led` ×2).
+6. ✅ **Recette** : K17.2, K24.9 et K24.12 remises à ⬜, étapes réécrites.
+7. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.11.5.528 — P30.1 : bouton des explications de défaut tout rouge (30/12/2026)
 
