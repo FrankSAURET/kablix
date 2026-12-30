@@ -17,8 +17,8 @@ Capteur numérique 1-wire de température et d'humidité, le petit frère bleu d
 
 | Propriété | Rôle | Défaut |
 |-----------|------|--------|
-| `temperature` | Température (°C) | 22 |
-| `humidity` | Humidité (%) | 50 |
+| `temperature` | Température (°C), réglée au curseur en simulation | 22 |
+| `humidity` | Humidité (%), réglée au curseur en simulation | 50 |
 | `angle` | Orientation (0/90/180/270°) | 0 |
 
 ## Utilisation

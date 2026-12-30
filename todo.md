@@ -471,7 +471,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 102. ⏳ `pinScale` du capteur de flamme traité dans le paquet (positions effectives + groupe `scale(10/9,6)`, cadre et viewBox 208,3333 × 64,0625) plutôt que par un facteur d'échelle dans le format (il n'en a pas) : recette B2.16.
 103. ⏳ C6k côté Kablix : remplacer `<kablix-flame-sensor>` par `flame.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (curseur d'intensité de flamme en simulation : reste dans l'élément de Kablix).
 104. ⏳ C6k : libellé, description et libellé de propriété du paquet `flame` en ES/ZH avant publication (EN et FR faits).
-105. ⏳ C6k : `sim.model` `ao-do-sensor` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
+105. ✅ C6k : `sim.model` `ao-do-sensor` est décrit dans `docs/systeme_specification.md` (depuis v2026.10.0.33 ; vérifié en v2026.11.5.524).
 106. ⏳ Capteur de gaz converti (`components/gas-sensor.kompix`, Béta tant que Frank ne l'a pas dit) et ses cotes (recette B2.16), choisies sans lui (à l'échelle du dessin : carte `#0664af` 28,74 × 15,53 × 1,6 percée de 4 trous ; capteur MQ cylindre Ø 16,29, couleur du boîtier `#dedede` ; embases 1,8 × 1,8 × 2,5 ; tiges 0,64 × 0,64 de 6,15 de long à mi-hauteur des embases).
 107. ⏳ Hauteur du capteur MQ du capteur de gaz fixée à 10 mm (le MQ-2 réel fait environ 20 × 15 avec son socle) : recette B2.16.
 108. ⏳ Potentiomètre de sensibilité du module MQ réel absent du dessin de Kablix, donc du volume du capteur de gaz : recette B2.16.
@@ -503,7 +503,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 134. ⏳ Petits composants CMS du capteur de pouls gardés en plaques de 0,6 (deux résistances `resistance-1/2` et leurs bornes) ; pastilles et sérigraphie omises, plates : recette B2.16.
 135. ⏳ C6p côté Kablix : remplacer `<kablix-heart-beat-sensor>` par `heartbeat.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (curseur `bpm` et courbe à l'horloge réelle en simulation : restent dans l'élément de Kablix).
 136. ⏳ C6p : libellé et description du paquet `heartbeat` en ES/ZH avant publication (EN et FR faits).
-137. ⏳ C6p : `sim.model` `heartbeat` nouveau dans kompix-core (constantes de `pulseWaveform` de Kablix, horloge réelle), à reporter dans la spécification de Kablix par la session Kablix.
+137. ✅ C6p : `sim.model` `heartbeat` est décrit dans `docs/systeme_specification.md` (depuis v2026.10.0.38 ; vérifié en v2026.11.5.524).
 138. ⏳ Capteur d'inclinaison converti (`components/tilt.kompix`, Béta tant que Frank ne l'a pas dit) et ses cotes (recette B2.16), choisies sans lui (à l'échelle du dessin, cadre non entier 105,82864 × 60 : carte `#19365e` 18,67 × 14,58 × 1,6 au contour de `path24`, 4 trous ; embases 1,72 × 1,72 × 2,5 ; tiges 0,64 × 0,64 de 6,15 coudées vers l'est jusqu'au droit des pastilles).
 139. ⏳ Corps du capteur d'inclinaison en PRISME diagonal (contour de `path66`, hauteur = petit côté 4,56, base à 2,2 : posé sur les CMS, car il passe au-dessus de la résistance nord) au lieu d'un vrai cylindre couché, que la géométrie fixe ne sait pas faire (extrusion verticale seulement). Pattes `patte-capteur-1/2` en barres de 0,6 sous le corps : recette B2.16.
 140. ⏳ Petits trous de fixation du capteur d'inclinaison (`g59`, `g63`, 4 disques de Ø 3,0 dessinés) NON percés — la patte nord-est du capteur passe sur l'un d'eux ; les 4 trous de `path24` le sont : recette B2.16.
@@ -534,7 +534,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 165. ⏳ Consigne C6s : comptes annoncés différents du dessin réel — 267 `<use>` (et non 347, tous dans `<defs>`) ; un seul `<text>` (vide, hors cadre), inscriptions en tracés. Le test vérifie les comptes réels.
 166. ⏳ Clavier matriciel converti (`components/keypad.kompix`, Béta tant que Frank ne l'a pas dit) et ses cotes (recette B2.16), choisies sans lui (à l'échelle du dessin : membrane 3 col 53,12 × 80,01 × 2,5, 4 col 67,52 × 80,01 ; support 0,8, touches 0,2, nappe 0,2, connecteur 2,5 ; touches dures 3 col 53,15 × 71,48 × 10,6, 4 col 67,18 × 71,48, carte 1,6, touches 3 mm, broches 6 mm sous la carte).
 167. ⏳ Clavier : état enfoncé des touches et interaction (clic qui appuie, raccourcis clavier de `wireKeys`) non portés par le format ; restent dans l'élément de Kablix.
-168. ⏳ Clavier : la fiche d'aide FR reprise de Kablix ne dit rien de la propriété `hardkeys` (touches dures) ; à compléter côté Kablix, puis à reprendre.
+168. ⏳ Clavier : fiche FR de Kablix complétée (`hardkeys`, `columns`) en v2026.11.5.524 ; reste à reprendre l'aide dans `keypad.kompix` côté Kompix Editor.
 169. ⏳ C6t côté Kablix : remplacer `<kablix-membrane-keypad>` par `keypad.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22 (appui des touches en simulation : reste dans l'élément de Kablix).
 170. ⏳ Idée seulement (rien de fait) : touches mobiles dans la scène 3D de Kablix (touche qui s'enfonce à l'appui) : en attente de la décision de Frank, recette D2.13.
 171. ⏳ C6t : libellé, description et libellés de propriétés du paquet `keypad` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `keypad` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
@@ -558,7 +558,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 189. ⏳ Boutons : état enfoncé (`pressed`, cercle `.button-active-circle` visible) non porté par le format ; état de simulation, reste à l'hôte. `label` hors dessin, non porté.
 190. ⏳ Boutons : vis du 12 mm en `fill="#1b1b1"` dans le dessin de Kablix, valeur INVALIDE (rendue noire) ; gardée telle quelle dans le paquet. À corriger dans Kablix ET dans le paquet si Frank le veut (refaire la capture puis le paquet).
 191. ⏳ Boutons : libellés FR incohérents repris de Kablix, « Bouton » (12 mm) et « Bouton poussoir (6 mm) » ; à harmoniser dans Kablix et dans le paquet si Frank le veut.
-192. ⏳ Boutons : les fiches d'aide de Kablix (FR et EN) citent les propriétés `label` et `key`, absentes du catalogue et du paquet ; fiches reprises telles quelles, à corriger côté Kablix.
+192. ⏳ Boutons : fiches FR de Kablix corrigées en v2026.11.5.524 (plus de `label` ni de `key`) ; reste à reprendre l'aide dans les deux paquets côté Kompix Editor, et les fiches EN avant publication.
 193. ⏳ Bouton-poussoir choisi sans Frank comme troisième composant nu (point 124) — recette B2.16.
 194. ⏳ C6w côté Kablix : remplacer `<kablix-pushbutton>` et `<kablix-pushbutton-6mm>` par `button.kompix` et `button-6mm.kompix`, sur demande de Frank seulement ; dépend des points 18 à 22.
 195. ⏳ C6w : libellés, descriptions et libellé de propriété des paquets `button` et `button-6mm` en ES/ZH avant publication (EN et FR faits) ; `sim.model` `pushbutton` nouveau dans kompix-core, à reporter dans la spécification de Kablix par la session Kablix.
@@ -815,6 +815,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.524 — Fiches d'aide françaises : propriétés exactes (30/12/2026)
+
+1. ✅ **25 fiches de `docs/fr/composants/` recalées sur le catalogue** : propriétés inexistantes retirées (`led`, `button`, `button-6mm`, `neopixel-matrix`, `led-ring`, `ntc-temp`, `heartbeat`), réglages oubliés ajoutés (`servo`, `transistor`, `npn`, `pnp`, `keypad`, `sonde-logique`, `alim`, `gbf`, `multimetre`, `oscillo`, `powerbank`), valeurs de départ de `powerbank` rectifiées. Ce qui se règle au curseur ou à la souris en simulation est dit dans la ligne (`dht11`, `dht22`, `hcsr04`, `ldr`, `photodiode`, `phototransistor`, `oscillo`). Essais : recette A13.2 et A13.3.
+2. ✅ **Fiche `oled-ssd1306` réécrite** : broches I²C et SPI, propriété `pins`. Elle ne décrivait que le SPI. Essai : recette A13.1.
+3. ✅ **`verify:docs` compare les fiches au catalogue** (`scripts/verify-docs.mjs`) : propriété inexistante, réglage oublié, valeur par défaut numérique fausse. Contre-épreuve sur les fiches d'avant le lot (`--fiches=<dossier>`) : les trois contrôles échouent.
+4. ✅ Points 105 et 137 soldés : les deux modèles étaient déjà dans la spécification.
+5. ⏳ Fiches EN, ES et ZH à recaler de la même façon avant publication ; le contrôle ne porte que sur le français.
+6. ⏳ Aide des paquets de Kompix Editor reprise des anciennes fiches (points 168 et 192 pour le clavier et les boutons ; les autres composants de l'item 1 sont à vérifier) : lot côté Kompix Editor.
+7. ✅ **Contrôles** : typage et construction verts, `verify:docs` 41 contrôles, `verify:all` 188/193 (aucun code du logiciel modifié dans ce lot). `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN de la 3D) attendent la publication ; `verify:relais-marquage` : question K36.11.
+8. ⏳ Deux bancs intermittents, rouges dans `verify:all`, verts deux fois sur deux rejoués seuls : `verify:picow-led` (sa contre-épreuve a vu la LED allumée) et `verify:ascenseur` (exception dans la page, ligne 145). Cause non cherchée ; à reprendre s'ils retombent.
+
+---
 
 # v2026.11.5.523 — Trois bancs rouges repris : linter, volumes, sonde-fil (30/12/2026)
 

@@ -15,9 +15,7 @@ Bouton tactile 12 mm momentané. Au repos le circuit est ouvert ; appuyé, il re
 
 | Propriété | Rôle | Défaut |
 |-----------|------|--------|
-| `color` | Couleur | green |
-| `label` | Texte sous le bouton | — |
-| `key` | Raccourci clavier | — |
+| `color` | Couleur : vert, rouge, bleu, jaune, noir ou blanc | green |
 
 ## Utilisation
 

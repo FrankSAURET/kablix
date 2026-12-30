@@ -441,6 +441,71 @@ ok('vsix : matcher .vscodeignore cohérent (src/ exclu, dist/webview.js ré-incl
   excluded('src/panel.ts') && excluded('dist/pinout/uno.svg') === false && !excluded('dist/webview.js'),
   `src=${excluded('src/panel.ts')} webview=${excluded('dist/webview.js')}`);
 
+// --- Tableau « Propriétés » des fiches FR = réglages réels du catalogue --------
+// Une fiche ne cite que ce qui se règle (dans le panneau, ou au curseur / à la
+// souris si la ligne le dit), n'oublie aucun réglage, et donne le bon défaut.
+{
+  // Noms écrits autrement dans la fiche (formule, libellé affiché, électrode).
+  const ALIAS = {
+    ldr: { '$L_0$': 'l0', '$R_{L_0}$': 'rl0', '$\\gamma$': 'gamma' },
+    hall: { '`V+`': 'vplus', '`GND`': 'gnd', '`S`': 's' },
+    aimant: { '`Fixé sur`': 'mount' },
+    'fin-de-course': { '**Contact**': 'contact' },
+  };
+  // Réglage masqué par une condition (showIf) que le composant ne remplit
+  // jamais : la grille d'un NPN. Changer la référence (`ref`) d'un circuit fait
+  // passer à la fiche d'un autre modèle : la famille 74 n'est pas due sur un
+  // CD40xx. Le « transistor » change de famille par son sélecteur, dans la même
+  // fiche : tout y est atteignable.
+  const atteignable = (d, p) => d.type === 'transistor'
+    || [p.showIf ?? []].flat().every((c) => c.equals.includes(d.attrs?.[c.attr] ?? '')
+      || (c.attr !== 'ref' && (d.props ?? []).some((q) => q.attr === c.attr)));
+  // Réglages communs à tous les composants ou choisis hors du panneau.
+  const TOUJOURS = new Set(['angle', 'ref']);
+  // `--fiches=<dossier>` : contre-épreuve sur d'autres fiches que celles du dépôt.
+  const dossier = process.argv.find((a) => a.startsWith('--fiches='))?.slice(9)
+    ?? join(root, 'docs', 'fr', 'composants');
+  const nombre = (s) => {
+    const t = String(s).replace(/[`*\s]/g, '').replace(',', '.');
+    return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+  };
+  const inconnues = [];
+  const oubliees = [];
+  const defauts = [];
+  for (const type of types) {
+    const chemin = join(dossier, `${type}.md`);
+    if (!existsSync(chemin)) continue;
+    const defs = CATALOG.filter((d) => d.type === type);
+    const props = defs.flatMap((d) => (d.props ?? []).filter((p) => atteignable(d, p)));
+    const attrs = [...new Set(props.map((p) => p.attr))];
+    const section = readFileSync(chemin, 'utf8').match(/^## Propriétés[\s\S]*?(?=^#{2,3} |^---|(?![\s\S]))/m)?.[0] ?? '';
+    const cites = new Set();
+    for (const ligne of section.split(/\r?\n/).filter((l) => l.startsWith('|')).slice(2)) {
+      const cases = ligne.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
+      const alias = ALIAS[type]?.[cases[0]];
+      let noms = alias ? [alias] : [...cases[0].matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+      // « `ad0` … `ad5` » : toute la suite, dans l'ordre du catalogue.
+      if (noms.length === 2 && cases[0].includes('…')) {
+        const [a, b] = noms.map((n) => attrs.indexOf(n));
+        if (a >= 0 && b > a) noms = attrs.slice(a, b + 1);
+      }
+      for (const nom of noms) {
+        cites.add(nom);
+        const horsPanneau = /au curseur en simulation|à la souris/.test(ligne)
+          && defs.some((d) => d.simControl || nom in (d.attrs ?? {}));
+        if (!attrs.includes(nom) && !TOUJOURS.has(nom) && !horsPanneau) inconnues.push(`${type}.${nom}`);
+        const lu = noms.length === 1 ? nombre(cases.at(-1)) : null;
+        const vrais = defs.map((d) => nombre(d.attrs?.[nom] ?? '')).filter((v) => v !== null);
+        if (lu !== null && vrais.length && !vrais.includes(lu)) defauts.push(`${type}.${nom} (${lu} au lieu de ${vrais[0]})`);
+      }
+    }
+    for (const a of attrs) if (!cites.has(a)) oubliees.push(`${type}.${a}`);
+  }
+  ok('fiches FR : aucune propriété citée qui n’existe pas', !inconnues.length, inconnues.join(', '));
+  ok('fiches FR : aucun réglage du panneau oublié', !oubliees.length, oubliees.join(', '));
+  ok('fiches FR : valeurs par défaut égales à celles du catalogue', !defauts.length, defauts.join(', '));
+}
+
 let fail = 0;
 let warn = 0;
 for (const r of checks) {

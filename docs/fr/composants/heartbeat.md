@@ -12,11 +12,9 @@ Capteur optique de fréquence cardiaque. Sortie analogique (pulsation).
 | **OUT** | Sortie analogique |
 | **GND** | Masse |
 
-## Propriétés
+## En simulation
 
-| Propriété | Rôle | Défaut |
-|-----------|------|--------|
-| `value` | Pulsation simulée (%) | 50 |
+Un **curseur** sur le composant règle le pouls, de 0 à 200 battements par minute (72 au départ). Le composant n'a aucune propriété à régler dans le panneau.
 
 ## Utilisation
 

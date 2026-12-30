@@ -12,11 +12,9 @@ Thermistance NTC : résistance fonction de la température. Sortie analogique.
 | **OUT** | Sortie analogique |
 | **GND** | Masse |
 
-## Propriétés
+## En simulation
 
-| Propriété | Rôle | Défaut |
-|-----------|------|--------|
-| `value` | Température simulée (%) | 50 |
+Un **curseur** sur le composant règle la température, de −55 à +125 °C (25 °C au départ). Le composant n'a aucune propriété à régler dans le panneau.
 
 ## Utilisation
 

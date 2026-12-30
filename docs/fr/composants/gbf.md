@@ -26,6 +26,7 @@ Les deux prises sont espacées de 20 px (deux pas de grille). Câblez **Vs** sur
 | `amplitude` | **Amplitude crête-à-crête** (V), 0 à 10 par pas de **0,1** | `5` |
 | `offset` | **Décalage continu** (V), −5 à +5 par pas de **0,1** | `0` |
 | `duty` | **Rapport cyclique** (%), 0 à 100 au **pourcent** | `50` |
+| `etiquette` | Étiquette affichée sur le composant, y compris en simulation (texte libre) | *(vide)* |
 
 > Ces valeurs sont l'état de **départ** : ce sont elles qui reviennent à chaque lancement de simulation. Les boutons tournés en cours de séance ne modifient pas le projet — l'énoncé garde ses réglages d'origine.
 

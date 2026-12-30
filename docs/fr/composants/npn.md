@@ -26,6 +26,8 @@ Les pattes s'appellent **1**, **2** et **3**, dans l'ordre du dessin — jamais 
 | `text` | Inscription du boîtier (une ligne par ligne saisie) | NPN |
 | `vcemax` | Vce max (V) | 40 |
 | `icmax` | Ic max (A) | 0,6 |
+| `vcesat` | Vce(sat) (V) | 0,2 |
+| `pmax` | Puissance max (W). Pour information : la simulation ne la surveille pas | *(vide)* |
 
 Une patte ne porte **qu'une** électrode : poser l'émetteur sur la patte déjà prise par le collecteur **échange** les deux.
 

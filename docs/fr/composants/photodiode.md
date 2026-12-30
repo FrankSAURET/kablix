@@ -20,7 +20,7 @@ Elle travaille **en inverse** : la cathode va vers le plus, l'anode vers le moin
 | `eemax` | Éclairement maximal du curseur (mW/cm²) | 5 |
 | `ron` | Résistance sous l'éclairement maximal (Ω) | 20 000 |
 | `rdark` | Résistance dans le noir complet (Ω) | 100 000 000 |
-| `ee` | Éclairement du point de repos (mW/cm²) | 1 |
+| `ee` | Éclairement au départ (mW/cm²), réglé au curseur en simulation | 1 |
 | `tint` | Teinte du boîtier dans la vue 3D : transparent, bleu clair, bleu, bleu nuit ou noir (section « Aspect en 3D ») | transparent |
 
 ## En simulation

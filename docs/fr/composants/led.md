@@ -15,8 +15,7 @@ Diode électroluminescente 5 mm. S'allume quand l'anode est au + et la cathode �
 
 | Propriété | Rôle | Défaut |
 |-----------|------|--------|
-| `color` | Couleur du boîtier | red |
-| `lightColor` | Couleur de la lumière | selon color |
+| `color` | Couleur du boîtier et de la lumière | red |
 | `legLength` | Longueur des pattes dans la vue 3D, de 2 à 27 mm (section « Aspect en 3D ») | 27 |
 
 ## Utilisation

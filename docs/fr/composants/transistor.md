@@ -67,7 +67,10 @@ Les noms de broches ne changent **jamais** au sein d'une famille : changer de r�
 | `rdson` | Rds(on) (Ω) — MOSFET personnalisé | 0,5 |
 | `vcemax` | Vce max (Vds max sur un MOSFET), en V — modèle personnalisé | 40 |
 | `icmax` | Ic max (Id max sur un MOSFET), en A — modèle personnalisé | 0,6 |
-| `text` | Inscription du boîtier — modèle personnalisé | NPN |
+| `vcesat` | Vce(sat), en V — bipolaire personnalisé | 0,2 |
+| `vgsth` | Vgs(th) max, en V : tension de grille qui ouvre le canal — MOSFET personnalisé | 2,1 |
+| `pmax` | Puissance max, en W — modèle personnalisé. Pour information : la simulation ne la surveille pas | *(vide)* |
+| `text` | Inscription du boîtier — modèle personnalisé | ? |
 | `e` / `b` / `c` | Patte portant chaque électrode — bipolaire personnalisé | 1 / 2 / 3 |
 | `g` / `d` / `s` | Patte portant chaque électrode — MOSFET personnalisé | 1 / 2 / 3 |
 | `angle` | Orientation (0/90/180/270°) | 0 |

@@ -13,12 +13,9 @@ Matrice de LED RGB adressables (WS2812), pilotée par une seule broche de donné
 | **DIN** | Données entrantes |
 | **DOUT** | Données sortantes |
 
-## Propriétés
+## Taille
 
-| Propriété | Rôle | Défaut |
-|-----------|------|--------|
-| `rows` | Nombre de lignes | 8 |
-| `cols` | Nombre de colonnes | 8 |
+La matrice compte **8 lignes de 8 LED**, soit 64 LED. Cette taille est fixe : elle ne se règle pas dans le panneau.
 
 ## Utilisation
 

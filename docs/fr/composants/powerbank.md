@@ -19,8 +19,9 @@ Les fils câblés sur V+ et GND prennent automatiquement les couleurs rouge et n
 
 | Propriété | Rôle | Défaut |
 |-----------|------|--------|
-| `maxcurrent` | Courant maximal fourni (A), 0,1 à 10 par pas de 0,1 | `2` |
-| `capacity` | Capacité (mAh), 1 à 50 000 | `10000` |
+| `maxcurrent` | Courant maximal fourni (A), 0,1 à 10 par pas de 0,1 | `2,1` |
+| `capacity` | Capacité (mAh), 1 à 50 000 | `5000` |
+| `etiquette` | Étiquette affichée sur le composant, y compris en simulation (texte libre) | *(vide)* |
 
 La tension n'est pas réglable : contrairement à l'alim de laboratoire, la batterie n'a ni bouton ni afficheur.
 

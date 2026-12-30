@@ -21,6 +21,7 @@ Les deux prises sont espacées de 20 px (deux pas de grille). Les fils câblés 
 |-----------|------|--------|
 | `voltage` | **Tension de démarrage** (V), 0 à 30 par pas de 0,1 | `5` |
 | `maxcurrent` | Courant maximal fourni (A), 0,1 à 10 par pas de 0,1 | `1` |
+| `etiquette` | Étiquette affichée sur le composant, y compris en simulation (texte libre) | *(vide)* |
 
 > `voltage` est la valeur au **lancement** de la simulation : le bouton la fait ensuite varier librement, et la tension repart de cette valeur à chaque nouveau lancement.
 

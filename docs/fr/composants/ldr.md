@@ -31,7 +31,7 @@ Avec :
 | $L_0$ | Éclairement de référence (lx) | 10 |
 | $R_{L_0}$ | Résistance mesurée à l'éclairement de référence (Ω) | 100 k |
 | $\gamma$ | Coefficient de sensibilité | 0,8 |
-| lux | Éclairement du point de repos (lx) | 500 |
+| `lux` | Éclairement au départ (lx), réglé au curseur en simulation | 500 |
 
 ## En simulation
 

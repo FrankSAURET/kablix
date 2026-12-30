@@ -23,13 +23,14 @@ Si la courbe part vers le bas au lieu du haut, les deux fils sont inversés — 
 |-----------|------|--------|
 | `voltsdiv` | Hauteur d'un carreau, en volts : `0.1`, `0.5`, `1`, `2` ou `5` | `1` |
 | `sdiv` | Largeur d'un carreau, en secondes — **nombre libre** | `1` |
-| `trigger` | Tension de **déclenchement**, en volts. **Vide** = posée toute seule | *(vide)* |
 | `triggeredge` | Sens du front qui déclenche : `rising` (montant) ou `falling` (descendant) | `rising` |
-| `triggerpos` | **Position** du déclenchement sur la largeur de l'écran : `0` = bord gauche, `1` = bord droit | `0` |
-| `cursort` / `cursorv` | Case **T** / **V** des curseurs de mesure : `1` = cochée | `0` |
-| `cursortpos` / `cursorvpos` | Place des deux lignes du curseur, en carreaux depuis le centre | `-0.5,0.5` |
+| `etiquette` | Étiquette affichée sur le composant, y compris en simulation : ce que l'appareil mesure (texte libre) | *(vide)* |
+| `trigger` | Tension de **déclenchement**, en volts, réglée à la souris sur l'écran. **Vide** = posée toute seule | *(vide)* |
+| `triggerpos` | **Position** du déclenchement sur la largeur de l'écran, réglée à la souris : `0` = bord gauche, `1` = bord droit | `0` |
+| `cursort` / `cursorv` | Case **T** / **V** des curseurs de mesure, cochée à la souris sur l'appareil : `1` = cochée | `0` |
+| `cursortpos` / `cursorvpos` | Place des deux lignes du curseur, déplacées à la souris, en carreaux depuis le centre | `-0.5,0.5` |
 
-Les deux se règlent dans le panneau à tout moment, ou **à la souris sur les boutons pendant la simulation**.
+Les quatre premières se règlent dans le panneau à tout moment ; `voltsdiv` et `sdiv` se règlent aussi **à la souris sur les boutons pendant la simulation**. Les autres n'apparaissent pas dans le panneau : elles se règlent directement **sur l'appareil**.
 
 ## Les deux boutons
 

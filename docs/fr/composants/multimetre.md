@@ -20,6 +20,7 @@ Les deux prises sont espacées de 20 px (deux pas de grille). Si la mesure sort 
 | Propriété | Rôle | Défaut |
 |-----------|------|--------|
 | `mode` | Mesure : `voltage` (tension continue) ou `current` (courant continu) | `voltage` |
+| `etiquette` | Étiquette affichée sur le composant, y compris en simulation : ce que l'appareil mesure (texte libre) | *(vide)* |
 
 Le mode se choisit dans le panneau **à tout moment**, ou d'un clic sur l'inter à bascule **pendant la simulation**. Changer de mode remet l'écran à zéro : des ampères lus comme des volts ne veulent rien dire.
 

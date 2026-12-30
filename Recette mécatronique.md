@@ -350,6 +350,14 @@ Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 
 | ----- | ----- | ------- | -------- |
 | A12.1 | Ruban plus long que ce que pilote le programme.<br>**1.** Ouvrir [`Kablix-mecatronique\testkablix\led-strip-apa102-pico.projix`](testkablix/led-strip-apa102-pico.projix) + `led-strip-apa102-pico.py` (même dossier).<br>**2.** Dans VS Code, barre du bas, vérifier que le `.py` est en « CRLF ».<br>**3.** Cliquer le ruban, mettre le nombre de LED à 60.<br>**4.** Lancer la simulation.<br>**5.** Fermer sans enregistrer. | Le ruban est encadré en rouge.<br>Le message dit que le code pilote 30 LED mais que le ruban en compte 60. | ⬜ |
 
+## A13. Fiches d'aide : propriétés exactes (v2026.11.5.524)
+
+| #     | Faire | Attendu | Résultat |
+| ----- | ----- | ------- | -------- |
+| A13.1 | Fiche de l'écran OLED.<br>**1.** Poser un « Écran OLED (SSD1306) » sur la feuille.<br>**2.** Ouvrir sa fiche d'aide depuis l'inspecteur. | Deux tableaux de broches : I²C et SPI.<br>La propriété `pins` (Interface) est décrite. | ⬜ |
+| A13.2 | Fiche du servo.<br>**1.** Poser un servomoteur.<br>**2.** Ouvrir sa fiche d'aide.<br>**3.** Comparer le tableau « Propriétés » à l'inspecteur. | Les deux impulsions et le temps de rotation sont dans la fiche.<br>Mêmes valeurs de départ : 500, 2500 et 2. | ⬜ |
+| A13.3 | Fiche du bouton poussoir.<br>**1.** Poser un bouton poussoir.<br>**2.** Ouvrir sa fiche d'aide. | Une seule propriété : la couleur.<br>Plus de texte sous le bouton ni de raccourci clavier. | ⬜ |
+
 ---
 
 # B. Kompix Editor

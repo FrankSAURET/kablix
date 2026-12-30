@@ -16,7 +16,6 @@ Petit bouton tactile 6 mm, même fonctionnement que le bouton 12 mm.
 | Propriété | Rôle | Défaut |
 |-----------|------|--------|
 | `color` | Couleur | red |
-| `key` | Raccourci clavier | — |
 
 ## Utilisation
 

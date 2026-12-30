@@ -17,8 +17,8 @@ Capteur numérique 1-wire de température et d'humidité.
 
 | Propriété | Rôle | Défaut |
 |-----------|------|--------|
-| `temperature` | Température (°C) | 22 |
-| `humidity` | Humidité (%) | 50 |
+| `temperature` | Température (°C), réglée au curseur en simulation | 22 |
+| `humidity` | Humidité (%), réglée au curseur en simulation | 50 |
 
 ## Utilisation
 

@@ -27,6 +27,8 @@ La pince ne consomme rien et n'impose rien : le montage se comporte exactement c
 | Propriété   | Rôle                                                    | Défaut   |
 | ----------- | ------------------------------------------------------- | -------- |
 | `etiquette` | Nom de la voie dans l'analyseur (`horloge`, `donnees`…) | *(vide)* |
+| `voie` | Couleur : bleu, vert, ambre, vert foncé, violet, bleu-vert, rose ou orange | attribuée à la pose |
+| `fenetre` | Ouvrir l'analyseur dans une nouvelle fenêtre (case à cocher) | décochée |
 
 L'étiquette s'affiche **sur la planche, à côté de la pince**, dans la couleur de la voie. Vide, elle est masquée et la voie prend le **nom de la broche** (`Broche 8`, `A0`, `GP14`).
 

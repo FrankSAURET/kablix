@@ -17,7 +17,7 @@ Télémètre à ultrasons : mesure une distance (2–400 cm) par temps de vol.
 
 | Propriété | Rôle | Défaut |
 |-----------|------|--------|
-| `distance` | Distance simulée (cm) | 20 |
+| `distance` | Distance simulée (cm), réglée au curseur en simulation | 20 |
 | `distancemin` / `distancemax` | Bornes du curseur de distance (cm) | 2 / 400 |
 | `temperature` | Température de l'air au démarrage (°C) | 20 |
 

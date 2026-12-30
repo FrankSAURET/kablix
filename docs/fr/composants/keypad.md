@@ -15,7 +15,8 @@ Clavier à membrane ou à touche 4×3 ou 4×4 : matrice de touches lignes × col
 
 | Propriété | Rôle | Défaut |
 |-----------|------|--------|
-| `Colonnes` | Nombre de colonnes (3/4) | 4 |
+| `columns` | Nombre de colonnes (3 ou 4) | 4 |
+| `hardkeys` | Touches dures au lieu de la membrane (case à cocher) | décochée |
 
 ## Utilisation
 

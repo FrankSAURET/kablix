@@ -13,11 +13,9 @@ Anneau de LED RGB adressables (WS2812).
 | **DIN** | Données entrantes |
 | **DOUT** | Données sortantes |
 
-## Propriétés
+## Taille
 
-| Propriété | Rôle | Défaut |
-|-----------|------|--------|
-| `pixels` | Nombre de LED | 16 |
+L'anneau compte **16 LED**. Cette taille est fixe : elle ne se règle pas dans le panneau.
 
 ## Utilisation
 
@@ -25,7 +23,7 @@ Anneau de LED RGB adressables (WS2812).
 - Effets circulaires (rotation, jauge).
 - En simulation, une LED **éteinte reste blanche** (comme sur la vraie carte) et une LED **allumée porte un halo** de sa couleur, d'autant plus large qu'elle est lumineuse.
 - À **faible luminosité**, le boîtier reste **blanc teinté** et c'est le halo qui s'atténue : une WS2812 diffuse la lumière, elle ne devient jamais sombre.
-- L'anneau se **chaîne** comme un pixel : DOUT vers le DIN du composant suivant, et il consomme `pixels` couleurs dans la trame commune.
+- L'anneau se **chaîne** comme un pixel : DOUT vers le DIN du composant suivant, et il consomme 16 couleurs dans la trame commune.
 
 ---
 
