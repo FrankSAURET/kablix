@@ -14,6 +14,7 @@
 // 3. Sauvegarde sans perte de focus (v2026.11.5.477), scénario joué dans Chrome.
 // 4. Bouton Recharger, fusion des saisies et conflits (v2026.11.5.483), joués dans Chrome ;
 //    réouverture sans clic quand l'accès au fichier est resté accordé ; plus de serveur local.
+// 5. Images collées (v2026.11.5.531) : vrai Ctrl+V, vrai double-clic, vraies poignées de fichier.
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -32,9 +33,9 @@ const mdVrai = readFileSync(join(root, 'Recette mécatronique.md'), 'utf8').repl
 const sansConflits = (t) => t.replace(/^# ⚠ Conflits à régler[\s\S]*?(?=^(?:# |<!-- #region))/m, '');
 const md = sansConflits(mdVrai);
 
-// Noyau et quatre parties Chrome indépendantes, joués en même temps (v2026.11.5.496), chacune avec son profil Chrome.
-// PARTIE=noyau|rendu|focus|fusion|recents : n'en jouer qu'une.
-const PARTIES = ['rendu', 'focus', 'fusion', 'recents'], PARTIE = process.env.PARTIE;
+// Noyau et cinq parties Chrome indépendantes, joués en même temps (v2026.11.5.496), chacune avec son profil Chrome.
+// PARTIE=noyau|rendu|focus|fusion|recents|images : n'en jouer qu'une.
+const PARTIES = ['rendu', 'focus', 'fusion', 'recents', 'images'], PARTIE = process.env.PARTIE;
 if (!PARTIE) {
   let bons = 0, total = 0, echec = false;
   await Promise.all(['noyau', ...PARTIES].map((nom) => new Promise((fini) => {
@@ -424,6 +425,124 @@ if (chrome && PARTIE === 'recents') {
   verif(c.retire, 'croix : le fichier sort de la liste');
   verif(c.ouvert === a.rangs.length && c.ouvertTete === 'recette-19.md', `clic sur un récent : recette ouverte, fichier remonté en tête (${c.ouvert} zones, ${c.ouvertTete})`);
   verif(c.retour, 'bouton ⌂ Accueil : retour aux récents, le dernier ouvert en tête');
+}
+
+// --- 6. Images collées (P30.4). Chrome piloté en CDP : un collage fabriqué par script ne prouverait
+// pas le geste. Page servie en local le temps du banc : le stockage privé du navigateur (OPFS), qui
+// donne de vraies poignées de fichier et de dossier, n'existe pas en file://.
+titre('images', 'Images collées :');
+if (chrome && PARTIE === 'images') {
+  const { createServer } = await import('node:http');
+  const serveur = createServer((q, s) => {
+    if (q.url === '/') s.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(html);
+    else if (q.url === '/md') s.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }).end(md);
+    else s.writeHead(404).end();
+  });
+  await new Promise((fini) => serveur.listen(0, '127.0.0.1', fini));
+  const adresse = `http://127.0.0.1:${serveur.address().port}/`;
+  const dormir = (ms) => new Promise((fini) => setTimeout(fini, ms));
+  const p = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profil}`, '--no-first-run', '--disable-gpu', '--no-sandbox', '--window-size=1600,1000', 'about:blank'], { stdio: 'ignore' });
+  try {
+    const actif = join(profil, 'DevToolsActivePort');
+    for (let i = 0; i < 80 && !existsSync(actif); i++) await dormir(250);
+    await dormir(200);
+    const port = readFileSync(actif, 'utf8').split('\n')[0].trim();
+    const pages = async () => (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).filter((x) => x.type === 'page');
+    const ws = new WebSocket((await pages())[0].webSocketDebuggerUrl);
+    await new Promise((fini) => ws.addEventListener('open', fini, { once: true }));
+    let id = 0; const attentes = new Map();
+    ws.addEventListener('message', (e) => { const x = JSON.parse(e.data); attentes.get(x.id)?.(x); attentes.delete(x.id); });
+    const cdp = (method, params = {}) => new Promise((fini) => { attentes.set(++id, fini); ws.send(JSON.stringify({ id, method, params })); });
+    const ev = async (expression) => {
+      const x = await cdp('Runtime.evaluate', { expression: `(async () => { ${expression} })()`, returnByValue: true, awaitPromise: true, userGesture: true });
+      if (x.result?.exceptionDetails) throw new Error(x.result.exceptionDetails.exception?.description ?? 'erreur dans la page');
+      return x.result?.result?.value;
+    };
+    const attendre = async (expression, ms = 5000) => { for (const fin = Date.now() + ms; Date.now() < fin; await dormir(100)) if (await ev(expression)) return true; return false; };
+    const touche = async (key, code, vk, modifiers = 0, commands = []) => {
+      await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, modifiers, commands });
+      await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers });
+    };
+    const coller = () => touche('v', 'KeyV', 86, 2, ['paste']);
+    const clic = async (cible, fois = 1) => {
+      const [x, y] = await ev(`const e = ${cible}; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2];`);
+      for (let n = 1; n <= fois; n++) for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: n });
+    };
+
+    await cdp('Browser.grantPermissions', { origin: adresse.slice(0, -1), permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+    await cdp('Page.enable');
+    // Outils du banc, reposés à chaque chargement. Le choix du dossier est la seule chose simulée :
+    // sa fenêtre est celle de Windows, hors de portée de CDP.
+    await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `
+      window.demandes = 0; window.reponses = [];
+      window.showDirectoryPicker = async () => { window.demandes++; const d = window.reponses.shift(); if (!d) throw new DOMException('annulé', 'AbortError'); return d; };
+      window.dossier = async (nom) => (await navigator.storage.getDirectory()).getDirectoryHandle(nom, { create: true });
+      // Fichier relu pendant que la page l'écrit : lecture ratée, à refaire.
+      window.lireMd = async () => { try { return await (await (await (await dossier('recette')).getFileHandle('Recette.md')).getFile()).text(); } catch { return ''; } };
+      window.images = async () => { const out = []; try { for await (const [n, h] of (await (await dossier('recette')).getDirectoryHandle('recette-images')).entries()) { const f = await h.getFile(); out.push([n, f.size, new TextDecoder('latin1').decode((await f.arrayBuffer()).slice(1, 4))]); } } catch {} return out.sort(); };
+      window.presse = async (image, texte) => { const o = {};
+        if (image) { const c = new OffscreenCanvas(64, 40); const g = c.getContext('2d'); g.fillStyle = '#c00'; g.fillRect(0, 0, 64, 40); o['image/png'] = await c.convertToBlob(); }
+        if (texte) o['text/plain'] = new Blob([texte], { type: 'text/plain' });
+        await navigator.clipboard.write([new ClipboardItem(o)]); };
+      window.zoneDe = (cle) => lignesDom.get(cle).querySelector('.zone');` });
+    await cdp('Page.navigate', { url: adresse });
+    await attendre("return document.readyState === 'complete' && typeof lireHandle === 'function' && !!window.presse");
+    const [cle, cle2] = await ev(`const h = await (await dossier('recette')).getFileHandle('Recette.md', { create: true });
+      const w = await h.createWritable(); await w.write(await (await fetch('/md')).text()); await w.close();
+      await lireHandle(h); await new Promise((f) => setTimeout(f, 300));
+      const l = modele.rangs.filter((x) => x.res.statut === 'af' && !x.res.texte && /^[A-Z]+\\d+\\./.test(x.cle)).map((x) => x.cle); return [l[0], l[3]];`);
+    const Z = `zoneDe(${JSON.stringify(cle)})`, Z2 = `zoneDe(${JSON.stringify(cle2)})`;
+    const erreurVue = "return document.getElementById('message').classList.contains('erreur')";
+    // Sections repliées : la ligne d'essai doit être visible pour recevoir la souris.
+    const deplier = `for (const z of [${Z}, ${Z2}]) for (let d = z.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;`;
+    await ev(deplier);
+
+    await clic(Z); await cdp('Input.insertText', { text: 'avant ' });
+    await ev('await presse(true)'); await coller();
+    const annule = await attendre(erreurVue, 3000);
+    verif(annule && await ev(`return demandes === 1 && !${Z}.querySelector('img') && ${Z}.textContent.startsWith('avant')`), 'choix du dossier annulé : message, texte intact');
+    await ev("document.getElementById('message').className = 'message'; reponses.push(await dossier('autre'))"); await coller();
+    const mauvais = await attendre(erreurVue, 3000);
+    verif(mauvais && (await ev('return await images()')).length === 0, 'mauvais dossier : refusé, rien écrit');
+    await ev("reponses.push(await dossier('recette'))"); await coller();
+    const posee = await attendre(`return !!${Z}.querySelector('img.vignette')`);
+    const i1 = await ev('return await images()');
+    verif(posee && i1.length === 1 && i1[0][1] > 50 && i1[0][2] === 'PNG' && /^[A-Z]+\d+-[\w-]+-\d{8}-\d{6}\.png$/.test(i1[0][0]), `Ctrl+V d'une image : fichier écrit dans recette-images (${i1[0]?.[0] ?? 'aucun'})`);
+    verif(posee && await attendre(`return ${Z}.querySelector('img').naturalWidth === 64`), "vignette affichée, lue dans le dossier de la recette");
+    await cdp('Input.insertText', { text: ' après' });
+    verif(await ev(`return deEditeur(${Z})`) === `avant ![${i1[0]?.[0]}](recette-images/${i1[0]?.[0]}) après`, 'image posée au curseur, la frappe continue derrière');
+    await clic(Z2);
+    verif(await attendre(`return (await lireMd()).includes('avant ![${i1[0]?.[0]}](recette-images/${i1[0]?.[0]}) après')`), 'zone quittée : lien écrit dans la case du .md');
+
+    await coller(); await coller();
+    const deux = await attendre(`return ${Z2}.querySelectorAll('img').length === 2`);
+    const i2 = await ev('return await images()');
+    const ordre = await ev(`return [...${Z2}.querySelectorAll('img')].map((x) => x.alt)`), neuves = i2.map((x) => x[0]).filter((n) => n !== i1[0]?.[0]);
+    // Même seconde : la seconde image porte le suffixe -2, à comparer sans l'extension.
+    neuves.sort((x, y) => x.replace('.png', '').localeCompare(y.replace('.png', '')));
+    verif(deux && ordre.join() === neuves.join(), "deux collages de suite : images dans l'ordre", ordre.join(', '));
+    verif(deux && i2.length === 3 && await ev('return demandes') === 3, `deux collages de suite : deux fichiers distincts, dossier non redemandé (${i2.length} images)`);
+    await touche('Backspace', 'Backspace', 8);
+    verif(deux && await ev(`return ${Z2}.querySelectorAll('img').length === 1 && deEditeur(${Z2}).split('![').length === 2`) && (await ev('return await images()')).length === 3, 'Retour arrière : vignette retirée, fichier gardé');
+    await ev("await presse(true, 'texte du tableur')"); await coller();
+    verif(await attendre(`return ${Z2}.textContent.includes('texte du tableur')`, 2000) && (await ev('return await images()')).length === 3, "texte et image ensemble : le texte l'emporte");
+    await touche('a', 'KeyA', 65, 2, ['selectAll']); await touche('b', 'KeyB', 66, 2);
+    verif(deux && await ev(`return ${Z2}.querySelectorAll('b img.vignette').length === 1 && /^\\*\\*!\\[.*texte du tableur\\*\\*$/.test(deEditeur(${Z2}))`), 'gras sur une image et du texte : image intacte');
+
+    await clic(Z); await attendre('return !Object.keys(modifs).length');
+    await ev('window.ancienne = true'); await cdp('Page.reload'); // récents relus dans IndexedDB
+    await attendre("return !window.ancienne && typeof modele !== 'undefined' && !!modele");
+    await ev(deplier);
+    verif(await attendre(`return ${Z}.querySelector('img')?.naturalWidth === 64`), 'page rechargée : vignette toujours là');
+    await clic(Z2); await ev('await presse(true)'); await coller();
+    verif(await attendre(`return ${Z2}.querySelectorAll('img').length === 2`) && await ev('return demandes') === 0, 'page rechargée : dossier retenu, pas redemandé');
+    const avant = (await pages()).length;
+    if (posee) await clic(`${Z}.querySelector('img')`, 2);
+    let onglets = avant; for (let i = 0; i < 20 && onglets === avant; i++) { await dormir(100); onglets = (await pages()).length; }
+    verif(onglets === avant + 1, 'double-clic sur la vignette : image ouverte dans un onglet');
+    ws.close();
+  } catch (e) { verif(false, 'scénario joué', String(e.stack)); }
+  p.kill(); serveur.close(); await dormir(300);
 }
 
 console.log(`\n${ko ? '❌' : '✅'} verify:recette — ${ok}/${ok + ko}`);

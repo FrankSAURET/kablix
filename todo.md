@@ -14,7 +14,7 @@
 2. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
 3. 🔧 (P30.10) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
 4. ✅ (P30.3, v2026.10.0.178 Kompix Editor, recette K57 ; v2026.11.5.530 Kablix, recette A16) — Traduit horn pour les servo
-5. 🔧 (P30.4) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
+5. ✅ (P30.4, v2026.11.5.531, recette R.26 à R.29) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
 6. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
 7. ✅ (P30.6, v2026.10.0.180 Kompix Editor, recette K59 ; v2026.11.5.530 Kablix, recette A16) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
 8. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
@@ -41,7 +41,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 2. ✅ v2026.11.5.529, recette A15 — **P30.2, Kablix** — bouton « 3D » : le dessin de Frank (groupe « 3D » de `media/icones.svg`) remplace le texte.
 3. ✅ v2026.10.0.178 (Kompix Editor), recette K57 — **P30.3, Kablix puis Kompix Editor** — « horn » des servos traduit par « palonnier » partout où l'utilisateur le lit (propriétés, aide, noms d'axes). Le nom interne `horn` reste dans les fichiers, sinon les montages existants cassent. Partie Kompix Editor : `kompix_editor.30.md`.
    - ✅ v2026.11.5.530, recette A16 — **Kablix** : propriétés et aide traduites, paquet `servo` `2026.12.1` ré-embarqué. La vue 3D n'écrit aucun nom d'axe : rien à y traduire.
-4. 🔧 **P30.4, Kablix** — coller une image dans la page de la recette, si possible dans la zone de texte. La page n'écrit que la case Résultat : image enregistrée dans un dossier à côté, lien dans la case, vignette affichée. Collage à prouver par `npm run verify:recette`.
+4. ✅ v2026.11.5.531, recette R.26 à R.29 — **P30.4, Kablix** — coller une image dans la page de la recette, si possible dans la zone de texte. La page n'écrit que la case Résultat : image enregistrée dans un dossier à côté, lien dans la case, vignette affichée. Collage à prouver par `npm run verify:recette`.
 5. ✅ v2026.10.0.179 (Kompix Editor), recette K58 — **P30.5, Kompix Editor** — récupérer les composants 3D : export au format FreeCAD, d'une pièce et d'un assemblage. Répondre aussi à sa question « comment les récupérer » dans la recette. Consigne : `kompix_editor.31.md`.
 6. ✅ v2026.10.0.180 (Kompix Editor), recette K59 — **P30.6, Kompix Editor** — textes des cartes et des composants lissés : au zoom, on voit les traits dont les angles débordent. Polices existantes ou fabriquées, logo Raspberry Pi vectoriel (Wikipédia). Consigne : `kompix_editor.32.md`.
    - ✅ v2026.11.5.530, recette A16 — **Kablix** : `hcsr04` `2026.12.3` et `hall` `2026.12.2` ré-embarqués, les deux seuls paquets embarqués changés par ce point.
@@ -58,7 +58,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 12. ✅ v2026.10.0.184 (Kompix Editor), recette K15.4, K18.7 — **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7). Consigne : `kompix_editor.36.md`.
 13. ✅ v2026.10.0.185 (Kompix Editor), recette K21, K41 — **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`. Consigne : `kompix_editor.37.md`.
     - 🔧 **Kablix** : ré-embarquer ce qui a changé (`relais` `2026.12.2`, `relais-srd` `2026.12.4`) et vérifier que la simulation suit NO et NF. Les projets d'essai `relais-srd-uno` (dans `testkablix/Arduino/`) et `relais-srd-pico` portent leur propre copie du SRD, d'avant l'échange (NF au nord) : la remplacer sans déplacer les composants.
-14. 🔧 **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum.
+14. 🔧 **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum. Consigne : `kompix_editor.38.md`.
 15. 🔧 **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui.
 16. 🔧 **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12).
 17. 🔧 **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
@@ -868,6 +868,22 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.531 — P30.4 : coller des images dans la recette (30/12/2026)
+
+1. ✅ **Ctrl+V dans une zone de texte** : l'image est écrite dans `recette-images/`, à côté du `.md`, nommée d'après la ligne, la date et l'heure (`K24-7-20261230-231205.png`), jamais par-dessus une autre. La case Résultat reçoit `![…](recette-images/…)`.
+2. ✅ **Vignette dans la zone**, posée au curseur ; la frappe continue derrière. Double-clic : image en grand dans un onglet. Retour arrière ou Suppr : retirée de la case, fichier gardé.
+3. ✅ **Dossier demandé une seule fois** : le navigateur ne donne pas accès au dossier d'un fichier ouvert. Le choix est retenu avec le fichier récent. Un dossier qui ne contient pas la recette est refusé, rien n'y est écrit.
+4. ℹ️ Texte et image ensemble au presse-papiers (tableur) : le texte l'emporte, comme avant. Chrome ou Edge seulement ; ailleurs, un message le dit.
+5. ✅ **Banc, partie `images`** : 14 contrôles, vrai Ctrl+V et vrai double-clic, vraies poignées de fichier. Seule la fenêtre de choix du dossier est simulée. Le presse-papiers de Windows n'est pas touché. Contre-épreuve sur l'ancienne page : tous les contrôles échouent.
+6. ✅ **Défaut trouvé par ce banc** et corrigé avant livraison : deux collages rapprochés arrivaient dans l'ordre inverse.
+7. ✅ **Contrôles** : typage et construction verts, `verify:recette` 88/88, `verify:all` 191/193. Les 2 échecs sont connus : `verify:i18n` et `verify:help-bars`, traductions qui attendent la publication.
+8. ✅ **Recette** : R.26 à R.29 neuves, mode d'emploi complété. `recette-images/` versionné, exclu de l'extension. Règle ajoutée à `CLAUDE.md` : ouvrir ces images en lisant les réponses.
+9. ℹ️ Rien au CHANGELOG : la recette est un outil interne, l'utilisateur de Kablix n'y voit aucun changement.
+10. ✅ **Consigne P30.14 déposée** pour Kompix Editor : `kompix_editor.38.md` (panneau de gauche).
+11. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.10.0.185 (Kompix Editor) — P30.13 : relais OMRON et SRD, pattes droites, NO et NF, polices (30/12/2026)
 

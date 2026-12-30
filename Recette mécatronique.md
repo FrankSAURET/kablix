@@ -28,7 +28,7 @@ Fichiers à ouvrir : chaque chemin est un lien direct. Dans la page :
 
 Dans le `.md` ouvert dans VS Code : Ctrl+clic.
 
-<!-- page-recette: 496 -->
+<!-- page-recette: 531 -->
 
 **Saisie confortable (depuis le 22/12/2026) : ouvrir [`Kablix-mecatronique\Recette mécatronique.html`](Recette%20m%C3%A9catronique.html)** dans Chrome ou Edge (double-clic, ou raccourci du navigateur).
 
@@ -36,6 +36,7 @@ Dans le `.md` ouvert dans VS Code : Ctrl+clic.
 - **« ↻ Recharger »** passe au rouge quand j'ai modifié ce fichier : un clic mélange mes changements et tes saisies non enregistrées. Même case changée des deux côtés : une ligne `X.n` apparaît tout en haut, à régler par toi.
 - **Titres** : chacun se replie par sa flèche. Les sections finies arrivent repliées, celles qui ont encore du ⬜, ❌ ou ❓ dépliées.
 - **Chaque ligne** : trois boutons (✅ ok, ❌ nok, ❓ ??), une liste de priorité (1 la plus forte, 10 la plus faible, 5 par défaut), un bouton **G** (gras, ou Ctrl+B) et une zone de texte libre.
+- **Images** : `Ctrl+V` dans une zone de texte. Au premier collage, choisir le dossier qui contient ce fichier (une seule fois). L'image va dans le dossier `recette-images`, son lien dans la case. Double-clic sur la vignette : image en grand.
 - **Enregistrement** : au clic sur un bouton ou une priorité, et en quittant la zone de texte (ou `Ctrl+S`), jamais pendant la frappe.
 - **Ce qui est écrit** : seulement la case Résultat des lignes touchées, retrouvées par section et numéro dans le fichier relu sur le disque. Une modification faite en même temps dans VS Code n'est pas écrasée.
 - **Firefox** : « Enregistrer » télécharge le fichier, à remettre à sa place.
@@ -66,8 +67,6 @@ Sections traitées : une section dont toutes les lignes sont ✅ est entourée d
 Les lots du 04 au 07/12 n'avaient pas touché la recette, que tu avais modifiée sans l'enregistrer.
 
 ---
-
-<!-- #region ✅ R. Page de saisie de la recette (v2026.11.5.473, v477, v478, v480, v483, v488) : traité -->
 
 # R. Page de saisie de la recette (v2026.11.5.473, v477, v478, v480, v483, v488)
 
@@ -100,8 +99,10 @@ Les lots du 04 au 07/12 n'avaient pas touché la recette, que tu avais modifiée
 | R.23 | Question : les couleurs des liens (violet, fond mauve clair, blanc sur violet au survol) te conviennent-elles ? | Ta réponse. | ✅ |
 | R.24 | v2026.11.5.495, ton retour sur A10.6e (page vide et téléchargement).<br>Appuyer **une fois sur F5** dans la page, puis cliquer ce lien : [`Kablix-mecatronique\testkablix\Arduino\fin-de-course-uno\fin-de-course-uno.projix`](testkablix/Arduino/fin-de-course-uno/fin-de-course-uno.projix). | Le projet s'ouvre dans VS Code. Tu restes sur la page de recette : ni onglet vide, ni téléchargement.<br>« ↻ Recharger » ne relit que le `.md` ; si la page elle-même change plus tard, un bouton rouge « ⚠ Page périmée : recharger (F5) » apparaît dans la barre. | ✅ |
 | R.25 | v2026.11.5.496, recette remise en forme. Parcourir quelques sections, par exemple A10, B4 et K18. | Options **[A]**, **[B]**, **[C]** : une par ligne, en retrait.<br>Étapes **1.**, **2.**, **3.** : pareil.<br>Textes longs : une phrase par ligne, plus de pavé.<br>S'il en reste un, donner son numéro. | ✅ |
-
-<!-- #endregion -->
+| R.26 | v2026.11.5.531, coller une image.<br>**1.** Appuyer sur F5 dans la page.<br>**2.** Capturer un bout d'écran (`Win+Maj+S`).<br>**3.** Cliquer dans la zone de texte de cette ligne, écrire un mot, puis `Ctrl+V`.<br>**4.** À la demande, choisir le dossier `Kablix-mecatronique` et accepter l'accès en écriture. | L'image apparaît en petit, juste après le mot.<br>La frappe continue derrière elle.<br>En quittant la zone, « Enregistré » s'affiche. | ⬜ |
+| R.27 | Coller une autre capture dans cette zone, puis une troisième aussitôt après. | Le dossier n'est plus demandé (au pire, un accord d'accès).<br>Les deux images arrivent dans l'ordre. | ⬜ |
+| R.28 | **1.** Double-cliquer une vignette de R.27.<br>**2.** Revenir à la page, placer le curseur juste après une vignette, appuyer sur Retour arrière. | Le double-clic ouvre l'image en grand dans un onglet.<br>Retour arrière retire la vignette de la case ; le fichier reste dans `recette-images`. | ⬜ |
+| R.29 | Fermer l'onglet, rouvrir la page. | Les vignettes de R.26 et R.27 sont toujours là. | ⬜ |
 
 ---
 

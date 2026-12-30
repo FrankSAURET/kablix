@@ -26,6 +26,8 @@
   Priorité et gras (v2026.11.5.478, recette R.6) : liste 1 à 10 par ligne, écrite dans la case
   Résultat en jeton « P2 » juste après le statut (rien pour 5) ; zone de saisie riche où **…**
   s'affiche en gras, bouton G ou Ctrl+B pour mettre la sélection en gras ou l'en retirer.
+  Images (v2026.11.5.531, point P30.4) : Ctrl+V dans une zone écrit l'image dans « recette-images »,
+  à côté du .md, et son lien dans la case ; la zone en montre la vignette.
 -->
 <style>
   :root {
@@ -125,6 +127,7 @@
   .zone { width: 100%; min-height: 30px; max-height: 400px; overflow-y: auto; font-size: 13px; padding: 3px 5px; color: var(--texte); background: var(--carte); border: 1px solid var(--bord); border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
   .zone:focus { border-color: var(--af); }
   .zone:empty::before { content: attr(data-vide); color: var(--doux); }
+  .zone img.vignette { display: inline-block; max-width: 180px; max-height: 130px; margin: 2px 3px; vertical-align: middle; border: 1px solid var(--bord); border-radius: 4px; cursor: zoom-in; }
   .k-ok { background: var(--ok-fond); color: var(--ok); } .k-nok { background: var(--nok-fond); color: var(--nok); }
   .k-q { background: var(--q-fond); color: var(--q); } .k-af { background: var(--af-fond); color: var(--af); }
   body.filtre tr.s-ok { display: none; }
@@ -458,7 +461,10 @@ function tableau(b) {
 
 // Zone de saisie riche (recette R.6) : le texte de la case s'y affiche avec son gras (**…** → gras),
 // le reste (code, liens) reste tel quel. Le bouton G (ou Ctrl+B) met la sélection en gras ou l'en retire.
-const versEditeur = (t) => echap(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+// Une image (![…](…)) y devient une vignette ; son Markdown d'origine est gardé dans data-md.
+const IMAGE = /!\[[^\]\n]*\]\([^)\s]+\)/y;
+const vignettes = (t) => t.replace(/!\[([^\]\n]*)\]\(([^)\s]+)\)/g, (md, alt, url) => `<img class="vignette" src="${url}" alt="${alt}" data-md="${md}" title="Double-clic : voir en grand. Suppr ou Retour arrière : retirer.">`);
+const versEditeur = (t) => vignettes(echap(t)).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 // Éditeur → texte de saisie : gras → **…**, <br> et blocs → saut de ligne, espaces insécables → espaces.
 function deEditeur(el) {
   const gras = (n) => n.tagName === 'B' || n.tagName === 'STRONG' || /^(bold|[6-9]00)$/.test(n.style?.fontWeight ?? '');
@@ -466,6 +472,7 @@ function deEditeur(el) {
     if (n.nodeType === 3) return n.nodeValue.replace(/ /g, ' ');
     if (n.nodeType !== 1) return '';
     if (n.tagName === 'BR') return '\n';
+    if (n.tagName === 'IMG') return n.dataset.md ?? '';
     const dedans = [...n.childNodes].map(lire).join('');
     if (gras(n)) return '**' + dedans + '**';
     return (n.tagName === 'DIV' || n.tagName === 'P') && n.previousSibling ? '\n' + dedans : dedans;
@@ -475,7 +482,18 @@ function deEditeur(el) {
     .replace(/\*\*([ \t]*)([^*\n]*?)([ \t]*)\*\*/g, (_, a, b, c) => (b ? a + '**' + b + '**' + c : a + c))
     .replace(/\n$/, '');
 }
-// Positions dans la zone en caractères de texte, <br> compté pour 1 (comme le « \n » de deEditeur).
+// Texte de saisie découpé en caractères, marques « ** » ôtées ; une image compte pour un seul.
+// c = texte, g = en gras, deb = position dans md.
+function jetons(md) {
+  const out = []; let g = false;
+  for (let i = 0; i < md.length; i++) {
+    if (md.startsWith('**', i)) { g = !g; i++; continue; }
+    IMAGE.lastIndex = i; const c = IMAGE.exec(md)?.[0] ?? md[i];
+    out.push({ c, g, deb: i }); i += c.length - 1;
+  }
+  return out;
+}
+// Positions dans la zone en caractères de texte, <br> ou image comptés pour 1 (comme dans jetons).
 function decalage(el, noeud, off) {
   let n = 0, fini = false;
   const visiter = (x) => {
@@ -485,7 +503,7 @@ function decalage(el, noeud, off) {
       fini = true; return;
     }
     if (x.nodeType === 3) n += x.length;
-    else if (x.nodeName === 'BR') n += 1;
+    else if (x.nodeName === 'BR' || x.nodeName === 'IMG') n += 1;
     else for (const c of x.childNodes) { visiter(c); if (fini) return; }
   };
   for (const c of el === noeud ? [] : el.childNodes) { visiter(c); if (fini) break; }
@@ -496,7 +514,7 @@ function point(el, n) {
   const w = document.createTreeWalker(el, NodeFilter.SHOW_ALL); let x;
   while ((x = w.nextNode())) {
     if (x.nodeType === 3) { if (n <= x.length) return [x, n]; n -= x.length; }
-    else if (x.nodeName === 'BR') { const p = x.parentNode; if (n === 0) return [p, [...p.childNodes].indexOf(x)]; n -= 1; }
+    else if (x.nodeName === 'BR' || x.nodeName === 'IMG') { const p = x.parentNode; if (n === 0) return [p, [...p.childNodes].indexOf(x)]; n -= 1; }
   }
   return [el, el.childNodes.length];
 }
@@ -513,8 +531,7 @@ function selectionPoser(el, a, b = a) {
 // abandonné et sans effet dans certains navigateurs), puis la zone est redessinée, sélection gardée.
 function basculerGras(el) {
   const sel = selectionDans(el); if (!sel || sel[0] === sel[1]) return false;
-  const [a, b] = sel; const md = deEditeur(el); const car = []; let g = false;
-  for (let i = 0; i < md.length; i++) { if (md.startsWith('**', i)) { g = !g; i++; continue; } car.push({ c: md[i], g }); }
+  const [a, b] = sel; const car = jetons(deEditeur(el));
   // Espaces ignorés pour décider (recette R.11) : sous Windows, le double-clic prend le mot ET l'espace
   // qui suit ; cet espace hors gras faisait croire « pas tout en gras », d'où un gras impossible à retirer.
   const zone = car.slice(a, b); const tout = zone.some((x) => /\S/.test(x.c)) && zone.every((x) => x.g || /\s/.test(x.c));
@@ -525,15 +542,77 @@ function basculerGras(el) {
   el.innerHTML = versEditeur(out); selectionPoser(el, a, b);
   return true;
 }
-// Insère du texte brut à la place de la sélection (collage, Entrée), « \n » → <br>.
-function inserer(el, texte) {
-  const sel = selectionDans(el) ?? [0, 0]; const md = deEditeur(el);
-  // Position dans le texte avec ses « ** » : on saute les marques jusqu'au n-ième caractère.
-  const versMd = (n) => { let i = 0; for (; i < md.length && n > 0; i++) { if (md.startsWith('**', i)) { i++; continue; } n--; } while (md.startsWith('**', i)) i += 2; return i; };
+// Insère du texte brut (collage, Entrée) ou une image à la place de la sélection, « \n » → <br>.
+// place = sélection relevée plus tôt (image : le temps d'écrire le fichier) ; curseur = false : la
+// saisie continue ailleurs, on ne lui prend pas le curseur.
+function inserer(el, texte, place = null, curseur = true) {
+  const sel = place ?? selectionDans(el) ?? [0, 0]; const md = deEditeur(el); const j = jetons(md);
+  // Position dans le texte avec ses « ** » : début du n-ième caractère, marques sautées.
+  const versMd = (n) => j[n]?.deb ?? md.length;
   const neuf = md.slice(0, versMd(sel[0])) + texte.replace(/\r/g, '') + md.slice(versMd(sel[1]));
   el.innerHTML = versEditeur(neuf) + (neuf.endsWith('\n') ? '<br>' : ''); // <br> final : la ligne vide reste visible
-  selectionPoser(el, sel[0] + texte.replace(/\r/g, '').length);
+  if (curseur) selectionPoser(el, sel[0] + jetons(texte.replace(/\r/g, '')).length);
 }
+
+// ---------------------------------------------------------------- Images collées (P30.4)
+// Le fichier va dans « recette-images », à côté du .md. Une poignée de fichier ne donne pas accès à
+// son dossier : le navigateur le demande au premier collage, puis il est gardé avec le récent.
+const DOSSIER_IMAGES = 'recette-images';
+let imagesEnCours = Promise.resolve(); // un collage à la fois : deux images, deux noms
+const recentCourant = () => recents?.find((r) => r.h === fichier);
+async function contientRecette(d) { try { return await memeFichier(fichier, await d.getFileHandle(fichier.name)); } catch { return false; } }
+async function dossierRecette() {
+  const garde = recentCourant()?.dossier;
+  if (garde && await garde.requestPermission({ mode: 'readwrite' }) === 'granted' && await contientRecette(garde)) return garde;
+  message(`Choisir le dossier qui contient « ${fichier.name} » (demandé une seule fois)`);
+  const d = await window.showDirectoryPicker({ mode: 'readwrite', startIn: fichier });
+  if (!(await contientRecette(d))) throw new Error(`ce dossier ne contient pas « ${fichier.name} ». Recoller l'image et choisir le bon.`);
+  const r = recentCourant(); if (r) { r.dossier = d; idbEcrire('recents', recents); }
+  return d;
+}
+// Nom lisible : ligne de la recette, date, heure (« K24-7-20261230-231205.png »), jamais écrasé.
+async function ecrireImage(blob, cle) {
+  const dossier = await (await dossierRecette()).getDirectoryHandle(DOSSIER_IMAGES, { create: true });
+  const [section, id] = cle.split('\u0001'); const code = /^([A-Z]+\d*)\./.exec(section)?.[1];
+  const p = (n) => String(n).padStart(2, '0'), d = new Date();
+  const ligne = (code && !id.startsWith(code) ? code + '-' : '') + id;
+  const racine = [ligne.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'image', `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`, `${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`].join('-');
+  const ext = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }[blob.type] ?? 'png';
+  let nom = `${racine}.${ext}`;
+  for (let n = 2; ; n++) { try { await dossier.getFileHandle(nom); nom = `${racine}-${n}.${ext}`; } catch (e) { if (e.name === 'NotFoundError') break; throw e; } }
+  const w = await (await dossier.getFileHandle(nom, { create: true })).createWritable(); await w.write(blob); await w.close();
+  return `![${nom}](${DOSSIER_IMAGES}/${nom})`;
+}
+function collerImages(images, cle, place) {
+  if (!fichier || !('showDirectoryPicker' in window)) { message('Coller une image demande Chrome ou Edge, et la recette ouverte par « Ouvrir ».', true); return; }
+  const f = fichier;
+  imagesEnCours = imagesEnCours.then(async () => {
+    try {
+      for (const image of images) {
+        const md = await ecrireImage(image, cle);
+        const zone = lignesDom.get(cle)?.querySelector('.zone'); // la page a pu être redessinée entre-temps
+        if (fichier !== f || !zone) throw new Error('la recette a été quittée, image gardée dans ' + DOSSIER_IMAGES);
+        const ici = document.activeElement === zone;
+        // Curseur toujours là : sa position du moment (frappe ou autre collage pendant l'écriture).
+        inserer(zone, md, (ici && selectionDans(zone)) || place, ici); if (place) place = [place[0] + 1, place[0] + 1];
+        zone.dispatchEvent(new Event('input', { bubbles: true }));
+        if (!ici) planifier(); // zone déjà quittée : plus de sortie à attendre pour enregistrer
+      }
+      message(images.length > 1 ? images.length + ' images collées' : 'Image collée');
+    } catch (e) { message(e.name === 'AbortError' ? 'Image non collée : aucun dossier choisi' : 'Image non collée : ' + e.message, true); }
+  });
+}
+// Vignette introuvable à côté de la page (recette rangée dans un autre dossier) : lue dans le sien.
+document.addEventListener('error', async (e) => {
+  const img = e.target; if (!img.classList?.contains('vignette') || img.dataset.secours) return;
+  img.dataset.secours = '1';
+  try {
+    let d = recentCourant()?.dossier; if (!d || await d.queryPermission({ mode: 'readwrite' }) !== 'granted') return;
+    const parts = decodeURIComponent(img.getAttribute('src')).split('/'); const nom = parts.pop();
+    for (const x of parts) d = await d.getDirectoryHandle(x);
+    img.src = URL.createObjectURL(await (await d.getFileHandle(nom)).getFile());
+  } catch { /* image retirée du disque : le navigateur montre son nom */ }
+}, true);
 
 function saisie(r, tr) {
   const cle = r.cle;
@@ -572,7 +651,14 @@ function saisie(r, tr) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); if (basculerGras(zone)) noter(statutDe(cle)); }
     else if (e.key === 'Enter') { e.preventDefault(); inserer(zone, '\n'); noter(statutDe(cle)); }
   };
-  zone.onpaste = (e) => { e.preventDefault(); inserer(zone, e.clipboardData.getData('text/plain')); noter(statutDe(cle)); };
+  // Texte et image ensemble (tableur, traitement de texte) : le texte l'emporte, comme avant.
+  zone.onpaste = (e) => {
+    e.preventDefault();
+    const images = [...e.clipboardData.files].filter((f) => f.type.startsWith('image/'));
+    if (images.length && !e.clipboardData.getData('text/plain').trim()) { collerImages(images, cle, selectionDans(zone)); return; }
+    inserer(zone, e.clipboardData.getData('text/plain')); noter(statutDe(cle));
+  };
+  zone.ondblclick = (e) => { if (e.target.matches('img.vignette')) window.open(e.target.src, '_blank'); };
   zone.ondrop = (e) => e.preventDefault(); // pas de HTML glissé dans la zone
   // Le texte s'enregistre en quittant la zone, jamais pendant la frappe.
   zone.oninput = () => noter(statutDe(cle));
@@ -598,7 +684,7 @@ function message(txt, erreur) {
 // PAGE = lot de cette page ; le .md porte le lot attendu (« page-recette: N »). « ↻ Recharger » ne
 // relit que le .md : une page restée ouverte garderait ses anciens défauts sans le dire (retour de
 // Frank du 23/12 : liens neufs ouverts par l'ancienne page, donc onglet vide et téléchargement).
-const PAGE = 496;
+const PAGE = 531;
 function verifierPage() { $('b-perimee').hidden = !(+(/<!-- page-recette: (\d+) -->/.exec(texteCharge)?.[1] ?? 0) > PAGE); }
 async function rechargerPage() { if (Object.keys(modifs).length) { await enregistrer(); if (Object.keys(modifs).length) return; } location.reload(); }
 function charger(texte, nom, garder = false) {
@@ -621,9 +707,9 @@ const MAX_RECENTS = 20;
 let recents = null; // [{ h, nom, date }] ; null = pas encore lu dans IndexedDB
 async function memeFichier(a, b) { if (a === b) return true; try { return !!(a?.isSameEntry && await a.isSameEntry(b)); } catch { return false; } }
 async function ajouterRecent(liste, h, date = Date.now()) {
-  const autres = [];
-  for (const r of liste) if (!(await memeFichier(r.h, h))) autres.push(r);
-  return [{ h, nom: h.name, date }, ...autres].slice(0, MAX_RECENTS);
+  const autres = []; let dossier; // dossier des images, gardé quand le fichier est rouvert
+  for (const r of liste) if (await memeFichier(r.h, h)) dossier = r.dossier; else autres.push(r);
+  return [{ h, nom: h.name, date, ...(dossier && { dossier }) }, ...autres].slice(0, MAX_RECENTS);
 }
 async function lireRecents() {
   if (recents) return recents;

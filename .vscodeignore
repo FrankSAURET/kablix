@@ -98,6 +98,7 @@ Routage*.png
 # recette manuelle de la piste mécatronique (suivi interne) et sa page de saisie .html
 Recette*.md
 Recette*.html
+recette-images/**
 test-assets/**
 # testkablix/ : recette de test par composant + exemples de code (blink_*.c/.py,
 # compilés par verify:compiler) — distribuée via GitHub, pas dans le vsix.
