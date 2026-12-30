@@ -15,7 +15,7 @@
 3. 🔧 (P30.10) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
 4. 🔧 (P30.3 ; Kompix Editor ✅ v2026.10.0.178, recette K57 ; reste Kablix) — Traduit horn pour les servo
 5. 🔧 (P30.4) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
-6. 🔧 (P30.5) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
+6. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
 7. 🔧 (P30.6) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
 8. 🔧 (P30.7) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
 9. 🔧 (P30.8) — On doit pouvoir rajouter le broches aux pico (pico W)
@@ -42,7 +42,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 3. ✅ v2026.10.0.178 (Kompix Editor), recette K57 — **P30.3, Kablix puis Kompix Editor** — « horn » des servos traduit par « palonnier » partout où l'utilisateur le lit (propriétés, aide, noms d'axes). Le nom interne `horn` reste dans les fichiers, sinon les montages existants cassent. Partie Kompix Editor : `kompix_editor.30.md`.
    - 🔧 **Kablix** : même traduction dans Kablix (propriétés, aide, noms d'axes de la vue 3D), puis ré-embarquer le paquet `servo` `2026.12.1` (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`).
 4. 🔧 **P30.4, Kablix** — coller une image dans la page de la recette, si possible dans la zone de texte. La page n'écrit que la case Résultat : image enregistrée dans un dossier à côté, lien dans la case, vignette affichée. Collage à prouver par `npm run verify:recette`.
-5. 🔧 **P30.5, Kompix Editor** — récupérer les composants 3D : export au format FreeCAD, d'une pièce et d'un assemblage. Répondre aussi à sa question « comment les récupérer » dans la recette. Consigne : `kompix_editor.31.md`.
+5. ✅ v2026.10.0.179 (Kompix Editor), recette K58 — **P30.5, Kompix Editor** — récupérer les composants 3D : export au format FreeCAD, d'une pièce et d'un assemblage. Répondre aussi à sa question « comment les récupérer » dans la recette. Consigne : `kompix_editor.31.md`.
 6. 🔧 **P30.6, Kompix Editor** — textes des cartes et des composants lissés : au zoom, on voit les traits dont les angles débordent. Polices existantes ou fabriquées, logo Raspberry Pi vectoriel (Wikipédia). Consigne : `kompix_editor.32.md`.
    - 🔧 **Kablix** : ré-embarquer les paquets changés (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`), après le lot Kompix Editor.
 7. 🔧 **P30.7, Kompix Editor et Kablix** — une carte apparaît comme une seule pièce, sans l'arborescence de ses morceaux, dans les deux logiciels. Consigne : `kompix_editor.33.md`.
@@ -868,6 +868,21 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.179 (Kompix Editor) — P30.5 : export FreeCAD d'une pièce et de l'ensemble (30/12/2026)
+
+1. ✅ **Commande « Exporter vers FreeCAD (.FCStd) »** : menu ☰, à côté des exports laser et STL, et palette de commandes. Elle propose l'ensemble entier, un bloc fait de tranches (`jante`, `pneu`), ou une pièce seule. FreeCAD n'a pas besoin d'être installé.
+2. ✅ **Ensemble** : un objet par pièce, avec son nom, sa couleur, sa transparence et sa position. Un composant de bibliothèque arrive en groupe, avec ses pièces dedans. Deux pièces de même nom sont numérotées.
+3. ✅ **Vrais solides** pour les pièces calculées ; un trou rond est un vrai cylindre. **Maillage** pour les pièces importées (GLB, STL, STEP…). C'est dit dans `docs/fabrication.md`.
+4. ✅ **Contrôle avec FreeCAD 1.1.4** (`scripts/verif-freecad.ts`) : 81 documents (78 composants de la bibliothèque, l'araignée et les deux bras), 637 solides. Aucune faute : formes valides, nombre d'objets, volumes à 5 % près, positions à 0,3 mm près. Images de l'araignée, d'un bras robot, du châssis, de la roue et de l'Arduino Uno regardées.
+5. ✅ **Défaut trouvé en route** : la carte du `grove-pico` a un aller-retour d'un micron dans son contour, FreeCAD la refusait. L'export nettoie ces contours ; le paquet n'est pas changé.
+6. ✅ **Essais neufs** : `freecad.test.ts` (7), `freecad-export.test.ts` (2), et la commande dans l'essai du menu. Contre-épreuve sur le code d'avant : l'essai du menu échoue faute de commande ; les deux fichiers neufs ne se chargent pas, leur module n'existant pas encore.
+7. ✅ **Contrôles** : typage, construction et banc de la visionneuse verts. `npm test` : les 10 mêmes échecs qu'au lot précédent, aucun de plus.
+8. ℹ️ **Limites** : un arrondi reste fait de petits côtés droits. Contraintes, liaisons et axes ne sont pas exportés : les pièces sont à leur place, sans lien entre elles. FreeCAD signale des défauts sur certains maillages importés (surfaces pas fermées) ; ils s'affichent quand même.
+9. ⏳ **Pas essayé** : les fenêtres de choix et d'enregistrement dans VS Code même. C'est l'objet de K58.
+10. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.10.0.178 (Kompix Editor) — P30.3 : « horn » des servos affiché « palonnier » (30/12/2026)
 

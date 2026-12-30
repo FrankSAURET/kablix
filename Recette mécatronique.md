@@ -1532,6 +1532,24 @@ Point P30.3. L'axe de sortie des servos se lit « palonnier » dans Kompix Edito
 
 ---
 
+## K58. Récupérer un composant ou un montage dans FreeCAD (v2026.10.0.179, Kompix Editor)
+
+Point P30.5. Ta question : « Je fais comment pour les récupérer ? » Réponse : ouvrir le composant dans Kompix Editor, puis menu ☰ → « Exporter vers FreeCAD (.FCStd) ». Les étapes 1 à 3 le font pas à pas. Les composants sont dans [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\`](../Kablix/kompix_editor/components/) (mécanique dans le sous-dossier `meca`).
+
+Une pièce calculée par Kompix Editor arrive en vrai solide. Une pièce importée (GLB, STL, STEP) arrive en maillage. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.179 ou plus), puis recharger la fenêtre de VS Code. Enregistrer les `.FCStd` dans un dossier jetable, par exemple [`C:\tmp`](file:///C:/tmp/).
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix) avec Kompix Editor.<br>Menu ☰ tout à droite de la barre → « Exporter vers FreeCAD (.FCStd) ». | Une liste s'ouvre : « Ensemble entier », `jante` et `pneu` (« toutes ses tranches »). | ⬜ |
+| 2 | Choisir « Ensemble entier ».<br>Enregistrer dans [`C:\tmp`](file:///C:/tmp/). | Message « Exporté », avec 24 solides et 0 maillage. | ⬜ |
+| 3 | Dans FreeCAD : Fichier → Ouvrir → le fichier de l'étape 2. | La roue entière, avec ses couleurs.<br>24 objets dans l'arbre, avec les noms de Kompix Editor. | ⬜ |
+| 4 | Refaire l'étape 1, choisir `pneu`, enregistrer.<br>Ouvrir le fichier dans FreeCAD. | Le pneu seul, posé à z = 0. | ⬜ |
+| 5 | Un montage : ouvrir [`araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json) avec Kompix Editor.<br>Menu ☰ → « Exporter vers FreeCAD (.FCStd) » → « Ensemble entier ».<br>Ouvrir le fichier dans FreeCAD. | L'araignée montée comme dans Kompix Editor.<br>Un groupe par composant : `corps`, `pico`, `servo-hanche-gh`… | ⬜ |
+| 6 | Des pièces importées : ouvrir [`bras-robot.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.model3d.json) avec Kompix Editor.<br>Même commande. Lire la liste sans rien choisir encore. | `base` est marquée « solide », `pied-1` « maillage », `pca9685` « composant de bibliothèque ». | ⬜ |
+| 7 | Choisir `base`, enregistrer, ouvrir dans FreeCAD.<br>La cliquer, puis essayer un perçage ou une coupe (atelier Part). | Un vrai solide, que FreeCAD accepte de couper. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
