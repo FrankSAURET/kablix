@@ -55,7 +55,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 ### La recette
 
 11. ✅ v2026.10.0.183 (Kompix Editor), recette K17.2, K24.9, K24.12 — **P30.11, Kompix Editor** — bibliothèque : le groupe **Mécanique** a disparu (K17.2, K24.9, K24.12 ; reste « Ma bibliothèque », cartes, électronique). Cause trouvée : le réglage `kompixEditor.libraryFolders` de Frank pointe sur `components\meca`, « Ma bibliothèque » masque donc tous les paquets mécaniques livrés. Le remettre, ajouter un essai. Consigne : `kompix_editor.35.md`.
-12. 🔧 **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7). Consigne : `kompix_editor.36.md`.
+12. ✅ v2026.10.0.184 (Kompix Editor), recette K15.4, K18.7 — **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7). Consigne : `kompix_editor.36.md`.
 13. 🔧 **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`.
     - 🔧 **Kablix** : ré-embarquer ce qui a changé et vérifier que la simulation suit NO et NF.
 14. 🔧 **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum.
@@ -868,6 +868,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.184 (Kompix Editor) — P30.12 : blocs gris, vue éclatée, roues de la vue Kablix (30/12/2026)
+
+1. ✅ **Blocs gris (K15.4)** : défaut trouvé et corrigé. Un onglet déplacé dans un autre groupe ou une autre fenêtre repart d'une page vide ; l'extension croyait lui avoir déjà donné les volumes des composants et ne les renvoyait pas : tout restait en boîtes grises, sans message. Elle renvoie maintenant tout.
+2. ℹ️ **Ce qui n'est pas prouvé** : que Frank ait vu ce défaut-là. Son fichier `essai-montage.model3d.json` se lit en entier (aucun composant introuvable). Au banc, un montage équivalent (châssis, roues, Uno) reste en couleur à l'ouverture et pendant l'aperçu de « Contraindre ». Si le gris revient, K15.4 demande de noter à quelle étape.
+3. ✅ **Vue éclatée (K18.7)** : dans un ensemble fait surtout de composants ou de pièces importées, les pièces s'écartent autour de la pièce punaisée, à défaut autour du centre. La plus lointaine s'écarte de la valeur du curseur, les autres en proportion. Ensembles de plaques : inchangés. Pièces importées incluses : choix de Claude, même cause.
+4. ✅ **Vue Kablix (K18.7)** : cause = limite de 20 000 triangles pour toute la scène, une roue en compte 19 076. La limite reste, elle est partagée : les pièces trop lourdes sont simplifiées, couleurs gardées ; sans maillage lisible, la pièce est montrée par sa boîte. Les cartes, absentes elles aussi, sont maintenant dessinées. Deux messages, EN et FR faits.
+5. ℹ️ **Copie de `placements()` dans Kablix** : signature et résultat à 0 inchangés, rien à reprendre. Seule la branche « éclaté » diffère désormais.
+6. ✅ **Essais neufs** : `rechargement.test.ts` (vrai code de l'extension, VS Code simulé), éclaté de composants dans `montage.test.ts`, pièces trop détaillées dans `kablix-view.test.ts`. Contre-épreuve : ils échouent sur l'ancien code. Section 35 ajoutée au banc (montage réel, vraie souris).
+7. ✅ **Contrôles** : typage, construction et banc verts. `npm test` : 8 échecs, les mêmes qu'au lot précédent (araignée ×5, `chassis-2-roues`, `led` ×2).
+8. ✅ **Recette** : K15.4 et K18.7 remises à ⬜, étapes réécrites.
+9. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.11.5.529 — P30.2 : dessin de Frank sur le bouton de la vue 3D (30/12/2026)
 
