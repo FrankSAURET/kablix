@@ -29,6 +29,8 @@ Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : 
    - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (sert encore à K48, à remettre en état), `.vscode/arduino.yaml`.
    - Kompix Editor, non suivis : `meshes/`, `sources/`, `nouveau-volume.model3d3.model3d.json`, `nouveau-volume.model3d3.stl`, `nouveau-volume2.model3d.json`. `components/meca/roue.kompix` : réglé avec P29.3, la version de Frank est gardée dans `A Examiner/components/meca/`.
 7. ✅ v2026.10.0.175 **P29.7, Kompix Editor** — trouver la cause des 10 échecs connus du banc de la visionneuse (`npm run bench`), les régler, et faire jouer le banc jusqu'au bout (il s'arrêtait au dixième). Essais : K55. Vient du point 7 du journal v2026.10.0.162. Les 9 échecs de `npm test` restent en attente de K36.11. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.27.md`.
+8. 🔧 **P29.8, Kompix Editor** — aide française des paquets `.kompix` recalée sur les fiches corrigées en v2026.11.5.524. Relevé du 30/12/2026 : 22 paquets en retard (`alim`, `button`, `button-6mm`, `dht11`, `dht22`, `gbf`, `heartbeat`, `keypad`, `ldr`, `led`, `led-ring`, `multimetre`, `neopixel-matrix`, `ntc-temp`, `oled-ssd1306`, `oscillo`, `photodiode`, `phototransistor`, `powerbank`, `rgb-led`, `sonde-logique`, `transistor`), et un essai qui signalera ce retard à l'avenir. Vient du point 6 du journal v2026.11.5.524. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.29.md`.
+   - 🔧 **Kablix**, une fois P29.8 livré : ré-embarquer `led`, `rgb-led`, `photodiode` et `phototransistor` (`node scripts/embarquer-paquets3d.mjs`), puis `npm run verify:paquets3d`.
 
 ## Priorité du 28/12/2026 (points neufs 1 à 12 ci-dessous et réponses de la recette du 28/12) — AVANT tout le reste
 
@@ -823,7 +825,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 3. ✅ **`verify:docs` compare les fiches au catalogue** (`scripts/verify-docs.mjs`) : propriété inexistante, réglage oublié, valeur par défaut numérique fausse. Contre-épreuve sur les fiches d'avant le lot (`--fiches=<dossier>`) : les trois contrôles échouent.
 4. ✅ Points 105 et 137 soldés : les deux modèles étaient déjà dans la spécification.
 5. ⏳ Fiches EN, ES et ZH à recaler de la même façon avant publication ; le contrôle ne porte que sur le français.
-6. ⏳ Aide des paquets de Kompix Editor reprise des anciennes fiches (points 168 et 192 pour le clavier et les boutons ; les autres composants de l'item 1 sont à vérifier) : lot côté Kompix Editor.
+6. ⏳ Aide des paquets de Kompix Editor reprise des anciennes fiches (points 168 et 192 pour le clavier et les boutons ; les autres composants de l'item 1 sont à vérifier) : lot côté Kompix Editor, devenu P29.8 (« Suite du 29/12/2026 », point 8).
 7. ✅ **Contrôles** : typage et construction verts, `verify:docs` 41 contrôles, `verify:all` 188/193 (aucun code du logiciel modifié dans ce lot). `verify:i18n` (ES/ZH) et `verify:help-bars` (aide EN de la 3D) attendent la publication ; `verify:relais-marquage` : question K36.11.
 8. ⏳ Deux bancs intermittents, rouges dans `verify:all`, verts deux fois sur deux rejoués seuls : `verify:picow-led` (sa contre-épreuve a vu la LED allumée) et `verify:ascenseur` (exception dans la page, ligne 145). Cause non cherchée ; à reprendre s'ils retombent.
 
