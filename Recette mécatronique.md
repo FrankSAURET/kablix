@@ -974,28 +974,35 @@ Points 2, 7 et 8 de Frank (17/12/2026).
 - La liste des pièces devient un arbre : ensemble, puis ses pièces, puis sous chaque pièce ses axes et ses liens (contraintes et liaisons).
 - Un lien relie deux pièces : il apparaît sous chacune, suivi du nom de l'autre.
 - La section « Contraintes » n'existe plus.
-- Le panneau de gauche (bibliothèque et pièces) se règle en largeur et se replie comme celui de Kablix ; tout cela est retenu à la réouverture.
+- Le panneau de gauche (bibliothèque, pièces et propriétés) se règle en largeur et se replie comme celui de Kablix ; tout cela est retenu à la réouverture.
+- Depuis la v2026.10.0.186, les pièces sont repliées à la première ouverture, et trois boutons en haut du panneau montrent ou cachent chaque zone (lignes 7 et 17 à 22).
 - Fichier d'essai : [`C:\- VS Code\Extensions\Kablix\kompix_editor\docs\exemples\araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json) (robot araignée, 18 pièces, liaisons `pivot-1` à `pivot-8`).
 - Le fermer à la fin sans enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir le fichier d'essai. Regarder la liste des pièces à gauche. | Arbre en retrait : titre de l'ensemble `araignee` avec une flèche ▾, dessous les 18 pièces, chacune avec sa flèche.<br>Plus de section « Contraintes » en bas. | ✅ |
-| 2 | Sous `femur-gh`, lire les lignes en retrait. Puis sous `servo-hanche-gh`. | Sous `femur-gh` : la ligne « pivot-1 ↔ servo-hanche-gh » avec son ✓.<br>Sous `servo-hanche-gh` : la même liaison, « pivot-1 ↔ femur-gh ».<br>Les axes de la pièce sont aussi rangés sous elle. | ✅ |
+| 1 | Ouvrir le fichier d'essai. Regarder la liste des pièces à gauche. | Arbre en retrait : titre de l'ensemble `araignee` avec une flèche ▾, dessous les 18 pièces, chacune repliée avec sa flèche ▸.<br>Plus de section « Contraintes » en bas. | ✅ |
+| 2 | Déplier `femur-gh` et `servo-hanche-gh` (clic sur leur flèche ▸).<br>Sous `femur-gh`, lire les lignes en retrait. Puis sous `servo-hanche-gh`. | Sous `femur-gh` : la ligne « pivot-1 ↔ servo-hanche-gh » avec son ✓.<br>Sous `servo-hanche-gh` : la même liaison, « pivot-1 ↔ femur-gh ».<br>Les axes de la pièce sont aussi rangés sous elle. | ✅ |
 | 3 | Survoler le ✓ de `pivot-1`. | Bulle avec l'état de la liaison (et l'explication du solveur si elle est ⚠). | ✅ |
-| 4 | Sous `femur-gh`, taper `30` dans le champ angle de `pivot-1`, Entrée.<br>Regarder la même ligne sous `servo-hanche-gh`.<br>Ctrl+Z. | La patte tourne ; la copie sous `servo-hanche-gh` affiche aussi 30. Ctrl+Z rend l'angle d'avant aux deux copies. | ✅ |
-| 5 | Sous `femur-gh`, cliquer ▶ de `pivot-1`. Regarder la copie sous `servo-hanche-gh`. Cliquer ■ sur la copie. | La patte va et vient ; les deux copies montrent ■ et leurs curseurs bougent ensemble. ■ sur la copie arrête tout, la pose revient. | ✅ |
-| 6 | Cliquer la flèche de `femur-gh`, puis la recliquer. | Les lignes sous `femur-gh` se cachent (flèche ▸), puis reviennent (▾). | ✅ |
-| 7 | Cliquer la flèche du titre `araignee`. Puis cliquer le tibia gauche haut (`tibia-gh`) dans la vue 3D. | Repli : toutes les pièces se cachent sous le titre.<br>Clic dans la vue : la branche se déplie seule, la ligne `tibia-gh` est choisie et visible. | ❌ ça repositione sur la ligne mais tout est déplié |
+| 4 | Les deux pièces de la ligne 2 dépliées.<br>Sous `femur-gh`, taper `30` dans le champ angle de `pivot-1`, Entrée.<br>Regarder la même ligne sous `servo-hanche-gh`.<br>Ctrl+Z. | La patte tourne ; la copie sous `servo-hanche-gh` affiche aussi 30. Ctrl+Z rend l'angle d'avant aux deux copies. | ✅ |
+| 5 | Les deux pièces de la ligne 2 dépliées.<br>Sous `femur-gh`, cliquer ▶ de `pivot-1`. Regarder la copie sous `servo-hanche-gh`. Cliquer ■ sur la copie. | La patte va et vient ; les deux copies montrent ■ et leurs curseurs bougent ensemble. ■ sur la copie arrête tout, la pose revient. | ✅ |
+| 6 | `femur-gh` dépliée : cliquer sa flèche, puis la recliquer. | Ses axes et ses liens se cachent (flèche ▸), puis reviennent (▾).<br>Les pièces qu'elle porte restent visibles. | ✅ |
+| 7 | À refaire : corrigé en v2026.10.0.186.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.186 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**3.** Cliquer la flèche du titre `araignee`.<br>**4.** Cliquer le tibia gauche haut (`tibia-gh`) dans la vue 3D. | Étape 2 : les pièces sont repliées.<br>Étape 3 : toutes les pièces se cachent sous le titre.<br>Étape 4 : l'ensemble s'ouvre, la ligne `tibia-gh` est choisie et visible, les pièces restent repliées. | ⬜ corrigé v2026.10.0.186, à revérifier. Ton constat : ❌ ça repositione sur la ligne mais tout est déplié |
 | 8 | Cliquer le titre « Pièces ». Le recliquer. | La liste entière se replie, puis revient. | ✅ |
 | 9 | À refaire avec « Mécanique », revenue en v2026.10.0.183.<br>**1.** Déplier « Mécanique ». Laisser la souris sur « Aimant ».<br>**2.** Cliquer le titre « Mécanique ».<br>**3.** Taper `roue` dans la recherche, puis effacer. | Étape 1 : la bulle finit par « Votre version, lue dans vos dossiers de bibliothèque ».<br>Étape 2 : « Mécanique » se replie.<br>Étape 3 : les résultats se montrent quand même ; recherche effacée, « Mécanique » est de nouveau repliée. | ⬜ |
 | 10 | Saisir le bord droit du panneau (le curseur devient ↔, un trait bleu s'allume), glisser vers la droite, puis très loin à gauche, puis très loin à droite. | Le panneau suit la souris ; il ne descend pas sous 90 px et ne dépasse pas 520 px. La vue 3D prend le reste. | ✅ |
 | 11 | Cliquer le bouton de repli en haut du panneau (chevron « Bibliothèque et pièces »).<br>Essayer de glisser le bord. Recliquer le bouton. | Le panneau se réduit à une fine barre ; le bord ne se glisse plus. Recliqué : le panneau revient à sa largeur d'avant. | ✅ ce panneau est trop encombré. Prévoit des boutons toggle en haut dans la zone du titre kompix editor qui permettront de masquer ou non chaque fonctionnalité. Bib, piece, propriété. et met un titre propriété lui aussi repliable (comme bib et piece) . Si on déplis ça s'agrandit au max. |
-| 12 | À refaire avec « Mécanique », revenue en v2026.10.0.183.<br>**1.** Régler une largeur, replier `femur-gh` et la catégorie « Mécanique ».<br>**2.** Fermer l'onglet sans enregistrer, rouvrir le fichier.<br>**3.** `Développeur : Recharger la fenêtre`, puis rouvrir le fichier. | À chaque réouverture : même largeur, `femur-gh` et « Mécanique » toujours repliés.<br>Le fichier n'est pas marqué modifié (rien n'est écrit dedans). | ⬜ |
+| 12 | À refaire avec « Mécanique », revenue en v2026.10.0.183.<br>**1.** Régler une largeur, déplier `femur-gh` (les pièces sont repliées au départ) et replier la catégorie « Mécanique ».<br>**2.** Fermer l'onglet sans enregistrer, rouvrir le fichier.<br>**3.** `Développeur : Recharger la fenêtre`, puis rouvrir le fichier. | À chaque réouverture : même largeur, `femur-gh` toujours dépliée, les autres pièces et « Mécanique » toujours repliées.<br>Le fichier n'est pas marqué modifié (rien n'est écrit dedans). | ⬜ |
 | 13 | Ctrl+K Ctrl+T : passer en thème clair, regarder l'arbre et le bord du panneau ; revenir au thème sombre. | Flèches, retraits, lignes de liens et trait du bord lisibles dans les deux thèmes. | ✅ |
 | 14 | Question : chaque lien est montré sous ses DEUX pièces (choix fait sans vous, d'après votre demande).<br>Le garder, ou le montrer seulement sous la pièce qui bouge ? | Votre réponse. | ✅ garder |
-| 15 | Question : à la première ouverture, tout est déplié.<br>Préférez-vous les pièces repliées par défaut (seuls leurs titres visibles) ? | Votre réponse. | ✅ replié |
+| 15 | Question : à la première ouverture, tout était déplié.<br>Préférez-vous les pièces repliées par défaut (seuls leurs titres visibles) ?<br>Fait en v2026.10.0.186 : repliées par défaut, à vérifier ligne 7. | Votre réponse. | ✅ replié |
 | 16 | Question : largeur par défaut du panneau 237 px (celle d'avant), bornes 90 et 520 px. Vous conviennent-elles ? | Votre réponse. | ✅ oui |
+| 17 | Réponse à la ligne 11, faite en v2026.10.0.186 : trois boutons en haut du panneau, à côté de « Kompix Editor ».<br>**1.** S'arrêter avec la souris sur chacun.<br>**2.** Cliquer « Bibliothèque », puis « Pièces », puis « Propriétés ».<br>**3.** Les recliquer. | Étape 1 : une bulle avec le nom de la zone.<br>Étape 2 : à chaque clic, la zone entière disparaît, titre compris, et son bouton passe de bleu clair à blanc, dessin gris.<br>Les trois zones cachées : les boutons restent.<br>Étape 3 : les zones reviennent. | ⬜ |
+| 18 | Titre « Propriétés ».<br>**1.** Choisir une pièce.<br>**2.** Cliquer le titre « Propriétés », puis le recliquer.<br>**3.** Échap, pour ne plus rien choisir. | Étape 1 : les réglages de la pièce sont sous le titre.<br>Étape 2 : ils se replient, puis reviennent.<br>Étape 3 : « Choisir une pièce ou un axe pour voir ses propriétés. » | ⬜ |
+| 19 | Hauteurs.<br>**1.** Déplier les trois zones.<br>**2.** Replier « Bibliothèque » et « Propriétés ».<br>**3.** Les déplier, puis réduire la hauteur de la fenêtre. | Étape 1 : les zones se partagent la hauteur, chacune avec son défilement.<br>Étape 2 : « Pièces » prend toute la place, les deux autres ne gardent que leur titre.<br>Étape 3 : aucune zone ne sort de la fenêtre. | ⬜ |
+| 20 | Cacher « Bibliothèque » avec son bouton, replier « Propriétés ».<br>Fermer l'onglet, rouvrir le fichier. | « Bibliothèque » est toujours cachée, « Propriétés » toujours repliée. | ⬜ |
+| 21 | Dans la vue, cliquer la bille d'un axe. | Seule la pièce qui porte cet axe se déplie, la ligne de l'axe est visible. | ⬜ |
+| 22 | Question : choix fait sans toi.<br>La flèche d'une pièce cache ses axes et ses liens, mais plus les pièces qu'elle porte.<br>Sinon, pièces repliées, on ne verrait que `corps` : tout le reste est posé dessus.<br>**[A]** Garder ainsi.<br>**[B]** Cacher aussi les pièces portées. | Ta réponse : A ou B. | ⬜ |
 
 ## K25. Barre à icônes, bascules et menu ☰ (v2026.10.0.125, Kompix Editor)
 
@@ -1097,14 +1104,14 @@ Points neufs 1, 3 et 6 du todo. Boutons : fond blanc au repos, `#E6FBFD` enfonc�
 | 4 | ☰ → Paramètres. | Les réglages de VS Code s'ouvrent, filtrés sur Kompix Editor. | ⬜ |
 | 5 | ☰ → Signaler un problème. | Le formulaire « Signaler un problème » de VS Code s'ouvre, Kompix Editor déjà choisi.<br>Rien ne part tant que vous ne validez pas.<br>Les deux entrées existent aussi dans la palette (Ctrl+Maj+P, « Kompix: Paramètres », « Kompix: Signaler un problème »). | ⬜ |
 | 6 | Bibliothèque dépliée : tirer vers le bas puis vers le haut la poignée « ⋯ » placée sous la liste de la bibliothèque. | La liste s'agrandit puis rétrécit, jusqu'à une seule ligne au minimum.<br>Curseur ↕ sur la poignée, bulle « Glisser pour régler la hauteur ». | ⬜ |
-| 7 | Choisir une pièce (l'inspecteur s'affiche), puis tirer la poignée placée sous la liste des pièces. | La liste des pièces grandit ou rétrécit ; l'inspecteur prend le reste et défile seul s'il manque de place.<br>Plus aucune pièce choisie : la poignée disparaît. | ⬜ |
+| 7 | Zone « Propriétés » dépliée : tirer la poignée placée sous la liste des pièces.<br>Puis replier « Propriétés ». | La liste des pièces grandit ou rétrécit ; les propriétés prennent le reste et défilent seules s'il manque de place.<br>« Propriétés » repliée : la poignée disparaît, les pièces prennent la place. | ⬜ |
 | 8 | Replier la bibliothèque (clic sur son titre), puis la liste des pièces. | La poignée de la zone repliée disparaît ; dépliée, elle revient avec la hauteur choisie. | ⬜ |
 | 9 | Fermer l'onglet, le rouvrir. | Les deux hauteurs réglées sont retrouvées. | ⬜ |
 | 10 | Question : contour des boutons à la couleur d'**accent** du thème (bleu des boutons de VS Code) plutôt qu'à la couleur du texte.<br>Est-ce bien « la couleur du thème » voulue ? | Ta réponse. | ⬜ |
 | 11 | Question : les dessins des boutons ont un trait foncé fixe, pour rester lisibles sur fond clair en thème sombre.<br>Ça te va ? | Ta réponse. | ⬜ |
 | 12 | Question : « Signaler un problème » ouvre le formulaire de VS Code, pas un panneau maison comme le « Signaler » de Kablix.<br>Ça te va, ou faut-il le même panneau que Kablix ? | Ta réponse. | ⬜ |
-| 13 | Question : poignées sous la bibliothèque et sous la liste des pièces seulement ; l'inspecteur prend le reste.<br>Faut-il aussi une poignée pour l'inspecteur ou pour la zone des propriétés du paquet ? | Ta réponse. | ⬜ |
-| 14 | Question : tant qu'aucune poignée n'a été tirée, les hauteurs restent celles d'avant (bibliothèque à 22 % de la hauteur de la fenêtre).<br>D'autres hauteurs de départ ? | Ta réponse. | ⬜ |
+| 13 | Question : poignées sous la bibliothèque et sous la liste des pièces seulement ; la zone « Propriétés » prend le reste.<br>Faut-il aussi une poignée entre les réglages de la pièce et les propriétés du paquet, réunis dans cette zone ? | Ta réponse. | ⬜ |
+| 14 | Question : tant qu'aucune poignée n'a été tirée, les zones dépliées se partagent la hauteur à parts égales (v2026.10.0.186).<br>D'autres hauteurs de départ ? | Ta réponse. | ⬜ |
 
 ## K31. Tour complet au glissé gauche, légende des degrés de liberté, plaque du châssis (v2026.10.0.131, Kompix Editor)
 
@@ -1196,7 +1203,7 @@ Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un
 | 5 | S'arrêter avec la souris sur chaque bouton de la barre du haut, puis ouvrir le menu ☰ et s'arrêter sur ses lignes. | Chaque bulle commence par le nom du bouton ou de la ligne, par exemple « Contraindre : … ». | ⬜ |
 | 6 | Choisir une pièce, outil Déplacer actif.<br>S'arrêter sur la flèche rouge, puis la verte, puis la bleue. | Bulle « x », puis « y », puis « z ».<br>À côté des flèches : plus de bulle. | ⬜ |
 | 7 | Ouvrir [`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>Regarder la liste des pièces à gauche. | Chaque pièce portée est décalée vers la droite, sous celle qui la porte (servo sous le corps, fémur sous le servo…). | ⬜ |
-| 8 | Dans la même liste, cliquer la flèche de repli d'une pièce qui en porte d'autres, puis recliquer. | Les pièces portées disparaissent de la liste avec elle, puis reviennent.<br>Rien ne change dans la vue 3D. | ⬜ |
+| 8 | Dans la même liste, cliquer la flèche d'une pièce qui en porte d'autres, puis recliquer. | Ses axes et ses liens se montrent, puis se cachent.<br>Les pièces portées restent visibles (changé en v2026.10.0.186, question K24.22).<br>Rien ne change dans la vue 3D. | ⬜ |
 | 9 | Dans le même fichier, cliquer la punaise d'une pièce (elle devient fixe) et choisir cette pièce.<br>Ctrl+Z ensuite. | « 0 degré de liberté » est lisible, dans un rectangle arrondi clair en thème sombre, foncé en thème clair. | ⬜ |
 | 10 | Question : après Ctrl+A, on peut seulement supprimer les pièces, pas les déplacer ensemble.<br>[A] Ça suffit.<br>[B] Il faut aussi pouvoir les déplacer ensemble. | Ta réponse. | ⬜ |
 | 11 | Question : ton enregistrement « tests » a changé des fichiers livrés : LED blanche au lieu de rouge, relais SRD à 60 V au lieu de 5 V, araignée et châssis.<br>Neuf tests automatiques échouent depuis.<br>[A] Garder tes valeurs : j'adapte les tests.<br>[B] Remettre les anciennes valeurs. | Ta réponse. | ⬜ |
@@ -1457,7 +1464,7 @@ Ta demande de K10.6 (P28.16c), deuxième exemple : un assemblage 3D complet en c
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`bras-importe.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/bras-importe.model3d.json) avec Kompix Editor. | Un bras blanc, orange et graphite, avec quatre servos et deux cartes sur le socle. | ⬜ |
-| 2 | Dans l'arbre des pièces, cliquer sur ▶ sous chacun des quatre pivots. | Le socle tourne, l'épaule et le coude plient, la pince s'ouvre.<br>Les pièces portées suivent. | ⬜ |
+| 2 | Dans l'arbre des pièces, déplier les pièces qui portent un pivot, puis cliquer sur ▶ sous chacun des quatre pivots. | Le socle tourne, l'épaule et le coude plient, la pince s'ouvre.<br>Les pièces portées suivent. | ⬜ |
 | 3 | Commande « Nouveau volume 3D ». Menu ☰ → « Importer un fichier (maillage, STEP, SVG)… », choisir [`bras-complet.glb`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/imports/bras-complet.glb). | Huit pièces en couleurs, déjà à leur place. | ⬜ |
 | 4 | Ctrl+Z, puis Ctrl+Y. | Les huit pièces partent d'un coup, puis reviennent d'un coup. | ⬜ |
 | 5 | Dans ce volume, suivre les étapes 2 à 6 du guide [`README.md`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/README.md), au moins pour `servo-base`. | Chaque étape se fait comme écrit et le plateau tourne avec ▶. Sinon, dire à quelle étape tu bloques. | ⬜ |
@@ -1540,7 +1547,7 @@ Suite de K51 (P28.16d) : deux pièces importées se comparent par leurs vraies f
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`bras-importe.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/bras-importe.model3d.json) avec Kompix Editor.<br>Enfoncer le bouton « Collisions ». | « Aucune collision ». | ⬜ |
-| 2 | Dans l'arbre des pièces, liaison pivot de `avant-bras` : mettre l'angle à −60. | Le coude plie jusqu'à −60 (avant : −55).<br>Toujours « Aucune collision ». | ⬜ |
+| 2 | Dans l'arbre des pièces, déplier `avant-bras`.<br>Sa liaison pivot : mettre l'angle à −60. | Le coude plie jusqu'à −60 (avant : −55).<br>Toujours « Aucune collision ». | ⬜ |
 | 3 | Garder le coude à −60.<br>Liaison pivot de `bras` : mettre l'angle à −30. | « 4 collision(s) ».<br>`base`, `plateau` et les deux mâchoires sont en rouge : la pince entre vraiment dans le socle. | ⬜ |
 | 4 | Remettre l'angle de `bras` à 0. | « Aucune collision », plus de rouge. | ⬜ |
 | 5 | Question : un essieu importé, un peu plus gros que son trou (emmanché en force).<br>**[A]** Le signaler dès 0,02 mm, comme aujourd'hui.<br>**[B]** Ne rien dire si les deux pièces sont liées par un pivot. | Ta réponse : A ou B. | ⬜ |
@@ -1601,9 +1608,9 @@ Point P30.7. Une carte ou un module de la bibliothèque n'étale plus ses axes d
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`Test assemblage.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/Test%20assemblage.model3d.json) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/packages/kompix-core/test/fixtures/`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/)) avec Kompix Editor.<br>Regarder la liste des pièces, dans le panneau latéral. | `arduino-uno`, `arduino-mega` et `pico` : une ligne chacune, sans axe dessous.<br>`chassis-2-roues` garde ses axes. | ⬜ |
+| 1 | Ouvrir [`Test assemblage.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/Test%20assemblage.model3d.json) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/packages/kompix-core/test/fixtures/`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/)) avec Kompix Editor.<br>Regarder la liste des pièces, dans le panneau latéral, puis déplier `chassis-2-roues`. | `arduino-uno`, `arduino-mega` et `pico` : une ligne chacune, sans axe dessous.<br>`chassis-2-roues` garde ses axes. | ⬜ |
 | 2 | Cliquer sur la Mega dans la vue. | La carte entière se teinte.<br>Sa ligne est choisie dans l'arbre. | ⬜ |
-| 3 | Bibliothèque, catégorie « Électronique » : poser une LED, puis la glisser sur la Uno, contre le dessus de la carte. | La LED se range en retrait sous `arduino-uno`.<br>Elle garde ses axes. | ⬜ |
+| 3 | Bibliothèque, catégorie « Électronique » : poser une LED, puis la glisser sur la Uno, contre le dessus de la carte. | La LED se range en retrait sous `arduino-uno`.<br>Dépliée, elle montre ses axes. | ⬜ |
 | 4 | Ouvrir [`arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/)).<br>Cliquer sur la flèche devant `arduino-uno`, dans l'arbre. | À l'ouverture : une seule ligne.<br>Après le clic : tous les morceaux de la carte. | ⬜ |
 | 5 | Fermer l'onglet, puis rouvrir le même fichier. | L'arbre est resté déplié. | ⬜ |
 | 6 | Question : les modules (HC-SR04, PIR, écrans, joystick…) et la platine d'essai sont traités comme des cartes.<br>**[A]** Garder ainsi.<br>**[B]** Seulement les Arduino, les Pico et les Grove Shield. | Ta réponse : A ou B. | ⬜ |
@@ -1619,7 +1626,7 @@ Point P30.8. Les quatre Pico ont une propriété « Barrettes de broches » : sa
 | 3 | Même essai avec [`picow.kompix`](../Kablix/kompix_editor/components/picow.kompix), même dossier. | Même résultat, avec le capot métallique du Wi-Fi. | ⬜ |
 | 4 | Créer un volume vide (« Nouveau volume 3D »).<br>Depuis la bibliothèque, y glisser la platine d'essai, puis la Pico W.<br>Choisir la Pico W. Dans ses propriétés, mettre les barrettes soudées. | Les broches apparaissent sous la carte.<br>La carte n'a pas bougé. | ⬜ |
 | 5 | Bouton « Liaison ».<br>Premier clic : bille `enfichage` de la Pico W (au centre, sous la carte).<br>Second clic : bille `dessus` de la platine (au centre, sur le dessus).<br>Type « Encastrement », puis « Appliquer ». | Le plastique noir des barrettes est posé sur la platine.<br>Les broches sont dedans, rien ne dépasse dessous. | ⬜ |
-| 6 | Retirer la liaison (croix, dans la liste des pièces).<br>Choisir la Pico W, ajouter 1,016 à sa position Y. | La carte est à cheval sur la rainure.<br>Chaque broche tombe dans un trou. | ⬜ |
+| 6 | Retirer la liaison (déplier la pièce dans la liste, puis croix de la liaison).<br>Choisir la Pico W, ajouter 1,016 à sa position Y. | La carte est à cheval sur la rainure.<br>Chaque broche tombe dans un trou. | ⬜ |
 | 7 | Question : la platine d'essai n'a pas d'axe au milieu de sa rainure, d'où le décalage de l'étape 6.<br>**[A]** Ajouter cet axe à la platine : la Pico s'enfiche alors juste du premier coup.<br>**[B]** Laisser ainsi. | Ta réponse : A ou B. | ⬜ |
 
 ---
