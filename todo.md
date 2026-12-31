@@ -10,20 +10,21 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. ✅ (P30.1, v2026.11.5.528, recette A14) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
-2. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
-3. ✅ (P30.10, v2026.11.5.534, recette K10 à K62) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
-4. ✅ (P30.3, v2026.10.0.178 Kompix Editor, recette K57 ; v2026.11.5.530 Kablix, recette A16) — Traduit horn pour les servo
-5. ✅ (P30.4, v2026.11.5.531, recette R.26 à R.29) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
-6. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
-7. ✅ (P30.6, v2026.10.0.180 Kompix Editor, recette K59 ; v2026.11.5.530 Kablix, recette A16) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
-8. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
-9. ✅ (P30.8, v2026.10.0.182 Kompix Editor, recette K61 ; v2026.11.5.532 Kablix, recette A17) — On doit pouvoir rajouter le broches aux pico (pico W)
-10. ✅ (P30.9, v2026.11.5.533, recette A18) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
-11. 
-12. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
-13. ✅ (P29.2, v2026.10.0.173 Kompix Editor, recette K53) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
-14. ⏳ (P29.6, à faire de jour) — Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
+1. La marquage sur la arduino (sur les connecteurs doit être des 2 cotés et la barre qui contient Digital (PWM~) doit aller de 13 à 0. Entre 7 et 8 un connecteur plein doit être mis et pareil entre Vin et A0
+2. ✅ (P30.1, v2026.11.5.528, recette A14) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
+3. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
+4. ✅ (P30.10, v2026.11.5.534, recette K10 à K62) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
+5. ✅ (P30.3, v2026.10.0.178 Kompix Editor, recette K57 ; v2026.11.5.530 Kablix, recette A16) — Traduit horn pour les servo
+6. ✅ (P30.4, v2026.11.5.531, recette R.26 à R.29) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
+7. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
+8. ✅ (P30.6, v2026.10.0.180 Kompix Editor, recette K59 ; v2026.11.5.530 Kablix, recette A16) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
+9. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
+10. ✅ (P30.8, v2026.10.0.182 Kompix Editor, recette K61 ; v2026.11.5.532 Kablix, recette A17) — On doit pouvoir rajouter le broches aux pico (pico W)
+11. ✅ (P30.9, v2026.11.5.533, recette A18) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
+12. 
+13. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
+14. ✅ (P29.2, v2026.10.0.173 Kompix Editor, recette K53) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
+15. ⏳ (P29.6, à faire de jour) — Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
 
 ## Suite du 30/12/2026 (points neufs 1 à 10 ci-dessus, puis réponses de la recette) — AVANT tout le reste
 
@@ -870,6 +871,23 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 
 ## ne pas faire pour l'instant
 
+# v2026.11.5.539 — Bancs de l'analyseur rouges par moments dans `verify:all` (31/12/2026)
+
+1. ✅ **Choix du lot** : tous les points P30 livrés au départ de la session ; restaient les vieux 🔧 du journal sur `verify:analyseur-sans-declenchement` et `verify:analyseur-zoom`.
+2. ✅ **Cause 1, port fixe** : un Chrome tué garde parfois son port. Le suivant écoute alors sur `[::1]`, le banc le cherche 30 s sur `127.0.0.1`, puis « Cannot read properties of null (reading 'find') ». Vu en relançant le même banc coup sur coup.
+3. ✅ **Cause 2, page lente** : machine chargée, la page met plus de temps à charger que l'attente prévue. Le banc continuait sans elle ; explication la plus probable de « sessionStorage : Access is denied », non prise sur le fait.
+4. ✅ **Correctif** : `scripts/_chrome-banc.mjs`, ouverture et rechargement communs. Port libre choisi par Chrome, attente du document chargé (240 s au plus), message clair sinon. Les deux bancs s'en servent.
+5. ✅ **Mesures, `sans-declenchement`** sous 30 processus de charge : 3/6 et 6/9 verts avant, 9/9 après.
+6. ℹ️ **Mesures, `zoom`** : son échec d'origine n'a pas été reproduit. Avec un premier délai de 90 s il a échoué dans `verify:all` (page chargée juste après) ; délai porté à 240 s, vert dans le `verify:all` suivant (109 s, contre 18 s seul). Attente de « prêt » allongée ensuite : 3/3 sous charge.
+7. ✅ **Contrôles** : typage et construction verts. `verify:all` joué deux fois, 186/193 puis 185/193, les deux bancs du lot verts au second. Rouges du second : `verify:i18n` et `verify:help-bars` (traductions d'avant publication) ; `verify:analyseur-onewire-glisse`, `verify:vue3d`, `verify:exemples-meca`, `verify:paquets3d`, verts rejoués seuls ; `verify:fdc3d` et `verify:relais-marquage`, point suivant.
+8. ℹ️ **`verify:fdc3d` et `verify:relais-marquage` rouges dans le dossier de travail** : Frank a enregistré `fin-de-course-3d.projix` et les deux `relais-srd-*.projix` en jouant la recette (09:01 à 09:09). Sur les versions enregistrées dans git : 33/33 et vert. Ses fichiers ne sont pas touchés ; leur remise en état relève de P29.6.
+9. 🔧 **Autres bancs à passer sur `_chrome-banc.mjs`** : `analyseur-bits` et `analyseur-onewire-glisse` d'abord (mêmes erreurs vues dans ce lot), puis `-bouton`, `-dht-vue`, `-export`, `-fenetre`, `-marqueurs`, `-profondeur`, `-regle`, `-trames`, `-voies-partagees` et `dictionnaires`.
+10. 🔧 **Rouges seulement sous charge, cause à traiter** : `verify:exemples-meca` et `verify:paquets3d` (« Script execution timed out after 1000ms » à la lecture d'un paquet), `verify:vue3d` (« consigne 180° : 300 ms après », mesure en temps réel), `verify:fdc3d` (relevés manquants, au premier `verify:all`).
+11. ℹ️ CHANGELOG et recette inchangés : rien de visible pour l'utilisateur. Pas de `.vsix` : le lanceur de nuit le construit.
+12. ℹ️ **Lot suivant** : point 1 de Frank en tête de ce fichier (marquage de la carte Arduino) et ses réponses neuves dans la recette, arrivés pendant ce lot.
+
+---
+
 # v2026.11.5.538 — P30.19, page de la recette : réouverture du dernier fichier (31/12/2026)
 
 1. ✅ **Cause** : pas d'erreur avalée. Quatre Chrome rechargés en boucle, chaque étape datée : sur une machine chargée, la relecture (stockage, droits, fichier) prend jusqu'à 9 s. La page restait sur l'accueil sans rien dire, et le banc abandonnait trop tôt (5 à 10 s).
@@ -1059,7 +1077,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 6. ✅ **Essai neuf** dans `verify:servo` : aucun libellé « horn » du catalogue sans « palonnier ». Contre-épreuve : il échoue avec l'ancien dictionnaire.
 7. ✅ **P30.13 préparé** : consigne `kompix_editor.37.md` déposée (relais).
 8. ✅ **Contrôles** : typage et construction verts, `verify:recette` 74/74. `verify:all` : 188/193, avant la correction du point 5. Rejoués seuls ensuite, verts : `verify:vue3d`, `verify:analyseur-zoom`, `verify:analyseur-sans-declenchement`. Restent `verify:i18n` et `verify:help-bars` (avant publication).
-9. 🔧 **`verify:analyseur-zoom` et `verify:analyseur-sans-declenchement`** : échouent par moments pendant `verify:all`, verts seuls ; cause non cherchée.
+9. ✅ (v2026.11.5.539) **`verify:analyseur-zoom` et `verify:analyseur-sans-declenchement`** : échouaient par moments pendant `verify:all`, verts seuls.
 10. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
 
 ---
@@ -1086,7 +1104,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 4. ✅ **Essais neufs** dans `verify:fdc3d` (32/32) : bouton absent sans montage, dessin chargé, bonne taille. Contre-épreuve : ils échouent avec l'ancien bouton texte et sans la règle de masquage.
 5. ✅ **P30.12 préparé** : consigne `kompix_editor.36.md` déposée. Cause de la vue éclatée lue dans le code ; pour les blocs gris et les roues absentes, seulement des pistes.
 6. ✅ **Contrôles** : typage et construction verts, `verify:recette` 74/74. `verify:all` : 190/193. `verify:ascenseur` échoue pendant `verify:all`, vert rejoué seul ; restent `verify:i18n` et `verify:help-bars` (avant publication).
-7. 🔧 **`verify:ascenseur`** : échec sur machine chargée, cause non cherchée. `verify:fdc3d` et `verify:analyseur-sans-declenchement`, en échec au lot précédent, sont passés cette fois.
+7. ✅ (v2026.11.5.526) **`verify:ascenseur`** : échec sur machine chargée. `verify:fdc3d` et `verify:analyseur-sans-declenchement`, en échec au lot précédent, sont passés cette fois.
 8. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
 
 ---
@@ -1111,7 +1129,7 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 4. ✅ **`verify:volumes`** recalé sur P30.8 : le volume des quatre Pico de Kompix Editor est maintenant calculé, le banc attendait encore un volume fixe (4 échecs). Kablix lit ces paquets sans changement.
 5. ✅ **P30.11 préparé** : cause trouvée (réglage de bibliothèque de Frank qui masque les paquets livrés), consigne `kompix_editor.35.md` déposée.
 6. ✅ **Contrôles** : typage et construction verts, `verify:selection` 208, `verify:recette` 74/74. `verify:all` : 188/193. Rejoués seuls, `verify:fdc3d` et `verify:analyseur-sans-declenchement` sont verts, `verify:volumes` aussi une fois recalé ; restent `verify:i18n` et `verify:help-bars` (avant publication).
-7. 🔧 **`verify:fdc3d` et `verify:analyseur-sans-declenchement`** : échec pendant `verify:all`, verts seuls. Cause non cherchée.
+7. ✅ **`verify:fdc3d` et `verify:analyseur-sans-declenchement`** : échec pendant `verify:all`, verts seuls. Le second corrigé en v2026.11.5.539 ; `verify:fdc3d` suivi au point 10 de ce lot-là.
 8. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
 
 ---

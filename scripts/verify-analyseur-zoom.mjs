@@ -24,14 +24,14 @@
 // analyseur.mts et panel.ts dans HEAD — le banc DOIT alors échouer.
 import esbuild from 'esbuild';
 import { mkdtempSync, writeFileSync, existsSync, rmSync } from 'node:fs';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ouvrirPage } from './_chrome-banc.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = mkdtempSync(join(tmpdir(), 'kablix-analyseur-zoom-'));
-const PORT = 9428;
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let ok = 0;
@@ -210,32 +210,15 @@ const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Prog
 if (!chrome) {
 	check(false, 'Chrome introuvable — le banc n’a pas pu être joué');
 } else {
-	const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--force-device-scale-factor=1',
-		`--remote-debugging-port=${PORT}`, `--user-data-dir=${join(tmp, 'profil')}`, '--window-size=1200,700',
-		`file:///${fichierPage.replace(/\\/g, '/')}`], { stdio: 'ignore' });
-	let ws;
+	let onglet;
 	try {
-		let liste = null;
-		// 30 s : sous verify:all, sept bancs en parallèle, Chrome met parfois plus de 10 s à ouvrir son port.
-		for (let i = 0; i < 120 && !liste; i++) {
-			try { liste = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); } catch { await attendre(250); }
-		}
-		ws = new WebSocket(liste.find((c) => c.type === 'page').webSocketDebuggerUrl);
-		let id = 0;
-		const attentes = new Map();
-		ws.addEventListener('message', (ev) => {
-			const m = JSON.parse(ev.data);
-			if (m.id && attentes.has(m.id)) { attentes.get(m.id)(m); attentes.delete(m.id); }
+		onglet = await ouvrirPage({
+			chrome, url: pathToFileURL(fichierPage).href, profil: join(tmp, 'profil'),
+			options: ['--force-device-scale-factor=1', '--window-size=1200,700'],
 		});
-		await new Promise((r) => ws.addEventListener('open', r, { once: true }));
-		const cdp = (method, params = {}) => new Promise((res) => { const n = ++id; attentes.set(n, res); ws.send(JSON.stringify({ id: n, method, params })); });
-		const ev = async (expr) => {
-			const r = await cdp('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
-			if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 600));
-			return r.result?.result?.value;
-		};
+		const { cdp, ev, recharger } = onglet;
 		const pret = async () => {
-			for (let i = 0; i < 120; i++) {
+			for (let i = 0; i < 480; i++) {
 				if (await ev(`(window.__msgs || []).some((m) => m.type === 'analyseurPret')`)) return true;
 				await attendre(250);
 			}
@@ -324,8 +307,7 @@ if (!chrome) {
 		// 5. L'onglet change de fenêtre : VS Code recharge la page, puis l'hôte lui
 		//    rend voies et capture, réglages compris (ce qu'elle lui a envoyés).
 		const reglages = await ev(`(() => { const r = window.__msgs.filter((m) => m.type === 'analyseurReglages').at(-1); return r ? { declenchement: r.declenchement, decodages: r.decodages, voiesReglages: r.voiesReglages, echantillonnage: r.echantillonnage } : {}; })()`);
-		await cdp('Page.reload');
-		await attendre(300);
+		await recharger();
 		check(await pret(), 'la page rechargée se redit prête');
 		await envoyer({ type: 'voies', voies: VOIES });
 		await envoyer({ type: 'restaure', etat: capture(reglages) });
@@ -347,8 +329,7 @@ if (!chrome) {
 	} catch (e) {
 		check(false, 'le banc s’est déroulé jusqu’au bout', String(e?.stack ?? e).slice(0, 400));
 	} finally {
-		try { ws?.close(); } catch { /* déjà fermé */ }
-		proc.kill();
+		onglet?.fermer();
 	}
 }
 
