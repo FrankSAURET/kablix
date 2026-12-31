@@ -111,7 +111,7 @@
   - **bouton du composant** : affiche le **schéma interne** du composant sélectionné, ou le **brochage complet** de la carte. N'apparaît que si le composant sélectionné en propose un.
   - **autoroutage** route la sélection ou tout le montage
   - **grille** (afficher/masquer)
-  - **recentrer/ajuster la vue**
+  - **recentrer/ajuster la vue** (quatre coins et un œil)
   - **⟲ réinitialiser les composants** : remet chaque composant au repos (interrupteurs relâchés, curseurs au repos) sans toucher au câblage. **Masqué par défaut** — la case *Afficher le bouton « Réinitialiser les composants »* des paramètres de Kablix le ramène.
   - **gomme** : efface le schéma entier, composants et fils (Ctrl+Z annule). **Masqué par défaut** lui aussi — case *Afficher le bouton « Effacer le schéma »*.
 - **Propriétés/Variables** (inspecteur) :

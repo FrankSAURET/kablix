@@ -27,7 +27,7 @@ export function buildWebviewHtml(webview: vscode.Webview, extensionUri: vscode.U
   const gommeUri = asset('Gomme.svg');
   const stepUri = asset('step.webp');
   const autoRouteUri = asset('autoroutage.webp');
-  const fitViewUri = asset('recentrer.svg');
+  const fitViewUri = asset('recadrer.svg');
   const serialMonitorUri = asset('serialMonitor.svg');
   const plotterIconUri = asset('serialTracer.svg');
   const analyseurIconUri = asset('analyseur.svg');

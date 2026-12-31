@@ -19,7 +19,7 @@
 7. ✅ (P30.6, v2026.10.0.180 Kompix Editor, recette K59 ; v2026.11.5.530 Kablix, recette A16) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
 8. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
 9. ✅ (P30.8, v2026.10.0.182 Kompix Editor, recette K61 ; v2026.11.5.532 Kablix, recette A17) — On doit pouvoir rajouter le broches aux pico (pico W)
-10. 🔧 (P30.9) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
+10. ✅ (P30.9, v2026.11.5.533, recette A18) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
 11. 
 12. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
 13. ✅ (P29.2, v2026.10.0.173 Kompix Editor, recette K53) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
@@ -49,7 +49,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
    - ✅ **Kablix** : rien à faire. Constat du 30/12/2026, par lecture du code (Kablix non lancé, non modifié) : la vue 3D n'a ni liste ni arborescence de pièces. Chaque composant y est un seul groupe, et tous ses maillages portent l'identifiant du composant (`src/webview/mecanique/scene3d.mts`, `userData.piece`) : la carte y est déjà une seule pièce.
 8. ✅ v2026.10.0.182 (Kompix Editor), recette K61 — **P30.8, Kompix Editor et Kablix** — ajouter ou retirer les broches (barrettes) du Pico et du Pico W. Consigne : `kompix_editor.34.md`.
    - ✅ v2026.11.5.532, recette A17 — **Kablix** : `pico`, `picow`, `pico2` et `pico2w` `2026.12.3` embarqués, propriété `headers` « Barrettes de broches » (`none` au départ, ou `soldered`), exemple `picow-3d`.
-9. 🔧 **P30.9, Kablix** — icône « Recadrer » : reprendre celle de Kompix Editor (`src/webview/mecanique/navcube.mts`, et le bouton de la feuille `media/recentrer.svg` si c'est lui que Frank voit).
+9. ✅ v2026.11.5.533, recette A18 — **P30.9, Kablix** — icône « Recadrer » : reprendre celle de Kompix Editor (`src/webview/mecanique/navcube.mts`, et le bouton de la feuille `media/recentrer.svg` si c'est lui que Frank voit).
 10. 🔧 **P30.10, Kablix** — recette, parties K non traitées : les remettre à jour avec tout ce qui a changé, liens et détails complétés. À faire en dernier dans cette liste, une fois P30.1 à P30.9 livrés. Lire le code de Kompix Editor, sans le modifier. K27.1 et K27.2 sont des explications à lire.
 
 ### La recette
@@ -60,7 +60,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
     - 🔧 **Kablix** : ré-embarquer ce qui a changé (`relais` `2026.12.2`, `relais-srd` `2026.12.4`) et vérifier que la simulation suit NO et NF. Les projets d'essai `relais-srd-uno` (dans `testkablix/Arduino/`) et `relais-srd-pico` portent leur propre copie du SRD, d'avant l'échange (NF au nord) : la remplacer sans déplacer les composants.
 14. ✅ v2026.10.0.186 (Kompix Editor), recette K24.7, K24.17 à K24.22 — **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum. Consigne : `kompix_editor.38.md`.
 15. ✅ v2026.10.0.187 (Kompix Editor), recette K22.2, K23.13, K25.17, K25.18, K26.5, K26.10, K26.11 — **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui. Consigne : `kompix_editor.39.md`.
-16. 🔧 **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12).
+16. 🔧 **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12). Consigne : `kompix_editor.40.md`.
 17. 🔧 **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
 18. 🔧 **P30.18, Kablix** — fin de course (A10.7d) : le bouton rouge ne doit pas traverser la tige. A10.7f : réponse A. A13.4 : réponse A, laisser sans lien. A8.3 : Frank demande quoi faire de cette ligne, lui répondre dans la recette.
 
@@ -868,6 +868,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.533 — P30.9 : icône « Recadrer » de Kompix Editor (31/12/2026)
+
+1. ✅ Bouton qui recadre la vue, dans la barre de dessin de la feuille : le dessin de Kompix Editor (quatre coins et un œil) remplace la cible rouge. Fichier neuf `media/recadrer.svg`, tiré du groupe `recadrer` de `media/icones.svg` (lu, pas modifié).
+2. ✅ Aide : image `media/BarreDessin.webp` mise à jour avec la nouvelle icône (elle sert à toutes les langues), icône décrite dans `docs/fr/USAGE.md`.
+3. ℹ️ Le cube de la vue 3D garde sa cible : `navcube.mts` est identique dans les deux logiciels, il n'y avait rien à reprendre. Choix laissé à Frank, recette A18.3.
+4. ℹ️ `media/recentrer.svg` ne sert plus : déplacé dans `A Examiner/media/recentrer.svg`. À Frank de trancher.
+5. ✅ Contrôle neuf dans `verify:fdc3d` : le dessin du bouton est chargé et a la taille de l'icône voisine. Contre-épreuve avec un nom d'icône inexistant : il échoue. Il ne reconnaît pas le dessin lui-même, regardé sur une capture.
+6. ✅ `verify:all` : 191 bancs verts sur 193. Les deux échecs sont ceux d'avant : `verify:i18n` et `verify:help-bars`, traductions qui attendent la publication.
+7. ✅ Consigne P30.16 (écrire le 3MF) déposée pour Kompix Editor : `kompix_editor.40.md`.
+8. ⏳ `docs/en/USAGE.md` et les autres langues : décrire l'icône avant publication.
+9. ⏳ Pas de `.vsix` : le lanceur en construit un seul en fin de nuit.
+
+---
 
 # v2026.10.0.187 (Kompix Editor) — P30.15 : bulles de Tourner, clic droit d'Aimanter, touche Espace au trou et au coin (31/12/2026)
 

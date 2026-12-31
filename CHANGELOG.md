@@ -51,6 +51,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - L'aimant se déplace au pixel près, pour le caler précisément sur le palonnier.
 - Alt enfoncé pendant le glisser déplace un composant sans aucun accrochage à la grille.
 - Le bouton des explications de défaut est entièrement rouge, avec son symbole jaune par-dessus, sans contour ni bord blanc.
+- Le bouton qui recadre la vue prend le dessin de Kompix Editor : quatre coins et un œil.
 - Servomoteur : la propriété « Bras » s'appelle maintenant « Palonnier » (simple, double ou en croix), dans l'inspecteur comme dans l'aide.
 
 **Vue 3D**

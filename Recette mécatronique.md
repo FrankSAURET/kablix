@@ -400,6 +400,16 @@ Point P30.8, partie Kablix (la partie Kompix Editor est en K61). Avant de commen
 | A17.4 | Même projet, barrettes soudées.<br>**1.** Lancer la simulation.<br>**2.** L'arrêter, puis fermer sans enregistrer. | La LED clignote sur la feuille et en 3D. | ⬜ |
 | A17.5 | **1.** Ouvrir [`Kablix-mecatronique\testkablix\led-pico.projix`](testkablix/led-pico.projix).<br>**2.** Cliquer la carte et lire ses propriétés. | La propriété « Barrettes de broches » est là aussi.<br>Ce projet n'a pas de montage 3D : la changer ne modifie rien sur la feuille. | ⬜ |
 
+## A18. Bouton « Recadrer » de la feuille (v2026.11.5.533)
+
+Point P30.9. Avant de commencer : installer un Kablix à jour (v2026.11.5.533 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+
+| #     | Faire | Attendu | Résultat |
+| ----- | ----- | ------- | -------- |
+| A18.1 | **1.** Ouvrir [`Kablix-mecatronique\testkablix\led-pico.projix`](testkablix/led-pico.projix).<br>**2.** Regarder la barre de dessin, à droite de la feuille. | Le bouton qui recadre la vue montre quatre coins et un œil, comme dans Kompix Editor.<br>L'ancienne cible rouge a disparu.<br>L'icône a la même taille que ses voisines. | ⬜ |
+| A18.2 | Même projet.<br>**1.** Zoomer fort, puis déplacer la feuille.<br>**2.** Cliquer ce bouton. | Tout le montage revient dans la vue, comme avant. | ⬜ |
+| A18.3 | Question : le cube de la vue 3D a son propre bouton de recadrage, une cible.<br>Il est identique dans Kablix et dans Kompix Editor.<br>Que veux-tu ?<br>**[A]** Garder la cible.<br>**[B]** Y mettre aussi les quatre coins et l'œil, dans les deux logiciels. | Ta réponse : A ou B. | ⬜ |
+
 ---
 
 # B. Kompix Editor

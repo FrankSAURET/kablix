@@ -232,6 +232,15 @@ try {
 	const vu = await jusqua(`${BOUTON}.querySelector('img')?.naturalWidth > 0`, 5000) && await ev(`(() => { const i = ${BOUTON}.querySelector('img'), r = i.getBoundingClientRect(), v = document.querySelector('#text-mode img').getBoundingClientRect();
 		return { texte: ${BOUTON}.textContent.trim(), src: i.src.split('/').pop(), l: r.width, h: r.height, voisin: v.height }; })()`);
 	check(vu && vu.texte === '' && vu.src === 'vue3d.svg' && vu.h === vu.voisin && Math.abs(vu.l - vu.h) < 1, 'bouton « 3D » : dessin chargé, à la taille des icônes voisines, sans texte', JSON.stringify(vu));
+	// Recadrer (P30.9) : même dessin que dans la barre de Kompix Editor.
+	const cadre = await jusqua(`document.querySelector('#fit-view img')?.naturalWidth > 0`, 5000) && await ev(`(() => { const i = document.querySelector('#fit-view img'), r = i.getBoundingClientRect(), v = document.querySelector('#toggle-grid img').getBoundingClientRect();
+		return { src: i.src.split('/').pop(), l: r.width, h: r.height, voisin: v.height }; })()`);
+	check(cadre && cadre.src === 'recadrer.svg' && cadre.h === cadre.voisin && Math.abs(cadre.l - cadre.h) < 1, 'bouton « Recadrer » : dessin chargé, à la taille de l\'icône voisine', JSON.stringify(cadre));
+	if (process.env.CAPTURE) {
+		const z = await ev(`(() => { const r = document.querySelector('.canvas-controls--right').getBoundingClientRect(); return { x: r.x - 6, y: r.y - 6, width: r.width + 12, height: r.height + 12 }; })()`);
+		const image = await cdp('Page.captureScreenshot', { format: 'png', clip: { ...z, scale: 4 } });
+		writeFileSync(process.env.CAPTURE, Buffer.from(image.result.data, 'base64'));
+	}
 	const ouvrirVue = async (d = donnees) => {
 		await ev(`window.__vue = null, window.postMessage(${JSON.stringify({ type: 'vue3d', donnees: d })}, '*')`);
 		const ok = await jusqua(`document.querySelector('#vue3d-scene canvas')`);
