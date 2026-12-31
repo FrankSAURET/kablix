@@ -11,22 +11,77 @@
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
 1. La marquage sur la arduino (sur les connecteurs doit être des 2 cotés et la barre qui contient Digital (PWM~) doit aller de 13 à 0. Entre 7 et 8 un connecteur plein doit être mis et pareil entre Vin et A0
-2. ✅ (P30.1, v2026.11.5.528, recette A14) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
-3. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
-4. ✅ (P30.10, v2026.11.5.534, recette K10 à K62) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
-5. ✅ (P30.3, v2026.10.0.178 Kompix Editor, recette K57 ; v2026.11.5.530 Kablix, recette A16) — Traduit horn pour les servo
-6. ✅ (P30.4, v2026.11.5.531, recette R.26 à R.29) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
-7. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
-8. ✅ (P30.6, v2026.10.0.180 Kompix Editor, recette K59 ; v2026.11.5.530 Kablix, recette A16) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
-9. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
-10. ✅ (P30.8, v2026.10.0.182 Kompix Editor, recette K61 ; v2026.11.5.532 Kablix, recette A17) — On doit pouvoir rajouter le broches aux pico (pico W)
-11. ✅ (P30.9, v2026.11.5.533, recette A18) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
-12. 
-13. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
-14. ✅ (P29.2, v2026.10.0.173 Kompix Editor, recette K53) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
-15. ⏳ (P29.6, à faire de jour) — Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
+2. ![image](./images/pasted_20261231-134317.png)
 
-## Suite du 30/12/2026 (points neufs 1 à 10 ci-dessus, puis réponses de la recette) — AVANT tout le reste
+   Dans un cas comme celui-ci un seul curseur et une seule ligne de propriété. Si possible sur l'élément en mouvement
+3. Dans kompix editor, tu passe les infos du menu hamburger (nouveau, ouvrir, récent, enregistrer enregistre sous, dans la barre d'outil tout à gauche avec les même icones que kablix. Ressere les bouton de cette barre. 
+4. Dans le menu hamburger, aide disparait et ces items + associer les fichier .kompix apparaisse dans une rubrique sans titre
+5. aperçu STEP dans Kompix Editor
+6. Rajoute recent aussi dans le panneau kompix editor
+7. Déplier bib, piece ou propriété doit l'agrandir pour le voir en  entier si possible
+8. coloriser bib, piece ou propriété dans des teintes différentes (en  respectant le thème)
+9. Pour tous les composant la boule de placement doit permettre d'enficher le composant dns une carte ou une platine d'essais et donc afleurer à sa carte
+10. Couleur des boitier métal des composant = inox pour tous sauf spécifié
+11. Rajouter un export de la vue à l'écran en svg ou webp
+12. ✅ (P30.1, v2026.11.5.528, recette A14) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
+13. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
+14. ✅ (P30.10, v2026.11.5.534, recette K10 à K62) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
+15. ✅ (P30.3, v2026.10.0.178 Kompix Editor, recette K57 ; v2026.11.5.530 Kablix, recette A16) — Traduit horn pour les servo
+16. ✅ (P30.4, v2026.11.5.531, recette R.26 à R.29) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
+17. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
+18. ✅ (P30.6, v2026.10.0.180 Kompix Editor, recette K59 ; v2026.11.5.530 Kablix, recette A16) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
+19. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
+20. ✅ (P30.8, v2026.10.0.182 Kompix Editor, recette K61 ; v2026.11.5.532 Kablix, recette A17) — On doit pouvoir rajouter le broches aux pico (pico W)
+21. ✅ (P30.9, v2026.11.5.533, recette A18) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
+22. 
+23. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
+24. ✅ (P29.2, v2026.10.0.173 Kompix Editor, recette K53) — La bibliothèque de kompix editor doit avoir un fonctionnement en accordeao (seule une catégorie est dépliée à la fois
+25. ⏳ (P29.6, à faire de jour) — Fais le ménage dans les fichiers que j'ai créé ou modifié pour faire la recette (supprime tout ce qui ne  sert à rien et remet en état ce qui doit servir).
+
+## Suite du 31/12/2026 (points neufs 1 à 11 ci-dessus, puis réponses de la recette du 31/12) — AVANT tout le reste
+
+Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9 h au plus tard**, 70 % du crédit de la semaine au maximum, `.vsix` construits par le lanceur juste avant la fin. Le todo d'abord (P31.1 à P31.8), la recette ensuite (P31.9 et suivants). Un point = un lot, à couper s'il est trop gros (P31.3a, P31.3b…).
+
+- **Fin de nuit** : un lot commencé après 7 h doit être livré (ou coupé proprement et livré en partie) avant **8 h 40**. Rien de moitié fait dans le dossier à cette heure-là, le `.vsix` se construit dessus.
+- Chaque point a sa consigne dans `C:/Users/Frank/.claude/nuit/a-lancer/` (numéros 41 et suivants, projet dans le nom). Le lanceur les prend dans l'ordre. Consignes épuisées : reprise ordinaire du todo par une session Kablix.
+- Point livré = ✅ ici avec son numéro de version, ✅ sur le point neuf correspondant quand tous ses lots sont faits, lignes ajoutées à la recette. Ligne ❌ ou ❓ de Frank corrigée : remise à ⬜ (sans jeton de priorité) avec l'étape à refaire, sa réponse gardée mot pour mot.
+- Réponse ✅ suivie d'une demande ou d'une lettre [B] : la demande se fait, la ligne reste ✅ et l'essai va dans une ligne neuve.
+- Texte exact des réponses et des questions : dans la recette, à la ligne citée. La relire avant de commencer, avec ses images (`recette-images/`).
+- **Fichiers modifiés par Frank et cités par un point** (`led`, `relais`, `relais-srd`, `pico`, `phototransistor`, `rgb-led`, `araignee`, `essai-chassis`…) : avant d'y toucher, copier sa version dans `A Examiner/` du même dépôt (arborescence gardée), lire ce qu'il a changé, garder ses réglages voulus. Fichiers non cités par le point : ne pas y toucher.
+- Un paquet 3D changé dans Kompix Editor et embarqué dans Kablix (`media/paquets3d/`) se ré-embarque au point P31.24, pas à chaque lot. L'inscrire dans la liste de ce point.
+
+### Le todo
+
+1. 🔧 **P31.1, Kompix Editor** — volume 3D de l'Uno (point neuf 1, recette K43.5 ❌) : marquage des connecteurs des **deux** côtés des barrettes ; la barre qui porte « DIGITAL (PWM~) » va de 13 à 0 ; entre 7 et 8, et entre Vin et A0, l'intervalle est comblé par du connecteur plein (sans trou). La Mega si elle a le même défaut.
+2. 🔧 **P31.2, Kompix Editor** — une liaison = **un seul curseur et une seule ligne de propriétés** (point neuf 2, image `images/pasted_20261231-134317.png` : la liaison moteur-dc ↔ roue apparaît sous les deux pièces). Si possible sous la pièce qui bouge (ici la roue) ; l'autre pièce garde au plus un renvoi discret, sans réglage.
+3. 🔧 **P31.3, Kompix Editor** — barre d'outils et menu ☰ (points neufs 3, 4 et 6) : Nouveau, Ouvrir, Récents, Enregistrer, Enregistrer sous passent du menu ☰ à la barre, tout à gauche, avec les **mêmes icônes que Kablix** ; boutons de la barre resserrés. Dans le menu ☰, la rubrique « Aide » disparaît : ses lignes et « Associer les fichiers .kompix » vont dans une rubrique sans titre. « Récents » ajouté aussi dans le panneau Kompix Editor.
+4. 🔧 **P31.4, Kompix Editor** — panneau de gauche (points neufs 7 et 8, recette K24.21 ❌, K24.22 B, K53.6 B) : déplier Bibliothèque, Pièces ou Propriétés l'agrandit pour la voir en entier si possible ; une teinte de fond différente par zone, tirée du thème (clair, sombre, contraste élevé) ; clic sur la bille d'un axe dans la vue = seule la branche de la pièce est dépliée ; la flèche d'une pièce cache aussi les pièces qu'elle porte ; bibliothèque toute repliée à la toute première ouverture.
+5. 🔧 **P31.5, Kompix Editor** — aperçu STEP (point neuf 5) : voir un fichier `.step` / `.stp` en 3D dans Kompix Editor sans l'importer ni créer de fichier. Compris ainsi, à dire dans la recette avec une ligne « Question : » : lecture seule, ouverture par « Ouvrir avec » et clic droit dans l'Explorateur, bouton « Importer ». Regarder d'abord ce qui existe déjà.
+6. 🔧 **P31.6, Kompix Editor** — boule de placement (point neuf 9, recette K37.8 B, K38.5, K39.6 ❌, K42.4 ❌) : pour **tous** les composants, le point d'ancrage se place à la base des broches, au ras de la carte, pour que le composant s'enfiche dans une carte ou une platine d'essai et affleure. Axes de la PCA9685 : retirés pour l'instant. Ajouter un essai qui parcourt toute la bibliothèque.
+7. 🔧 **P31.7, Kompix Editor** — couleurs (point neuf 10, recette K43.3) : boîtiers métalliques couleur inox pour tous les composants, sauf couleur demandée à part ; soudures de tous les composants couleur étain-plomb brillant. Une couleur partagée, pas une valeur par fichier.
+8. 🔧 **P31.8, Kompix Editor** — export de la vue à l'écran en SVG ou en WebP (point neuf 11). WebP : fond transparent au choix. SVG : vrais traits et faces si c'est faisable proprement, sinon le dire dans la recette plutôt que glisser une image dans un SVG.
+
+### La recette
+
+9. 🔧 **P31.9, Kompix Editor** — fichiers d'essai remis d'aplomb, à faire **avant P31.10** (K36.11 B) : remettre les anciennes valeurs de la LED (rouge), de l'araignée et du châssis, changées par l'enregistrement « tests » (`d54a91f`) puis par les essais de Frank ; version de Frank copiée d'abord dans `A Examiner/`. Les 8 échecs connus de `npm test` doivent disparaître.
+10. 🔧 **P31.10, Kompix Editor** — défauts de mouvement et d'assemblage : K31.4 ❌ (châssis, choisir la plaque : rien n'apparaît), K31.8 B (bague B affichée libre), K32.1 (« Volume 3D invalide : an extruded piece needs at least 3 points », image à la ligne), K48.5 ❌ (le décalage ne marche pas), K48.3 (impossible de changer l'épaisseur du moteur), K55.1 (ajouter des éléments dans le fichier fait bouger les pattes toutes seules).
+11. 🔧 **P31.11, Kompix Editor** — vue et sélection : K18.7 ❓ (texte d'avertissement en haut à gauche de la zone de visualisation, qui suit la barre quand elle passe sur deux lignes), K36.2 ❌ (Ctrl+Z après Suppr rend la pièce décochée donc invisible), K36.10 B (déplacer ensemble les pièces choisies par Ctrl+A), K29.6 ❌ (Maj + glisser un fichier depuis l'Explorateur vers Kompix Editor l'importe).
+12. 🔧 **P31.12, Kompix Editor** — « Signaler un problème » (K30.5 ❓, K30.12 B) : même panneau et même destinataire que le « Signaler » de Kablix (`src/signaler.ts`), plus le formulaire de VS Code. Aucun envoi réel pendant les essais.
+13. 🔧 **P31.13, Kompix Editor** — HC-SR04 et DHT22 : K37.1 ❓ (textes Vcc, Trig, Echo, Gnd à la taille de ceux du dos ; T en bas à gauche, R en bas à droite), K37.5 ❓ (transducteurs alu, grille noire plus fine laissant voir l'intérieur, quartz inox ou nickel), K37.7 (U1 `EM78P153S`, U2 `LM324`, U3 `MAX232`), K38.1 ❌ (DHT22 plus blanc, fentes non traversantes).
+14. 🔧 **P31.14, Kompix Editor puis Kablix** — PIR refait d'après le modèle Seeed Studio donné par Frank (K38.3, K38.4, K38.6, K38.7, K38.8, tous ❌) : https://www.gotronic.fr/art-detecteur-infrarouge-pir-101020060-21995.htm ; dôme plus blanc, laiteux, sans voir au travers ; dessin à plat refait pour correspondre ; ordre des broches de ce module. Partie Kablix (dessin, pattes, schémas de test et exemples existants qui doivent rester bien câblés) : P31.23.
+15. 🔧 **P31.15, Kompix Editor** — capteurs : pouls (K40.2 ❌, émetteur et récepteur face à face avec la place d'un doigt entre les deux, https://www.amazon.es/-/en/Fielect-KY-039-Heartbeat-Sensor-Arduino/dp/B08HGRCZNZ ; K40.5 ❌), cartes noires pour température, pouls et inclinaison (K40.9 B), gaz avec AOUT et DOUT échangés (K39.10 B). Dessins à plat aux proportions des vrais modules (K39.8 B, K40.8 B). Partie Kablix : P31.23.
+16. 🔧 **P31.16, Kompix Editor** — relais (K41.1, K41.8 C, K41.10 B, K41.11) : OMRON avec encoche cylindrique au coin supérieur, près du O d'« Omron » ; « Relais SANYOU SRD » renommé « Relais SRD », marque SONGLE gardée ; bobine de l'OMRON à 150 mW ; NF en haut et NO en bas, à confirmer sur la notice (https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_1.pdf), en disant dans la recette ce que montre la notice et de quel côté elle est vue.
+17. 🔧 **P31.17, Kompix Editor** — PCA9685, Hall, Nano : K42.1 ❌ (bouton orange deux fois moins haut, creux de la croix deux fois moins profond), K42.3 ❌ (les pontages du dos suivent les bits ADx cochés), K42.10 B (capteur Hall en boîtier plat), K44.9 B (Nano : propriété « Barrettes de broches », comme les Pico).
+18. 🔧 **P31.18, Kompix Editor** — platine d'essai avec ses barrettes de cuivre visibles dessous (K45.7) ; Grove Shield pour Pico à la taille réelle en 3D, vue 2D gardée (K45.8 ❌ « b : mas on garde la vue 2d »).
+19. 🔧 **P31.19, Kompix Editor** — roue : réglage « Jeu de l'essieu », 0,2 au départ (K52.9 B) ; la largeur ne grandit que vers l'extérieur (K52.10 B). Roue folle qui pivote et roule avec le robot (K47.8 B).
+20. 🔧 **P31.20, Kompix Editor** — deux pièces mécaniques neuves (K49.1) : entretoise en plastique (diamètres intérieur et extérieur, hauteur réglables) et boulon, vis et écrou (tête au choix, inox ou plastique blanc, place de l'écrou réglable). Naissent en Béta (`"experimental": true`).
+21. 🔧 **P31.21, Kablix et Kompix Editor** — cube de la vue 3D : bouton de recadrage avec les quatre coins et l'œil dans les deux logiciels (A18.3 B) ; tour complet dans la vue 3D de Kablix, sans butée en haut ni en bas (K31.10 A). La partie Kompix Editor du bouton : consigne à déposer par cette session.
+22. 🔧 **P31.22, Kompix Editor** — commande « passer ce volume monté dans un projet Kablix » en un clic (K51.9 A « a a retoucher comme déjà dis » : relire K49 à K51 pour les retouches déjà demandées).
+23. 🔧 **P31.23, Kablix** — dessins à plat et pattes : PIR (P31.14), gaz AOUT et DOUT, tailles des capteurs (P31.15), nom « Relais SRD » et 150 mW (P31.16), LED dont le dessin à plat suit la teinte (K34.10 B). Aucun schéma de test ni exemple ne doit se retrouver mal câblé : fils suivis par nom de patte, emplacements gardés. À couper par composant si besoin.
+24. 🔧 **P31.24, Kablix** — PCA9685 embarquée dans Kablix (K50.8 B), puis ré-embarquer les paquets changés par cette série (`node scripts/embarquer-paquets3d.mjs`). Liste à compléter par chaque lot : …
+25. 🔧 **P31.25, Kompix Editor** — bras robot réel, fabricable (K49.9, **P8**, donc en dernier) : fixations plus avancées que l'assemblage en bout de servo, reprises de l'assemblage de l'araignée de Frank dans FreeCAD ; pince à mors à déplacement parallèle. Commencer par une proposition courte et la première partie livrable, à découper.
+
+## Suite du 30/12/2026 (points neufs 1 à 10 de l'époque, puis réponses de la recette) — livrée
 
 Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h 30**, le todo d'abord (P30.1 à P30.10), la recette ensuite (P30.11 et suivants). Un point = un lot, à couper s'il est trop gros (P30.6a, P30.6b…).
 
