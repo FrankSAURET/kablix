@@ -57,7 +57,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 11. ✅ v2026.10.0.183 (Kompix Editor), recette K17.2, K24.9, K24.12 — **P30.11, Kompix Editor** — bibliothèque : le groupe **Mécanique** a disparu (K17.2, K24.9, K24.12 ; reste « Ma bibliothèque », cartes, électronique). Cause trouvée : le réglage `kompixEditor.libraryFolders` de Frank pointe sur `components\meca`, « Ma bibliothèque » masque donc tous les paquets mécaniques livrés. Le remettre, ajouter un essai. Consigne : `kompix_editor.35.md`.
 12. ✅ v2026.10.0.184 (Kompix Editor), recette K15.4, K18.7 — **P30.12, Kompix Editor** — vues : aperçu de la contrainte fait « que de blocs gris » (K15.4) ; vue éclatée qui ne fait que monter et descendre l'ensemble (K18.7) ; vue Kablix sans les roues avec `components/meca/essai-liaison.model3d.json` (K18.7). Consigne : `kompix_editor.36.md`.
 13. ✅ v2026.10.0.185 (Kompix Editor), recette K21, K41 — **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`. Consigne : `kompix_editor.37.md`.
-    - 🔧 **Kablix** : ré-embarquer ce qui a changé (`relais` `2026.12.2`, `relais-srd` `2026.12.4`) et vérifier que la simulation suit NO et NF. Les projets d'essai `relais-srd-uno` (dans `testkablix/Arduino/`) et `relais-srd-pico` portent leur propre copie du SRD, d'avant l'échange (NF au nord) : la remplacer sans déplacer les composants.
+    - ✅ v2026.11.5.535, recette A19 — **Kablix** : copie du SRD remplacée dans `relais-srd-uno` et `relais-srd-pico` (`2026.12.4`, NO au nord), composants à leur place. La simulation suit NO et NF. Aucun des deux relais n'est embarqué dans `media/paquets3d/` : rien à y ré-embarquer.
 14. ✅ v2026.10.0.186 (Kompix Editor), recette K24.7, K24.17 à K24.22 — **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum. Consigne : `kompix_editor.38.md`.
 15. ✅ v2026.10.0.187 (Kompix Editor), recette K22.2, K23.13, K25.17, K25.18, K26.5, K26.10, K26.11 — **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui. Consigne : `kompix_editor.39.md`.
 16. ✅ v2026.10.0.188 (Kompix Editor), recette K62 — **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12). Consigne : `kompix_editor.40.md`.
@@ -869,6 +869,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.535 — P30.13, Kablix : relais SRD, NO au nord et NF au sud (31/12/2026)
+
+1. ✅ **Projets d'essai** `relais-srd-uno` et `relais-srd-pico` : copie du SRD remplacée par celle du paquet `2026.12.4` (pattes, dessin, tensions de 3 à 60 V). Composants, caméra et autres fils inchangés ; seul le fil NO → R2 est retracé, à la hauteur de la nouvelle patte. Les deux schémas ont été regardés en capture.
+2. ✅ **Simulation** : rien à changer, elle suit le nom des pattes. Vérifié sur les deux projets : au repos Com–NF, collé Com–NO.
+3. ✅ **OMRON (`relais` `2026.12.2`)** : dessin 2D et pattes identiques à la copie des projets, rien à remplacer. NF reste au nord sur l'OMRON (question K41.11).
+4. ℹ️ **Paquets 3D embarqués** : ni `relais` ni `relais-srd` ne sont dans la liste nommée par Frank (`scripts/embarquer-paquets3d.mjs`). Rien à y ré-embarquer.
+5. ℹ️ **Bibliothèque Kablix de Frank** : elle contient encore le SRD `2026.12.2`, qui passe avant la copie du projet. Pas touchée ; mise à jour demandée en recette A19.1.
+6. ✅ **Banc** `verify:relais-marquage` complété (13 contrôles : copies égales au paquet, fil de NO, contacts au repos et collé). Contre-épreuve sur les anciens projets : 7 échecs.
+7. ✅ **Outil** `scripts/_capture-schema.mjs` : il écartait en silence les composants de bibliothèque et leurs fils. Il les dessine maintenant, ainsi que transistor, diode, alimentation et relais.
+8. ✅ **Contrôles** : typage et construction verts, `verify:recette` 88/88, `verify:paquets3d` 129/129. `verify:all` : 188/193. `verify:i18n` et `verify:help-bars` attendent les traductions d'avant publication. `verify:fdc3d`, `verify:analyseur-sans-declenchement` et `verify:debugvars-e2e` ont échoué dans le passage groupé, puis réussi rejoués seuls. `testkablix/_verify.mjs` : 8 échecs, autant qu'avant le lot, aucun sur ces deux projets.
+9. ℹ️ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.11.5.534 — P30.10 : parties K non traitées de la recette remises à jour (31/12/2026)
 

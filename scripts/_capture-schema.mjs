@@ -23,12 +23,20 @@ import '../../src/webview/composants/arduino-uno-element.mjs';
 import '../../src/webview/composants/resistor-element.mjs';
 import '../../src/webview/composants/led-element.mjs';
 import '../../src/webview/composants/sonde-logique-element.mjs';
+import '../../src/webview/composants/transistor-element.mjs';
+import '../../src/webview/composants/diode-element.mjs';
+import '../../src/webview/composants/alim-element.mjs';
+import '../../src/webview/composants/relais-element.mjs';
+import '../../src/webview/composants/custom-part.mjs';
 const DIAGRAM = ${JSON.stringify(diagram)};
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
 	const editor = new Editor(
 		document.getElementById('canvas'), document.getElementById('palette'),
 		document.getElementById('wires'), document.getElementById('inspector'));
+	// Composants de bibliothèque embarqués : sans eux, la pièce ET ses fils
+	// sont écartés en silence, la capture montre un schéma à trous.
+	editor.loadCustomParts(DIAGRAM.customParts ?? []);
 	editor.loadDiagram(DIAGRAM);
 	for (let i = 0; i < 12; i++) await wait(60);
 	// Le .projix porte la caméra de Frank (ici un zoom de 1000 %) : pour un

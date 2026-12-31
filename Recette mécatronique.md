@@ -410,6 +410,20 @@ Point P30.9. Avant de commencer : installer un Kablix à jour (v2026.11.5.533 ou
 | A18.2 | Même projet.<br>**1.** Zoomer fort, puis déplacer la feuille.<br>**2.** Cliquer ce bouton. | Tout le montage revient dans la vue, comme avant. | ⬜ |
 | A18.3 | Question : le cube de la vue 3D a son propre bouton de recadrage, une cible.<br>Il est identique dans Kablix et dans Kompix Editor.<br>Que veux-tu ?<br>**[A]** Garder la cible.<br>**[B]** Y mettre aussi les quatre coins et l'œil, dans les deux logiciels. | Ta réponse : A ou B. | ⬜ |
 
+## A19. Relais SRD : NO en haut, NF en bas (v2026.11.5.535)
+
+Point P30.13, côté Kablix. Avant de commencer : installer un Kablix à jour (v2026.11.5.535 ou plus), puis recharger la fenêtre de VS Code.
+
+Faire A19.1 en premier : le relais SRD de ta bibliothèque Kablix passe avant celui du projet, et c'est encore l'ancien (`2026.12.2`). Ne pas enregistrer les projets.
+
+| #     | Faire | Attendu | Résultat |
+| ----- | ----- | ------- | -------- |
+| A19.1 | Ajouter à la bibliothèque de Kablix le paquet [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix), à la place de l'ancien. | Le relais SRD de la bibliothèque est en version `2026.12.4`. | ⬜ |
+| A19.2 | **1.** Ouvrir [`Kablix-mecatronique\testkablix\Arduino\relais-srd-uno\relais-srd-uno.projix`](testkablix/Arduino/relais-srd-uno/relais-srd-uno.projix).<br>**2.** Regarder Rl1, en haut à droite : survoler ses deux pattes de droite. | NO est en haut, NF en bas.<br>Le fil vert de la LED part de NO, sans biais.<br>Les composants sont à leur place habituelle. | ⬜ |
+| A19.3 | Même projet.<br>Lancer la simulation. | L1 s'allume quand Rl1 colle et s'éteint quand il retombe.<br>Rl2 colle ; Rl3 et Rl4 ne collent pas, comme en A11.1. | ⬜ |
+| A19.4 | Même projet, à l'arrêt.<br>**1.** Déplacer le bout du fil vert de NO vers NF, sur Rl1.<br>**2.** Relancer la simulation.<br>**3.** Fermer sans enregistrer. | C'est l'inverse : L1 est allumée quand Rl1 est au repos, éteinte quand il colle. | ⬜ |
+| A19.5 | Mêmes essais que A19.2 et A19.3 avec [`Kablix-mecatronique\testkablix\relais-srd-pico.projix`](testkablix/relais-srd-pico.projix). | Même résultat sur le Pico. | ⬜ |
+
 ---
 
 # B. Kompix Editor

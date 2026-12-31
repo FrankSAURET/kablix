@@ -13,7 +13,7 @@ import JSZip from 'jszip';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lireKompix } from './_lire-kompix.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -116,6 +116,61 @@ if (!chrome) {
 	else for (const r of JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'))) {
 		check(r.name, r.ok, r.detail);
 	}
+}
+
+// Contacts : NO au nord, NF au sud (paquet 2026.12.4). Les deux projets d'essai
+// portent leur propre copie du SRD : elle doit suivre le paquet, et le fil de
+// la LED doit partir de NO, que le relais ferme en collant.
+console.log('Contacts NO et NF des projets d\'essai :');
+// KABLIX_TESTS : autre dossier de projets, pour la contre-épreuve.
+const TESTS = process.env.KABLIX_TESTS ?? join(ROOT, 'testkablix');
+const patte = (def, nom) => def.pins.find((p) => p.name === nom);
+check('paquet : NO au nord, NF au sud', patte(paquet, 'NO').y < patte(paquet, 'NF').y, JSON.stringify(paquet.pins));
+const sortie = join(CACHE, 'modele.mjs');
+await esbuild.build({
+	stdin: {
+		contents: "export * as model from './src/webview/diagram/model.mts';\n"
+			+ "export * as catalog from './src/webview/diagram/catalog.mjs';\n",
+		resolveDir: ROOT, loader: 'ts',
+	},
+	outfile: sortie, bundle: true, platform: 'node', format: 'esm', logLevel: 'silent',
+});
+const { model, catalog } = await import(`${pathToFileURL(sortie).href}?t=${Date.now()}`);
+/** Contacts fermés d'un relais, ponts résolus comme dans sim.mts (point fixe). */
+function contacts(diag, repere, broche, haut, vcc) {
+	const lire = (p) => haut && p === broche;
+	model.setActiveBridges([]);
+	let ponts = [];
+	for (let tour = 0; tour < 3; tour++) {
+		ponts = model.commandedBridges(diag, lire, vcc);
+		model.setActiveBridges(ponts);
+	}
+	model.setActiveBridges([]);
+	return ponts.filter((p) => p.partId === repere).map((p) => [p.a, p.b].sort().join('-')).join(',');
+}
+for (const [nom, fichier, broche, vcc] of [
+	['relais-srd-uno', join('Arduino', 'relais-srd-uno', 'relais-srd-uno.projix'), '8', 5],
+	['relais-srd-pico', 'relais-srd-pico.projix', 'GP15', 3.3],
+]) {
+	const zip = await JSZip.loadAsync(readFileSync(join(TESTS, fichier)));
+	const diag = JSON.parse(await zip.file('diagram.json').async('string'));
+	const copie = diag.customParts.find((c) => c.type === 'relais-srd');
+	check(`${nom} : pattes de la copie = paquet`, JSON.stringify(copie.pins) === JSON.stringify(paquet.pins), JSON.stringify(copie.pins));
+	check(`${nom} : dessin de la copie = paquet`, copie.svg === paquet.svg);
+	const tensions = (def) => def.params.find((p) => p.name === 'voltage')?.choices?.join();
+	check(`${nom} : tensions de la copie = paquet`, tensions(copie) === tensions(paquet), tensions(copie));
+	catalog.registerCustomPart(copie);
+	// Le fil de NO sort à la hauteur de la patte : pas de tracé en biais.
+	const rl1 = diag.parts.find((p) => p.id === 'Rl1');
+	const fil = diag.wires.find((w) => [w.a, w.b].some((e) => e.partId === 'Rl1' && e.pin === 'NO'));
+	const pts = fil?.points ?? [];
+	const coude = fil?.a.partId === 'Rl1' ? pts[0] : pts[pts.length - 1];
+	check(`${nom} : le fil de la LED part de NO, à l'horizontale`,
+		!!coude && Math.abs(coude.y - (rl1.y + patte(copie, 'NO').y)) < 0.5, JSON.stringify(fil));
+	const repos = contacts(diag, 'Rl1', broche, false, vcc);
+	const colle = contacts(diag, 'Rl1', broche, true, vcc);
+	check(`${nom} : au repos, Rl1 ferme Com-NF seulement`, repos === 'Com-NF', repos);
+	check(`${nom} : collé, Rl1 ferme Com-NO seulement`, colle === 'Com-NO', colle);
 }
 
 console.log(failures === 0 ? 'RESULTAT: OK' : `RESULTAT: ${failures} échec(s)`);
