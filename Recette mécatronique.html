@@ -684,7 +684,7 @@ function message(txt, erreur) {
 // PAGE = lot de cette page ; le .md porte le lot attendu (« page-recette: N »). « ↻ Recharger » ne
 // relit que le .md : une page restée ouverte garderait ses anciens défauts sans le dire (retour de
 // Frank du 23/12 : liens neufs ouverts par l'ancienne page, donc onglet vide et téléchargement).
-const PAGE = 531;
+const PAGE = 538;
 function verifierPage() { $('b-perimee').hidden = !(+(/<!-- page-recette: (\d+) -->/.exec(texteCharge)?.[1] ?? 0) > PAGE); }
 async function rechargerPage() { if (Object.keys(modifs).length) { await enregistrer(); if (Object.keys(modifs).length) return; } location.reload(); }
 function charger(texte, nom, garder = false) {
@@ -696,8 +696,18 @@ function charger(texte, nom, garder = false) {
 // Plus de serveur local (recette R.13, v2026.11.5.481 : « annule ça ») : la page s'ouvre comme
 // fichier, par un raccourci du navigateur, et écrit par la poignée de fichier (Chrome, Edge).
 const FS = 'showOpenFilePicker' in window;
-const base = () => new Promise((ok, ko) => { const q = indexedDB.open('recette-mecatronique', 1); q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
-async function idbEcrire(k, v) { try { const db = await base(); db.transaction('h', 'readwrite').objectStore('h').put(v, k); } catch {} }
+// Une seule connexion, gardée (P30.19) : sur une machine chargée, en ouvrir une prend plusieurs
+// secondes. Rouverte à chaque écriture, un F5 entre-temps faisait oublier le fichier tout juste ouvert.
+let connexion = null;
+function base() {
+  connexion ??= new Promise((ok, ko) => {
+    const q = indexedDB.open('recette-mecatronique', 1); q.onupgradeneeded = () => q.result.createObjectStore('h');
+    q.onsuccess = () => { q.result.onclose = () => { connexion = null; }; ok(q.result); };
+    q.onerror = () => { connexion = null; ko(q.error); };
+  });
+  return connexion;
+}
+async function idbEcrire(k, v) { try { const t = (await base()).transaction('h', 'readwrite'); t.objectStore('h').put(v, k); t.commit?.(); } catch {} } // commit : validé sans attendre, un F5 ne l'annule plus
 async function idbLire(k) { try { const db = await base(); return await new Promise((ok) => { const q = db.transaction('h').objectStore('h').get(k); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); }); } catch { return null; } }
 
 // Récents (todo point 1 du 23/12) : les 20 derniers fichiers ouverts, le plus récent en tête, sur la
@@ -737,6 +747,7 @@ async function souvenir() { const l = await lireRecents(); afficherRecents(); re
 const ACCUEIL = $('main').innerHTML;
 async function accueil() {
   if (Object.keys(modifs).length) { await enregistrer(); if (Object.keys(modifs).length) return; }
+  ouverture++; // une ouverture encore en lecture est abandonnée
   fichier = null; modele = null; texteCharge = ''; modifs = {}; lignesDom = new Map(); parCle = new Map();
   $('main').innerHTML = ACCUEIL; $('b-accueil').onclick = ouvrir; marquer(false);
   $('compte').innerHTML = ''; $('etat').textContent = 'Aucun fichier ouvert'; $('etat').classList.remove('sale');
@@ -747,10 +758,21 @@ async function accueil() {
 // accordé (Chrome : « Autoriser à chaque visite ») ; sinon le bouton « Rouvrir » le redemande.
 // Au clic : requestPermission tout de suite, dans le geste (recette R.5 : un « await » avant lui
 // faisait perdre l'activation du clic, d'où deux clics pour rouvrir).
+// La lecture peut durer plusieurs secondes : si un autre fichier est ouvert entre-temps, c'est lui
+// qui reste (renvoie false). Fichier et texte changent ensemble, après les enregistrements en file :
+// jamais le texte de l'un avec la poignée de l'autre.
+let ouverture = 0;
 async function lireHandle(h, sansGeste = false) {
+  const demande = ++ouverture;
   const etat = sansGeste ? await h.queryPermission({ mode: 'readwrite' }) : await h.requestPermission({ mode: 'readwrite' });
-  if (etat !== 'granted') throw new Error('Accès au fichier refusé : recliquer « Ouvrir » et autoriser.');
-  fichier = h; await rechargerMaintenant(false); memoriser(h);
+  if (etat !== 'granted') throw Object.assign(new Error('Accès au fichier refusé : recliquer « Ouvrir » et autoriser.'), { acces: true });
+  const f = await h.getFile(), texte = await f.text();
+  const poser = () => {
+    if (demande !== ouverture) return false;
+    fichier = h; charger(texte, f.name); dateLue = f.lastModified; marquer(false); memoriser(h);
+    return true;
+  };
+  return (enCours = enCours.then(poser, poser));
 }
 async function ouvrir() {
   if (!FS) { $('f-fichier').click(); return; }
@@ -865,14 +887,20 @@ document.addEventListener('click', async (e) => {
 window.addEventListener('beforeunload', (e) => { if (Date.now() - clicVsCode < 1500) return; if (Object.keys(modifs).length) { e.preventDefault(); e.returnValue = ''; } });
 // Au chargement (recette R.13) : le dernier fichier ouvert se relit tout seul si l'accès est resté
 // accordé ; sinon un seul clic sur « Rouvrir le dernier fichier ». Texte fourni d'avance : banc de test.
+// La réouverture s'annonce, et un échec dit sa raison (P30.19) : avant, on ne voyait que l'accueil.
 async function demarrer(h) {
   if (!h) return;
-  try { await lireHandle(h, true); message('Recette rouverte : ' + nomFichier); }
-  catch { $('accueil-rouvrir').hidden = false; $('b-rouvrir').onclick = () => lireHandle(h).catch((e) => message(e.message, true)); }
+  $('etat').textContent = `Réouverture de « ${h.name} »…`;
+  try { if (await lireHandle(h, true)) message('Recette rouverte : ' + nomFichier); }
+  catch (e) {
+    if (!e.acces && !modele) message(`Réouverture de « ${h.name} » impossible : ${e.message}`, true);
+    if ($('accueil-rouvrir')) { $('accueil-rouvrir').hidden = false; $('b-rouvrir').onclick = () => lireHandle(h).catch((e) => message(e.message, true)); }
+  }
+  if (!modele) $('etat').textContent = 'Aucun fichier ouvert';
 }
 marquer(false);
 if (typeof window.RECETTE_TEXTE === 'string') charger(window.RECETTE_TEXTE);
-else if (FS) souvenir().then(demarrer);
+else if (FS) souvenir().then((h) => { if (!ouverture) return demarrer(h); }); // sauf fichier déjà choisi à la main
 </script>
 </body>
 </html>

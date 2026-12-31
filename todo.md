@@ -63,7 +63,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 16. ✅ v2026.10.0.188 (Kompix Editor), recette K62 — **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12). Consigne : `kompix_editor.40.md`.
 17. ✅ v2026.11.5.536, recette A10.9, A10.9a, A20 (rien à changer dans Kompix Editor) — **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
 18. ✅ v2026.11.5.537, recette A21, A8.3 — **P30.18, Kablix** — fin de course (A10.7d) : le bouton rouge ne doit pas traverser la tige. A10.7f : réponse A. A13.4 : réponse A, laisser sans lien. A8.3 : Frank demande quoi faire de cette ligne, lui répondre dans la recette.
-19. 🔧 **P30.19, Kablix** — page de la recette : par moments, un rechargement laisse la page sur l'accueil au lieu de rouvrir le dernier fichier (`demarrer` dans `Recette mécatronique.html` avale l'erreur). Vu dans `npm run verify:recette`, partie « Images collées ». Trouver la cause, dans la page ou dans le banc.
+19. ✅ v2026.11.5.538, recette R.30 — **P30.19, Kablix** — page de la recette : par moments, un rechargement laisse la page sur l'accueil au lieu de rouvrir le dernier fichier (`demarrer` dans `Recette mécatronique.html` avale l'erreur). Vu dans `npm run verify:recette`, partie « Images collées ». Trouver la cause, dans la page ou dans le banc.
 
 ## Suite du 29/12/2026 (points neufs 1 à 3 ci-dessus et réponses de la recette)
 
@@ -869,6 +869,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.538 — P30.19, page de la recette : réouverture du dernier fichier (31/12/2026)
+
+1. ✅ **Cause** : pas d'erreur avalée. Quatre Chrome rechargés en boucle, chaque étape datée : sur une machine chargée, la relecture (stockage, droits, fichier) prend jusqu'à 9 s. La page restait sur l'accueil sans rien dire, et le banc abandonnait trop tôt (5 à 10 s).
+2. ✅ **Vrai défaut trouvé à côté** : la page rouvrait une connexion au stockage à chaque écriture. Un F5 avant la fin faisait oublier le fichier tout juste ouvert. Une seule connexion est gardée, et l'écriture est validée aussitôt.
+3. ✅ **Page** : « Réouverture de « … »… » dans la barre pendant la lecture ; un échec affiche sa raison, avec le bouton « Rouvrir ». Ouvrir un autre fichier pendant une lecture lente : c'est lui qui reste, texte et poignée changés ensemble. Essai : recette R.30.
+4. ✅ **Banc** : attentes fondées sur l'état de la page (60 s au plus), cinq contrôles neufs avec une lenteur fabriquée.
+5. ✅ **Contrôles** : typage et construction verts, `verify:recette` 93/93 ; partie « Images collées » 19/19 six fois, trois bancs à la fois. Contre-épreuve sur la page v537 : quatre des cinq contrôles neufs échouent ; « autre fichier ouvert pendant la lecture » passe aussi sur l'ancienne page, il ne prouve donc pas ce point. `verify:all` non rejoué : le code de l'extension n'est pas touché.
+6. ℹ️ CHANGELOG inchangé : la page de recette n'est pas livrée aux utilisateurs. Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.11.5.537 — P30.18, Kablix : fin de course en 3D, le bouton rouge suit le levier (31/12/2026)
 

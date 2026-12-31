@@ -458,7 +458,8 @@ if (chrome && PARTIE === 'images') {
       if (x.result?.exceptionDetails) throw new Error(x.result.exceptionDetails.exception?.description ?? 'erreur dans la page');
       return x.result?.result?.value;
     };
-    const attendre = async (expression, ms = 5000) => { for (const fin = Date.now() + ms; Date.now() < fin; await dormir(100)) if (await ev(expression)) return true; return false; };
+    // Délai large (P30.19) : sous charge, une lecture de Chrome sur le disque prend jusqu'à 8 s. Rien n'est perdu quand ça va vite.
+    const attendre = async (expression, ms = 60000) => { for (const fin = Date.now() + ms; Date.now() < fin; await dormir(100)) if (await ev(expression)) return true; return false; };
     const touche = async (key, code, vk, modifiers = 0, commands = []) => {
       await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, modifiers, commands });
       await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers });
@@ -499,10 +500,10 @@ if (chrome && PARTIE === 'images') {
 
     await clic(Z); await cdp('Input.insertText', { text: 'avant ' });
     await ev('await presse(true)'); await coller();
-    const annule = await attendre(erreurVue, 3000);
+    const annule = await attendre(erreurVue);
     verif(annule && await ev(`return demandes === 1 && !${Z}.querySelector('img') && ${Z}.textContent.startsWith('avant')`), 'choix du dossier annulé : message, texte intact');
     await ev("document.getElementById('message').className = 'message'; reponses.push(await dossier('autre'))"); await coller();
-    const mauvais = await attendre(erreurVue, 3000);
+    const mauvais = await attendre(erreurVue);
     verif(mauvais && (await ev('return await images()')).length === 0, 'mauvais dossier : refusé, rien écrit');
     await ev("reponses.push(await dossier('recette'))"); await coller();
     const posee = await attendre(`return !!${Z}.querySelector('img.vignette')`);
@@ -525,14 +526,13 @@ if (chrome && PARTIE === 'images') {
     await touche('Backspace', 'Backspace', 8);
     verif(deux && await ev(`return ${Z2}.querySelectorAll('img').length === 1 && deEditeur(${Z2}).split('![').length === 2`) && (await ev('return await images()')).length === 3, 'Retour arrière : vignette retirée, fichier gardé');
     await ev("await presse(true, 'texte du tableur')"); await coller();
-    verif(await attendre(`return ${Z2}.textContent.includes('texte du tableur')`, 2000) && (await ev('return await images()')).length === 3, "texte et image ensemble : le texte l'emporte");
+    verif(await attendre(`return ${Z2}.textContent.includes('texte du tableur')`) && (await ev('return await images()')).length === 3, "texte et image ensemble : le texte l'emporte");
     await touche('a', 'KeyA', 65, 2, ['selectAll']); await touche('b', 'KeyB', 66, 2);
     verif(deux && await ev(`return ${Z2}.querySelectorAll('b img.vignette').length === 1 && /^\\*\\*!\\[.*texte du tableur\\*\\*$/.test(deEditeur(${Z2}))`), 'gras sur une image et du texte : image intacte');
 
     await clic(Z); await attendre('return !Object.keys(modifs).length');
     await ev('window.ancienne = true'); await cdp('Page.reload'); // récents relus dans IndexedDB
-    // Par moments la page revient sur l'accueil au lieu de rouvrir la recette (cause non trouvée, P30.19) : le dire clairement.
-    const ligneLa = await attendre(`return !window.ancienne && typeof modele !== 'undefined' && !!modele && lignesDom.has(${JSON.stringify(cle)})`, 10000);
+    const ligneLa = await attendre(`return !window.ancienne && typeof modele !== 'undefined' && !!modele && lignesDom.has(${JSON.stringify(cle)})`);
     if (!ligneLa) throw new Error('ligne absente après rechargement : ' + JSON.stringify(await ev('return { rangs: modele?.rangs?.length, lignes: lignesDom.size, texte: texteCharge.length }')));
     await ev(deplier);
     verif(await attendre(`return ${Z}.querySelector('img')?.naturalWidth === 64`), 'page rechargée : vignette toujours là');
@@ -540,8 +540,43 @@ if (chrome && PARTIE === 'images') {
     verif(await attendre(`return ${Z2}.querySelectorAll('img').length === 2`) && await ev('return demandes') === 0, 'page rechargée : dossier retenu, pas redemandé');
     const avant = (await pages()).length;
     if (posee) await clic(`${Z}.querySelector('img')`, 2);
-    let onglets = avant; for (let i = 0; i < 20 && onglets === avant; i++) { await dormir(100); onglets = (await pages()).length; }
+    let onglets = avant; for (let i = 0; i < 200 && onglets === avant; i++) { await dormir(100); onglets = (await pages()).length; }
     verif(onglets === avant + 1, 'double-clic sur la vignette : image ouverte dans un onglet');
+
+    // Stockage lent (P30.19) : lenteur fabriquée, la vraie ne vient que sur une machine chargée.
+    titre('images', 'Réouverture avec un stockage lent :');
+    await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `
+      window.lent = { base: 0, fichier: +(sessionStorage.lentFichier ?? 0), panne: sessionStorage.panne ?? '' };
+      const pause = (ms) => new Promise((f) => setTimeout(f, ms));
+      const ouvrirBase = IDBFactory.prototype.open;
+      IDBFactory.prototype.open = function (...a) { const q = ouvrirBase.apply(this, a), ms = lent.base;
+        if (ms) Object.defineProperty(q, 'onsuccess', { set(f) { q.addEventListener('success', (e) => setTimeout(() => f(e), ms)); } }); return q; };
+      // Premier récent réellement écrit, lu par une connexion à part, sans la lenteur fabriquée.
+      window.teteEcrite = () => new Promise((ok) => { const q = ouvrirBase.call(indexedDB, 'recette-mecatronique'); q.onerror = () => ok(null); q.onsuccess = () => { const db = q.result, g = db.transaction('h').objectStore('h').get('recents'); g.onsuccess = () => { db.close(); ok(g.result?.[0]?.nom ?? null); }; }; });
+      const lire = FileSystemFileHandle.prototype.getFile;
+      FileSystemFileHandle.prototype.getFile = async function () { if (this.name === 'Seconde.md') {
+        if (lent.panne) throw new DOMException(lent.panne, 'NotReadableError'); if (lent.fichier) await pause(lent.fichier); } return lire.call(this); };
+      window.copie = async (nom) => { const h = await (await dossier('recette')).getFileHandle(nom, { create: true }); const w = await h.createWritable(); await w.write(await (await fetch('/md')).text()); await w.close(); return h; };` });
+    const recharge = async () => { await ev('window.ancienne = true'); await cdp('Page.reload'); await attendre("return !window.ancienne && document.readyState === 'complete' && typeof recents !== 'undefined' && !!recents"); };
+    const ouverte = (nom) => attendre(`return !!modele && nomFichier === '${nom}' && fichier?.name === '${nom}'`);
+    // Page remise devant l'onglet de l'image, saisies enregistrées : sinon Chrome demande « Quitter le site ? » et tout attend.
+    await cdp('Page.bringToFront'); await ev('document.activeElement?.blur(); await enregistrer()'); await attendre('return !Object.keys(modifs).length');
+    await recharge(); await ouverte('Recette.md'); 
+    // Ouvrir le stockage devient très lent : le fichier est quand même retenu, sans attendre une nouvelle
+    // connexion ; un F5 rouvre donc CE fichier, pas le précédent.
+    await ev("window.seconde = await copie('Seconde.md'); lent.base = 1e6; await lireHandle(seconde)"); const retenu = await attendre("return await teteEcrite() === 'Seconde.md'", 30000);
+    await ev("sessionStorage.lentFichier = 6000"); await recharge();
+    verif(retenu && await ev('return recents[0]?.nom') === 'Seconde.md', "stockage lent, puis F5 : dernier fichier ouvert retenu", String(await ev('return recents[0]?.nom')));
+    verif(await ev("return !modele && document.getElementById('etat').textContent.includes('Réouverture de « Seconde.md »')"), 'lecture lente : « Réouverture de… » affiché');
+    verif(await ouverte('Seconde.md'), 'lecture lente : recette rouverte quand même');
+    // Autre fichier choisi pendant une réouverture lente : il reste, texte et poignée ensemble.
+    await recharge();
+    await ev("await lireHandle(await (await dossier('recette')).getFileHandle('Recette.md'))"); await attendre("return recents[0].nom === 'Recette.md'"); await dormir(7000);
+    verif(await ev("return fichier.name === 'Recette.md' && nomFichier === 'Recette.md' && recents[0].nom === 'Recette.md'"), 'autre fichier ouvert pendant la lecture : il reste affiché', String(await ev('return nomFichier + ' / ' + fichier.name')));
+    // Lecture impossible : raison affichée, bouton « Rouvrir ».
+    await ev("sessionStorage.lentFichier = 0; await lireHandle(await (await dossier('recette')).getFileHandle('Seconde.md'))"); await attendre("return await teteEcrite() === 'Seconde.md'");
+    await ev("sessionStorage.panne = 'disque absent'"); await recharge();
+    verif(await attendre("return document.getElementById('message').textContent.includes('disque absent') && !document.getElementById('accueil-rouvrir').hidden"), 'lecture impossible : raison affichée, bouton « Rouvrir »');
     ws.close();
   } catch (e) { verif(false, 'scénario joué', String(e.stack)); }
   p.kill(); serveur.close(); await dormir(300);

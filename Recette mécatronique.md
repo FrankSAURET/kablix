@@ -28,7 +28,7 @@ Fichiers à ouvrir : chaque chemin est un lien direct. Dans la page :
 
 Dans le `.md` ouvert dans VS Code : Ctrl+clic.
 
-<!-- page-recette: 531 -->
+<!-- page-recette: 538 -->
 
 **Saisie confortable (depuis le 22/12/2026) : ouvrir [`Kablix-mecatronique\Recette mécatronique.html`](Recette%20m%C3%A9catronique.html)** dans Chrome ou Edge (double-clic, ou raccourci du navigateur).
 
@@ -103,6 +103,7 @@ Les lots du 04 au 07/12 n'avaient pas touché la recette, que tu avais modifiée
 | R.27 | Coller une autre capture dans cette zone, puis une troisième aussitôt après. | Le dossier n'est plus demandé (au pire, un accord d'accès).<br>Les deux images arrivent dans l'ordre. | ⬜ |
 | R.28 | **1.** Double-cliquer une vignette de R.27.<br>**2.** Revenir à la page, placer le curseur juste après une vignette, appuyer sur Retour arrière. | Le double-clic ouvre l'image en grand dans un onglet.<br>Retour arrière retire la vignette de la case ; le fichier reste dans `recette-images`. | ⬜ |
 | R.29 | Fermer l'onglet, rouvrir la page. | Les vignettes de R.26 et R.27 sont toujours là. | ⬜ |
+| R.30 | v2026.11.5.538, réouverture de la page.<br>**1.** Appuyer deux fois sur F5 : la première prend la nouvelle page, la seconde l'essaie.<br>**2.** Regarder le texte d'état, dans la barre du haut. | La recette revient toute seule.<br>Si la lecture prend du temps, « Réouverture de « Recette mécatronique.md »… » s'affiche en attendant.<br>Si Chrome n'a pas gardé l'accès au fichier, le bouton « Rouvrir le dernier fichier » apparaît, comme avant. | ⬜ |
 
 ---
 
