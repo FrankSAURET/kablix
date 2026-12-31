@@ -83,6 +83,50 @@ export function tournerAutour(p: Point3, axe: AxeLocal, deg: number): Point3 {
   return [r[0] + axe.x, r[1] + axe.y, r[2] + axe.z];
 }
 
+/** Sens où s'enfonce un poussoir : l'axe du boîtier (X, Y ou Z) le plus proche
+ *  du mouvement que le levier lui imprime, à l'endroit où il se trouve. */
+export function sensPoussoir(centre: Point3, axe: AxeLocal): Point3 {
+  const q = tournerAutour(centre, axe, 1);
+  const d = [0, 1, 2].map((k) => q[k] - centre[k]);
+  const k = [0, 1, 2].reduce((m, i) => (Math.abs(d[i]) > Math.abs(d[m]) ? i : m), 0);
+  const r: Point3 = [0, 0, 0];
+  r[k] = d[k] < 0 ? -1 : 1;
+  return r;
+}
+
+/**
+ * Course (mm) dont le poussoir s'enfonce suivant `sens` pour rester sous le
+ * levier tourné de `deg` (P30.18) : chaque sommet descend jusqu'à la face de
+ * sortie du levier. Bornée à la longueur du poussoir. Vaut aussi au repos,
+ * où le dessin du paquet peut mordre un peu dans le levier.
+ */
+export function coursePoussoir(sommets: Triangles, levier: readonly Convexe[], axe: AxeLocal, deg: number, sens: Point3): number {
+  let course = 0, long0 = Infinity, long1 = -Infinity;
+  for (let i = 0; i + 2 < sommets.length; i += 3) {
+    const s: Point3 = [sommets[i], sommets[i + 1], sommets[i + 2]];
+    const h = s[0] * sens[0] + s[1] * sens[1] + s[2] * sens[2];
+    long0 = Math.min(long0, h);
+    long1 = Math.max(long1, h);
+    // Droite du sommet dans le repère du levier au repos.
+    const p = tournerAutour(s, axe, -deg);
+    const f = tournerAutour([s[0] + sens[0], s[1] + sens[1], s[2] + sens[2]], axe, -deg);
+    const u: Point3 = [f[0] - p[0], f[1] - p[1], f[2] - p[2]];
+    for (const c of levier) {
+      let entree = -Infinity, sortie = Infinity;
+      for (const [a, b, g, d] of c.plans) {
+        const reste = d - (a * p[0] + b * p[1] + g * p[2]);
+        const v = a * u[0] + b * u[1] + g * u[2];
+        if (Math.abs(v) < 1e-9) {
+          if (reste <= 0) sortie = -Infinity; // droite parallèle, hors du levier
+        } else if (v > 0) sortie = Math.min(sortie, reste / v);
+        else entree = Math.max(entree, reste / v);
+      }
+      if (entree < sortie) course = Math.max(course, sortie);
+    }
+  }
+  return Math.min(course, Math.max(long1 - long0, 0));
+}
+
 /** Reste-t-il un morceau du triangle dans le convexe (rentré de la tolérance) ? */
 function entre(tri: Point3[], c: Convexe): boolean {
   let poly = tri;

@@ -21,6 +21,7 @@
 //   --servo=S1:90               angle d'un servo (répétable), une image simulée
 //   --moteur=M1:1               vitesse d'un moteur (fraction du nominal), idem
 //   --duree=1                   secondes simulées avant la capture (pas de 20 ms)
+//   --camera=x,y,z,cx,cy,cz     position de la caméra puis point visé (mm), pour un gros plan
 import esbuild from 'esbuild';
 import JSZip from 'jszip';
 import { execFileSync, spawn } from 'node:child_process';
@@ -58,7 +59,7 @@ else {
     console.error('Usage : node scripts/_capture-vue3d.mjs <projet.projix> <sortie.webp> [--taille=800x600] [--servo=S1:90] [--moteur=M1:1] [--duree=1]\n        node scripts/_capture-vue3d.mjs --recette');
     process.exit(1);
   }
-  travaux = [{ projet: pos[0], sortie: pos[1], servos: paires(opt('servo')), moteurs: paires(opt('moteur')), duree: Number(opt('duree')[0] ?? 1) }];
+  travaux = [{ projet: pos[0], sortie: pos[1], servos: paires(opt('servo')), moteurs: paires(opt('moteur')), duree: Number(opt('duree')[0] ?? 1), camera: opt('camera')[0]?.split(',').map(Number) }];
 }
 
 const chrome = [process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -147,6 +148,8 @@ async function donneesDe(travail) {
 async function capturer(travail) {
   const donnees = await donneesDe(travail);
   const page = join(CACHE, 'p.html');
+  const c = travail.camera;
+  const options = c?.length === 6 ? { cadrage: { camera: c.slice(0, 3), cible: c.slice(3), haut: [0, 0, 1] } } : {};
   writeFileSync(page,
     `<!doctype html><meta charset=utf8><style>${css}</style><body style="margin:0">` +
     `<div id="vue3d" class="vue3d" style="left:0;top:0;width:${larg}px;height:${haut}px">` +
@@ -155,7 +158,7 @@ async function capturer(travail) {
     `<script>${lib.outputFiles[0].text}</script><script>${vue.outputFiles[0].text}</script>` +
     `<script>document.getElementById('titre').textContent = window.titre;` +
     `window.donnees = ${JSON.stringify(donnees).replace(/</g, '\\u003c')};` +
-    `KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), window.donnees, window.textes)` +
+    `KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), window.donnees, window.textes, ${JSON.stringify(options)})` +
     `.then((v) => { window.vue = v; window.pret = true; }, (e) => { window.erreur = String(e && e.stack || e); });</script></body>`);
   const profil = join(CACHE, 'profil');
   rmSync(profil, { recursive: true, force: true });

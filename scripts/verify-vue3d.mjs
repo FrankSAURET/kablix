@@ -128,6 +128,7 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
         `export { montageCinematique } from ${p('src/webview/mecanique/volumes.mts')};`,
         `export * from ${p('src/webview/mecanique/capteurs.mts')};`,
         `export * from ${p('src/webview/mecanique/levier.mts')};`,
+        `export { calculerMontage } from ${p('src/webview/mecanique/calcul3d.mts')};`,
       ].join('\n'),
       resolveDir: ROOT, loader: 'ts',
     },
@@ -404,7 +405,7 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   // Montage pour Chrome : fin de course seul, puis un aimant qui enfonce le
   // galet de 1,2 mm (actionné), de 0,3 mm (levier poussé, contact ouvert), 5 mm au-dessus (non) ou contre le dessous du boîtier
   // (non : seul le levier compte, pas la pièce qui porte le fin de course).
-  const { Box3 } = await import('three');
+  const { Box3, Vector3 } = await import('three');
   const fdcBrut = (aimantZ) => ({
     format: 'kablix-system', version: 1,
     pieces: [
@@ -448,6 +449,38 @@ if (editeur && existsSync(join(editeur, 'components/meca'))) {
   check(!!dDemo, 'démonstrateur fin-de-course-3d lu');
   if (dDemo) {
     donneesFdc.demo = { doc: dDemo, volumes: await M.volumesDuSysteme(dDemo, (t) => paquets.get(t), []), problemes: [] };
+    // P30.18 : le poussoir rouge reste SOUS le levier à toutes les positions du
+    // bras, et dépasse encore du boîtier. Mesuré sur les sommets des maillages
+    // posés, sans passer par le calcul de la course.
+    const cal = await M.calculerMontage(donneesFdc.demo);
+    const idF = dDemo.pieces.find((q) => /^fdc:/.test(q.nom ?? ''))?.id;
+    const sommetsDe = (sous) => {
+      const o = cal.montage.objets.find((q) => q.userData.piece === idF && q.userData.sous === sous);
+      const g = o.geometry.getAttribute('position');
+      return Array.from({ length: g.count }, (_, i) => new Vector3().fromBufferAttribute(g, i).applyMatrix4(o.matrix));
+    };
+    const ecart = () => {
+      // Dessous du levier : la droite qui joint le sommet le plus bas de chaque bout.
+      const lv = sommetsDe('levier');
+      const x0 = Math.min(...lv.map((q) => q.x)), x1 = Math.max(...lv.map((q) => q.x));
+      const bas = (x) => lv.filter((q) => Math.abs(q.x - x) < 0.2).reduce((m, q) => (q.z < m.z ? q : m));
+      const [a, b] = [bas(x0), bas(x1)];
+      const po = sommetsDe('poussoir');
+      return { jeu: Math.min(...po.map((q) => a.z + (b.z - a.z) * (q.x - a.x) / (b.x - a.x) - q.z)), haut: Math.max(...po.map((q) => q.z)) };
+    };
+    const poussoirs = [{ a: 'ouverture', ...ecart() }];
+    for (let a = 60; a <= 120; a += 5) {
+      cal.avancer({ servos: { Act1: a }, moteurs: {} }, 0.02);
+      cal.lire(true);
+      poussoirs.push({ a, ...ecart() });
+    }
+    const texteP = poussoirs.map((q) => `${q.a} : jeu ${q.jeu.toFixed(2)}, haut ${q.haut.toFixed(2)}`).join(' ; ');
+    check(poussoirs.every((q) => q.jeu > -0.03), 'poussoir du fin de course : ne traverse jamais le levier', texteP);
+    check(poussoirs.every((q) => q.jeu < 0.03), 'poussoir du fin de course : reste au contact du levier', texteP);
+    const hauts = poussoirs.map((q) => q.haut);
+    check(Math.min(...hauts) > 10 && hauts[0] - Math.min(...hauts) > 0.4 && Math.abs(hauts[0] - hauts.at(-1)) < 1e-6,
+      'poussoir du fin de course : s\'enfonce, dépasse encore du boîtier, puis revient', texteP);
+    cal.dispose();
     // Recette A10.6b : le BRAS lui-même pousse le galet, pas seulement la came.
     donneesFdc.demoSansCame = { ...donneesFdc.demo, doc: { ...dDemo, pieces: dDemo.pieces.filter((q) => q.id !== 'came'), liaisons: [] } };
   }

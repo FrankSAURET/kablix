@@ -15,7 +15,7 @@ import { construireScene, matricePiece, type ObjetPiece, type SceneMontage } fro
 import { axesDuModele, montageCinematique } from './volumes.mjs';
 import { Pilotage, type EtatSimulation, type ImagePilotee, type PiecePilotee } from './pilotage.mjs';
 import { lireCapteurs, piecesCapteurs, rayonLocal, type AxeLocal, type LecturesCapteurs } from './capteurs.mjs';
-import { ANGLE_CONTACT_FDC, angleLevier, boiteBalayee, convexeDe, type Convexe } from './levier.mjs';
+import { ANGLE_CONTACT_FDC, angleLevier, boiteBalayee, convexeDe, coursePoussoir, sensPoussoir, type Convexe } from './levier.mjs';
 
 /** Défauts qui rendent une pièce inerte (lot D5) : son rôle est ignoré. */
 const INERTE = new Set(['role-inconnu', 'role-sans-repere', 'role-doublon', 'role-type', 'role-repere-absent', 'ref-absente']);
@@ -27,6 +27,8 @@ export interface Levier {
   /** Boîte balayée, repère de la pièce : écarte d'emblée les pièces lointaines. */
   zone: THREE.Box3;
   maillages: { m: ObjetPiece; base: THREE.Matrix4 }[];
+  /** Poussoir du boîtier, que le levier enfonce (sommets : repère de la pièce). */
+  poussoirs: { m: ObjetPiece; base: THREE.Matrix4; sommets: Float32Array; sens: [number, number, number] }[];
   angle: number;
 }
 
@@ -110,6 +112,7 @@ export async function calculerMontage(donnees: DonneesVue3D): Promise<CalculMont
   // levier prend l'angle où les autres pièces le poussent (`levier.mts`) ; le
   // contact se ferme à partir d'ANGLE_CONTACT_FDC. L'angle se cherche toujours
   // depuis le repos : il ne dépend que de la pose des pièces, sans battement.
+  // Les maillages `poussoir…` coulissent dans le boîtier, sous le levier (P30.18).
   const sommet = new THREE.Vector3();
   /** Triangles d'un maillage, posés par `mat`. */
   const trianglesDe = (o: THREE.Mesh, mat: THREE.Matrix4): Float32Array => {
@@ -127,8 +130,15 @@ export async function calculerMontage(donnees: DonneesVue3D): Promise<CalculMont
     if (!volumes.length) continue;
     const axe = axesDe(f.piece)?.levier;
     const z = boiteBalayee(volumes, axe);
+    const poussoirs: Levier['poussoirs'] = [];
+    for (const m of axe ? montage.objets : []) {
+      if (m.userData.piece !== f.piece || !/^poussoir/i.test(m.userData.sous ?? '')) continue;
+      const sommets = trianglesDe(m, m.matrix);
+      const c = convexeDe(sommets);
+      if (c) poussoirs.push({ m, base: m.matrix.clone(), sommets, sens: sensPoussoir(c.centre, axe!) });
+    }
     leviers.set(f.piece, {
-      volumes, axe, angle: 0,
+      volumes, axe, poussoirs, angle: 0,
       zone: new THREE.Box3(new THREE.Vector3(...z.min), new THREE.Vector3(...z.max)),
       maillages: ms.map((m) => ({ m, base: m.matrix.clone() })),
     });
@@ -145,7 +155,12 @@ export async function calculerMontage(donnees: DonneesVue3D): Promise<CalculMont
       .multiply(etapeLevier.makeRotationAxis(sommet.set(d === 'x' ? sg : 0, d === 'y' ? sg : 0, d === 'z' ? sg : 0), THREE.MathUtils.degToRad(deg)))
       .multiply(etapeLevier.makeTranslation(-a.x, -a.y, -a.z));
     for (const { m, base } of l.maillages) m.matrix.multiplyMatrices(rotLevier, base);
+    for (const { m, base, sommets, sens } of l.poussoirs) {
+      const c = coursePoussoir(sommets, l.volumes, a, deg, sens);
+      m.matrix.multiplyMatrices(etapeLevier.makeTranslation(sens[0] * c, sens[1] * c, sens[2] * c), base);
+    }
   };
+  for (const l of leviers.values()) basculer(l, 0); // poussoir à sa place dès l'ouverture
   const versPiece = new THREE.Matrix4();
   const versLocal = new THREE.Matrix4();
   const boiteLocale = new THREE.Box3();

@@ -81,6 +81,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Dans la vue 3D, le palonnier d'un servo part de la même position et tourne dans le même sens que sur la feuille ; il tournait à l'envers. Le projet d'exemple bras servo + aimant montre aussi son capteur à effet Hall en 3D.
 - Dans la vue 3D, un composant dont la bibliothèque n'a que le dessin à plat (le fin de course, par exemple) prend le volume embarqué dans Kablix ; il restait une boîte rouge.
 - Exemple du fin de course en 3D : le bras du servo pousse vraiment le galet ; il passait juste devant.
+- Fin de course dans la vue 3D : le bouton rouge s'enfonce sous le levier ; il passait au travers.
 - Projet d'exemple bras servo + aimant : son montage 3D est à jour, aimant au bout du bras et capteur à effet Hall en face de 90° ; la feuille reste telle qu'elle était.
 - Projet d'exemple du montage importé d'un STEP : le servo balaie sans fin au lieu de ne bouger qu'une fois, et le moniteur série affiche l'angle et l'état du capteur à effet Hall. Ses pièces sont en couleurs (le STEP n'en porte aucune) au lieu d'un bloc tout gris.
 - Les composants mécaniques de Kompix Editor copiés dans la bibliothèque (capteur à effet Hall, aimant, servo…) n'apparaissent plus en double dans la bibliothèque à côté des composants de Kablix du même nom.
