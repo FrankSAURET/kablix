@@ -10,7 +10,7 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. La marquage sur la arduino (sur les connecteurs doit être des 2 cotés et la barre qui contient Digital (PWM~) doit aller de 13 à 0. Entre 7 et 8 un connecteur plein doit être mis et pareil entre Vin et A0
+1. ✅ (P31.1, v2026.10.0.189 Kompix Editor, recette K43.5, K43.10 et K43.11) — La marquage sur la arduino (sur les connecteurs doit être des 2 cotés et la barre qui contient Digital (PWM~) doit aller de 13 à 0. Entre 7 et 8 un connecteur plein doit être mis et pareil entre Vin et A0
 2. ![image](./images/pasted_20261231-134317.png)
 
    Dans un cas comme celui-ci un seul curseur et une seule ligne de propriété. Si possible sur l'élément en mouvement
@@ -52,7 +52,7 @@ Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9
 
 ### Le todo
 
-1. 🔧 **P31.1, Kompix Editor** — volume 3D de l'Uno (point neuf 1, recette K43.5 ❌) : marquage des connecteurs des **deux** côtés des barrettes ; la barre qui porte « DIGITAL (PWM~) » va de 13 à 0 ; entre 7 et 8, et entre Vin et A0, l'intervalle est comblé par du connecteur plein (sans trou). La Mega si elle a le même défaut.
+1. ✅ v2026.10.0.189, recette K43.5, K43.10 et K43.11 — **P31.1, Kompix Editor** — volume 3D de l'Uno (point neuf 1, recette K43.5 ❌) : marquage des connecteurs des **deux** côtés des barrettes ; la barre qui porte « DIGITAL (PWM~) » va de 13 à 0 ; entre 7 et 8, et entre Vin et A0, l'intervalle est comblé par du connecteur plein (sans trou). La Mega si elle a le même défaut.
 2. 🔧 **P31.2, Kompix Editor** — une liaison = **un seul curseur et une seule ligne de propriétés** (point neuf 2, image `images/pasted_20261231-134317.png` : la liaison moteur-dc ↔ roue apparaît sous les deux pièces). Si possible sous la pièce qui bouge (ici la roue) ; l'autre pièce garde au plus un renvoi discret, sans réglage.
 3. 🔧 **P31.3, Kompix Editor** — barre d'outils et menu ☰ (points neufs 3, 4 et 6) : Nouveau, Ouvrir, Récents, Enregistrer, Enregistrer sous passent du menu ☰ à la barre, tout à gauche, avec les **mêmes icônes que Kablix** ; boutons de la barre resserrés. Dans le menu ☰, la rubrique « Aide » disparaît : ses lignes et « Associer les fichiers .kompix » vont dans une rubrique sans titre. « Récents » ajouté aussi dans le panneau Kompix Editor.
 4. 🔧 **P31.4, Kompix Editor** — panneau de gauche (points neufs 7 et 8, recette K24.21 ❌, K24.22 B, K53.6 B) : déplier Bibliothèque, Pièces ou Propriétés l'agrandit pour la voir en entier si possible ; une teinte de fond différente par zone, tirée du thème (clair, sombre, contraste élevé) ; clic sur la bille d'un axe dans la vue = seule la branche de la pièce est dépliée ; la flèche d'une pièce cache aussi les pièces qu'elle porte ; bibliothèque toute repliée à la toute première ouverture.
@@ -63,7 +63,7 @@ Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9
 
 ### La recette
 
-9. 🔧 **P31.9, Kompix Editor** — fichiers d'essai remis d'aplomb, à faire **avant P31.10** (K36.11 B) : remettre les anciennes valeurs de la LED (rouge), de l'araignée et du châssis, changées par l'enregistrement « tests » (`d54a91f`) puis par les essais de Frank ; version de Frank copiée d'abord dans `A Examiner/`. Les 8 échecs connus de `npm test` doivent disparaître.
+9. 🔧 **P31.9, Kompix Editor** — fichiers d'essai remis d'aplomb, à faire **avant P31.10** (K36.11 B) : remettre les anciennes valeurs de la LED (rouge), de l'araignée et du châssis, changées par l'enregistrement « tests » (`d54a91f`) puis par les essais de Frank ; version de Frank copiée d'abord dans `A Examiner/`. Les 8 échecs connus de `npm test` doivent disparaître, ainsi que les autres relevés au lot v2026.10.0.189 (36 lignes en tout, item 7 du journal).
 10. 🔧 **P31.10, Kompix Editor** — défauts de mouvement et d'assemblage : K31.4 ❌ (châssis, choisir la plaque : rien n'apparaît), K31.8 B (bague B affichée libre), K32.1 (« Volume 3D invalide : an extruded piece needs at least 3 points », image à la ligne), K48.5 ❌ (le décalage ne marche pas), K48.3 (impossible de changer l'épaisseur du moteur), K55.1 (ajouter des éléments dans le fichier fait bouger les pattes toutes seules).
 11. 🔧 **P31.11, Kompix Editor** — vue et sélection : K18.7 ❓ (texte d'avertissement en haut à gauche de la zone de visualisation, qui suit la barre quand elle passe sur deux lignes), K36.2 ❌ (Ctrl+Z après Suppr rend la pièce décochée donc invisible), K36.10 B (déplacer ensemble les pièces choisies par Ctrl+A), K29.6 ❌ (Maj + glisser un fichier depuis l'Explorateur vers Kompix Editor l'importe).
 12. 🔧 **P31.12, Kompix Editor** — « Signaler un problème » (K30.5 ❓, K30.12 B) : même panneau et même destinataire que le « Signaler » de Kablix (`src/signaler.ts`), plus le formulaire de VS Code. Aucun envoi réel pendant les essais.
@@ -925,6 +925,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.189 (Kompix Editor) — P31.1 : connecteurs des cartes Arduino Uno et Mega (31/12/2026)
+
+1. ✅ **Marquage des deux côtés** : le nom des broches est écrit sur les deux flancs de chaque connecteur de bord, lisible à l'endroit de chaque côté.
+2. ✅ **Bande « DIGITAL (PWM~) »** : de 13 à 0 sur l'Uno.
+3. ✅ **Intervalles pleins** : entre 7 et 8, et entre VIN et A0, un pavé de connecteur sans trou.
+4. ✅ **Mega** : même défaut, même correction ; deux intervalles de plus (0/14 et A7/A8). Sa bande « PWM » va de 13 à 2, seules broches PWM de ce connecteur : question posée en K43.11.
+5. ✅ **Paquets** `arduino-uno` et `arduino-mega` en `2026.12.3`, 274 et 355 ko (246 et 320 avant). Les autres cartes n'ont pas été réécrites. Aucun des deux n'est embarqué dans Kablix : rien à ajouter à P31.24.
+6. ✅ **Contrôles** : typage, construction et banc verts ; rendus regardés des deux côtés. Deux essais neufs, en échec sur les anciens paquets.
+7. ℹ️ **`npm test` : 36 lignes en échec, pas 8.** Même liste avant et après ce lot (13 dans `kompix-core`, 23 dans `kompix-editor`). Elles touchent l'araignée, `chassis-2-roues`, `led`, mais aussi le bras robot, le bras importé, la planche des composants, l'aide, la photodiode et le phototransistor. Cause probable, non vérifiée : les fichiers modifiés par Frank dans le dossier de travail. À reprendre en P31.9.
+8. ℹ️ CHANGELOG et `docs/bibliotheque.md` à jour. Aucun texte d'interface neuf, donc rien à traduire. Pas de `.vsix` : le lanceur de nuit le construit.
 
 # v2026.11.5.539 — Bancs de l'analyseur rouges par moments dans `verify:all` (31/12/2026)
 
