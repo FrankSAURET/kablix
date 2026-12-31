@@ -59,7 +59,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 13. ✅ v2026.10.0.185 (Kompix Editor), recette K21, K41 — **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`. Consigne : `kompix_editor.37.md`.
     - 🔧 **Kablix** : ré-embarquer ce qui a changé (`relais` `2026.12.2`, `relais-srd` `2026.12.4`) et vérifier que la simulation suit NO et NF. Les projets d'essai `relais-srd-uno` (dans `testkablix/Arduino/`) et `relais-srd-pico` portent leur propre copie du SRD, d'avant l'échange (NF au nord) : la remplacer sans déplacer les composants.
 14. ✅ v2026.10.0.186 (Kompix Editor), recette K24.7, K24.17 à K24.22 — **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum. Consigne : `kompix_editor.38.md`.
-15. 🔧 **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui. Consigne déposée : `kompix_editor.39.md`.
+15. ✅ v2026.10.0.187 (Kompix Editor), recette K22.2, K23.13, K25.17, K25.18, K26.5, K26.10, K26.11 — **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui. Consigne : `kompix_editor.39.md`.
 16. 🔧 **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12).
 17. 🔧 **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
 18. 🔧 **P30.18, Kablix** — fin de course (A10.7d) : le bouton rouge ne doit pas traverser la tige. A10.7f : réponse A. A13.4 : réponse A, laisser sans lien. A8.3 : Frank demande quoi faire de cette ligne, lui répondre dans la recette.
@@ -868,6 +868,22 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.187 (Kompix Editor) — P30.15 : bulles de Tourner, clic droit d'Aimanter, touche Espace au trou et au coin (31/12/2026)
+
+1. ✅ **Cercle jaune de « Tourner »** : une bulle dit qu'il tourne la pièce dans le plan de l'écran, autour de la direction du regard.
+2. ℹ️ **Écart avec la consigne** : les anneaux rouge, vert et bleu n'avaient pas de bulle, seulement les flèches de « Déplacer ». Ils disent maintenant x, y, z.
+3. ✅ **Pas de grille et pas d'angle** : sortis de la barre, dans un petit panneau au clic droit sur Aimanter (ou touche Menu, ou Maj+F10). Échap, Entrée ou un clic ailleurs le ferme. La bulle donne les deux valeurs et annonce le clic droit.
+4. ✅ **Bord d'un trou** : Espace propose aussi l'autre bout du trou, et les cercles intermédiaires (épaulement, chanfrein). Chaque bulle dit où est le cercle. « Celui du centre » vu par Frank était le cylindre de la paroi.
+5. ✅ **Coin d'une pièce** : bouts d'arête d'abord, puis milieux, puis les trois faces, celle sous la souris en tête. Loin du coin, le milieu de l'arête reste premier.
+6. ✅ **Défaut trouvé au passage** : basculer Aimanter ou changer le pas d'angle faisait disparaître les poignées jusqu'au prochain mouvement de souris. Corrigé.
+7. ✅ **Essais neufs** : cercles d'un trou simple, étagé, chanfreiné, plaque percée ; coin et arête courte ; clic droit, clavier, survol et Espace au banc à vraie souris. Contre-épreuve : les deux essais d'ancrage échouent avec l'ancien `anchor.ts`. Pas de contre-épreuve du banc sur l'ancien code pour le panneau et les bulles, ni d'essai propre au point 6 (vu sur la capture).
+8. ✅ **Contrôles** : typage, construction et banc verts. `npm test` : 8 échecs, les mêmes qu'au lot précédent (araignée ×5, `chassis-2-roues`, `led` ×2). Panneau regardé dans les deux thèmes.
+9. ✅ **Recette** : K22.2 réécrite et K26.5 remises à ⬜ ; K23.13, K25.17, K25.18, K26.10 et K26.11 neuves ; K3, K25.1, K26.1, K26.2, K26.4 et K26.6 mises à jour.
+10. ⏳ Textes neufs traduits en français seulement ; les autres langues attendent.
+11. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.11.5.532 — P30.8, partie Kablix : barrettes de broches des Pico en 3D (31/12/2026)
 

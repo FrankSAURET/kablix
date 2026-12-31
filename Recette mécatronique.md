@@ -626,9 +626,9 @@ Recette à la main de toute l'extension, à dérouler avant de déclarer Kompix 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Pièce choisie | Inspecteur : nom, position (mm), rotation (°), épaisseur, miroir. | ✅ |
-| 2 | Mode « Déplacer » : glisser la flèche X | La pièce bouge en X seulement, aimantée au « Pas de grille » ; Y et Z inchangés. | ✅ |
+| 2 | Mode « Déplacer » : glisser la flèche X | La pièce bouge en X seulement, aimantée au « Pas de grille » (clic droit sur « Aimanter » pour le voir) ; Y et Z inchangés. | ✅ |
 | 3 | Décocher « Aimanter » | Déplacement libre. | ✅ |
-| 4 | Mode « Tourner » : glisser l'anneau Z | Rotation par pas de « Pas d'angle » (15° par défaut). | ✅ |
+| 4 | Mode « Tourner » : glisser l'anneau Z | Rotation par pas de « Pas d'angle » (15° par défaut ; clic droit sur « Aimanter » pour le voir). | ✅ |
 | 5 | Pièce déjà tournée | Poignées alignées sur la pièce (pas sur le monde). | ✅ |
 | 6 | Saisie directe position / rotation / épaisseur dans l'inspecteur | Appliquée tout de suite. | ✅ |
 | 7 | Miroir x / y / z | La pièce est posée deux fois, la copie en reflet. | ✅ |
@@ -945,7 +945,7 @@ Points 3 et 9 de Frank (17/12/2026). Cause du point 3 : le dernier ensemble d'un
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json`](../Kablix/kompix_editor/components/SuppressionAssemblage.model3d.json).<br>Survoler le ✕ du titre « servo aimant » dans la liste des pièces. | ✕ actif (plus grisé).<br>Bulle : « Vider le dernier ensemble : ses pièces, ses axes et ses liaisons partent, l'ensemble reste (touche Suppr). Ctrl+Z les rend. » | ✅                           |
-| 2 | Cliquer ✕. | Dans la ligne : « Vider l'ensemble « servo aimant » (2 pièce(s)) ? Il reste, vide. », boutons Supprimer et Annuler.<br>Rien n'a encore changé. | ✅ pas compris |
+| 2 | **1.** Ouvrir [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json`](../Kablix/kompix_editor/components/SuppressionAssemblage.model3d.json).<br>**2.** Panneau de gauche, zone « Pièces » : trouver le titre « servo aimant ».<br>**3.** Poser la souris sur ce titre. Un ✕ apparaît au bout de la ligne, à droite.<br>**4.** Cliquer ce ✕.<br>**5.** Lire la question. Ne pas y répondre : c'est l'étape K22.3. | Étape 4 : une question s'affiche dans la ligne du titre.<br>On doit lire : « Vider l'ensemble « servo aimant » (2 pièce(s)) ? Il reste, vide. »<br>Deux boutons suivent : Supprimer et Annuler.<br>Le servo et l'aimant sont toujours dans la vue. | ⬜ |
 | 3 | Cliquer Annuler, puis cliquer le nom « servo aimant » et appuyer sur Suppr. Cliquer Supprimer. | Annuler ferme la question sans rien changer.<br>Suppr rouvre la même question.<br>Supprimer : servo et aimant disparaissent de la vue et de la liste, les billes d'axes aussi ; le titre reste, « servo aimant (vide) », son ✕ grisé. | ✅ |
 | 4 | Ctrl+Z, puis Ctrl+Y, puis Ctrl+Z. | Ctrl+Z : servo, aimant, leurs axes et la contrainte reviennent, à leur place.<br>Ctrl+Y : revidé. Ctrl+Z : rendu. Fermer ensuite sans enregistrer (le fichier est le vôtre). | ✅ |
 | 5 | Question : quand il ne reste qu'un ensemble, ✕ le vide en gardant son nom (choix le plus simple, fait sans vous).<br>Le garder, ou préférer qu'il disparaisse entièrement (volume sans ensemble, le prochain import en recréerait un) ? | Votre réponse. | ✅ on laisse comme ça |
@@ -978,6 +978,7 @@ Réponse au point 4 : l'outil qui apparaît au clic sur une pièce (l'aimant par
 | 10 | Molette : zoomer puis dézoomer. Cliquer une autre pièce libre, plus grosse. | Le symbole garde la même taille à l'écran, quels que soient le zoom et la pièce.<br>Il tourne avec la vue quand on fait tourner la caméra. | ✅ |
 | 11 | Ctrl+K Ctrl+T : passer en thème clair, refaire 6 et 9 ; revenir au thème sombre. | Bulles et symbole lisibles dans les deux thèmes. | ✅ |
 | 12 | Question : symbole de 96 px sous le cube, dans un carré sans cadre (choix le plus simple, fait sans vous).<br>Le garder, ou le préférer plus grand, encadré, ou ailleurs ? | Votre réponse. | ✅ trés bien  comme ça |
+| 13 | Bulle du cercle jaune (v2026.10.0.187).<br>**1.** Cliquer le servo, puis le bouton « Tourner ».<br>**2.** Survoler le grand cercle jaune, à l'extérieur des anneaux, sans cliquer.<br>**3.** Survoler l'anneau rouge, puis le vert, puis le bleu. | Étape 2 : « Cercle jaune : tourne la pièce dans le plan de l'écran, autour de la direction du regard. »<br>Étape 3 : bulles « x », « y », « z ». L'anneau survolé devient jaune lui aussi, c'est normal. | ⬜ |
 
 ## K24. Arbre des pièces, bibliothèque et panneau repliables (v2026.10.0.124, Kompix Editor)
 
@@ -1022,7 +1023,7 @@ Point 12 de Frank (17/12/2026) et remarque de B1.7h. Les boutons de la barre mon
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir le fichier d'essai. Regarder la barre au-dessus de la vue. | Dessins à la place des mots : Déplacer, Tourner, Aimanter, Contraindre, Liaison, Axes, Grille, Collisions, Tout afficher, Recadrer, Vue Kablix.<br>Contour des dessins de la couleur du texte du thème.<br>Restent en texte : Pas de grille, Pas d'angle, Vue éclatée (ce sont des champs, pas des boutons). | ✅ mets pas de grille et pas d'angle dans un clic droit du bouton aimanter avec indication dans la bulle |
+| 1 | Ouvrir le fichier d'essai. Regarder la barre au-dessus de la vue. | Dessins à la place des mots : Déplacer, Tourner, Aimanter, Contraindre, Liaison, Axes, Grille, Collisions, Tout afficher, Recadrer, Vue Kablix.<br>Contour des dessins de la couleur du texte du thème.<br>Reste en texte : Vue éclatée (c'est un curseur, pas un bouton).<br>Pas de grille et Pas d'angle ne sont plus dans la barre depuis la v2026.10.0.187 : voir K25.17. | ✅ mets pas de grille et pas d'angle dans un clic droit du bouton aimanter avec indication dans la bulle |
 | 2 | Survoler chaque bouton dessiné, sans cliquer. | Une bulle explique son rôle (ex. Grille : « Montrer ou cacher la grille du sol. »). | ✅ |
 | 3 | Cliquer Grille, puis le recliquer. Même chose avec Axes, Aimanter et Collisions. | Relâché : bouton à plat, la grille disparaît.<br>Recliqué : bouton enfoncé (fond bleu, léger creux), la grille revient.<br>Axes : billes et axes cachés puis rendus.<br>Collisions : pièces qui se chevauchent teintées et comptées quand il est enfoncé. | ✅ |
 | 4 | Cliquer Tourner, puis Déplacer. | Le bouton de l'outil actif est enfoncé, l'autre relâché. | ✅ |
@@ -1038,27 +1039,33 @@ Point 12 de Frank (17/12/2026) et remarque de B1.7h. Les boutons de la barre mon
 | 14 | Question : dans [`icones.svg`](media/icones.svg), le groupe `recadrer` porte l'étiquette Inkscape « Tout_afficher », et le groupe `tout_afficher` (cube et œil) n'a pas d'étiquette.<br>J'ai suivi l'`id` : le cadre à quatre coins = Recadrer, le cube et l'œil = Tout afficher.<br>Est-ce le bon sens ? | Votre réponse. | ✅ oui |
 | 15 | Question : le nom par défaut des exports est toujours celui du document, même pour une seule pièce choisie dans un ensemble qui en a plusieurs.<br>Le garder, ou préférer `chassis-2-roues-plaque` dans ce cas ? | Votre réponse. | ✅ je pense que c'est fait et validé |
 | 16 | Question : contenu du menu ☰ (Importer, Fabrication, Maillages, Fichier — « Associer les fichiers .kompix » seulement sous Windows).<br>Une fonction à ajouter, retirer ou déplacer ? | Votre réponse. | ✅ non  |
+| 17 | Pas de grille et pas d'angle (v2026.10.0.187).<br>**1.** Survoler le bouton Aimanter (l'aimant).<br>**2.** Clic droit dessus.<br>**3.** Taper 5 dans « Pas de grille (mm) » et 45 dans « Pas d'angle (°) ».<br>**4.** Échap. Survoler de nouveau le bouton.<br>**5.** Clic droit, puis cliquer dans la vue.<br>**6.** Clic gauche sur le bouton, deux fois. | Étape 1 : la bulle donne les deux pas en cours (1 mm et 15°) et annonce le clic droit.<br>Étape 2 : un petit panneau s'ouvre sous le bouton, avec les deux champs.<br>Étape 4 : panneau fermé ; la bulle dit 5 mm et 45°.<br>Étape 5 : le panneau se ferme, les valeurs restent.<br>Étape 6 : l'aimant se relâche puis se renfonce, sans ouvrir le panneau. | ⬜ |
+| 18 | Même panneau, au clavier et en vue étroite.<br>**1.** Cliquer deux fois Aimanter, puis Maj+F10 (ou la touche Menu).<br>**2.** Échap.<br>**3.** Rétrécir la vue jusqu'à ce que la barre passe sur plusieurs lignes.<br>**4.** Clic droit sur Aimanter. | Étape 1 : le panneau s'ouvre.<br>Étape 4 : le panneau est entier dans la fenêtre. | ⬜ |
 
 ## K26. Touche Espace : repère candidat suivant (v2026.10.0.126, Kompix Editor)
 
 Votre demande de B1.7a.
 
 - En « Contraindre » et en « Ajouter un axe », quand plusieurs éléments sont sous la souris, Espace passe de l'un à l'autre.
-- Ordre : celui d'avant d'abord, puis ceux du même genre, puis les autres (au coin d'une pièce : les trois milieux d'arête, les trois bouts d'arête, la face).
+- Ordre : celui d'avant d'abord, puis ceux du même genre, puis les autres.
+- Depuis la v2026.10.0.187, tout près du coin d'une pièce : les trois bouts d'arête, les trois milieux d'arête, les trois faces du coin (celle sous la souris d'abord). Ailleurs sur une arête, le milieu reste premier.
+- Au bord d'un trou : le cercle visé, les autres cercles du même trou, la face.
 - Fichier d'essai : [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).
 - Le fermer à la fin sans enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir le fichier d'essai. Tourner la vue (glisser gauche) pour voir le dessous et une équerre de près (molette).<br>Cliquer « Contraindre ». Poser la souris tout près d'un coin d'une équerre, sans bouger. | Repère jaune sur une arête et bulle « milieu d'arête — equerre-… (1/7, Espace : suivant) » (le nombre dépend de la forme du coin). | ✅ |
-| 2 | Sans bouger la souris, appuyer sur Espace plusieurs fois. | À chaque appui, le repère jaune passe à l'élément suivant et une bulle sous la souris donne son nom et son rang (2/7, 3/7…) : les arêtes du coin, puis les bouts de ces arêtes (même point, trois traits jaunes différents), puis la face.<br>Après le dernier, retour au premier. Le mode « Contraindre » reste ouvert, la page ne bouge pas. | ✅ |
+| 1 | Ouvrir le fichier d'essai. Tourner la vue (glisser gauche) pour voir le dessous et une équerre de près (molette).<br>Cliquer « Contraindre ». Poser la souris tout près d'un coin d'une équerre, sans bouger. | Repère jaune au coin et bulle « bout d'arête — equerre-… (1/9, Espace : suivant) » (le nombre dépend de la forme du coin). | ✅ |
+| 2 | Sans bouger la souris, appuyer sur Espace plusieurs fois. | À chaque appui, le repère jaune passe à l'élément suivant et une bulle sous la souris donne son nom et son rang (2/9, 3/9…) : les bouts des arêtes du coin (même point, trois traits jaunes différents), puis les milieux de ces arêtes, puis les faces du coin.<br>Après le dernier, retour au premier. Le mode « Contraindre » reste ouvert, la page ne bouge pas. | ✅ |
 | 3 | Revenir avec Espace sur un « bout d'arête » choisi, puis cliquer sans bouger. | Le panneau du bas annonce « Bouge : bout d'arête de equerre-… » : c'est bien l'élément montré, pas le premier.<br>Échap pour annuler. | ✅ |
-| 4 | Cliquer « Contraindre » à nouveau, survoler le coin, appuyer deux fois sur Espace, puis déplacer la souris vers le milieu d'une face, et revenir au coin. | Au milieu de la face : bulle « face — … » sans rang (un seul élément).<br>De retour au coin : le premier candidat (1/7), le choix a été oublié. | ✅ |
-| 5 | Survoler le bord d'un trou de l'équerre. Espace. | 1/2 : cercle Ø … mm ; 2/2 : la face qui porte le trou. | ❓ j'ai le cercle de l'extérieur et celui du centre, jamais celui de l'intérieur |
-| 6 | Choisir une équerre (clic), cliquer « Ajouter un axe » dans l'inspecteur, survoler un coin, Espace une fois, cliquer.<br>Puis Ctrl+Z. | L'axe créé suit le 2e candidat (une autre arête que le premier). Ctrl+Z le retire. | ✅ |
+| 4 | Cliquer « Contraindre » à nouveau, survoler le coin, appuyer deux fois sur Espace, puis déplacer la souris vers le milieu d'une face, et revenir au coin. | Au milieu de la face : bulle « face — … » sans rang (un seul élément).<br>De retour au coin : le premier candidat (1/9), le choix a été oublié. | ✅ |
+| 5 | Refait en v2026.10.0.187 : le cercle de l'autre côté du trou est maintenant proposé.<br>**1.** Cliquer « Contraindre ».<br>**2.** Poser la souris sur le bord d'un trou de l'équerre, côté face, sans bouger.<br>**3.** Appuyer sur Espace deux fois.<br>**4.** Échap. | Étape 2 : « cercle Ø … mm — equerre-… (1/3, Espace : suivant) », repère jaune sur le bord visé.<br>Étape 3, premier appui : « cercle Ø … mm, autre bout du trou », repère sur l'autre bord.<br>Étape 3, second appui : la face qui porte le trou. | ⬜ |
+| 6 | Choisir une équerre (clic), cliquer « Ajouter un axe » dans l'inspecteur, survoler un coin, Espace une fois, cliquer.<br>Puis Ctrl+Z. | L'axe créé est au coin et suit le 2e candidat (une autre arête que le premier). Ctrl+Z le retire. | ✅ |
 | 7 | Ctrl+K Ctrl+T : thème clair, refaire 2 ; revenir au thème sombre. | La bulle d'Espace reste lisible dans les deux thèmes (couleurs des bulles de VS Code). | ✅ |
 | 8 | Question : au coin, le bout d'arête n'arrive qu'au 4e appui sans Maj.<br>Avec Maj enfoncée en arrivant sur le coin, les trois bouts viennent en premier.<br>Préférez-vous, près d'un coin, les bouts d'arête en premier même sans Maj ? | Votre réponse. | ✅ oui |
 | 9 | Question : seule la face sous la souris est proposée, pas les deux autres faces du coin.<br>Faut-il les ajouter (plus d'appuis sur Espace) ? | Votre réponse. | ✅ oui |
+| 10 | Bouts d'arête en premier (v2026.10.0.187).<br>**1.** « Contraindre ».<br>Poser la souris tout près d'un coin d'une équerre, sans Maj (la plaque a des coins arrondis : elle ne convient pas).<br>**2.** Glisser la souris le long de l'arête, vers son milieu. | Étape 1 : la bulle commence par « bout d'arête ».<br>Étape 2 : loin du coin, la bulle commence par « milieu d'arête ». | ⬜ |
+| 11 | Les trois faces du coin (v2026.10.0.187).<br>**1.** « Contraindre ». Poser la souris tout près d'un coin d'une équerre, sans bouger.<br>**2.** Appuyer sur Espace jusqu'aux « face ».<br>**3.** S'arrêter sur la deuxième face et cliquer.<br>**4.** Échap. | Étape 2 : après les bouts et les milieux, trois faces.<br>La première est celle sous la souris ; le trait jaune change de direction à chaque face.<br>Étape 3 : le panneau du bas annonce « Bouge : face de equerre-… ». | ⬜ |
 
 ## K27. Billes et collisions du montage châssis + moteur + roue (v2026.10.0.127, Kompix Editor)
 
