@@ -23,7 +23,7 @@
 7. ✅ (P31.4, v2026.10.0.192 Kompix Editor, recette K24.28 et K24.29) — Déplier bib, piece ou propriété doit l'agrandir pour le voir en  entier si possible
 8. ✅ (P31.4, v2026.10.0.192 Kompix Editor, recette K24.30) — coloriser bib, piece ou propriété dans des teintes différentes (en  respectant le thème)
 9. 🔧 (P31.6 livré, v2026.10.0.194 Kompix Editor, recette K64 ; reste P31.6a) — Pour tous les composant la boule de placement doit permettre d'enficher le composant dns une carte ou une platine d'essais et donc afleurer à sa carte
-10. Couleur des boitier métal des composant = inox pour tous sauf spécifié
+10. 🔧 (P31.7 livré, v2026.10.0.195 Kompix Editor, recette K65 ; reste P31.7a) — Couleur des boitier métal des composant = inox pour tous sauf spécifié
 11. Rajouter un export de la vue à l'écran en svg ou webp
 12. ✅ (P30.1, v2026.11.5.528, recette A14) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
 13. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
@@ -61,7 +61,8 @@ Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9
 5. ✅ v2026.10.0.193, recette K63.1 à K63.8 — **P31.5, Kompix Editor** — aperçu STEP (point neuf 5) : voir un fichier `.step` / `.stp` en 3D dans Kompix Editor sans l'importer ni créer de fichier. Compris ainsi, à dire dans la recette avec une ligne « Question : » : lecture seule, ouverture par « Ouvrir avec » et clic droit dans l'Explorateur, bouton « Importer ». Regarder d'abord ce qui existe déjà.
 6. ✅ v2026.10.0.194, recette K39.6, K42.4 et K64.1 à K64.5 — **P31.6, Kompix Editor** — boule de placement (point neuf 9, recette K37.8 B, K38.5, K39.6 ❌, K42.4 ❌) : pour **tous** les composants, le point d'ancrage se place à la base des broches, au ras de la carte, pour que le composant s'enfiche dans une carte ou une platine d'essai et affleure. Axes de la PCA9685 : retirés pour l'instant. Ajouter un essai qui parcourt toute la bibliothèque.
    - 🔧 **P31.6a, Kompix Editor**, après P31.9 — même ancrage pour LED, LED RVB, phototransistor, relais, relais SRD et les quatre Pico (avec barrettes : base de la broche 1). Paquets modifiés par Frank sur son poste (sauf Pico W et Pico 2 W, même famille), donc laissés tels quels. Les retirer ensuite de la liste `EN_ATTENTE` de `packages/kompix-editor/test/ancrage.test.ts`.
-7. 🔧 **P31.7, Kompix Editor** — couleurs (point neuf 10, recette K43.3) : boîtiers métalliques couleur inox pour tous les composants, sauf couleur demandée à part ; soudures de tous les composants couleur étain-plomb brillant. Une couleur partagée, pas une valeur par fichier.
+7. ✅ v2026.10.0.195, recette K65.1 à K65.6 — **P31.7, Kompix Editor** — couleurs (point neuf 10, recette K43.3) : boîtiers métalliques couleur inox pour tous les composants, sauf couleur demandée à part ; soudures de tous les composants couleur étain-plomb brillant. Une couleur partagée, pas une valeur par fichier.
+   - 🔧 **P31.7a, Kompix Editor**, après P31.9 (à grouper avec P31.6a) — mêmes teintes pour LED, LED RVB, phototransistor, relais, relais SRD et les quatre Pico : paquets modifiés par Frank sur son poste ou de la même famille, laissés tels quels. Les générateurs sont prêts, les versions restent à monter. Les retirer ensuite de la liste `EN_ATTENTE` de `packages/kompix-editor/test/teintes.test.ts`. Consigne : `kompix_editor.71.md`.
 8. 🔧 **P31.8, Kompix Editor** — export de la vue à l'écran en SVG ou en WebP (point neuf 11). WebP : fond transparent au choix. SVG : vrais traits et faces si c'est faisable proprement, sinon le dire dans la recette plutôt que glisser une image dans un SVG.
 
 ### La recette
@@ -81,7 +82,7 @@ Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9
 21. 🔧 **P31.21, Kablix et Kompix Editor** — cube de la vue 3D : bouton de recadrage avec les quatre coins et l'œil dans les deux logiciels (A18.3 B) ; tour complet dans la vue 3D de Kablix, sans butée en haut ni en bas (K31.10 A). La partie Kompix Editor du bouton : consigne à déposer par cette session.
 22. 🔧 **P31.22, Kompix Editor** — commande « passer ce volume monté dans un projet Kablix » en un clic (K51.9 A « a a retoucher comme déjà dis » : relire K49 à K51 pour les retouches déjà demandées).
 23. 🔧 **P31.23, Kablix** — dessins à plat et pattes : PIR (P31.14), gaz AOUT et DOUT, tailles des capteurs (P31.15), nom « Relais SRD » et 150 mW (P31.16), LED dont le dessin à plat suit la teinte (K34.10 B). Aucun schéma de test ni exemple ne doit se retrouver mal câblé : fils suivis par nom de patte, emplacements gardés. À couper par composant si besoin.
-24. 🔧 **P31.24, Kablix** — PCA9685 embarquée dans Kablix (K50.8 B), puis ré-embarquer les paquets changés par cette série (`node scripts/embarquer-paquets3d.mjs`). Liste à compléter par chaque lot : `hcsr04`, `hall`, `fin-de-course`, `led-bar`, `photodiode` (P31.6, ancrage à la base des broches ; avec eux, le nouveau choix de sens de `joinAxes` dans `kompix-core`, que Kablix n'aura qu'à ce moment-là) ; …
+24. 🔧 **P31.24, Kablix** — PCA9685 embarquée dans Kablix (K50.8 B), puis ré-embarquer les paquets changés par cette série (`node scripts/embarquer-paquets3d.mjs`). Liste à compléter par chaque lot : `hcsr04`, `hall`, `fin-de-course`, `led-bar`, `photodiode` (P31.6, ancrage à la base des broches ; avec eux, le nouveau choix de sens de `joinAxes` dans `kompix-core`, que Kablix n'aura qu'à ce moment-là) ; `moteur-dc` et de nouveau `hcsr04` (P31.7, inox et étain-plomb ; l'éclat des soudures est dans `scene.ts` de Kompix Editor, à reprendre dans la vue 3D de Kablix) ; …
 25. 🔧 **P31.25, Kompix Editor** — bras robot réel, fabricable (K49.9, **P8**, donc en dernier) : fixations plus avancées que l'assemblage en bout de servo, reprises de l'assemblage de l'araignée de Frank dans FreeCAD ; pince à mors à déplacement parallèle. Commencer par une proposition courte et la première partie livrable, à découper.
 
 ## Suite du 30/12/2026 (points neufs 1 à 10 de l'époque, puis réponses de la recette) — livrée
@@ -928,6 +929,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.195 (Kompix Editor) — P31.7 : boîtiers inox, soudures étain-plomb brillantes (01/01/2027)
+
+1. ✅ **Deux teintes partagées** : inox `#c0c5c9` et étain-plomb `#dfe3e8`, écrites une seule fois (`METAUX`, `packages/kompix-core/src/teintes.ts`). Briques de carte et générateurs les lisent là.
+2. ✅ **25 paquets refaits**, en `2027.1.0` : Uno, Mega, Nano, les deux Grove Shield, PCA9685, microSD, LCD, ILI9341, flamme, lumière, gaz, son, température, pouls, inclinaison, PIR, HC-SR04, moteur TT, potentiomètre rotatif et à glissière, interrupteur à glissière, condensateur, transistor (TO-220), batterie USB.
+3. ✅ **Éclat des soudures** : la vue 3D reconnaît la teinte étain-plomb et la rend brillante. Rien à régler dans les paquets.
+4. ⏳ **P31.7a** : LED, LED RVB, phototransistor, relais, relais SRD et les quatre Pico, à reprendre après P31.9. Consigne déposée (`kompix_editor.71.md`).
+5. ⏳ **Choix faits sans Frank** : gardent leur couleur les pattes, les dorures, les transducteurs du HC-SR04 (P31.13), le cadre noir du LCD 16 × 2, la bague argent des résistances et les pièces mécaniques (roulement, roue folle, levier du fin de course). Question K65.6.
+6. ✅ **Contrôles** : typage, construction et banc verts. Essai neuf `teintes.test.ts` : 23 réussites ; avec les anciens paquets, 21 échecs. Rendus regardés : son, HC-SR04, Grove Shield Uno, ILI9341, transistor TO-220. LCD 20 × 4 et PCA9685 : teinte contrôlée dans le paquet, pas en rendu. Pas essayé dans la vraie fenêtre de VS Code : recette K65.
+7. ℹ️ `hcsr04` et `moteur-dc` refaits sans lancer `build-meca.ts` (consigne) : le script est à jour, mais pas exécuté.
+8. ℹ️ `npm test` : mêmes 36 échecs avant et après ce lot, à reprendre en P31.9.
+9. ℹ️ CHANGELOG, `docs/bibliotheque.md` et `docs/briques.md` à jour ; aucun texte neuf dans l'interface. Pas de `.vsix` : le lanceur de nuit le construit.
 
 # v2026.10.0.194 (Kompix Editor) — P31.6 : point d'ancrage à la base des broches (01/01/2027)
 

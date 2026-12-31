@@ -1804,6 +1804,23 @@ Déjà contrôlé sans ouvrir de fenêtre : un essai pose chaque composant à br
 
 ---
 
+## K65. Boîtiers inox et soudures étain-plomb (v2026.10.0.195, Kompix Editor)
+
+Point P31.7, ton point neuf 10 et ta réponse en K43.3. Une seule teinte inox pour les boîtiers métalliques, une seule teinte étain-plomb, brillante, pour les soudures. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.195 ou plus), puis recharger la fenêtre de VS Code.
+
+Pas encore faits (P31.7a) : LED, LED RVB, phototransistor, les deux relais et les quatre Pico, dont tu as des versions modifiées en cours ou qui en dépendent. Ouvrir chaque fichier sans l'enregistrer.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Regarder la prise USB et le quartz, de dessus. | Prise et quartz de la même teinte inox, gris clair un peu bleuté. | ⬜ |
+| 2 | Même fichier : tourner la vue pour voir le dos, puis la faire bouger doucement. | Soudures étain-plomb, plus claires que l'inox.<br>Reflets qui se déplacent avec la vue. | ⬜ |
+| 3 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix), puis [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix). | Capsule du micro et embase du capteur de gaz en inox.<br>Soudures brillantes. | ⬜ |
+| 4 | Ouvrir [`kompix_editor\components\meca\moteur-dc.kompix`](../Kablix/kompix_editor/components/meca/moteur-dc.kompix), puis [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix). | Corps du moteur en inox.<br>Quartz du HC-SR04 en inox. Ses deux transducteurs n'ont pas changé : ils viennent en P31.13. | ⬜ |
+| 5 | Ouvrir [`kompix_editor\components\transistor.kompix`](../Kablix/kompix_editor/components/transistor.kompix) et choisir le boîtier TO-220 dans les propriétés. | Languette métallique en inox. | ⬜ |
+| 6 | Question : choix fait sans toi.<br>Gardent leur couleur : les pattes, les dorures, le cadre noir du LCD 16 × 2, la bague argent des résistances, le roulement et la roue folle.<br>**[A]** Garder ainsi.<br>**[B]** En passer certains en inox : dire lesquels. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
