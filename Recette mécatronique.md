@@ -1515,8 +1515,8 @@ Ton constat de K12.5 (P29.3). La roue du `.model3d.json` ne marchait pas parce q
 | 3 | « Largeur (bande de roulement) » à `40`. | Pneu et jante plus larges. Diamètre inchangé. | ⬜ |
 | 4 | « Diamètre de l'essieu » à `8`, puis « Méplats de l'essieu » sur « 1 méplat », puis sur « Aucun (rond) ».<br>Regarder le trou, côté moyeu. | Trou plus grand, puis en forme de D, puis rond.<br>En rond, « Profondeur du méplat » disparaît. | ⬜ |
 | 5 | Regarder le dessin 2D du même fichier. | La roue vue de droite : pneu, jante, cinq branches. | ⬜ |
-| 6 | Remettre les valeurs de la ligne 1.<br>Commande « Exporter en STL pour l'impression 3D », choisir `jante`. Recommencer avec `pneu`. | Deux fichiers. Dans Bambu Studio, chacun est une pièce entière, posée à plat. | ⬜ |
-| 7 | « Impression 3D » sur « Une seule pièce ».<br>Exporter en STL, choisir `roue`. | Un seul fichier, la roue entière, posée sur la face des branches. | ⬜ |
+| 6 | Remettre les valeurs de la ligne 1.<br>Commande « Exporter pour l'impression 3D (3MF, STL) », choisir `jante`, enregistrer le `.3mf` proposé.<br>Recommencer avec `pneu`. | Deux fichiers. Dans Bambu Studio, chacun est une pièce entière, posée à plat. | ⬜ |
+| 7 | « Impression 3D » sur « Une seule pièce ».<br>Même commande, choisir `roue`. | Un seul fichier, la roue entière, posée sur la face des branches. | ⬜ |
 | 8 | Imprimer la jante et le pneu (pneu en matière souple, TPU par exemple). Essayer sur le motoréducteur. | Le pneu s'enfile sur la jante et y reste.<br>L'arbre entre dans le trou sans jeu gênant. | ⬜ |
 | 9 | Question : le trou a la taille exacte de l'essieu, sans jeu.<br>**[A]** Garder : tu ajoutes le jeu toi-même (5,6 pour un essieu de 5,4).<br>**[B]** Ajouter un réglage « Jeu de l'essieu », à 0,2 au départ. | Ta réponse : A ou B. | ⬜ |
 | 10 | Question : quand la largeur change, la roue s'élargit des deux côtés, donc aussi vers le moteur.<br>**[A]** Garder.<br>**[B]** L'élargir seulement vers l'extérieur : le côté moteur ne bouge pas. | Ta réponse : A ou B. | ⬜ |
@@ -1657,6 +1657,25 @@ Point P30.8. Les quatre Pico ont une propriété « Barrettes de broches » : sa
 | 5 | Bouton « Liaison ».<br>Premier clic : bille `enfichage` de la Pico W (au centre, sous la carte).<br>Second clic : bille `dessus` de la platine (au centre, sur le dessus).<br>Type « Encastrement », puis « Appliquer ». | Le plastique noir des barrettes est posé sur la platine.<br>Les broches sont dedans, rien ne dépasse dessous. | ⬜ |
 | 6 | Retirer la liaison (déplier la pièce dans la liste, puis croix de la liaison).<br>Choisir la Pico W, ajouter 1,016 à sa position Y. | La carte est à cheval sur la rainure.<br>Chaque broche tombe dans un trou. | ⬜ |
 | 7 | Question : la platine d'essai n'a pas d'axe au milieu de sa rainure, d'où le décalage de l'étape 6.<br>**[A]** Ajouter cet axe à la platine : la Pico s'enfiche alors juste du premier coup.<br>**[B]** Laisser ainsi. | Ta réponse : A ou B. | ⬜ |
+
+---
+
+## K62. Le 3MF pour l'impression 3D (v2026.10.0.188, Kompix Editor)
+
+Point P30.16, ta réponse « oui » en K25.12. L'export propose le 3MF d'office, le STL en second. Le 3MF garde en plus les noms et les couleurs. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Enregistrer les fichiers dans un dossier jetable, par exemple [`C:\tmp`](file:///C:/tmp/).
+
+Déjà contrôlé sans ouvrir de fenêtre : Bambu Studio 02.09.02.65 lit cinq fichiers sans rien réparer, à la bonne taille. Pas contrôlé : ce qu'il affiche à l'écran, surtout les couleurs. C'est l'objet des étapes 3 à 7.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix) avec Kompix Editor.<br>Menu ☰ tout à droite de la barre → « Exporter pour l'impression 3D (3MF, STL) ».<br>Choisir `plaque`. | Nom proposé : `chassis-2-roues-plaque.3mf`.<br>Liste des types : 3MF en premier, STL en second. | ⬜ |
+| 2 | Enregistrer.<br>Refaire l'étape 1, choisir cette fois le type STL dans la boîte d'enregistrement. | Deux fichiers : un `.3mf` et un `.stl`. | ⬜ |
+| 3 | Une pièce. Dans Bambu Studio : Fichier → Importer → `chassis-2-roues-plaque.3mf`. | La plaque, à plat, à la bonne taille, trous présents.<br>Aucun avertissement de réparation. | ⬜ |
+| 4 | Un bloc. Ouvrir [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix), même commande, choisir `pneu`.<br>Ouvrir le `.3mf` dans un projet neuf de Bambu Studio. | Le pneu entier, un seul objet, à plat. | ⬜ |
+| 5 | Un ensemble en couleurs. Même fichier, même commande, choisir « Ensemble entier ».<br>Ouvrir le `.3mf` dans un projet neuf de Bambu Studio. | Un seul objet, `roue`, avec deux parties restées en place.<br>Le fichier contient deux couleurs, noir et jaune.<br>Dire ce que Bambu Studio en fait : question sur les filaments, couleurs reprises ou non. | ⬜ |
+| 6 | Si les couleurs sont reprises : lier les deux filaments à l'AMS et découper, sans imprimer. | Deux filaments dans l'aperçu : un pour la jante, un pour le pneu. | ⬜ |
+| 7 | Des pièces importées en couleurs. Ouvrir [`hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix), même commande, « Ensemble entier ».<br>Ouvrir le `.3mf` dans un projet neuf de Bambu Studio. | Le module entier, un seul objet.<br>Le fichier contient 14 couleurs, l'AMS n'a que 4 places : dire ce que Bambu Studio propose. | ⬜ |
+| 8 | Question : dans un ensemble, Bambu Studio numérote les parties (`roue`, `roue_2`) au lieu de lire leurs noms (`jante`, `pneu`).<br>Il ne les lit que dans son propre fichier de réglages.<br>**[A]** Laisser ainsi : le 3MF reste lisible partout.<br>**[B]** Essayer d'ajouter ce fichier, au risque de perdre la reprise des couleurs. | Ta réponse : A ou B. | ⬜ |
 
 ---
 

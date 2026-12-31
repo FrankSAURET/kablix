@@ -60,7 +60,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
     - 🔧 **Kablix** : ré-embarquer ce qui a changé (`relais` `2026.12.2`, `relais-srd` `2026.12.4`) et vérifier que la simulation suit NO et NF. Les projets d'essai `relais-srd-uno` (dans `testkablix/Arduino/`) et `relais-srd-pico` portent leur propre copie du SRD, d'avant l'échange (NF au nord) : la remplacer sans déplacer les composants.
 14. ✅ v2026.10.0.186 (Kompix Editor), recette K24.7, K24.17 à K24.22 — **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum. Consigne : `kompix_editor.38.md`.
 15. ✅ v2026.10.0.187 (Kompix Editor), recette K22.2, K23.13, K25.17, K25.18, K26.5, K26.10, K26.11 — **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui. Consigne : `kompix_editor.39.md`.
-16. 🔧 **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12). Consigne : `kompix_editor.40.md`.
+16. ✅ v2026.10.0.188 (Kompix Editor), recette K62 — **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12). Consigne : `kompix_editor.40.md`.
 17. 🔧 **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
 18. 🔧 **P30.18, Kablix** — fin de course (A10.7d) : le bouton rouge ne doit pas traverser la tige. A10.7f : réponse A. A13.4 : réponse A, laisser sans lien. A8.3 : Frank demande quoi faire de cette ligne, lui répondre dans la recette.
 
@@ -187,7 +187,7 @@ Ordre voulu par Frank : « priorité le todo (les 12 points que j'ai ajoutés) p
    1. ✅ **Kompix Editor** — points 3 et 9 (consigne `kompix_editor.90.md`) : fait en v2026.10.0.122, essai dans la recette K22.
    2. ✅ **Kompix Editor** — points 1, 10, 11, et réponse à la question du point 4 (`kompix_editor.91.md`) : fait en v2026.10.0.123, essai et réponse dans la recette K23.
    3. ✅ **Kompix Editor** — points 2, 7 et 8 (`kompix_editor.92.md`) : fait en v2026.10.0.124, essai dans la recette K24.
-   4. ✅ **Kompix Editor** — point 12 (`kompix_editor.93.md`) : fait en v2026.10.0.125, essai et questions dans la recette K25. Reste ⏳ : 3MF par défaut pour l'impression et compensation du trait laser (journal v2026.10.0.125, points 7 et 8).
+   4. ✅ **Kompix Editor** — point 12 (`kompix_editor.93.md`) : fait en v2026.10.0.125, essai et questions dans la recette K25. Les deux restes sont faits : trait du laser en v2026.10.0.133, 3MF en v2026.10.0.188 (journal v2026.10.0.125, points 7 et 8).
    5. ✅ **Kablix** — point 5 : halo des LED en 3D. Fait en v2026.11.5.464 (travail du 17/12 enregistré par Frank le 21/12, mesuré et livré), recette A10.4. Solde aussi le point 8 de la priorité du 15/12.
    6. ✅ **Kablix** — point 6 : fait en v2026.11.5.460, recette A9. Vérifier dans le code si LED Ring et NeoPixel Ring (et les autres NeoPixel) partagent le même élément ; si oui, un seul fichier de test par élément, préfixe `LED` gardé. Fichiers de test en trop : déplacés dans `A Examiner/`, jamais effacés, liste dans la recette.
 2. 🔧 **Les modifications de la recette.**
@@ -868,6 +868,23 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.188 (Kompix Editor) — P30.16 : le 3MF, format par défaut de l'impression 3D (31/12/2026)
+
+1. ✅ **Export 3MF** (`three-mf.ts` de kompix-core) : une pièce à plat, un bloc de tranches, ou l'ensemble monté. Mêmes triangles que le STL, en millimètres.
+2. ✅ **Ensemble** : un objet nommé par pièce, réunis en un seul sur le plateau. Un bloc de tranches (`pneu`, `jante`) reste un seul objet. Un maillage illisible est laissé de côté, et nommé.
+3. ✅ **Couleurs** : celle de chaque pièce, et celle de chaque face des pièces importées. Seules les couleurs montrées sont déclarées, pour ne pas réclamer un filament pour rien. Forme choisie en lisant la source de Bambu Studio.
+4. ✅ **Boîte d'enregistrement** : 3MF en premier, STL en second, nom en `.3mf` ; l'extension choisie décide.
+5. ✅ **Commande et menu ☰** : « Exporter pour l'impression 3D (3MF, STL) ». Identifiant `kompixEditor.exportStl` inchangé.
+6. ✅ **Relu par Bambu Studio** 02.09.02.65, en ligne de commande, sans fenêtre : `chassis-2-roues-plaque`, `roue`, `fin-de-course`, `hcsr04` et `servo`. Mêmes triangles, mêmes tailles, aucune réparation.
+7. ⏳ **Couleurs dans Bambu Studio** : la ligne de commande ne les applique pas. À voir par Frank à l'écran, recette K62.5 à K62.7.
+8. ℹ️ **Limite** : dans un ensemble, Bambu Studio numérote les parties (`roue_2`) au lieu de reprendre leurs noms, pourtant dans le fichier. Choix laissé à Frank, K62.8.
+9. ✅ **Essais neufs** : 6 pour le 3MF, 2 pour les noms et les filtres. Contre-épreuve sur une copie de la v2026.10.0.187 : les deux fichiers d'essais échouent, faute des fonctions neuves. Script `verif-3mf.ts` : toute la bibliothèque mécanique exportée, relue et comparée au STL, sans écart. La boîte d'enregistrement elle-même n'a pas été ouverte : essai K62.1.
+10. ✅ **Contrôles** : typage, construction et banc verts. `npm test` : 8 échecs, les mêmes qu'au lot précédent (araignée ×5, `chassis-2-roues`, `led` ×2).
+11. ✅ **Recette** : K62 neuve ; K52.6 et K52.7 passées au nouveau nom de la commande.
+12. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.11.5.533 — P30.9 : icône « Recadrer » de Kompix Editor (31/12/2026)
 
@@ -2746,7 +2763,7 @@ Première partie de P28.5 (B2.12). Le reste (ntc-temp, heartbeat, tilt, B2.13) e
 4. ✅ Point 12 — menu ☰ tout à droite, icône de Kablix (`media/hamburger.svg`). Rangé par catégorie : Importer (maillage ou STEP, pièce OpenSCAD, assemblage STEP), Fabrication (découpe laser, STL), Maillages (GLB, refaire depuis le STEP), Fichier (nouveau volume, ouvrir, enregistrer sous, associer les `.kompix` sous Windows). Le bouton Importer de la barre y passe. Clavier : flèches, Entrée, Échap. L'hôte n'exécute que les commandes de sa liste.
 5. ✅ Recette B1.7h — nom par défaut des exports laser et STL = nom du document (`chassis-2-roues.svg`, `chassis-2-roues.stl`), plus celui de la pièce.
 6. ✅ Point 12 — fenêtre étroite : les groupes de la barre passent à la ligne, rien ne déborde ni ne se chevauche (banc à 900 et 560 px).
-7. ⏳ Recette B1.7h — 3MF par défaut pour l'impression : Kompix Editor n'écrit pas encore de 3MF (il en lit). Lot à part : écrire le 3MF (archive zip + XML du maillage), puis le mettre en premier filtre de l'export.
+7. ✅ v2026.10.0.188 (Kompix Editor) — Recette B1.7h — 3MF par défaut pour l'impression : écrit, et premier filtre de l'export. Essai en recette K62.
 8. ✅ v2026.10.0.133 (Kompix Editor) — Recette B1.7h — trait du laser : l'export ne le compensait PAS (contour à la cote exacte). Décision de Frank en B3.7 (largeur demandée, 0,1 mm par défaut) : compensation faite en v2026.10.0.133, essai en recette B3.8 à B3.11.
 9. ✅ Tests : `html.test.ts` (bascules, dessins, menu), `icones-barre.test.ts` (sortie du générateur = fichier enregistré), `file-names.test.ts` (nom par défaut). Banc section 29 : vraie souris et vrai clavier, thèmes clair et sombre, fenêtres étroites ; section 19 adaptée (Importer via le menu). Contre-épreuve faite (échec sur l'ancien code). FR. CHANGELOG.
 10. ℹ️ `npm test` : 3 échecs, ceux de `led-bar.kompix` (modifié par Frank hors lot) ; les 2 de `chassis-2-roues.kompix` du départ passent désormais. `npm run bench` : tout vert (506 ok, 483 avant).
