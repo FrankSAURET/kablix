@@ -889,7 +889,11 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus)
 
 Fichier neuf : dans ton [`essai-montage.model3d.json`](docs/exemples/recette/essai-montage.model3d.json), la carte est déjà posée sur le châssis. Il n'a pas été touché.
 
-Où lire une contrainte ou une liaison : dans l'arbre des pièces, à gauche. Cliquer la flèche devant `chassis-2-roues`, `moteur-dc` ou `roue` : chaque lien a sa ligne sous les deux pièces qu'il relie. La carte Uno n'a pas de flèche (voir K60) : ses liens se lisent sous `chassis-2-roues`. La position et la rotation se lisent dans la zone « Propriétés », en bas du panneau de gauche.
+Où lire une contrainte ou une liaison : dans l'arbre des pièces, à gauche.
+
+- Cliquer la flèche devant `chassis-2-roues`, `moteur-dc` ou `roue` : chaque lien a sa ligne sous la pièce qui bouge, et un simple renvoi sous l'autre.
+- La carte Uno n'a pas de flèche (voir K60) : ses liens se lisent sous `chassis-2-roues`.
+- La position et la rotation se lisent dans la zone « Propriétés », en bas du panneau de gauche.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1045,7 +1049,7 @@ Réponse au point 4 : l'outil qui apparaît au clic sur une pièce (l'aimant par
 Points 2, 7 et 8 de Frank (17/12/2026).
 
 - La liste des pièces devient un arbre : ensemble, puis ses pièces, puis sous chaque pièce ses axes et ses liens (contraintes et liaisons).
-- Un lien relie deux pièces : il apparaît sous chacune, suivi du nom de l'autre.
+- Un lien relie deux pièces. Depuis la v2026.10.0.190, une seule ligne de réglages, sous la pièce qui bouge ; l'autre pièce n'a qu'un renvoi (lignes 23 à 27).
 - La section « Contraintes » n'existe plus.
 - Le panneau de gauche (bibliothèque, pièces et propriétés) se règle en largeur et se replie comme celui de Kablix ; tout cela est retenu à la réouverture.
 - Depuis la v2026.10.0.186, les pièces sont repliées à la première ouverture, et trois boutons en haut du panneau montrent ou cachent chaque zone (lignes 7 et 17 à 22).
@@ -1055,10 +1059,10 @@ Points 2, 7 et 8 de Frank (17/12/2026).
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir le fichier d'essai. Regarder la liste des pièces à gauche. | Arbre en retrait : titre de l'ensemble `araignee` avec une flèche ▾, dessous les 18 pièces, chacune repliée avec sa flèche ▸.<br>Plus de section « Contraintes » en bas. | ✅ |
-| 2 | Déplier `femur-gh` et `servo-hanche-gh` (clic sur leur flèche ▸).<br>Sous `femur-gh`, lire les lignes en retrait. Puis sous `servo-hanche-gh`. | Sous `femur-gh` : la ligne « pivot-1 ↔ servo-hanche-gh » avec son ✓.<br>Sous `servo-hanche-gh` : la même liaison, « pivot-1 ↔ femur-gh ».<br>Les axes de la pièce sont aussi rangés sous elle. | ✅ |
+| 2 | Ancien affichage, remplacé en v2026.10.0.190 par la ligne 23.<br>Déplier `femur-gh` et `servo-hanche-gh` (clic sur leur flèche ▸).<br>Sous `femur-gh`, lire les lignes en retrait. Puis sous `servo-hanche-gh`. | Sous `femur-gh` : la ligne « pivot-1 ↔ servo-hanche-gh » avec son ✓.<br>Sous `servo-hanche-gh` : la même liaison, « pivot-1 ↔ femur-gh ».<br>Les axes de la pièce sont aussi rangés sous elle. | ✅ |
 | 3 | Survoler le ✓ de `pivot-1`. | Bulle avec l'état de la liaison (et l'explication du solveur si elle est ⚠). | ✅ |
-| 4 | Les deux pièces de la ligne 2 dépliées.<br>Sous `femur-gh`, taper `30` dans le champ angle de `pivot-1`, Entrée.<br>Regarder la même ligne sous `servo-hanche-gh`.<br>Ctrl+Z. | La patte tourne ; la copie sous `servo-hanche-gh` affiche aussi 30. Ctrl+Z rend l'angle d'avant aux deux copies. | ✅ |
-| 5 | Les deux pièces de la ligne 2 dépliées.<br>Sous `femur-gh`, cliquer ▶ de `pivot-1`. Regarder la copie sous `servo-hanche-gh`. Cliquer ■ sur la copie. | La patte va et vient ; les deux copies montrent ■ et leurs curseurs bougent ensemble. ■ sur la copie arrête tout, la pose revient. | ✅ |
+| 4 | Ancien affichage, remplacé en v2026.10.0.190 par la ligne 24.<br>Les deux pièces de la ligne 2 dépliées.<br>Sous `femur-gh`, taper `30` dans le champ angle de `pivot-1`, Entrée.<br>Regarder la même ligne sous `servo-hanche-gh`.<br>Ctrl+Z. | La patte tourne ; la copie sous `servo-hanche-gh` affiche aussi 30. Ctrl+Z rend l'angle d'avant aux deux copies. | ✅ |
+| 5 | Ancien affichage, remplacé en v2026.10.0.190 par la ligne 24.<br>Les deux pièces de la ligne 2 dépliées.<br>Sous `femur-gh`, cliquer ▶ de `pivot-1`. Regarder la copie sous `servo-hanche-gh`. Cliquer ■ sur la copie. | La patte va et vient ; les deux copies montrent ■ et leurs curseurs bougent ensemble. ■ sur la copie arrête tout, la pose revient. | ✅ |
 | 6 | `femur-gh` dépliée : cliquer sa flèche, puis la recliquer. | Ses axes et ses liens se cachent (flèche ▸), puis reviennent (▾).<br>Les pièces qu'elle porte restent visibles. | ✅ |
 | 7 | À refaire : corrigé en v2026.10.0.186.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**3.** Cliquer la flèche du titre `araignee`.<br>**4.** Cliquer le tibia gauche haut (`tibia-gh`) dans la vue 3D. | Étape 2 : les pièces sont repliées.<br>Étape 3 : toutes les pièces se cachent sous le titre.<br>Étape 4 : l'ensemble s'ouvre, la ligne `tibia-gh` est choisie et visible, les pièces restent repliées. | ✅ corrigé v2026.10.0.186, à revérifier. Ton constat : ❌ ça repositione sur la ligne mais tout est déplié |
 | 8 | Cliquer le titre « Pièces ». Le recliquer. | La liste entière se replie, puis revient. | ✅ |
@@ -1067,7 +1071,7 @@ Points 2, 7 et 8 de Frank (17/12/2026).
 | 11 | Cliquer le bouton de repli en haut du panneau (chevron « Bibliothèque et pièces »).<br>Essayer de glisser le bord. Recliquer le bouton. | Le panneau se réduit à une fine barre ; le bord ne se glisse plus. Recliqué : le panneau revient à sa largeur d'avant. | ✅ ce panneau est trop encombré. Prévoit des boutons toggle en haut dans la zone du titre kompix editor qui permettront de masquer ou non chaque fonctionnalité. Bib, piece, propriété. et met un titre propriété lui aussi repliable (comme bib et piece) . Si on déplis ça s'agrandit au max. |
 | 12 | À refaire avec « Mécanique », revenue en v2026.10.0.183.<br>**1.** Régler une largeur, déplier `femur-gh` (les pièces sont repliées au départ) et replier la catégorie « Mécanique ».<br>**2.** Fermer l'onglet sans enregistrer, rouvrir le fichier.<br>**3.** `Développeur : Recharger la fenêtre`, puis rouvrir le fichier. | À chaque réouverture : même largeur, `femur-gh` toujours dépliée, les autres pièces et « Mécanique » toujours repliées.<br>Le fichier n'est pas marqué modifié (rien n'est écrit dedans). | ✅ |
 | 13 | Ctrl+K Ctrl+T : passer en thème clair, regarder l'arbre et le bord du panneau ; revenir au thème sombre. | Flèches, retraits, lignes de liens et trait du bord lisibles dans les deux thèmes. | ✅ |
-| 14 | Question : chaque lien est montré sous ses DEUX pièces (choix fait sans vous, d'après votre demande).<br>Le garder, ou le montrer seulement sous la pièce qui bouge ? | Votre réponse. | ✅ garder |
+| 14 | Question : chaque lien est montré sous ses DEUX pièces (choix fait sans vous, d'après votre demande).<br>Le garder, ou le montrer seulement sous la pièce qui bouge ?<br>Remplacé par ta demande du 31/12/2026 : une seule ligne, sous la pièce qui bouge (ligne 23). | Votre réponse. | ✅ garder |
 | 15 | Question : à la première ouverture, tout était déplié.<br>Préférez-vous les pièces repliées par défaut (seuls leurs titres visibles) ?<br>Fait en v2026.10.0.186 : repliées par défaut, à vérifier ligne 7. | Votre réponse. | ✅ replié |
 | 16 | Question : largeur par défaut du panneau 237 px (celle d'avant), bornes 90 et 520 px. Vous conviennent-elles ? | Votre réponse. | ✅ oui |
 | 17 | Réponse à la ligne 11, faite en v2026.10.0.186 : trois boutons en haut du panneau, à côté de « Kompix Editor ».<br>**1.** S'arrêter avec la souris sur chacun.<br>**2.** Cliquer « Bibliothèque », puis « Pièces », puis « Propriétés ».<br>**3.** Les recliquer. | Étape 1 : une bulle avec le nom de la zone.<br>Étape 2 : à chaque clic, la zone entière disparaît, titre compris, et son bouton passe de bleu clair à blanc, dessin gris.<br>Les trois zones cachées : les boutons restent.<br>Étape 3 : les zones reviennent. | ✅ |
@@ -1076,6 +1080,11 @@ Points 2, 7 et 8 de Frank (17/12/2026).
 | 20 | Cacher « Bibliothèque » avec son bouton, replier « Propriétés ».<br>Fermer l'onglet, rouvrir le fichier. | « Bibliothèque » est toujours cachée, « Propriétés » toujours repliée. | ✅ |
 | 21 | Dans la vue, cliquer la bille d'un axe. | Seule la pièce qui porte cet axe se déplie, la ligne de l'axe est visible. | ❌ ce qui était déplier le reste la piece clique est sélectionnée |
 | 22 | Question : choix fait sans toi.<br>La flèche d'une pièce cache ses axes et ses liens, mais plus les pièces qu'elle porte.<br>Sinon, pièces repliées, on ne verrait que `corps` : tout le reste est posé dessus.<br>**[A]** Garder ainsi.<br>**[B]** Cacher aussi les pièces portées. | Ta réponse : A ou B. | ✅ B |
+| 23 | Une seule ligne par liaison.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.190 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir le fichier d'essai.<br>**3.** Déplier `femur-gh` et `servo-hanche-gh`. | Sous `femur-gh`, la pièce qui bouge : « pivot-1 ↔ servo-hanche-gh », avec tous ses réglages et le curseur.<br>Sous `servo-hanche-gh` : « pivot-1 ↔ femur-gh » en atténué, sans aucun réglage. | ⬜ |
+| 24 | Sous `femur-gh` :<br>**1.** Taper `30` dans le champ angle de `pivot-1`, Entrée, puis Ctrl+Z.<br>**2.** Cliquer ▶, puis ■. | Étape 1 : la patte tourne, puis revient.<br>Étape 2 : la patte va et vient avec le curseur ; ■ rend la pose de départ. | ⬜ |
+| 25 | Replier `femur-gh`.<br>Sous `servo-hanche-gh`, s'arrêter avec la souris sur « pivot-1 ↔ femur-gh », puis cliquer. | Bulle : « Réglages sous « femur-gh » : cliquer pour y aller ».<br>Au clic, `femur-gh` se déplie et la ligne de `pivot-1` est surlignée un instant. | ⬜ |
+| 26 | Ton cas : un moteur et une roue liés par un pivot.<br>Ouvrir [`nouveau-volume.model3d.json`](../Kablix/kompix_editor/nouveau-volume.model3d.json), déplier `roue` et `moteur-dc`. Ne rien enregistrer. | Le curseur et les réglages de `pivot-1` sont sous `roue` seulement.<br>Sous `moteur-dc` : le renvoi « pivot-1 ↔ roue ». | ⬜ |
+| 27 | Question : choix fait sans toi.<br>Les contraintes (face sur face, coaxial…) suivent la même règle : une ligne sous la pièce posée en dernier, un renvoi sous l'autre.<br>**[A]** Garder ainsi.<br>**[B]** Remettre les contraintes sous leurs deux pièces. | Ta réponse : A ou B. | ⬜ |
 
 ## K25. Barre à icônes, bascules et menu ☰ (v2026.10.0.125, Kompix Editor)
 

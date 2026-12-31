@@ -11,7 +11,9 @@
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
 1. ✅ (P31.1, v2026.10.0.189 Kompix Editor, recette K43.5, K43.10 et K43.11) — La marquage sur la arduino (sur les connecteurs doit être des 2 cotés et la barre qui contient Digital (PWM~) doit aller de 13 à 0. Entre 7 et 8 un connecteur plein doit être mis et pareil entre Vin et A0
-2. ![image](./images/pasted_20261231-134317.png)
+2. ✅ (P31.2, v2026.10.0.190 Kompix Editor, recette K24.23 à K24.27)
+
+   ![image](./images/pasted_20261231-134317.png)
 
    Dans un cas comme celui-ci un seul curseur et une seule ligne de propriété. Si possible sur l'élément en mouvement
 3. Dans kompix editor, tu passe les infos du menu hamburger (nouveau, ouvrir, récent, enregistrer enregistre sous, dans la barre d'outil tout à gauche avec les même icones que kablix. Ressere les bouton de cette barre. 
@@ -53,7 +55,7 @@ Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9
 ### Le todo
 
 1. ✅ v2026.10.0.189, recette K43.5, K43.10 et K43.11 — **P31.1, Kompix Editor** — volume 3D de l'Uno (point neuf 1, recette K43.5 ❌) : marquage des connecteurs des **deux** côtés des barrettes ; la barre qui porte « DIGITAL (PWM~) » va de 13 à 0 ; entre 7 et 8, et entre Vin et A0, l'intervalle est comblé par du connecteur plein (sans trou). La Mega si elle a le même défaut.
-2. 🔧 **P31.2, Kompix Editor** — une liaison = **un seul curseur et une seule ligne de propriétés** (point neuf 2, image `images/pasted_20261231-134317.png` : la liaison moteur-dc ↔ roue apparaît sous les deux pièces). Si possible sous la pièce qui bouge (ici la roue) ; l'autre pièce garde au plus un renvoi discret, sans réglage.
+2. ✅ v2026.10.0.190, recette K24.23 à K24.27 — **P31.2, Kompix Editor** — une liaison = **un seul curseur et une seule ligne de propriétés** (point neuf 2, image `images/pasted_20261231-134317.png` : la liaison moteur-dc ↔ roue apparaît sous les deux pièces). Si possible sous la pièce qui bouge (ici la roue) ; l'autre pièce garde au plus un renvoi discret, sans réglage.
 3. 🔧 **P31.3, Kompix Editor** — barre d'outils et menu ☰ (points neufs 3, 4 et 6) : Nouveau, Ouvrir, Récents, Enregistrer, Enregistrer sous passent du menu ☰ à la barre, tout à gauche, avec les **mêmes icônes que Kablix** ; boutons de la barre resserrés. Dans le menu ☰, la rubrique « Aide » disparaît : ses lignes et « Associer les fichiers .kompix » vont dans une rubrique sans titre. « Récents » ajouté aussi dans le panneau Kompix Editor.
 4. 🔧 **P31.4, Kompix Editor** — panneau de gauche (points neufs 7 et 8, recette K24.21 ❌, K24.22 B, K53.6 B) : déplier Bibliothèque, Pièces ou Propriétés l'agrandit pour la voir en entier si possible ; une teinte de fond différente par zone, tirée du thème (clair, sombre, contraste élevé) ; clic sur la bille d'un axe dans la vue = seule la branche de la pièce est dépliée ; la flèche d'une pièce cache aussi les pièces qu'elle porte ; bibliothèque toute repliée à la toute première ouverture.
 5. 🔧 **P31.5, Kompix Editor** — aperçu STEP (point neuf 5) : voir un fichier `.step` / `.stp` en 3D dans Kompix Editor sans l'importer ni créer de fichier. Compris ainsi, à dire dans la recette avec une ligne « Question : » : lecture seule, ouverture par « Ouvrir avec » et clic droit dans l'Explorateur, bouton « Importer ». Regarder d'abord ce qui existe déjà.
@@ -925,6 +927,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.190 (Kompix Editor) — P31.2 : une liaison, une seule ligne et un seul curseur (31/12/2026)
+
+1. ✅ **Une seule ligne par liaison**, sous la pièce qui bouge : type, angle ou position, butées, ▶, curseur et ✕. Avec `pivot-1` de Frank (roue → moteur-dc), elle est sous la roue. La pièce qui bouge est toujours la première de la liaison, celle que l'angle et le curseur déplacent.
+2. ✅ **Renvoi sous l'autre pièce** : « pivot-1 ↔ roue » en atténué, sans réglage ni état. Un clic déplie la pièce qui bouge, montre la ligne et la surligne un instant.
+3. ✅ **Même règle pour les contraintes** (choix fait sans Frank, question en K24.27) : la ligne va sous la pièce que le solveur pose après l'autre.
+4. ✅ **Cartes** : règle de P30.7 gardée. Le lien d'une carte se lit sous l'autre pièce, et la carte n'a pas de renvoi.
+5. ✅ **Contrôles** : typage, construction et banc à vraie souris verts ; captures regardées en thème sombre et clair. Essais neufs en échec sur l'ancien code.
+6. ℹ️ `npm test` : mêmes 36 échecs avant et après ce lot (13 dans `kompix-core`, 23 dans `kompix-editor`), à reprendre en P31.9.
+7. ℹ️ La réponse « garder » de K24.14 (lien sous ses deux pièces) est remplacée par le point neuf 2 du 31/12/2026.
+8. ℹ️ CHANGELOG, `docs/cinematique.md` et `docs/format-v2.md` à jour. Un texte neuf, la bulle du renvoi, en anglais et en français. Pas de `.vsix` : le lanceur de nuit le construit.
 
 # v2026.10.0.189 (Kompix Editor) — P31.1 : connecteurs des cartes Arduino Uno et Mega (31/12/2026)
 
