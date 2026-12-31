@@ -16,10 +16,10 @@
    ![image](./images/pasted_20261231-134317.png)
 
    Dans un cas comme celui-ci un seul curseur et une seule ligne de propriété. Si possible sur l'élément en mouvement
-3. Dans kompix editor, tu passe les infos du menu hamburger (nouveau, ouvrir, récent, enregistrer enregistre sous, dans la barre d'outil tout à gauche avec les même icones que kablix. Ressere les bouton de cette barre. 
-4. Dans le menu hamburger, aide disparait et ces items + associer les fichier .kompix apparaisse dans une rubrique sans titre
+3. ✅ (P31.3, v2026.10.0.191 Kompix Editor, recette K25.19, K25.20 et K25.22) — Dans kompix editor, tu passe les infos du menu hamburger (nouveau, ouvrir, récent, enregistrer enregistre sous, dans la barre d'outil tout à gauche avec les même icones que kablix. Ressere les bouton de cette barre. 
+4. ✅ (P31.3, v2026.10.0.191 Kompix Editor, recette K25.21) — Dans le menu hamburger, aide disparait et ces items + associer les fichier .kompix apparaisse dans une rubrique sans titre
 5. aperçu STEP dans Kompix Editor
-6. Rajoute recent aussi dans le panneau kompix editor
+6. ✅ (P31.3, v2026.10.0.191 Kompix Editor, recette K54.10 et K54.11) — Rajoute recent aussi dans le panneau kompix editor
 7. Déplier bib, piece ou propriété doit l'agrandir pour le voir en  entier si possible
 8. coloriser bib, piece ou propriété dans des teintes différentes (en  respectant le thème)
 9. Pour tous les composant la boule de placement doit permettre d'enficher le composant dns une carte ou une platine d'essais et donc afleurer à sa carte
@@ -56,7 +56,7 @@ Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9
 
 1. ✅ v2026.10.0.189, recette K43.5, K43.10 et K43.11 — **P31.1, Kompix Editor** — volume 3D de l'Uno (point neuf 1, recette K43.5 ❌) : marquage des connecteurs des **deux** côtés des barrettes ; la barre qui porte « DIGITAL (PWM~) » va de 13 à 0 ; entre 7 et 8, et entre Vin et A0, l'intervalle est comblé par du connecteur plein (sans trou). La Mega si elle a le même défaut.
 2. ✅ v2026.10.0.190, recette K24.23 à K24.27 — **P31.2, Kompix Editor** — une liaison = **un seul curseur et une seule ligne de propriétés** (point neuf 2, image `images/pasted_20261231-134317.png` : la liaison moteur-dc ↔ roue apparaît sous les deux pièces). Si possible sous la pièce qui bouge (ici la roue) ; l'autre pièce garde au plus un renvoi discret, sans réglage.
-3. 🔧 **P31.3, Kompix Editor** — barre d'outils et menu ☰ (points neufs 3, 4 et 6) : Nouveau, Ouvrir, Récents, Enregistrer, Enregistrer sous passent du menu ☰ à la barre, tout à gauche, avec les **mêmes icônes que Kablix** ; boutons de la barre resserrés. Dans le menu ☰, la rubrique « Aide » disparaît : ses lignes et « Associer les fichiers .kompix » vont dans une rubrique sans titre. « Récents » ajouté aussi dans le panneau Kompix Editor.
+3. ✅ v2026.10.0.191, recette K25.19 à K25.22, K54.10 et K54.11 — **P31.3, Kompix Editor** — barre d'outils et menu ☰ (points neufs 3, 4 et 6) : Nouveau, Ouvrir, Récents, Enregistrer, Enregistrer sous passent du menu ☰ à la barre, tout à gauche, avec les **mêmes icônes que Kablix** ; boutons de la barre resserrés. Dans le menu ☰, la rubrique « Aide » disparaît : ses lignes et « Associer les fichiers .kompix » vont dans une rubrique sans titre. « Récents » ajouté aussi dans le panneau Kompix Editor.
 4. 🔧 **P31.4, Kompix Editor** — panneau de gauche (points neufs 7 et 8, recette K24.21 ❌, K24.22 B, K53.6 B) : déplier Bibliothèque, Pièces ou Propriétés l'agrandit pour la voir en entier si possible ; une teinte de fond différente par zone, tirée du thème (clair, sombre, contraste élevé) ; clic sur la bille d'un axe dans la vue = seule la branche de la pièce est dépliée ; la flèche d'une pièce cache aussi les pièces qu'elle porte ; bibliothèque toute repliée à la toute première ouverture.
 5. 🔧 **P31.5, Kompix Editor** — aperçu STEP (point neuf 5) : voir un fichier `.step` / `.stp` en 3D dans Kompix Editor sans l'importer ni créer de fichier. Compris ainsi, à dire dans la recette avec une ligne « Question : » : lecture seule, ouverture par « Ouvrir avec » et clic droit dans l'Explorateur, bouton « Importer ». Regarder d'abord ce qui existe déjà.
 6. 🔧 **P31.6, Kompix Editor** — boule de placement (point neuf 9, recette K37.8 B, K38.5, K39.6 ❌, K42.4 ❌) : pour **tous** les composants, le point d'ancrage se place à la base des broches, au ras de la carte, pour que le composant s'enfiche dans une carte ou une platine d'essai et affleure. Axes de la PCA9685 : retirés pour l'instant. Ajouter un essai qui parcourt toute la bibliothèque.
@@ -927,6 +927,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.191 (Kompix Editor) — P31.3 : boutons de fichier dans la barre, menu ☰ allégé, Récents dans « Démarrer » (31/12/2026)
+
+1. ✅ **Cinq boutons tout à gauche de la barre** : Nouveau, Ouvrir, Récents, Enregistrer, Enregistrer sous. Les quatre icônes de Kablix sont recopiées telles quelles. Les boutons restent visibles quand le volume ne se modifie pas. « Enregistrer » n'existait pas dans le menu ☰ : il lance l'enregistrement de VS Code.
+2. ✅ **Icône Récents** dessinée pour l'occasion (`media/recents.svg`), Kablix n'en a pas : dossier d'Ouvrir et horloge. Question en K25.22.
+3. ✅ **Barre resserrée** : 4 px entre boutons et 10 px entre groupes, au lieu de 12 px partout.
+4. ✅ **Menu ☰** : rubriques Importer, Fabrication, Maillages, puis une rubrique sans titre avec Associer les fichiers `.kompix` (Windows), Paramètres et Signaler un problème.
+5. ✅ **Panneau Kompix Editor** (barre d'activité) : « Ouvrir un fichier récent… » dans « Démarrer », et une icône d'horloge dans son titre. Interprétation du point neuf 6 à confirmer en K54.11.
+6. ✅ **Contrôles** : typage, construction et banc à vraie souris verts ; captures regardées en thème sombre, en thème clair et en fenêtre de 560 px. Essais neufs en échec sur l'ancien code. Pas essayé dans la vraie fenêtre de VS Code : recette K25.19 à K25.21 et K54.10.
+7. ℹ️ `npm test` : mêmes 36 échecs avant et après ce lot, à reprendre en P31.9.
+8. ℹ️ CHANGELOG et README à jour ; textes neufs en anglais et en français. Pas de `.vsix` : le lanceur de nuit le construit.
 
 # v2026.10.0.190 (Kompix Editor) — P31.2 : une liaison, une seule ligne et un seul curseur (31/12/2026)
 
