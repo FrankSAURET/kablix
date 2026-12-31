@@ -14,6 +14,12 @@ Identique au Pico 2 (RP2350, double cœur Cortex-M33 à 150 MHz, 3,3 V, mêmes b
 | **GND** | Masses |
 | **RUN** | Reset (actif bas) |
 
+## Propriétés
+
+| Propriété | Rôle | Défaut |
+|-----------|------|--------|
+| `headers` | Barrettes de broches dans la vue 3D : sans, ou soudées, broches vers le bas (section « Aspect en 3D »). Le câblage n'en dépend pas | none |
+
 ## Utilisation
 
 - Brochage complet via le bouton **K**.

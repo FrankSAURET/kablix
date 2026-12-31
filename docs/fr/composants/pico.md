@@ -14,6 +14,12 @@ Carte microcontrôleur RP2040 (double cœur ARM Cortex-M0+). 26 broches GPIO, 3 
 | **GND** | Masses |
 | **RUN** | Reset (actif bas) |
 
+## Propriétés
+
+| Propriété | Rôle | Défaut |
+|-----------|------|--------|
+| `headers` | Barrettes de broches dans la vue 3D : sans, ou soudées, broches vers le bas (section « Aspect en 3D »). Le câblage n'en dépend pas | none |
+
 ## Utilisation
 
 - Brochage complet via le bouton **K** (poster de brochage).

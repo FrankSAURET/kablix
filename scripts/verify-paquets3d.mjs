@@ -178,7 +178,7 @@ if (depot) {
 // ------------------------------------------------ H. aspect en 3D
 console.log('H. réglages « Aspect en 3D » de la feuille');
 const reglages = M.CATALOG.flatMap((d) => (d.props ?? []).filter((q) => q.group === '3D appearance').map((q) => [d.type, q]));
-check(reglages.length === 5, `cinq réglages au catalogue (${reglages.map(([t, q]) => `${t}.${q.attr}`).join(' ')})`);
+check(reglages.length === 9, `neuf réglages au catalogue (${reglages.map(([t, q]) => `${t}.${q.attr}`).join(' ')})`);
 for (const [type, q] of reglages) {
   const octets = embarque(type);
   check(!!octets, `${type} : paquet embarqué`);

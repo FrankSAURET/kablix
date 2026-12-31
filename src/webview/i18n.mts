@@ -1118,6 +1118,9 @@ const FR: Record<string, string> = {
   'Diffused': 'Diffusant',
   'Light blue': 'Bleu clair',
   'Dark blue': 'Bleu nuit',
+  'Pin headers': 'Barrettes de broches',
+  'Without headers': 'Sans barrettes',
+  'Soldered headers, pins down': 'Barrettes soudées, broches vers le bas',
   // Vue 3D du montage (lot D6c)
   '3D view of the assembly':
     'Vue 3D du montage',

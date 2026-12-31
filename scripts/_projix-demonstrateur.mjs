@@ -16,14 +16,16 @@ import { join } from 'node:path';
 const DATE = new Date('2026-11-24T00:00:00Z');
 
 /**
- * @param {object} opts `system` nul = pas de montage 3D écrit (et l'ancien retiré).
+ * @param {object} opts `board` : carte du projet ; une Pico a un programme
+ *   MicroPython (`.py`), les autres un `.ino`. `system` nul = pas de montage 3D écrit (et l'ancien retiré).
  * @returns {Promise<'neuf' | '3d'>} `neuf` = projet fabriqué en entier,
  *   `3d` = feuille gardée, seule la 3D réécrite.
  */
-export async function ecrireDemonstrateur({ dossier, nom, app, diagram, system, systemFiles = [], code, complet = false }) {
+export async function ecrireDemonstrateur({ dossier, nom, app, diagram, system, systemFiles = [], code, board = 'uno', complet = false }) {
   mkdirSync(dossier, { recursive: true });
   const fichier = join(dossier, `${nom}.projix`);
-  const ino = join(dossier, `${nom}.ino`);
+  const programme = `${nom}.${board.startsWith('pico') ? 'py' : 'ino'}`;
+  const ino = join(dossier, programme);
   const garder = !complet && existsSync(fichier);
   let zip;
   if (garder) {
@@ -36,7 +38,7 @@ export async function ecrireDemonstrateur({ dossier, nom, app, diagram, system, 
     // Même disposition que packProject (src/projix.ts) ; le programme est
     // retrouvé à côté du projet (référence relative au dossier du .projix).
     zip.file('kablix.json', JSON.stringify({
-      format: 'projix', version: 1, app, board: 'uno', createdAt: '2026-11-24T00:00:00.000Z', codeFile: `${nom}.ino`,
+      format: 'projix', version: 1, app, board, createdAt: '2026-11-24T00:00:00.000Z', codeFile: programme,
     }, null, 2), { date: DATE });
     zip.file('diagram.json', JSON.stringify(diagram, null, 2), { date: DATE });
   }

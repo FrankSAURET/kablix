@@ -11,7 +11,8 @@
 //   • radar-ultrason : un servo fait pivoter un HC-SR04 devant une boîte et
 //     un mur (recette A8.2) ; le curseur « distance » suit le rayon 3D ;
 //   • fin-de-course-3d, led-3d : came sur fin de course, LED allumées ;
-//   • barre-led-3d : volume réel de la barre de LED (recette 0.7).
+//   • barre-led-3d : volume réel de la barre de LED (recette 0.7) ;
+//   • picow-3d : une Pico W, barrettes de broches au choix (P30.8).
 //
 // Les pièces 3D sont les paquets mécaniques de Kompix Editor (`servo`,
 // `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`) : ils doivent être dans la
@@ -489,5 +490,46 @@ void loop() {
   for (int p = 2; p <= 11; p++) { digitalWrite(p, HIGH); delay(100); }
   for (int p = 11; p >= 2; p--) { digitalWrite(p, LOW); delay(100); }
 }
+`,
+});
+
+// ------------------------------------------------ Pico W en 3D
+// P30.8 : barrettes de broches au choix depuis l'inspecteur (paquet 2026.12.3,
+// le premier qui les a). Le projet s'ouvre sans barrettes. Feuille disposée
+// comme celle du test `led-pico`.
+await ecrire('picow-3d', {
+  board: 'picow',
+  diagram: {
+    parts: [
+      { id: 'U1', type: 'picow', x: 40, y: 60 },
+      { id: 'R1', type: 'resistor', x: 150, y: 180, rotation: 180, attrs: { value: '220' } },
+      { id: 'L1', type: 'led', x: 100, y: 150, attrs: { color: 'red' } },
+    ],
+    wires: [
+      fil('w1', 'R1', '1', 'U1', 'GP15', 'green', [{ x: 243.25, y: 190 }]),
+      fil('w2', 'L1', 'A', 'R1', '2', 'green'),
+      fil('w3', 'L1', 'C', 'U1', 'GND.5', 'black', [{ x: 90, y: 190 }, { x: 73.25, y: 190 }, { x: 73.25, y: 152.68 }]),
+    ],
+    customParts: [],
+  },
+  system: {
+    format: 'kablix-system',
+    version: 1,
+    pieces: [
+      { id: 'pico', ref: 'U1', source: { kind: 'kompix', type: 'picow', version: '2026.12.3' }, pose: pose(0, 0, 0) },
+      { id: 'led1', ref: 'L1', source: { kind: 'kompix', type: 'led' }, pose: pose(45, 0, 0) },
+    ],
+  },
+  code: `# Démonstrateur de la vue 3D : Raspberry Pi Pico W.
+# Ouvrir la vue 3D (bouton « 3D »), puis cliquer la Pico W sur la feuille :
+# « Aspect en 3D », « Barrettes de broches » soude ou retire ses barrettes.
+# En simulation, la LED clignote sur la feuille et en 3D.
+from machine import Pin
+import time
+
+led = Pin(15, Pin.OUT)
+while True:
+    led.toggle()
+    time.sleep(0.5)
 `,
 });

@@ -88,6 +88,8 @@ const ATTENDUS = {
   'fin-de-course-3d': { pieces: 3, commandes: 'Palonnier<Act1' },
   // Barre de LED, volume réel du paquet `led-bar` (recette 0.7) : aucune liaison.
   'barre-led-3d': { pieces: 1, commandes: '' },
+  // Pico W, barrettes de broches au choix (P30.8), et sa LED : aucune liaison.
+  'picow-3d': { pieces: 2, commandes: '', carte: 'picow' },
 };
 const projets = {};
 console.log('A. projets lus');
@@ -103,7 +105,8 @@ for (const [nom, att] of Object.entries(ATTENDUS)) {
   // Kablix retrouve ainsi LE programme du projet.
   const ref = u.manifest?.codeFile ?? '?';
   const trouve = [join(DOSSIER, nom, ref), join(DOSSIER, nom, ref.split(/[\\/]/).pop())].find((c) => existsSync(c));
-  check(u.manifest?.board === 'uno' && trouve?.replace(/\\/g, '/').endsWith(`/${nom}/${nom}.ino`), `${nom} : programme à côté du projet, retrouvé par Kablix`, ref);
+  const carte = att.carte ?? 'uno';
+  check(u.manifest?.board === carte && trouve?.replace(/\\/g, '/').endsWith(`/${nom}/${nom}.${carte === 'uno' ? 'ino' : 'py'}`), `${nom} : programme à côté du projet, retrouvé par Kablix`, ref);
   const diagram = typeof u.diagram === 'string' ? JSON.parse(u.diagram) : u.diagram;
   const ids = new Set(diagram.parts.map((q) => q.id));
   const orphelins = diagram.wires.filter((w) => !ids.has(w.a.partId) || !ids.has(w.b.partId)).map((w) => w.id);

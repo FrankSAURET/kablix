@@ -388,6 +388,18 @@ Points P30.3 et P30.6. Avant de commencer : installer un Kablix à jour (v2026.1
 | A16.2 | Même projet.<br>**1.** Cliquer « 3D ».<br>**2.** Lancer la simulation.<br>**3.** Zoomer sur le capteur à effet Hall. | Étape 2 : le palonnier et son aimant tournent comme avant.<br>Étape 3 : inscriptions nettes, aucun angle qui déborde. | ⬜ |
 | A16.3 | **1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\radar-ultrason\radar-ultrason.projix`](docs/exemples/mecanique/radar-ultrason/radar-ultrason.projix).<br>**2.** Cliquer « 3D ».<br>**3.** Zoomer sur la carte du HC-SR04. | Inscriptions nettes, aucun angle qui déborde. | ⬜ |
 
+## A17. Barrettes de broches des Pico en 3D (v2026.11.5.532)
+
+Point P30.8, partie Kablix (la partie Kompix Editor est en K61). Avant de commencer : installer un Kablix à jour (v2026.11.5.532 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+
+| #     | Faire | Attendu | Résultat |
+| ----- | ----- | ------- | -------- |
+| A17.1 | **1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\picow-3d\picow-3d.projix`](docs/exemples/mecanique/picow-3d/picow-3d.projix).<br>**2.** Cliquer « 3D ».<br>**3.** Cliquer la Pico W sur la feuille et lire ses propriétés, section « Aspect en 3D ». | Étape 2 : la carte est nue, sans broche, à côté d'une LED rouge.<br>Étape 3 : « Barrettes de broches » vaut « Sans barrettes ». | ⬜ |
+| A17.2 | Même projet, vue 3D ouverte.<br>**1.** Choisir « Barrettes soudées, broches vers le bas ».<br>**2.** Tourner la vue pour voir le dessous. | Deux barrettes noires à broches dorées apparaissent aussitôt sous la carte.<br>La carte n'a pas bougé.<br>Sur la feuille, le dessin et les fils n'ont pas changé. | ⬜ |
+| A17.3 | Même projet.<br>**1.** Appuyer sur Ctrl+Z.<br>**2.** Appuyer sur Ctrl+Y. | Étape 1 : les barrettes disparaissent.<br>Étape 2 : elles reviennent. | ⬜ |
+| A17.4 | Même projet, barrettes soudées.<br>**1.** Lancer la simulation.<br>**2.** L'arrêter, puis fermer sans enregistrer. | La LED clignote sur la feuille et en 3D. | ⬜ |
+| A17.5 | **1.** Ouvrir [`Kablix-mecatronique\testkablix\led-pico.projix`](testkablix/led-pico.projix).<br>**2.** Cliquer la carte et lire ses propriétés. | La propriété « Barrettes de broches » est là aussi.<br>Ce projet n'a pas de montage 3D : la changer ne modifie rien sur la feuille. | ⬜ |
+
 ---
 
 # B. Kompix Editor
@@ -1617,7 +1629,7 @@ Point P30.7. Une carte ou un module de la bibliothèque n'étale plus ses axes d
 
 ## K61. Des broches sous les Pico (v2026.10.0.182, Kompix Editor)
 
-Point P30.8. Les quatre Pico ont une propriété « Barrettes de broches » : sans, ou soudées avec les broches vers le bas. Dans Kablix, le réglage n'existe pas encore : il est au todo. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.182 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+Point P30.8. Les quatre Pico ont une propriété « Barrettes de broches » : sans, ou soudées avec les broches vers le bas. Le même réglage dans Kablix se vérifie en A17. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.182 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |

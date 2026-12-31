@@ -828,6 +828,12 @@ const TINT_3D: PropDef = {
   optionLabels: { clear: 'Clear', 'light-blue': 'Light blue', blue: 'Blue', 'dark-blue': 'Dark blue', black: 'Black' },
   fallback: 'clear',
 };
+/** Barrettes des quatre Pico : volume seul, les pattes de la feuille ne changent pas. */
+const HEADERS_3D: PropDef = {
+  attr: 'headers', label: 'Pin headers', kind: 'select', options: ['none', 'soldered'],
+  optionLabels: { none: 'Without headers', soldered: 'Soldered headers, pins down' },
+  fallback: 'none',
+};
 
 /** Colore les champs dont l'attribut parle de coxa (violet) ou de patella (vert), comme le connecteur. */
 const tintServos = (props: readonly PropDef[]): readonly PropDef[] =>
@@ -844,14 +850,14 @@ export const CATALOG: readonly PartDef[] = [
   { type: 'mega', label: 'Arduino Mega 2560', tag: 'kablix-arduino-mega', kind: 'mcu', board: 'mega' },
   // Pico / Pico W : le catalogue Wokwi ne fournit aucun élément Pico → dessin maison
   // <kablix-pico-board> (SVG paysage pico.svg / picow.svg, variant), pas de 10 px.
-  { type: 'pico', label: 'Raspberry Pi Pico', tag: 'kablix-pico-board', kind: 'mcu', board: 'pico', attrs: { variant: 'pico' } },
+  { type: 'pico', label: 'Raspberry Pi Pico', tag: 'kablix-pico-board', kind: 'mcu', board: 'pico', attrs: { variant: 'pico' }, props: grouped(ASPECT_3D, [HEADERS_3D]) },
   // Pico W : même RP2040 et même brochage que le Pico (le Wi-Fi n'est pas simulé
   // par le cœur) → même élément <kablix-pico-board>, dessin Pico W (variant).
-  { type: 'picow', label: 'Raspberry Pi Pico W', tag: 'kablix-pico-board', kind: 'mcu', board: 'picow', attrs: { variant: 'picow' } },
+  { type: 'picow', label: 'Raspberry Pi Pico W', tag: 'kablix-pico-board', kind: 'mcu', board: 'picow', attrs: { variant: 'picow' }, props: grouped(ASPECT_3D, [HEADERS_3D]) },
   // Pico 2 / Pico 2 W : même brochage 40 broches et même dessin d'ensemble que
   // le Pico, puce RP2350 (Cortex-M33) — c'est `board` qui choisit le moteur.
-  { type: 'pico2', label: 'Raspberry Pi Pico 2', tag: 'kablix-pico-board', kind: 'mcu', board: 'pico2', attrs: { variant: 'pico2' } },
-  { type: 'pico2w', label: 'Raspberry Pi Pico 2 W', tag: 'kablix-pico-board', kind: 'mcu', board: 'pico2w', attrs: { variant: 'pico2w' } },
+  { type: 'pico2', label: 'Raspberry Pi Pico 2', tag: 'kablix-pico-board', kind: 'mcu', board: 'pico2', attrs: { variant: 'pico2' }, props: grouped(ASPECT_3D, [HEADERS_3D]) },
+  { type: 'pico2w', label: 'Raspberry Pi Pico 2 W', tag: 'kablix-pico-board', kind: 'mcu', board: 'pico2w', attrs: { variant: 'pico2w' }, props: grouped(ASPECT_3D, [HEADERS_3D]) },
   // Grove Shield for Pi Pico (Seeed v1.0) : la Pico / Pico W s'enfiche sur les
   // deux rangées centrales (fils auto) et ses E/S sont redirigées vers les ports
   // Grove (connexions internes : diagram/grove-shield.mts). L'interrupteur du

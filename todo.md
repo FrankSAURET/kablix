@@ -18,7 +18,7 @@
 6. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
 7. ✅ (P30.6, v2026.10.0.180 Kompix Editor, recette K59 ; v2026.11.5.530 Kablix, recette A16) — Lisse les textes des cartes et des composants. en zoomant on voit les traits avec les angles qui débordent. Au besoin utilise des polices existantes ou fabrique les. Tu trouvera le logo raspberry sur wikipedia en svg
 8. ✅ (P30.7, v2026.10.0.181 Kompix Editor, recette K60 ; rien à changer dans Kablix) — Inutilie que ses cartes apparaissent sou forme d'arborescence dans kompix editor ou kablix.
-9. 🔧 (P30.8 ; Kompix Editor ✅ v2026.10.0.182, recette K61 ; reste Kablix) — On doit pouvoir rajouter le broches aux pico (pico W)
+9. ✅ (P30.8, v2026.10.0.182 Kompix Editor, recette K61 ; v2026.11.5.532 Kablix, recette A17) — On doit pouvoir rajouter le broches aux pico (pico W)
 10. 🔧 (P30.9) — L'icone recadrer de kompix editor est mieu que celle de kablix. met la meme pour kablix 
 11. 
 12. ✅ (P29.1, v2026.10.0.174 Kompix Editor, recette K54) — Faire gérer une liste de récent à kompix editor
@@ -48,7 +48,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 7. ✅ v2026.10.0.181 (Kompix Editor), recette K60 — **P30.7, Kompix Editor et Kablix** — une carte apparaît comme une seule pièce, sans l'arborescence de ses morceaux, dans les deux logiciels. Consigne : `kompix_editor.33.md`.
    - ✅ **Kablix** : rien à faire. Constat du 30/12/2026, par lecture du code (Kablix non lancé, non modifié) : la vue 3D n'a ni liste ni arborescence de pièces. Chaque composant y est un seul groupe, et tous ses maillages portent l'identifiant du composant (`src/webview/mecanique/scene3d.mts`, `userData.piece`) : la carte y est déjà une seule pièce.
 8. ✅ v2026.10.0.182 (Kompix Editor), recette K61 — **P30.8, Kompix Editor et Kablix** — ajouter ou retirer les broches (barrettes) du Pico et du Pico W. Consigne : `kompix_editor.34.md`.
-   - 🔧 **Kablix** : ré-embarquer `pico`, `picow`, `pico2` et `pico2w` `2026.12.3` (`node scripts/embarquer-paquets3d.mjs`, `npm run verify:paquets3d`). Ajouter aux propriétés de ces quatre cartes l'attribut `headers`, libellé « Barrettes de broches » : `none` (« Sans barrettes », départ) ou `soldered` (« Barrettes soudées, broches vers le bas »). La vue 3D lit déjà les attributs `prm_headers` puis `headers` (`src/systemeVolumes.ts`, constat par lecture, non essayé). Pattes électriques et schéma : rien à changer.
+   - ✅ v2026.11.5.532, recette A17 — **Kablix** : `pico`, `picow`, `pico2` et `pico2w` `2026.12.3` embarqués, propriété `headers` « Barrettes de broches » (`none` au départ, ou `soldered`), exemple `picow-3d`.
 9. 🔧 **P30.9, Kablix** — icône « Recadrer » : reprendre celle de Kompix Editor (`src/webview/mecanique/navcube.mts`, et le bouton de la feuille `media/recentrer.svg` si c'est lui que Frank voit).
 10. 🔧 **P30.10, Kablix** — recette, parties K non traitées : les remettre à jour avec tout ce qui a changé, liens et détails complétés. À faire en dernier dans cette liste, une fois P30.1 à P30.9 livrés. Lire le code de Kompix Editor, sans le modifier. K27.1 et K27.2 sont des explications à lire.
 
@@ -59,7 +59,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 13. ✅ v2026.10.0.185 (Kompix Editor), recette K21, K41 — **P30.13, Kompix Editor** — relais OMRON et SRD (K21.1, K21.2, K21.5) : pattes droites en 3D, carrées de 0,5 mm de côté ; textes dans des polices proches ; **NO au nord, NF au sud** ; la vue 2D garde ses pattes écartées. Garder la tension de 5 V mise par Frank dans `relais-srd.kompix`. Consigne : `kompix_editor.37.md`.
     - 🔧 **Kablix** : ré-embarquer ce qui a changé (`relais` `2026.12.2`, `relais-srd` `2026.12.4`) et vérifier que la simulation suit NO et NF. Les projets d'essai `relais-srd-uno` (dans `testkablix/Arduino/`) et `relais-srd-pico` portent leur propre copie du SRD, d'avant l'échange (NF au nord) : la remplacer sans déplacer les composants.
 14. ✅ v2026.10.0.186 (Kompix Editor), recette K24.7, K24.17 à K24.22 — **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum. Consigne : `kompix_editor.38.md`.
-15. 🔧 **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui.
+15. 🔧 **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui. Consigne déposée : `kompix_editor.39.md`.
 16. 🔧 **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12).
 17. 🔧 **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
 18. 🔧 **P30.18, Kablix** — fin de course (A10.7d) : le bouton rouge ne doit pas traverser la tige. A10.7f : réponse A. A13.4 : réponse A, laisser sans lien. A8.3 : Frank demande quoi faire de cette ligne, lui répondre dans la recette.
@@ -868,6 +868,22 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.532 — P30.8, partie Kablix : barrettes de broches des Pico en 3D (31/12/2026)
+
+1. ✅ **Propriété « Barrettes de broches »** (`headers`) sur Pico, Pico W, Pico 2 et Pico 2 W, section « Aspect en 3D » : « Sans barrettes » au départ, ou « Barrettes soudées, broches vers le bas ». Le dessin et les pattes de la feuille ne changent pas.
+2. ✅ **Paquets** `pico`, `picow`, `pico2`, `pico2w` `2026.12.3` embarqués. Ils ne l'étaient pas du tout : sans la bibliothèque, ces cartes n'avaient pas de volume.
+3. ℹ️ Ces quatre paquets ajoutent environ 0,9 Mo à l'extension.
+4. ✅ **Exemple neuf** `docs/exemples/mecanique/picow-3d/` : une Pico W et une LED qui clignote. C'est le premier exemple 3D à carte Pico ; le générateur sait maintenant en faire (`board`, programme `.py`).
+5. ✅ **Vue 3D regardée**, sans puis avec barrettes : deux barrettes noires, broches dorées vers le bas, la carte ne bouge pas.
+6. ✅ **Bancs complétés** : `verify:paquets3d` (volume changé par le réglage, pour les quatre cartes), `verify:proprietes` (16 contrôles neufs), `verify:exemples-meca` (exemple neuf). Pas de contre-épreuve sur l'ancien code.
+7. ✅ **Contrôles** : typage et construction verts. `verify:all` : 189/193. `verify:clipboard` et `verify:analyseur-sans-declenchement` ont échoué dans ce passage, verts rejoués seuls. `verify:i18n` et `verify:help-bars` : traductions qui attendent la publication, comme avant. `verify:recette` 88/88 et `verify:docs` verts, rejoués seuls.
+8. ✅ **Aide et recette** : fiches FR des quatre cartes, `docs/fr/3D-view.md`, CHANGELOG ; recette A17 neuve, introduction de K61 à jour.
+9. ⏳ ES, ZH et `docs/en/` : trois textes neufs et les fiches, avant la publication.
+10. ✅ **Consigne P30.15 déposée** pour Kompix Editor : `kompix_editor.39.md` (petits points : bulle de Tourner, pas dans Aimanter, touche Espace).
+11. ⏳ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.10.0.186 (Kompix Editor) — P30.14 : panneau de gauche allégé, pièces repliées à l'ouverture (31/12/2026)
 

@@ -92,7 +92,7 @@ Une pièce en défaut reste immobile en simulation ; le reste du montage fonctio
 
 ## Projets d'exemple
 
-Sept projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `docs/exemples/mecanique/` :
+Huit projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `docs/exemples/mecanique/` :
 
 - **bras-servo-aimant** : un servo fait tourner un aimant devant un capteur à effet Hall ; dans la vue 3D, l'aimant tourne avec le palonnier et passe devant le capteur à 90°, qui le détecte.
 - **robot-deux-roues** : deux moteurs, chacun commandé par un transistor PN2222A avec sa diode de roue libre ; dans la vue 3D, le robot roule tout droit puis tourne.
@@ -101,5 +101,6 @@ Sept projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `do
 - **fin-de-course-3d** : un servo fait tourner son palonnier, qui porte une came ; à 90°, le palonnier et la came poussent peu à peu le galet d'un fin de course, le contact bascule, la LED de la carte s'allume et le moniteur série affiche « ACTIONNE ».
 - **led-3d** : deux LED s'allument dans la vue 3D, l'une clignote, l'autre varie en luminosité.
 - **barre-led-3d** : une barre de 10 LED ; la vue 3D montre son vrai volume (boîtier blanc à dessus noir, 10 segments). Pendant la simulation, les segments s'allument un à un puis s'éteignent, avec les couleurs de la feuille.
+- **picow-3d** : une Raspberry Pi Pico W et une LED qui clignote. Cliquez la carte sur la feuille : la propriété « Barrettes de broches » (section « Aspect en 3D ») soude ou retire ses deux barrettes dans la vue 3D.
 
-Les pièces de ces projets, sauf robot-step, sont des composants 3D de Kompix Editor (`servo`, `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`, `hcsr04`, `fin-de-course`, `led`…) : Kablix les embarque, il n'y a rien à copier dans la bibliothèque.
+Les pièces de ces projets, sauf robot-step, sont des composants 3D de Kompix Editor (`servo`, `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`, `hcsr04`, `fin-de-course`, `led`, `pico`…) : Kablix les embarque, il n'y a rien à copier dans la bibliothèque.

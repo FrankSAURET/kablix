@@ -328,6 +328,26 @@ async function run() {
 	await wait(300);
 	ok('annulation : la vue 3D suit aussi', demandes.length === 2, demandes.length + ' ' + JSON.stringify(attrsLed()));
 
+	// --- 11. Pico : barrettes de broches (P30.8) ----------------------------------
+	for (const type of ['pico', 'picow', 'pico2', 'pico2w']) {
+		const carte = editor.addPart(type, 100, 900);
+		await wait(80);
+		editor.select({ kind: 'part', id: carte.id });
+		await wait(80);
+		const attrsCarte = () => editor.diagram.parts.find((p) => p.id === carte.id).attrs || {};
+		ok(type + ' : une seule section, « Aspect en 3D »', titres().length === 1 && /3D/.test(titres()[0]), titres().join(' | '));
+		if (entetes()[0].classList.contains('inspector__group--collapsed')) { entetes()[0].click(); await wait(60); }
+		const liste = entetes()[0].nextElementSibling.querySelector('select');
+		ok(type + ' : sans barrettes au départ, rien d écrit dans le schéma', liste.value === 'none' && !('headers' in attrsCarte()), liste.value);
+		const pattes = () => JSON.stringify([...editor.rendered.get(carte.id).hotspots].map(([nom, e]) => [nom, e.style.left, e.style.top]));
+		const avant = pattes();
+		liste.value = 'soldered';
+		liste.dispatchEvent(new Event('change', { bubbles: true }));
+		await wait(80);
+		ok(type + ' : barrettes soudées notées dans le schéma', attrsCarte().headers === 'soldered', JSON.stringify(attrsCarte()));
+		ok(type + ' : pattes de la feuille inchangées', JSON.parse(avant).length >= 40 && pattes() === avant, avant.length + ' / ' + pattes().length);
+	}
+
 	const out = document.createElement('pre');
 	out.id = 'measures';
 	out.textContent = JSON.stringify(checks);
