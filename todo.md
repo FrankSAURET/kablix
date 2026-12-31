@@ -18,7 +18,7 @@
    Dans un cas comme celui-ci un seul curseur et une seule ligne de propriété. Si possible sur l'élément en mouvement
 3. ✅ (P31.3, v2026.10.0.191 Kompix Editor, recette K25.19, K25.20 et K25.22) — Dans kompix editor, tu passe les infos du menu hamburger (nouveau, ouvrir, récent, enregistrer enregistre sous, dans la barre d'outil tout à gauche avec les même icones que kablix. Ressere les bouton de cette barre. 
 4. ✅ (P31.3, v2026.10.0.191 Kompix Editor, recette K25.21) — Dans le menu hamburger, aide disparait et ces items + associer les fichier .kompix apparaisse dans une rubrique sans titre
-5. aperçu STEP dans Kompix Editor
+5. ✅ (P31.5, v2026.10.0.193 Kompix Editor, recette K63) — aperçu STEP dans Kompix Editor
 6. ✅ (P31.3, v2026.10.0.191 Kompix Editor, recette K54.10 et K54.11) — Rajoute recent aussi dans le panneau kompix editor
 7. ✅ (P31.4, v2026.10.0.192 Kompix Editor, recette K24.28 et K24.29) — Déplier bib, piece ou propriété doit l'agrandir pour le voir en  entier si possible
 8. ✅ (P31.4, v2026.10.0.192 Kompix Editor, recette K24.30) — coloriser bib, piece ou propriété dans des teintes différentes (en  respectant le thème)
@@ -58,7 +58,7 @@ Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9
 2. ✅ v2026.10.0.190, recette K24.23 à K24.27 — **P31.2, Kompix Editor** — une liaison = **un seul curseur et une seule ligne de propriétés** (point neuf 2, image `images/pasted_20261231-134317.png` : la liaison moteur-dc ↔ roue apparaît sous les deux pièces). Si possible sous la pièce qui bouge (ici la roue) ; l'autre pièce garde au plus un renvoi discret, sans réglage.
 3. ✅ v2026.10.0.191, recette K25.19 à K25.22, K54.10 et K54.11 — **P31.3, Kompix Editor** — barre d'outils et menu ☰ (points neufs 3, 4 et 6) : Nouveau, Ouvrir, Récents, Enregistrer, Enregistrer sous passent du menu ☰ à la barre, tout à gauche, avec les **mêmes icônes que Kablix** ; boutons de la barre resserrés. Dans le menu ☰, la rubrique « Aide » disparaît : ses lignes et « Associer les fichiers .kompix » vont dans une rubrique sans titre. « Récents » ajouté aussi dans le panneau Kompix Editor.
 4. ✅ v2026.10.0.192, recette K24.21, K24.28 à K24.31 et K53.7 — **P31.4, Kompix Editor** — panneau de gauche (points neufs 7 et 8, recette K24.21 ❌, K24.22 B, K53.6 B) : déplier Bibliothèque, Pièces ou Propriétés l'agrandit pour la voir en entier si possible ; une teinte de fond différente par zone, tirée du thème (clair, sombre, contraste élevé) ; clic sur la bille d'un axe dans la vue = seule la branche de la pièce est dépliée ; la flèche d'une pièce cache aussi les pièces qu'elle porte ; bibliothèque toute repliée à la toute première ouverture.
-5. 🔧 **P31.5, Kompix Editor** — aperçu STEP (point neuf 5) : voir un fichier `.step` / `.stp` en 3D dans Kompix Editor sans l'importer ni créer de fichier. Compris ainsi, à dire dans la recette avec une ligne « Question : » : lecture seule, ouverture par « Ouvrir avec » et clic droit dans l'Explorateur, bouton « Importer ». Regarder d'abord ce qui existe déjà.
+5. ✅ v2026.10.0.193, recette K63.1 à K63.8 — **P31.5, Kompix Editor** — aperçu STEP (point neuf 5) : voir un fichier `.step` / `.stp` en 3D dans Kompix Editor sans l'importer ni créer de fichier. Compris ainsi, à dire dans la recette avec une ligne « Question : » : lecture seule, ouverture par « Ouvrir avec » et clic droit dans l'Explorateur, bouton « Importer ». Regarder d'abord ce qui existe déjà.
 6. 🔧 **P31.6, Kompix Editor** — boule de placement (point neuf 9, recette K37.8 B, K38.5, K39.6 ❌, K42.4 ❌) : pour **tous** les composants, le point d'ancrage se place à la base des broches, au ras de la carte, pour que le composant s'enfiche dans une carte ou une platine d'essai et affleure. Axes de la PCA9685 : retirés pour l'instant. Ajouter un essai qui parcourt toute la bibliothèque.
 7. 🔧 **P31.7, Kompix Editor** — couleurs (point neuf 10, recette K43.3) : boîtiers métalliques couleur inox pour tous les composants, sauf couleur demandée à part ; soudures de tous les composants couleur étain-plomb brillant. Une couleur partagée, pas une valeur par fichier.
 8. 🔧 **P31.8, Kompix Editor** — export de la vue à l'écran en SVG ou en WebP (point neuf 11). WebP : fond transparent au choix. SVG : vrais traits et faces si c'est faisable proprement, sinon le dire dans la recette plutôt que glisser une image dans un SVG.
@@ -927,6 +927,18 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.193 (Kompix Editor) — P31.5 : aperçu d'un STEP sans l'importer (31/12/2026)
+
+1. ✅ **Aperçu STEP** : clic droit sur un `.step` ou `.stp` › « Aperçu 3D dans Kompix Editor », ou « Ouvrir avec… ». Les pièces s'affichent en lecture seule, converties en mémoire par le même chemin que l'import : aucun fichier créé. Il ne s'ouvre jamais d'office. Question en K63.7.
+2. ✅ **Barre de l'aperçu** : bouton « Importer » et mention « Aperçu, lecture seule ». Enregistrer, Enregistrer sous, Fabrication et outils de modification cachés.
+3. ✅ **« Importer »** : pièces ajoutées au dernier éditeur Kompix utilisé, sinon à un volume neuf (dossier et nom du STEP proposés). Question en K63.8.
+4. ✅ **Fichier réenregistré** : relu tout seul.
+5. ✅ **OpenCascade** : plusieurs demandes à la fois ne posent plus qu'une question. Texte devenu « Lire un STEP demande OpenCascade… ».
+6. ✅ **Contrôles** : typage, construction et banc verts ; 7 essais neufs et la section 37 du banc échouent sur l'ancien code. Rendu regardé en sombre. Pas essayé dans la vraie fenêtre de VS Code (menus, « Ouvrir avec… ») : recette K63.
+7. ℹ️ `npm test` : mêmes 36 échecs avant et après ce lot, à reprendre en P31.9 (la consigne en annonçait 8).
+8. ℹ️ Textes neufs en anglais et en français ; les autres langues ne sont plus maintenues.
+9. ℹ️ CHANGELOG à jour, `docs/step.md` et README aussi. Pas de `.vsix` : le lanceur de nuit le construit.
 
 # v2026.10.0.192 (Kompix Editor) — P31.4 : panneau de gauche, zones agrandies et teintées, branche seule dépliée (31/12/2026)
 
