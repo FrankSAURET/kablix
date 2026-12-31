@@ -70,7 +70,8 @@ import { brancherPoignees } from '../../src/webview/poignee-hauteur.mjs';
 brancherPoignees(document, document.getElementById('stage'), () => document.getElementById('serial'));
 // Le panneau flottant de la vue 3D (§14, recette A4.1) : module monté seul, sur
 // un panneau factice caché jusqu'au contrôle.
-import { rendreFlottant } from '../../src/webview/panneau-flottant.mjs';
+import { placerSansCacher, rendreFlottant } from '../../src/webview/panneau-flottant.mjs';
+window.placerSansCacher = placerSansCacher;
 { const p = document.getElementById('vue3d'); rendreFlottant(p, p.querySelector('.vue3d__head'), document.getElementById('vue3d-poignee')); }
 const canvas = document.getElementById('canvas');
 const editor = new Editor(canvas, document.getElementById('palette'),
@@ -968,11 +969,20 @@ try {
 			await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x + dx, y: y + dy, button: 'left', buttons: 0, clickCount: 1 });
 			await attendre(100);
 		};
+		// Ouverture sans cacher les composants du montage (recette A10.9).
+		const poser = async (rects) => { await ev(`window.placerSansCacher(document.getElementById('vue3d'), ${JSON.stringify(rects)})`); return boite(); };
+		const enHautADroite = { left: 800, top: 60, right: 850, bottom: 130 };
+		const p1 = await poser([enHautADroite]);
+		ok('panneau 3D : LED en haut à droite, elle reste visible', p1.b <= 130 || p1.t >= 130 || p1.r <= 800, JSON.stringify(p1));
+		ok('panneau 3D : il reste dans le cadre', p1.l >= 0 && p1.t >= 0 && p1.r <= 1000 && p1.b <= 800, JSON.stringify(p1));
+		await poser([]); // rien à montrer : place habituelle, contrôlée ci-dessous
 		const b0 = await boite();
 		ok('panneau 3D : ancré en haut à droite du cadre à l ouverture', Math.abs(b0.r - 992) <= 1 && Math.abs(b0.t - 46) <= 1, JSON.stringify(b0));
 		await tirer(b0.l + 40, b0.t + 12, -200, 150);
 		const b1 = await boite();
 		ok('panneau 3D : tirer l en-tête le déplace de (-200, +150)', Math.abs(b1.l - b0.l + 200) <= 1 && Math.abs(b1.t - b0.t - 150) <= 1 && b1.w === b0.w, `${JSON.stringify(b0)} → ${JSON.stringify(b1)}`);
+		const garde = await poser([{ left: b1.l, top: b1.t, right: b1.r, bottom: b1.b }]);
+		ok('panneau 3D : déplacé à la main, il garde sa place à la réouverture', garde.l === b1.l && garde.t === b1.t, JSON.stringify(garde));
 		await tirer(b1.r - 7, b1.b - 7, -120, -80);
 		const b2 = await boite();
 		ok('panneau 3D : tirer le coin le redimensionne de (-120, -80)', Math.abs(b2.w - b1.w + 120) <= 1 && Math.abs(b2.h - b1.h + 80) <= 1 && b2.l === b1.l && b2.t === b1.t, `${JSON.stringify(b1)} → ${JSON.stringify(b2)}`);

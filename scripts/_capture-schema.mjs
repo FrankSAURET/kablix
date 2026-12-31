@@ -22,6 +22,7 @@ import '../../src/webview/composants/pico-board.mjs';
 import '../../src/webview/composants/arduino-uno-element.mjs';
 import '../../src/webview/composants/resistor-element.mjs';
 import '../../src/webview/composants/led-element.mjs';
+import '../../src/webview/composants/rgb-led-element.mjs';
 import '../../src/webview/composants/sonde-logique-element.mjs';
 import '../../src/webview/composants/transistor-element.mjs';
 import '../../src/webview/composants/diode-element.mjs';

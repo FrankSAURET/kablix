@@ -559,7 +559,7 @@ if (!donnees) {
     `<script>${b.outputFiles[0].text}</script>` +
     `<script>${bServo.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script>` +
     `<script>window.donnees = ${JSON.stringify(donnees).replace(/</g, '\\u003c')};` +
-    `KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), window.donnees, ${JSON.stringify(textes)})` +
+    `KablixVue3D.ouvrir(document.getElementById('vue3d-scene'), window.donnees, ${JSON.stringify(textes)}, { choisir: (r) => (window.choisis ??= []).push(r) })` +
     `.then((v) => { window.vue = v; window.pret = true; }, (e) => { window.erreur = String(e && e.stack || e); });</script></body>`);
 
   const profil = join(CACHE, 'profil');
@@ -629,6 +629,37 @@ if (!donnees) {
         await bouge(3, 300);
         await attendre(100);
         check(await ev('document.querySelector(".vue3d__bulle").hidden'), 'hors des pièces : la bulle se ferme');
+      }
+
+      // Clic sur une pièce reliée à un composant (recette A10.9) : son repère est
+      // rendu ; un glisser parti de la même pièce, même revenu au départ, non.
+      const cible3d = JSON.parse(await ev(`(() => { const r = document.querySelector('.vue3d__canvas').getBoundingClientRect();
+        const reperes = new Map(window.donnees.doc.pieces.filter((p) => p.ref).map((p) => [p.id, p.ref]));
+        const pts = new Map();
+        for (let y = Math.ceil(r.top) + 5; y < r.bottom; y += 4) for (let x = Math.ceil(r.left) + 5; x < r.right; x += 4) {
+          const id = window.vue.pieceSous(x, y);
+          if (!reperes.has(id) || document.elementFromPoint(x, y)?.className !== 'vue3d__canvas') continue;
+          if (!pts.has(id)) pts.set(id, []);
+          pts.get(id).push({ x, y, ref: reperes.get(id) });
+        }
+        const zone = [...pts.values()].sort((a, b) => b.length - a.length)[0];
+        return JSON.stringify(zone ? zone[Math.floor(zone.length / 2)] : null); })()`));
+      check(!!cible3d, 'une pièce reliée à un composant est visible');
+      if (cible3d) {
+        const { x, y, ref } = cible3d;
+        const bouton = (type, buttons) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 });
+        const choisis = () => ev('JSON.stringify(window.choisis ?? [])');
+        await bouge(x, y);
+        await bouton('mousePressed', 1);
+        await bouge(x + 30, y, 1);
+        await bouge(x, y, 1);
+        await bouton('mouseReleased', 0);
+        await attendre(100);
+        check((await choisis()) === '[]', 'glisser depuis une pièce : aucun composant choisi', await choisis());
+        await bouton('mousePressed', 1);
+        await bouton('mouseReleased', 0);
+        await attendre(100);
+        check((await choisis()) === JSON.stringify([ref]), 'clic réel sur une pièce : le repère de son composant est rendu', `${await choisis()} au lieu de ${ref}`);
       }
 
       // Orbite : glisser réel du bouton gauche.

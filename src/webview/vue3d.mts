@@ -87,6 +87,8 @@ export interface Cadrage {
 export interface OptionsVue {
   halo?: boolean;
   cadrage?: Cadrage;
+  /** Clic (sans glisser) sur une pièce reliée à un composant : son repère. */
+  choisir?: (repere: string) => void;
 }
 
 /** Ouvre la vue dans `conteneur` (vidé). Rend une poignée pour la fermer. */
@@ -306,6 +308,30 @@ export async function ouvrir(conteneur: HTMLElement, donnees: DonneesVue3D, text
   };
   renderer.domElement.addEventListener('pointermove', survol);
   renderer.domElement.addEventListener('pointerleave', quitter);
+
+  // Clic sans glisser sur une pièce : son composant est choisi sur la feuille
+  // (recette A10.9). Au-delà de 4 px, même en revenant au départ, c'est une
+  // rotation de la vue. Écouteurs jetés avec le canvas.
+  if (options.choisir) {
+    const choisir = options.choisir;
+    let appui: { id: number; x: number; y: number } | null = null;
+    const loin = (e: PointerEvent): boolean => !!appui && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 4;
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      const simple = e.isPrimary && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+      appui = simple ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+    });
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (e.pointerId === appui?.id && loin(e)) appui = null;
+    });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== appui?.id) return;
+      const clic = !loin(e);
+      appui = null;
+      const id = clic ? pieceSous(e.clientX, e.clientY) : null;
+      const repere = id ? parId.get(id)?.repere : undefined;
+      if (repere) choisir(repere);
+    });
+  }
 
   // Encart d'état (défauts, butées) pendant la simulation.
   const etatSim = document.createElement('div');

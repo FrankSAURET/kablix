@@ -12,7 +12,8 @@
 //     un mur (recette A8.2) ; le curseur « distance » suit le rayon 3D ;
 //   • fin-de-course-3d, led-3d : came sur fin de course, LED allumées ;
 //   • barre-led-3d : volume réel de la barre de LED (recette 0.7) ;
-//   • picow-3d : une Pico W, barrettes de broches au choix (P30.8).
+//   • picow-3d : une Pico W, barrettes de broches au choix (P30.8) ;
+//   • led-rvb-3d : deux LED RVB, boîtier diffusant et transparent (P30.17).
 //
 // Les pièces 3D sont les paquets mécaniques de Kompix Editor (`servo`,
 // `aimant`, `moteur-dc`, `roue`, `chassis-2-roues`) : ils doivent être dans la
@@ -446,6 +447,76 @@ void loop() {
   digitalWrite(ROUGE, !digitalRead(ROUGE));
   for (int i = 0; i <= 255; i += 5) { analogWrite(VERTE, i); delay(10); }
   for (int i = 255; i >= 0; i -= 5) { analogWrite(VERTE, i); delay(10); }
+}
+`,
+});
+
+// ------------------------------------------------ LED RVB en 3D
+// Recette A10.9a : deux LED RVB côte à côte, boîtier diffusant (L1) et
+// transparent (L2, pattes de 10 mm) ; mêmes couleurs, sur D9 à D11 en PWM.
+const CANAUX = [['R', '9', 'red'], ['G', '10', 'green'], ['B', '11', 'blue']];
+// Coudes des fils, à angle droit (h = hauteur de la première résistance de la
+// LED) : de la LED vers sa résistance, puis abscisse de la broche de l'Uno.
+const COUDES = [
+  { led: (h) => [{ x: 650, y: h + 40 }, { x: 650, y: h }], uno: 220 },
+  { led: (h) => [{ x: 690, y: h + 60 }, { x: 630, y: h + 60 }, { x: 630, y: h + 40 }], uno: 210 },
+  { led: (h) => [{ x: 700, y: h + 80 }], uno: 200 },
+];
+await ecrire('led-rvb-3d', {
+  diagram: {
+    parts: [
+      { id: 'U1', type: 'uno', x: 40, y: 360 },
+      ...[1, 2].flatMap((n) => CANAUX.map((_, i) => ({
+        id: `R${3 * (n - 1) + i + 1}`, type: 'resistor', x: 480, y: 60 + 160 * (n - 1) + 40 * i, attrs: { value: '220' },
+      }))),
+      { id: 'L1', type: 'rgb-led', x: 660, y: 60, attrs: { finish: 'diffused' } },
+      { id: 'L2', type: 'rgb-led', x: 660, y: 220, attrs: { finish: 'clear', legLength: '10' } },
+    ],
+    wires: [1, 2].flatMap((n) => [
+      ...CANAUX.flatMap(([patte, broche, couleur], i) => {
+        const r = `R${3 * (n - 1) + i + 1}`;
+        const h = 70 + 160 * (n - 1);
+        return [
+          fil(`wu${r}`, r, '1', 'U1', broche, couleur, [{ x: COUDES[i].uno, y: h + 40 * i }]),
+          fil(`wl${r}`, `L${n}`, patte, r, '2', couleur, COUDES[i].led(h)),
+        ];
+      }),
+      fil(`wk${n}`, `L${n}`, 'COM', 'U1', 'GND.1', 'black', [{ x: 680, y: 10 + 160 * n }, { x: 170, y: 10 + 160 * n }]),
+    ]),
+    customParts: [],
+  },
+  system: {
+    format: 'kablix-system',
+    version: 1,
+    pieces: [
+      { id: 'led1', ref: 'L1', source: { kind: 'kompix', type: 'rgb-led' }, pose: pose(0, 0, 0) },
+      { id: 'led2', ref: 'L2', source: { kind: 'kompix', type: 'rgb-led' }, pose: pose(14, 0, 0) },
+    ],
+  },
+  code: `// Démonstrateur de la vue 3D : LED RVB, boîtier diffusant ou transparent.
+// Ouvrir la vue 3D (bouton « 3D »), puis cliquer une LED, sur la feuille ou
+// dans la vue 3D : « Aspect en 3D » règle son boîtier et la longueur de ses
+// pattes, pour elle seule. En simulation : rouge, vert, bleu, blanc.
+const int ROUGE = 9, VERT = 10, BLEU = 11;
+
+void couleur(int r, int v, int b) {
+  analogWrite(ROUGE, r);
+  analogWrite(VERT, v);
+  analogWrite(BLEU, b);
+  delay(800);
+}
+
+void setup() {
+  pinMode(ROUGE, OUTPUT);
+  pinMode(VERT, OUTPUT);
+  pinMode(BLEU, OUTPUT);
+}
+
+void loop() {
+  couleur(255, 0, 0);
+  couleur(0, 255, 0);
+  couleur(0, 0, 255);
+  couleur(255, 255, 255);
 }
 `,
 });

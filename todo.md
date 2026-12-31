@@ -61,7 +61,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 14. ✅ v2026.10.0.186 (Kompix Editor), recette K24.7, K24.17 à K24.22 — **P30.14, Kompix Editor** — panneau de gauche (K24.7, K24.11, K24.15) : choisir une pièce dans la vue ne déplie que sa branche ; pièces repliées par défaut ; boutons à bascule dans la zone du titre pour montrer ou cacher Bibliothèque, Pièces et Propriétés ; titre « Propriétés » repliable ; une zone dépliée s'agrandit au maximum. Consigne : `kompix_editor.38.md`.
 15. ✅ v2026.10.0.187 (Kompix Editor), recette K22.2, K23.13, K25.17, K25.18, K26.5, K26.10, K26.11 — **P30.15, Kompix Editor** — petits points : bulle d'aide sur le cercle jaune de l'outil Tourner (K23.5) ; « pas de grille » et « pas d'angle » dans un clic droit du bouton Aimanter, annoncé dans sa bulle (K25.1) ; Espace propose aussi le cercle intérieur du trou (K26.5), le bout d'arête plus tôt au coin (K26.8) et les deux autres faces du coin (K26.9) ; K22.2 réécrite, Frank ne l'a pas comprise ; K25.14 oui. Consigne : `kompix_editor.39.md`.
 16. ✅ v2026.10.0.188 (Kompix Editor), recette K62 — **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12). Consigne : `kompix_editor.40.md`.
-17. 🔧 **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
+17. ✅ v2026.11.5.536, recette A10.9, A10.9a, A20 (rien à changer dans Kompix Editor) — **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
 18. 🔧 **P30.18, Kablix** — fin de course (A10.7d) : le bouton rouge ne doit pas traverser la tige. A10.7f : réponse A. A13.4 : réponse A, laisser sans lien. A8.3 : Frank demande quoi faire de cette ligne, lui répondre dans la recette.
 19. 🔧 **P30.19, Kablix** — page de la recette : par moments, un rechargement laisse la page sur l'accueil au lieu de rouvrir le dernier fichier (`demarrer` dans `Recette mécatronique.html` avale l'erreur). Vu dans `npm run verify:recette`, partie « Images collées ». Trouver la cause, dans la page ou dans le banc.
 
@@ -869,6 +869,20 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.536 — P30.17, Kablix : atteindre une LED depuis la vue 3D, boîtier de la LED RVB sur la feuille (31/12/2026)
+
+1. ✅ **LED hors d'atteinte (A10.9)** : la caméra enregistrée dans `led-3d.projix` met les deux LED en haut à droite, là où s'ouvrait le panneau 3D. Cause déduite des coordonnées et des captures, pas reproduite dans la vraie page.
+2. ✅ **Panneau 3D** : il s'ouvre dans le coin qui cache le moins les composants reliés au montage (`placerSansCacher`). Déplacé ou redimensionné à la main, il ne bouge plus.
+3. ✅ **Clic sur une pièce 3D** : sélectionne son composant sur la feuille. Un glisser (4 px ou plus) tourne la vue sans toucher à la sélection ; rien si la simulation tourne.
+4. ℹ️ **Pattes par composant** : le réglage était déjà propre à chaque composant du projet. Frank avait ouvert `led.kompix`, qui change le composant pour tous ; recette A10.9 réécrite. Un montage de Kompix Editor règle lui aussi pièce par pièce : aucune consigne à y déposer.
+5. ✅ **LED RVB (A10.9a)** : `finish` n'agissait qu'en 3D. Le dessin de la feuille suit maintenant ; le diffusant garde le dessin d'origine.
+6. ✅ **Exemple neuf** `docs/exemples/mecanique/led-rvb-3d` : deux LED RVB, diffusante et transparente à pattes courtes. Feuille et vue 3D regardées en capture.
+7. ✅ **Outil** `scripts/_capture-schema.mjs` : dessine aussi la LED RVB.
+8. ✅ **Contrôles** : typage et construction verts ; bancs `verify:vue3d` (155), `verify:souris` (78), `verify:proprietes` (81), `verify:exemples-meca` (125) complétés. Contre-épreuve sur l'ancien code : `vue3d` et `proprietes` échouent ; non concluante pour `souris`. `verify:all` : 188/193. `verify:i18n` et `verify:help-bars` attendent les traductions d'avant publication. `verify:vue3d`, `verify:fdc3d` et `verify:realtime` ont échoué dans le passage groupé, puis réussi rejoués seuls. `verify:recette` : un échec non identifié (85/86), puis 88/88 aux deux passages suivants.
+9. ℹ️ Pas de `.vsix` : le lanceur de nuit le construit.
+
+---
 
 # v2026.11.5.535 — P30.13, Kablix : relais SRD, NO au nord et NF au sud (31/12/2026)
 

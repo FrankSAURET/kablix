@@ -19,7 +19,7 @@ LED tricolore (rouge/vert/bleu) à cathode (ou anode) commune. Mélange des troi
 |-----------|------|--------|
 | `common` | Broche commune (cathode/anode) | cathode |
 | `legLength` | Longueur des pattes dans la vue 3D, de 2 à 28 mm (section « Aspect en 3D ») | 28 |
-| `finish` | Boîtier diffusant ou transparent dans la vue 3D (section « Aspect en 3D ») | diffusant |
+| `finish` | Boîtier diffusant ou transparent, sur la feuille et dans la vue 3D (section « Aspect en 3D ») | diffusant |
 
 ## Utilisation
 

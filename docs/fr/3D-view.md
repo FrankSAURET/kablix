@@ -6,7 +6,7 @@ La vue 3D montre le **montage mécanique** d'un projet : châssis, moteurs, roue
 
 ## Ouvrir la vue
 
-Le bouton **3D** de la barre (un cube bleu entre deux flèches jaunes) n'apparaît que si le projet `.projix` emporte un montage mécanique (fichier `system.json`, créé avec Kompix Editor). Un clic ouvre un panneau flottant sur la feuille : on le déplace en tirant son titre, on le redimensionne en tirant son coin bas droit. Il reste toujours dans la feuille.
+Le bouton **3D** de la barre (un cube bleu entre deux flèches jaunes) n'apparaît que si le projet `.projix` emporte un montage mécanique (fichier `system.json`, créé avec Kompix Editor). Un clic ouvre un panneau flottant sur la feuille : on le déplace en tirant son titre, on le redimensionne en tirant son coin bas droit. Il reste toujours dans la feuille. Il s'ouvre dans le coin où il cache le moins les composants du montage ; une fois déplacé ou redimensionné, il garde sa place.
 
 | Geste | Effet |
 | --- | --- |
@@ -14,6 +14,7 @@ Le bouton **3D** de la barre (un cube bleu entre deux flèches jaunes) n'appara�
 | Glisser (bouton droit) | déplacer la vue |
 | Molette | zoomer |
 | Survol d'une pièce | bulle : rôle, repère, défauts |
+| Clic sur une pièce | sélectionne son composant sur la feuille et affiche ses propriétés (simulation arrêtée, pièce reliée à un composant du schéma) |
 
 Changer de projet ferme la vue.
 
@@ -92,7 +93,7 @@ Une pièce en défaut reste immobile en simulation ; le reste du montage fonctio
 
 ## Projets d'exemple
 
-Huit projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `docs/exemples/mecanique/` :
+Neuf projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `docs/exemples/mecanique/` :
 
 - **bras-servo-aimant** : un servo fait tourner un aimant devant un capteur à effet Hall ; dans la vue 3D, l'aimant tourne avec le palonnier et passe devant le capteur à 90°, qui le détecte.
 - **robot-deux-roues** : deux moteurs, chacun commandé par un transistor PN2222A avec sa diode de roue libre ; dans la vue 3D, le robot roule tout droit puis tourne.
@@ -100,6 +101,7 @@ Huit projets démonstrateurs sont fournis dans le dépôt de Kablix, dossier `do
 - **radar-ultrason** : un servo fait pivoter un télémètre HC-SR04 devant une boîte et un mur ; pendant la simulation, le curseur « distance » du capteur suit tout seul ce que voit son rayon (environ 10 cm à 0°, 23 cm à 90°, 400 cm à 180°, côté dégagé) et le moniteur série affiche chaque mesure.
 - **fin-de-course-3d** : un servo fait tourner son palonnier, qui porte une came ; à 90°, le palonnier et la came poussent peu à peu le galet d'un fin de course, le contact bascule, la LED de la carte s'allume et le moniteur série affiche « ACTIONNE ».
 - **led-3d** : deux LED s'allument dans la vue 3D, l'une clignote, l'autre varie en luminosité.
+- **led-rvb-3d** : deux LED RVB, l'une à boîtier diffusant, l'autre à boîtier transparent et pattes courtes. Cliquez une LED, sur la feuille ou dans la vue 3D : la section « Aspect en 3D » règle son boîtier et ses pattes, pour elle seule.
 - **barre-led-3d** : une barre de 10 LED ; la vue 3D montre son vrai volume (boîtier blanc à dessus noir, 10 segments). Pendant la simulation, les segments s'allument un à un puis s'éteignent, avec les couleurs de la feuille.
 - **picow-3d** : une Raspberry Pi Pico W et une LED qui clignote. Cliquez la carte sur la feuille : la propriété « Barrettes de broches » (section « Aspect en 3D ») soude ou retire ses deux barrettes dans la vue 3D.
 

@@ -6255,6 +6255,21 @@ export class Editor {
     return this.selection?.kind === 'part' ? this.selection.id : null;
   }
 
+  /** Sélectionne un composant par son repère (clic sur sa pièce en 3D). Rien
+   *  en simulation (feuille verrouillée) ni pendant la pose d'un fil. */
+  choisirComposant(partId: string): void {
+    if (this.locked || this.pending || !this.rendered.has(partId)) return;
+    this.select({ kind: 'part', id: partId });
+  }
+
+  /** Rectangles à l'écran des composants nommés qui sont sur la feuille. */
+  rectanglesComposants(partIds: string[]): DOMRect[] {
+    return partIds.flatMap((id) => {
+      const c = this.rendered.get(id)?.container;
+      return c ? [c.getBoundingClientRect()] : [];
+    });
+  }
+
   /** Notifie le panneau de l'état du bouton ☢ selon la sélection courante. */
   private notifySelection(): void {
     const partId = this.singleSelectedPart();

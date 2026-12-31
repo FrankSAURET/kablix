@@ -20,6 +20,8 @@ export class RGBLedElement extends LitElement {
   declare ledGreen: number;
   declare ledBlue: number;
   declare burned: boolean;
+  /** Boîtier : `clear` (transparent), sinon diffusant (le dessin d'origine). */
+  declare finish: string;
 
   /** Propriétés réactives lit (remplace les décorateurs @property du code d'origine). */
   static properties = {
@@ -27,6 +29,7 @@ export class RGBLedElement extends LitElement {
     ledGreen: {},
     ledBlue: {},
     burned: { type: Boolean },
+    finish: {},
   };
 
   constructor() {
@@ -35,6 +38,7 @@ export class RGBLedElement extends LitElement {
     this.ledGreen = 0;
     this.ledBlue = 0;
     this.burned = false;
+    this.finish = 'diffused';
   }
 
   static get styles() {
@@ -52,6 +56,11 @@ export class RGBLedElement extends LitElement {
       .rgb-burned {
         filter: grayscale(1) brightness(0.55);
       }
+      /* Boîtier transparent (recette A10.9a) : voile et ombres allégés, les
+         électrodes se voient au travers comme dans la vue 3D. */
+      .rgb-clear #path24, .rgb-clear #path29 { opacity: 0.12; }
+      .rgb-clear #path25 { opacity: 0.15; }
+      .rgb-clear #path26 { opacity: 0.35; }
     `];
   }
 
@@ -102,7 +111,7 @@ export class RGBLedElement extends LitElement {
           viewBox="0 0 49.873417 70"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <g class="${this.burned ? 'rgb-burned' : ''}">${unsafeSVG(drawing)}</g>
+          <g class="${this.burned ? 'rgb-burned' : ''} ${this.finish === 'clear' ? 'rgb-clear' : ''}">${unsafeSVG(drawing)}</g>
         </svg>
         ${this.burned ? boumOverlay(70) : null}
       </span>

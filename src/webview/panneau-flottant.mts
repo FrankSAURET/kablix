@@ -7,6 +7,44 @@
 const LARGEUR_MIN = 280;
 const HAUTEUR_MIN = 200;
 
+/** Rectangle en coordonnées de la page. */
+export interface Rect { left: number; top: number; right: number; bottom: number }
+
+/**
+ * Pose le panneau, à l'ouverture, dans le coin du cadre qui cache le moins
+ * `aVoir` (les composants du montage, recette A10.9) ; à égalité, dans l'ordre :
+ * haut droit (place habituelle), haut gauche, bas droit, bas gauche. Un panneau
+ * déplacé ou redimensionné par l'utilisateur reste où il l'a mis.
+ */
+export function placerSansCacher(panneau: HTMLElement, aVoir: Rect[]): void {
+  const p = panneau.offsetParent as HTMLElement | null;
+  if (panneau.dataset.regle || !p) return;
+  // Retour à l'ancrage de la feuille de style : il donne les marges.
+  panneau.style.left = panneau.style.top = panneau.style.right = '';
+  const o = p.getBoundingClientRect();
+  const w = panneau.offsetWidth;
+  const h = panneau.offsetHeight;
+  const droite = panneau.offsetLeft;
+  const haut = panneau.offsetTop;
+  const marge = Math.max(0, p.clientWidth - droite - w);
+  const bas = Math.max(haut, p.clientHeight - h - marge);
+  /** Surface de `aVoir` recouverte par le panneau posé en (x, y). */
+  const cachee = (x: number, y: number): number => aVoir.reduce((somme, r) => {
+    const l = Math.min(r.right - o.left, x + w) - Math.max(r.left - o.left, x);
+    const t = Math.min(r.bottom - o.top, y + h) - Math.max(r.top - o.top, y);
+    return somme + (l > 0 && t > 0 ? l * t : 0);
+  }, 0);
+  let choix = { x: droite, y: haut, s: cachee(droite, haut) };
+  for (const [x, y] of [[marge, haut], [droite, bas], [marge, bas]] as const) {
+    const s = cachee(x, y);
+    if (s < choix.s) choix = { x, y, s };
+  }
+  if (choix.x === droite && choix.y === haut) return;
+  panneau.style.left = `${choix.x}px`;
+  panneau.style.top = `${choix.y}px`;
+  panneau.style.right = 'auto';
+}
+
 /** Branche le déplacement (`entete`) et le redimensionnement (`poignee`) de `panneau`. */
 export function rendreFlottant(panneau: HTMLElement, entete: HTMLElement, poignee: HTMLElement): void {
   const cadre = (): { l: number; h: number } => {
@@ -31,6 +69,7 @@ export function rendreFlottant(panneau: HTMLElement, entete: HTMLElement, poigne
       if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return; // ✕ garde son clic
       e.preventDefault();
       ancrer();
+      panneau.dataset.regle = '1'; // place choisie par l'utilisateur
       const x0 = e.clientX;
       const y0 = e.clientY;
       const bouge = debut();

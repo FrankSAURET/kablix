@@ -329,7 +329,10 @@ internalToggleBtn.innerHTML = KABLIX_BADGE;
 
 const editor = new Editor(canvas, paletteScroll, wiresSvg, inspectorScroll);
 // Vue 3D du montage (lot D6c) : bouton « 3D » si le projet a un system.json.
-const vue3dPage = brancherVue3D((m) => vscode.postMessage(m), () => editor.serialize());
+const vue3dPage = brancherVue3D((m) => vscode.postMessage(m), () => editor.serialize(), {
+  choisir: (repere) => editor.choisirComposant(repere),
+  rectangles: (reperes) => editor.rectanglesComposants(reperes),
+});
 
 // Bouton ☢ de la barre d'outils : affiché seulement quand le composant sélectionné
 // dispose d'un câblage interne / poster de brochage ; agit sur ce composant.

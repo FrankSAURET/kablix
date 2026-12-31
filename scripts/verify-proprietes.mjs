@@ -27,6 +27,7 @@ import '../../src/webview/composants/araignee-element.mjs';
 import '../../src/webview/composants/pca9685-element.mjs';
 import '../../src/webview/composants/resistor-element.mjs';
 import '../../src/webview/composants/led-element.mjs';
+import '../../src/webview/composants/rgb-led-element.mjs';
 import { brancherVue3D } from '../../src/webview/vue3d-page.mjs';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -327,6 +328,52 @@ async function run() {
 	editor.undo(); editor.undo();
 	await wait(300);
 	ok('annulation : la vue 3D suit aussi', demandes.length === 2, demandes.length + ' ' + JSON.stringify(attrsLed()));
+
+	// --- 10 bis. Clic sur une pièce 3D, une LED à la fois (recette A10.9) ---------
+	vue.fermer();
+	const led2 = editor.addPart('led', 960, 200);
+	await wait(80);
+	let choisir;
+	window.KablixVue3D = { ouvrir: async (_s, _d, _t, options) => { choisir = options.choisir; return { fermer() {}, arreter() {}, simuler: () => null, cadrage: () => 'x' }; } };
+	const demandes2 = [];
+	let demandesRect;
+	const vue2 = brancherVue3D((m) => demandes2.push(m), () => editor.serialize(), {
+		choisir: (r) => editor.choisirComposant(r),
+		rectangles: (l) => { demandesRect = editor.rectanglesComposants(l); return demandesRect; },
+	});
+	await vue2.recevoir({ doc: { pieces: [{ id: 'a', ref: led.id }, { id: 'b', ref: led2.id }, { id: 'c', ref: 'absent' }] }, volumes: {}, problemes: [] });
+	ok('vue 3D : la feuille donne la place des deux LED', demandesRect.length === 2 && demandesRect.every((r) => r.width > 0), demandesRect.length);
+	editor.select(null);
+	choisir(led2.id);
+	await wait(80);
+	ok('clic en 3D : la LED est sélectionnée, ses propriétés affichées',
+		editor.selection && editor.selection.id === led2.id && inspector.querySelector('.inspector__ref').value === led2.id);
+	choisir('absent');
+	ok('clic en 3D : repère absent de la feuille, sélection gardée', editor.selection && editor.selection.id === led2.id);
+	const legs = (id) => (editor.diagram.parts.find((p) => p.id === id).attrs || {}).legLength;
+	const avantL1 = legs(led.id);
+	if (entetes()[0].classList.contains('inspector__group--collapsed')) { entetes()[0].click(); await wait(60); }
+	await saisir(pattes(), '8');
+	ok('pattes : 8 mm pour cette LED, l autre inchangée', legs(led2.id) === '8' && legs(led.id) === avantL1, legs(led2.id) + ' / ' + legs(led.id));
+	editor.select(null);
+	editor.setLocked(true);
+	choisir(led2.id);
+	ok('clic en 3D pendant la simulation : rien n est sélectionné', !editor.selection);
+	editor.setLocked(false);
+	vue2.fermer();
+
+	// --- 10 ter. LED RVB : le boîtier change aussi sur la feuille (A10.9a) --------
+	const rvb = editor.addPart('rgb-led', 1020, 200);
+	await wait(80);
+	const voile = () => Number(getComputedStyle(editor.rendered.get(rvb.id).el.renderRoot.querySelector('#path24')).opacity);
+	const diffus = voile();
+	editor.updatePartAttr(rvb.id, 'finish', 'clear');
+	await wait(80);
+	const clair = voile();
+	ok('LED RVB : transparente, le voile du boîtier s allège', clair < diffus * 0.6, diffus + ' → ' + clair);
+	editor.updatePartAttr(rvb.id, 'finish', 'diffused');
+	await wait(80);
+	ok('LED RVB : diffusante, le dessin d origine revient', voile() === diffus, voile());
 
 	// --- 11. Pico : barrettes de broches (P30.8) ----------------------------------
 	for (const type of ['pico', 'picow', 'pico2', 'pico2w']) {

@@ -13,7 +13,7 @@
 // l'ouverture, elle reprend celui en cours. Tout est jeté à l'arrêt.
 
 import { t } from './i18n.mjs';
-import { rendreFlottant } from './panneau-flottant.mjs';
+import { placerSansCacher, rendreFlottant, type Rect } from './panneau-flottant.mjs';
 import type { DonneesVue3D } from './mecanique/vue3d-donnees.mjs';
 import type { EtatSimulation } from './mecanique/pilotage.mjs';
 import type { LecturesCapteurs } from './mecanique/capteurs.mjs';
@@ -110,8 +110,16 @@ export interface Vue3DPage {
   proprietes(): void;
 }
 
+/** Ce que la vue demande à la feuille (recette A10.9). */
+export interface FeuilleVue3D {
+  /** Clic sur une pièce : sélectionner son composant. */
+  choisir(repere: string): void;
+  /** Rectangles à l'écran de ces composants, à ne pas cacher à l'ouverture. */
+  rectangles(reperes: string[]): Rect[];
+}
+
 /** Branche le bouton et le panneau. `schema()` rend le schéma courant. */
-export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unknown): Vue3DPage {
+export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unknown, feuille?: FeuilleVue3D): Vue3DPage {
   const bouton = document.getElementById('view-3d') as HTMLButtonElement | null;
   const panneau = document.getElementById('vue3d') as HTMLElement | null;
   const scene = document.getElementById('vue3d-scene') as HTMLElement | null;
@@ -203,6 +211,8 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
       fermer();
       const moi = jeton;
       panneau.hidden = false;
+      const refs = donnees.doc.pieces.flatMap((p) => (p.ref ? [p.ref] : []));
+      if (feuille && !reprise) placerSansCacher(panneau, feuille.rectangles(refs));
       try {
         await chargerPaquet();
         if (moi !== jeton || !window.KablixVue3D) return;
@@ -221,7 +231,10 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
             rotateLeft: t('Rotate left'), rotateRight: t('Rotate right'), rotateUp: t('Rotate up'), rotateDown: t('Rotate down'),
             rollLeft: t('Rotate counterclockwise'), rollRight: t('Rotate clockwise'),
           },
-        }, reprise ? { cadrage: reprise } : {});
+        }, {
+          ...(reprise ? { cadrage: reprise } : {}),
+          ...(feuille ? { choisir: (repere: string) => feuille.choisir(repere) } : {}),
+        });
         if (moi !== jeton) vue.fermer();
         else {
           ouverte = vue;
@@ -230,7 +243,7 @@ export function brancherVue3D(poster: (msg: unknown) => void, schema: () => unkn
             fond.dispose();
             fond = undefined;
           }
-          reperes = new Set(donnees.doc.pieces.flatMap((p) => (p.ref ? [p.ref] : [])));
+          reperes = new Set(refs);
           montrees = signature();
         }
       } catch (e) {

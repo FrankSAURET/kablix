@@ -37,7 +37,8 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Pico, Pico W, Pico 2 et Pico 2 W : la propriété **Barrettes de broches** ajoute ou retire les deux barrettes soudées sous la carte dans la vue 3D. Le câblage ne change pas.
 - Déplacer un composant sur la feuille déplace sa pièce dans le montage 3D, à l'échelle, la feuille étant vue de dessus (l'aimant glissé le long du palonnier, le capteur rapproché…). Une vue 3D ouverte suit aussitôt, sans perdre son point de vue ; Ctrl+Z ramène la pièce.
 - Dans la vue 3D, les LED du montage s'allument pendant la simulation : la LED s'éclaire de sa couleur avec un halo, à la luminosité de la feuille (PWM compris). Vaut pour la LED simple, la LED RVB, la barre de LED (segment par segment) et les NeoPixel (anneau, ruban, matrice : chaque LED à sa couleur).
-- Fiche d'aide de la vue 3D, et huit projets d'exemple dans le dépôt : un bras servo + aimant, un robot à deux roues, un montage importé d'un STEP, un radar à ultrasons (un servo fait pivoter un HC-SR04 dont la distance suit la scène 3D), un fin de course actionné par une came, deux LED allumées en 3D, une barre de 10 LED en volume réel et une Pico W avec ou sans ses barrettes de broches.
+- Un clic sur une pièce de la vue 3D sélectionne son composant sur la feuille et affiche ses propriétés.
+- Fiche d'aide de la vue 3D, et neuf projets d'exemple dans le dépôt : un bras servo + aimant, un robot à deux roues, un montage importé d'un STEP, un radar à ultrasons (un servo fait pivoter un HC-SR04 dont la distance suit la scène 3D), un fin de course actionné par une came, deux LED allumées en 3D, deux LED RVB (boîtier diffusant et transparent), une barre de 10 LED en volume réel et une Pico W avec ou sans ses barrettes de broches.
 - Kablix embarque les pièces 3D de ses exemples (LED, barre de LED, servo, aimant, capteur à effet Hall, HC-SR04, fin de course, roue, moteur, châssis, engrenage) et les quatre cartes Pico : les exemples 3D s'ouvrent complets sans rien copier dans la bibliothèque. Une pièce de la bibliothèque reste prioritaire, sauf si elle est plus ancienne que celle de Kablix.
 
 **Éditeur**
@@ -59,7 +60,8 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Le glisser gauche fait tourner la vue sans butée : on passe par-dessus ou par-dessous le montage et on peut faire un tour complet, comme dans Kompix Editor.
 - Dans la vue 3D, une pièce dont le composant de bibliothèque est plus ancien que celui qu'attend le projet est signalée dans sa bulle, avec le conseil de copier le dernier dans la bibliothèque. Les projets d'exemple à servo attendent le servo qui tourne dans le sens de la feuille.
 - Un composant de bibliothèque à forme calculée prend en 3D les propriétés réglées sur la feuille : un transistor mis en boîtier TO-220 apparaît en TO-220, et non plus dans le boîtier par défaut.
-- Aspect en 3D réglable depuis l'inspecteur : longueur des pattes de la LED et de la LED RVB, boîtier transparent ou diffusant de la LED RVB, teinte du boîtier de la photodiode et du phototransistor. Une vue 3D ouverte suit aussitôt.
+- Le panneau de la vue 3D s'ouvre dans le coin de la feuille où il cache le moins les composants du montage. Déplacé à la main, il garde sa place.
+- Aspect en 3D réglable depuis l'inspecteur, composant par composant : longueur des pattes de la LED et de la LED RVB, boîtier transparent ou diffusant de la LED RVB, teinte du boîtier de la photodiode et du phototransistor. Une vue 3D ouverte suit aussitôt.
 - Pièces 3D embarquées remises à jour (LED à vrai dôme, HC-SR04, capteur à effet Hall, roue, châssis) ; la LED RVB, la photodiode et le phototransistor s'y ajoutent. Les inscriptions du HC-SR04 et du capteur à effet Hall restent nettes au zoom.
 
 **LED**
@@ -67,6 +69,7 @@ Format Calver : **ANNÉE.MOIS.incrément**, l'incrément repartant à 0 chaque m
 - Le halo d'une LED allumée est dessiné en dégradé : même aspect, mais l'affichage reste fluide avec beaucoup de LED (jusqu'à deux fois et demie plus d'images par seconde à 300 LED).
 - Les segments allumés de l'afficheur 7 segments (1, 2 et 4 chiffres) et les barres allumées du bargraphe ont désormais un halo, comme la LED, d'autant plus fort que le segment est lumineux.
 - Les halos de la LED RVB, de la NeoPixel, de l'anneau, du ruban et de la matrice NeoPixel sont eux aussi dessinés en dégradé. La matrice gagne une lueur douce à la place d'un disque plein.
+- Le boîtier transparent de la LED RVB se voit aussi sur la feuille, et plus seulement en 3D.
 
 ### Correction
 
