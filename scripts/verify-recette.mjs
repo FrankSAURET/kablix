@@ -531,7 +531,9 @@ if (chrome && PARTIE === 'images') {
 
     await clic(Z); await attendre('return !Object.keys(modifs).length');
     await ev('window.ancienne = true'); await cdp('Page.reload'); // récents relus dans IndexedDB
-    await attendre("return !window.ancienne && typeof modele !== 'undefined' && !!modele");
+    // Par moments la page revient sur l'accueil au lieu de rouvrir la recette (cause non trouvée, P30.19) : le dire clairement.
+    const ligneLa = await attendre(`return !window.ancienne && typeof modele !== 'undefined' && !!modele && lignesDom.has(${JSON.stringify(cle)})`, 10000);
+    if (!ligneLa) throw new Error('ligne absente après rechargement : ' + JSON.stringify(await ev('return { rangs: modele?.rangs?.length, lignes: lignesDom.size, texte: texteCharge.length }')));
     await ev(deplier);
     verif(await attendre(`return ${Z}.querySelector('img')?.naturalWidth === 64`), 'page rechargée : vignette toujours là');
     await clic(Z2); await ev('await presse(true)'); await coller();

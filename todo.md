@@ -12,7 +12,7 @@
 
 1. ✅ (P30.1, v2026.11.5.528, recette A14) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
 2. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
-3. 🔧 (P30.10) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
+3. ✅ (P30.10, v2026.11.5.534, recette K10 à K62) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
 4. ✅ (P30.3, v2026.10.0.178 Kompix Editor, recette K57 ; v2026.11.5.530 Kablix, recette A16) — Traduit horn pour les servo
 5. ✅ (P30.4, v2026.11.5.531, recette R.26 à R.29) — Fais en sorte que je puisse coller des images dans la recette. Si possible dans la zone de texte.
 6. ✅ (P30.5, v2026.10.0.179 Kompix Editor, recette K58) — Tes nouveaux composants 3D sont super. Je fais comment pour les récupérer. Je voudrais un export par piece  et  assemblage au format freecad.
@@ -50,7 +50,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 8. ✅ v2026.10.0.182 (Kompix Editor), recette K61 — **P30.8, Kompix Editor et Kablix** — ajouter ou retirer les broches (barrettes) du Pico et du Pico W. Consigne : `kompix_editor.34.md`.
    - ✅ v2026.11.5.532, recette A17 — **Kablix** : `pico`, `picow`, `pico2` et `pico2w` `2026.12.3` embarqués, propriété `headers` « Barrettes de broches » (`none` au départ, ou `soldered`), exemple `picow-3d`.
 9. ✅ v2026.11.5.533, recette A18 — **P30.9, Kablix** — icône « Recadrer » : reprendre celle de Kompix Editor (`src/webview/mecanique/navcube.mts`, et le bouton de la feuille `media/recentrer.svg` si c'est lui que Frank voit).
-10. 🔧 **P30.10, Kablix** — recette, parties K non traitées : les remettre à jour avec tout ce qui a changé, liens et détails complétés. À faire en dernier dans cette liste, une fois P30.1 à P30.9 livrés. Lire le code de Kompix Editor, sans le modifier. K27.1 et K27.2 sont des explications à lire.
+10. ✅ v2026.11.5.534, recette K10 à K62 — **P30.10, Kablix** — recette, parties K non traitées : les remettre à jour avec tout ce qui a changé, liens et détails complétés. À faire en dernier dans cette liste, une fois P30.1 à P30.9 livrés. Lire le code de Kompix Editor, sans le modifier. K27.1 et K27.2 sont des explications à lire.
 
 ### La recette
 
@@ -63,6 +63,7 @@ Ordre de Frank (30/12/2026) : travail en continu jusqu'au **jeudi 31/12/2026 8 h
 16. ✅ v2026.10.0.188 (Kompix Editor), recette K62 — **P30.16, Kompix Editor** — écrire le format 3MF, par défaut pour l'impression (K25.12). Consigne : `kompix_editor.40.md`.
 17. 🔧 **P30.17, Kablix et Kompix Editor** — LED (A10.9, A10.9a) : le projet d'essai ne permet pas d'atteindre la LED ; longueur des pattes réglable par composant et non pour tous ; LED RVB : transparent ou diffusant ne change rien dans le projet, alors que le paquet est bon.
 18. 🔧 **P30.18, Kablix** — fin de course (A10.7d) : le bouton rouge ne doit pas traverser la tige. A10.7f : réponse A. A13.4 : réponse A, laisser sans lien. A8.3 : Frank demande quoi faire de cette ligne, lui répondre dans la recette.
+19. 🔧 **P30.19, Kablix** — page de la recette : par moments, un rechargement laisse la page sur l'accueil au lieu de rouvrir le dernier fichier (`demarrer` dans `Recette mécatronique.html` avale l'erreur). Vu dans `npm run verify:recette`, partie « Images collées ». Trouver la cause, dans la page ou dans le banc.
 
 ## Suite du 29/12/2026 (points neufs 1 à 3 ci-dessus et réponses de la recette)
 
@@ -76,7 +77,7 @@ Mêmes règles que la section du 28/12. Consigne des points **Kompix Editor** : 
 5. ✅ v2026.11.5.522 **P29.5, Kablix** — contact calculé aussi quand la vue 3D est fermée (A10.7e, réponse B). Essais : recette A10.7g, A10.7h.
 6. ⏳ **P29.6, Kablix et Kompix Editor** — ménage des fichiers d'essai (point neuf 3). Pas fait la nuit : la consigne de nuit interdit de toucher aux fichiers de Frank. À faire de jour. Liste :
    - Kablix, racine, non suivis : `aimant`, `chassis-2-roues`, `engrenage`, `femur`, `fin-de-course`, `hall`, `hcsr04`, `moteur-dc`, `plaque-corps`, `relais-srd`, `roue`, `roulement`, `servo`, `tibia` (`.kompix`), `nouveau-volume.model3d.json`.
-   - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (sert encore à K48, à remettre en état), `.vscode/arduino.yaml`.
+   - Kablix, modifiés : `docs/exemples/recette/essai-montage.model3d.json` (ne sert plus à K15, K16 ni K48, qui prennent `essai-montage-neuf.model3d.json` ; encore cité en B7.5, traitée), `.vscode/arduino.yaml`.
    - Kompix Editor, non suivis : `meshes/`, `sources/`, `nouveau-volume.model3d3.model3d.json`, `nouveau-volume.model3d3.stl`, `nouveau-volume2.model3d.json`. `components/meca/roue.kompix` : réglé avec P29.3, la version de Frank est gardée dans `A Examiner/components/meca/`.
 7. ✅ v2026.10.0.175 **P29.7, Kompix Editor** — trouver la cause des 10 échecs connus du banc de la visionneuse (`npm run bench`), les régler, et faire jouer le banc jusqu'au bout (il s'arrêtait au dixième). Essais : K55. Vient du point 7 du journal v2026.10.0.162. Les 9 échecs de `npm test` restent en attente de K36.11. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.27.md`.
 8. ✅ v2026.10.0.177 **P29.8, Kompix Editor** — aide française des paquets `.kompix` recalée sur les fiches corrigées en v2026.11.5.524. Relevé du 30/12/2026 : 22 paquets en retard (`alim`, `button`, `button-6mm`, `dht11`, `dht22`, `gbf`, `heartbeat`, `keypad`, `ldr`, `led`, `led-ring`, `multimetre`, `neopixel-matrix`, `ntc-temp`, `oled-ssd1306`, `oscillo`, `photodiode`, `phototransistor`, `powerbank`, `rgb-led`, `sonde-logique`, `transistor`), et un essai qui signalera ce retard à l'avenir. Vient du point 6 du journal v2026.11.5.524. Consigne déposée le 30/12/2026 : `C:/Users/Frank/.claude/nuit/a-lancer/kompix_editor.29.md`.
@@ -868,6 +869,22 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.11.5.534 — P30.10 : parties K non traitées de la recette remises à jour (31/12/2026)
+
+1. ✅ **Relues ligne par ligne** : toutes les parties K non traitées (K10 à K62), comparées au code de Kompix Editor v2026.10.0.188 (lu, pas modifié). Titres, numéros et cases Résultat inchangés, sauf K27 (point 6).
+2. ✅ **Noms de l'interface** : « Contraintes » de l'inspecteur → la ligne du lien dans l'arbre ; inspecteur → zone « Propriétés » ; « Cocher Axes » → bouton déjà enfoncé au départ ; `voltage` → « Tension de commande (V) » ; « .kompix vide » → « Nouveau volume 3D ».
+3. ✅ **Détails** : étapes numérotées et noms des pièces en K29, K31, K32, K33 ; questions de K29 à K33 et K50.8 en **[A]** / **[B]** ; fichiers précis avec liens en K29 ; version à installer identique partout (v2026.10.0.188 ou plus).
+4. ✅ **Deux fichiers d'essai neufs** dans `docs/exemples/recette/` : `essai-montage-neuf.model3d.json` (K15, K16, K48 : rien de lié, celui de Frank a la carte déjà posée et reste intact) et `essai-role-fdc.model3d.json` (K32). Contrôlés avec kompix-core : 4 et 3 pièces placées, trois rôles lus comme annoncé.
+5. ✅ **K32 était infaisable** : elle demandait de renommer une pièce, ce que l'éditeur ne sait pas faire. Réécrite sur le fichier fourni ; question neuve K32.3.
+6. ✅ **K27.1 et K27.2** : Frank les avait déjà validées. Une case vide en trop en fin de ligne les faisait passer pour non traitées ; retirée, K27 entourée de ses marqueurs « traité ».
+7. ✅ **Périmé retiré** : images de l'ancien dôme en K34 (fichiers gardés), « viendront ensuite » en K49, volumes des Pico absents de Kablix en K50.8, relais SRD en K36.11.
+8. ℹ️ Les gestes réécrits viennent de la lecture du code : ils n'ont pas été joués à la souris dans Kompix Editor.
+9. ✅ **Contrôles** : typage et construction verts. Aucun titre ni aucun numéro perdu, aucune case Résultat changée. `verify:recette` : 88 / 88 dans la plupart des passages, 85 / 86 dans les autres (point 11).
+10. ℹ️ CHANGELOG non touché : rien ne change pour l'utilisateur. Pas de `.vsix` : le lanceur de nuit le construit.
+11. 🔧 `verify:recette` échoue par moments, partie « Images collées » : après rechargement, la page reste sur l'accueil au lieu de rouvrir la recette. Défaut d'avant ce lot : il se produit aussi avec la recette et le banc de la v2026.11.5.533. Cause non trouvée ; le banc donne maintenant un message clair. Suite en P30.19.
+
+---
 
 # v2026.10.0.188 (Kompix Editor) — P30.16 : le 3MF, format par défaut de l'impression 3D (31/12/2026)
 

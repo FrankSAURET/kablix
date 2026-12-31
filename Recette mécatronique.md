@@ -779,7 +779,7 @@ Recette à la main de toute l'extension, à dérouler avant de déclarer Kompix 
 | 3 | Sens d'« habillage » (§ K6.5). | Renommé « Décor (sans collision) ». | ✅ |
 | 4 | Araignée et patte converties. | Sortie de Béta ? **NON** — restent Béta. | ✅ |
 | 5 | Ruban de LED converti. | Sortie de Béta ? **NON** — reste Béta. | ✅ |
-| 6 | Kompix Editor entièrement validé | Feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)). | ⬜ Le bras robot est monté : l'essayer en K49. Il est câblé et programmé dans Kablix : l'essayer en K50. L'assemblage importé d'un coup : l'essayer en K51 — ton constat : Prépare moi un exemple complet de création de bras robot qui contient à la fois des dessins svg (que tu fais), des cartes électroniques qu'on  peut cabler, des imports 3d en couleurs.<br>Et un autre ou j'importe directement tout un assemblage 3d (en couleur) et que je ne lui ajoute que l'électronique <br>→ noté (28/12), todo P28.16. |
+| 6 | Kompix Editor entièrement validé.<br>Pour le bras robot, trois sections à essayer dans l'ordre :<br>**1.** K49 : la mécanique, avec les dessins SVG et la pince importée.<br>**2.** K50 : le câblage et le programme dans Kablix.<br>**3.** K51 : l'assemblage importé d'un coup, auquel on n'ajoute que l'électronique. | Feu vert pour toucher à Kablix (points ⏳ 18 à 23 de [Kablix-mecatronique\todo.md](todo.md) (partie Kompix Editor)). | ⬜ Le bras robot est monté : l'essayer en K49. Il est câblé et programmé dans Kablix : l'essayer en K50. L'assemblage importé d'un coup : l'essayer en K51 — ton constat : Prépare moi un exemple complet de création de bras robot qui contient à la fois des dessins svg (que tu fais), des cartes électroniques qu'on  peut cabler, des imports 3d en couleurs.<br>Et un autre ou j'importe directement tout un assemblage 3d (en couleur) et que je ne lui ajoute que l'électronique <br>→ noté (28/12), todo P28.16. |
 
 <!-- #region ✅ K11. Axes et points d'ancrage (v2026.10.0.83) : traité -->
 
@@ -841,30 +841,38 @@ Insérer châssis, moteur TT et roue (K12). Mode « Contraindre » : premier cli
 
 ## K15. Pièce fixe et inversion du sens (v2026.10.0.115, Kompix Editor)
 
-Montage de départ : [`Kablix-mecatronique\docs\exemples\recette\essai-montage.model3d.json`](docs/exemples/recette/essai-montage.model3d.json) (châssis, carte Uno en l'air, moteur TT et roue, rien de lié). Fermer sans enregistrer après chaque essai. Les lignes 1 à 3 ont été faites sur l'araignée.
+Montage de départ : [`Kablix-mecatronique\docs\exemples\recette\essai-montage-neuf.model3d.json`](docs/exemples/recette/essai-montage-neuf.model3d.json) (châssis, carte Uno en l'air, moteur TT et roue, rien de lié). Fermer sans enregistrer après chaque essai. Les lignes 1 à 3 ont été faites sur l'araignée.
+
+Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
+
+Fichier neuf : dans ton [`essai-montage.model3d.json`](docs/exemples/recette/essai-montage.model3d.json), la carte est déjà posée sur le châssis. Il n'a pas été touché.
+
+Où lire une contrainte ou une liaison : dans l'arbre des pièces, à gauche. Cliquer la flèche devant `chassis-2-roues`, `moteur-dc` ou `roue` : chaque lien a sa ligne sous les deux pièces qu'il relie. La carte Uno n'a pas de flèche (voir K60) : ses liens se lisent sous `chassis-2-roues`. La position et la rotation se lisent dans la zone « Propriétés », en bas du panneau de gauche.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Survoler une ligne de pièce dans l'arbre. | Une punaise 📌 grisée apparaît à droite.<br>Sans pièce fixe, la première pièce porte une punaise estompée en permanence (pièce de base) ; sa bulle le dit. | ✅ |
 | 2 | Cliquer la punaise d'une autre pièce. | Elle devient pleine et reste visible, l'estompée de la première pièce disparaît.<br>Choisir cette pièce : pas de poignées, message « Cette pièce est fixe : retirez sa punaise pour la déplacer. », case « Pièce fixe » cochée dans l'inspecteur. | ✅ |
 | 3 | Décocher la case « Pièce fixe ». | La pièce est libérée, les poignées reviennent.<br>Ctrl+Z la refixe, Ctrl+Z encore la libère.<br>Enregistrer, rouvrir : la pièce fixe est gardée. | ✅ |
-| 4 | À refaire : blocs gris corrigés (v2026.10.0.184).<br>Ils venaient d'un onglet déplacé dans un autre groupe ou une autre fenêtre.<br>Installer un Kompix Editor à jour (v2026.10.0.184 ou plus), puis recharger la fenêtre.<br>Voir la pose avant d'appliquer, et inverser le sens (touche F). Montage de départ ci-dessus.<br>**0.** Glisser l'onglet du montage à droite, pour en faire un second groupe.<br>**1.** « Contraindre ».<br>Clic sur le dessous de la carte Uno, puis sur le dessus de la plaque du châssis (gestes détaillés en B7.5).<br>**2.** Ne pas appliquer. Taper `3` dans « Décalage », puis remettre `0`.<br>**3.** Clic dans le vide du panneau, puis touche F (ou bouton ⇅ « Inverser »).<br>**4.** Échap.<br>**5.** Refaire 1 et 3, puis « Appliquer ».<br>**6.** Regarder la section « Contraintes » de l'inspecteur.<br>**7.** Ctrl+Z. | Étape 0 : châssis et carte restent en couleur, comme pendant toute la suite. S'ils sont gris, noter à quelle étape.<br>Étape 1 : la carte se montre tout de suite posée sur la plaque. Le titre de l'onglet n'est pas marqué « modifié ».<br>Étape 2 : la carte monte de 3 mm, puis redescend.<br>Étape 3 : ⇅ s'enfonce. La carte se retourne : composants vers le bas, elle traverse la plaque.<br>C'est normal, c'est l'autre sens.<br>Étape 4 : la carte revient en l'air, rien n'a changé.<br>Étape 6 : une ligne ✓ « Tenue ».<br>Étape 7 : un seul Ctrl+Z défait tout. | ⬜ |
+| 4 | À refaire : blocs gris corrigés (v2026.10.0.184).<br>Ils venaient d'un onglet déplacé dans un autre groupe ou une autre fenêtre.<br>Voir la pose avant d'appliquer, et inverser le sens (touche F). Montage de départ ci-dessus.<br>**0.** Glisser l'onglet du montage à droite, pour en faire un second groupe.<br>**1.** « Contraindre ».<br>Clic sur le dessous de la carte Uno, puis sur le dessus de la plaque du châssis (gestes détaillés en B7.5).<br>**2.** Ne pas appliquer. Taper `3` dans « Décalage », puis remettre `0`.<br>**3.** Clic dans le vide du panneau, puis touche F (ou bouton ⇅ « Inverser »).<br>**4.** Échap.<br>**5.** Refaire 1 et 3, puis « Appliquer ».<br>**6.** Dans l'arbre, déplier `chassis-2-roues` et lire la ligne du lien avec `arduino-uno`.<br>**7.** Ctrl+Z. | Étape 0 : châssis et carte restent en couleur, comme pendant toute la suite. S'ils sont gris, noter à quelle étape.<br>Étape 1 : la carte se montre tout de suite posée sur la plaque. Le titre de l'onglet n'est pas marqué « modifié ».<br>Étape 2 : la carte monte de 3 mm, puis redescend.<br>Étape 3 : ⇅ s'enfonce. La carte se retourne : composants vers le bas, elle traverse la plaque.<br>C'est normal, c'est l'autre sens.<br>Étape 4 : la carte revient en l'air, rien n'a changé.<br>Étape 6 : la ligne commence par ✓ (bulle « Tenue »).<br>Étape 7 : un seul Ctrl+Z défait tout. | ⬜ |
 | 5 | Inverser un « Trou sur trou ».<br>**1.** « Contraindre ». Clic sur le bord d'un trou de vis de la carte Uno, vu de dessous (bulle « cercle Ø … »).<br>**2.** Clic sur le bord du trou de la plaque marqué par la bille `roue-folle-1`, vu de dessus.<br>**3.** Touche F, puis encore F.<br>**4.** Échap. | Étape 2 : carte posée sur la plaque, les deux trous l'un sur l'autre.<br>Étape 3 : premier F, la carte se retourne, les trous restent l'un sur l'autre ; second F, elle revient à l'endroit. | ⬜ réécrite v2026.11.5.519 — ton constat : A détailler |
 | 5b | Inverser une « Arête sur arête ».<br>**1.** « Contraindre ». Clic sur le milieu d'un grand bord de la carte Uno (bulle « milieu d'arête »).<br>**2.** Clic sur le milieu du bord avant ou arrière du dessus de la plaque.<br>**3.** Touche F.<br>**4.** Clic dans le champ « Décalage » s'il est actif, taper F.<br>**5.** Échap. | Étape 2 : les deux bords sont confondus, milieu sur milieu.<br>Étape 3 : la carte fait demi-tour autour de ce milieu.<br>Étape 4 : F dans le champ ne fait rien basculer. | ⬜ |
 | 5c | Inverser une « Arête sur face ».<br>**1.** « Contraindre ». Clic sur le milieu d'un grand bord du dessous de la carte Uno.<br>**2.** Clic sur le dessus de la plaque du châssis.<br>**3.** Touche F.<br>**4.** Échap. | Étape 2 : le bord de la carte est au niveau du dessus de la plaque.<br>Étape 3 : la carte passe de l'autre côté, sous le dessus de la plaque. Elle peut se mettre debout : normal. | ⬜ |
-| 6 | Inverser une liaison. Cocher « Axes » pour voir les billes.<br>**1.** Bouton « Liaison ». Clic sur la bille `moyeu` de la roue, puis sur la bille `arbre` du moteur.<br>**2.** Type « Pivot », « Appliquer ».<br>**3.** Clic sur la roue, lire « Rotation (°) » dans l'inspecteur.<br>**4.** Ctrl+Z. Refaire 1 et 2 avec un appui sur F avant « Appliquer ». Relire « Rotation (°) ».<br>**5.** Ctrl+Z. Refaire 1, choisir le type « Rotule », regarder ⇅. Échap. | Étape 2 : la roue vient au centre du moteur et le traverse. C'est connu : la bille `arbre` est au milieu de l'arbre.<br>Étape 3 : Z = 0.<br>Étape 4 : Z = 180, la roue est montée à l'envers. La différence se voit peu, d'où la lecture du chiffre.<br>Étape 5 : ⇅ est grisé. | ⬜ réécrite v2026.11.5.519 — ton constat : A détailler |
-| 7 | Le sens inversé est gardé.<br>**1.** Refaire la liaison inversée de la ligne 6 (avec F), « Appliquer ».<br>**2.** Clic sur le moteur, le déplacer avec la flèche X.<br>**3.** Menu ☰, « Enregistrer sous… » : `C:\tmp\essai-sens.model3d.json`. Fermer, puis rouvrir ce fichier.<br>**4.** Clic sur la roue, lire « Rotation (°) ». | Étape 2 : la roue suit le moteur.<br>Étape 4 : toujours Z = 180, la roue est encore sur le moteur. | ⬜ réécrite v2026.11.5.519 — ton constat : A détailler |
+| 6 | Inverser une liaison. Le bouton « Axes » de la barre doit être enfoncé (il l'est au départ) : il montre les billes.<br>**1.** Bouton « Liaison ». Clic sur la bille `moyeu` de la roue, puis sur la bille `arbre` du moteur.<br>**2.** Type « Pivot », « Appliquer ».<br>**3.** Clic sur la roue, lire « Rotation (°) » dans la zone « Propriétés ».<br>**4.** Ctrl+Z. Refaire 1 et 2 avec un appui sur F avant « Appliquer ». Relire « Rotation (°) ».<br>**5.** Ctrl+Z. Refaire 1, choisir le type « Rotule », regarder ⇅. Échap. | Étape 2 : la roue vient au centre du moteur et le traverse. C'est connu : la bille `arbre` est au milieu de l'arbre.<br>Étape 3 : Z = 0.<br>Étape 4 : Z = 180, la roue est montée à l'envers. La différence se voit peu, d'où la lecture du chiffre.<br>Étape 5 : ⇅ est grisé. | ⬜ réécrite v2026.11.5.519 — ton constat : A détailler |
+| 7 | Le sens inversé est gardé.<br>**1.** Refaire la liaison inversée de la ligne 6 (avec F), « Appliquer ».<br>**2.** Clic sur le moteur, le déplacer avec la flèche X.<br>**3.** Menu ☰, « Enregistrer sous… » : `C:\tmp\essai-sens.model3d.json`. Fermer, puis rouvrir ce fichier.<br>**4.** Clic sur la roue, lire « Rotation (°) » dans la zone « Propriétés ». | Étape 2 : la roue suit le moteur.<br>Étape 4 : toujours Z = 180, la roue est encore sur le moteur. | ⬜ réécrite v2026.11.5.519 — ton constat : A détailler |
 
 ## K16. Aperçu de la pose et type de contrainte (v2026.10.0.116, Kompix Editor)
 
-Montage de départ : le même qu'en K15, [`Kablix-mecatronique\docs\exemples\recette\essai-montage.model3d.json`](docs/exemples/recette/essai-montage.model3d.json). Le rouvrir neuf avant chaque ligne, fermer sans enregistrer.
+Montage de départ : le même qu'en K15, [`Kablix-mecatronique\docs\exemples\recette\essai-montage-neuf.model3d.json`](docs/exemples/recette/essai-montage-neuf.model3d.json). Le rouvrir neuf avant chaque ligne, fermer sans enregistrer.
+
+Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 4 | Une liaison impossible est refusée.<br>**1.** « Liaison » : bille `moteur-droit-fixation-1` du châssis, puis bille `fixation-1_2` du moteur.<br>Type « Encastrement », « Appliquer ». Le châssis est porté par le moteur.<br>**2.** « Liaison » dans l'autre sens : bille `fixation-2_2` du moteur, puis bille `bord-avant` du châssis.<br>**3.** Échap. | Étape 2 : rien ne bouge. Une phrase rouge dit qu'une liaison ne peut pas fermer une boucle. « Appliquer » est grisé. | ⬜ |
 | 5 | Le bon type est proposé tout seul. Pour chaque cas : « Contraindre », les deux clics, lire le type, Échap.<br>**1.** Dessous de la carte Uno, puis dessus de la plaque.<br>**2.** Trou de la carte, puis trou de la plaque.<br>**3.** Bord de la carte, puis bord de la plaque.<br>**4.** Bord de la carte, puis dessus de la plaque.<br>**5.** Bouton « Liaison » : bille `moyeu` de la roue, puis bille `arbre` du moteur. | Étape 1 : « Face sur face ».<br>Étape 2 : « Trou sur trou ».<br>Étape 3 : « Arête sur arête ».<br>Étape 4 : « Arête sur face ».<br>Étape 5 : « Pivot ». | ⬜ |
-| 6 | Changer le type après coup, dans la section « Contraintes » de l'inspecteur.<br>**1.** Lier la roue au moteur en « Pivot » (gestes de K15, ligne 6).<br>**2.** Roue choisie : sur la ligne de la liaison, choisir « Glissière » dans la liste.<br>**3.** Ctrl+Z.<br>**4.** Poser la carte bord sur bord (« Arête sur arête », gestes de K15, ligne 5b), « Appliquer ».<br>Carte choisie : changer le type en « Arêtes parallèles ».<br>**5.** Ctrl+Z deux fois. Poser la carte « Face sur face », « Appliquer ». Regarder la liste du type. | Étape 2 : ligne toujours ✓.<br>Étape 3 : retour à « Pivot ».<br>Étape 4 : le changement est accepté, ligne ✓.<br>Étape 5 : liste grisée, un seul type est possible. | ⬜ |
-| 7 | Le type changé est gardé.<br>**1.** Refaire les étapes 1 et 2 de la ligne 6 (roue en « Glissière »).<br>**2.** Menu ☰, « Enregistrer sous… » : `C:\tmp\essai-type.model3d.json`. Fermer, puis rouvrir ce fichier.<br>**3.** Clic sur la roue, section « Contraintes ». | Étape 3 : le type est toujours « Glissière ». | ⬜ |
+| 6 | Changer le type après coup, dans l'arbre des pièces.<br>**1.** Lier la roue au moteur en « Pivot » (gestes de K15, ligne 6).<br>**2.** Dans l'arbre, déplier `roue`. Sur la ligne de la liaison, choisir « Glissière » dans la liste.<br>**3.** Ctrl+Z.<br>**4.** Poser la carte bord sur bord (« Arête sur arête », gestes de K15, ligne 5b), « Appliquer ».<br>Dans l'arbre, déplier `chassis-2-roues`. Sur la ligne du lien, changer le type en « Arêtes parallèles ».<br>**5.** Ctrl+Z deux fois. Poser la carte « Face sur face », « Appliquer ». Regarder la liste du type, sur la même ligne. | Étape 2 : ligne toujours ✓.<br>Étape 3 : retour à « Pivot ».<br>Étape 4 : le changement est accepté, ligne ✓.<br>Étape 5 : liste grisée, un seul type est possible. | ⬜ |
+| 7 | Le type changé est gardé.<br>**1.** Refaire les étapes 1 et 2 de la ligne 6 (roue en « Glissière »).<br>**2.** Menu ☰, « Enregistrer sous… » : `C:\tmp\essai-type.model3d.json`. Fermer, puis rouvrir ce fichier.<br>**3.** Dans l'arbre, déplier `roue` et lire la ligne de la liaison. | Étape 3 : le type est toujours « Glissière ». | ⬜ |
 
 Lignes 1 à 3 retirées : elles sont dans K15, ligne 4. Copie des lignes retirées : [`Kablix-mecatronique\A Examiner\recette-lignes-redondantes-v519.md`](A%20Examiner/recette-lignes-redondantes-v519.md).
 
@@ -873,7 +881,7 @@ Lignes 1 à 3 retirées : elles sont dans K15, ligne 4. Copie des lignes retiré
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | **1.** Barre d'activité de VS Code, icône cube « Kompix Editor », « Nouveau volume 3D ».<br>**2.** L'enregistrer sous [`C:\tmp\essai-vue.model3d.json`](file:///C:/tmp/essai-vue.model3d.json).<br>**3.** Ne toucher à rien. | La grille se voit tout de suite, sans cliquer « Recadrer ». | ✅ |
-| 2 | À refaire : le groupe « Mécanique » est revenu (v2026.10.0.183).<br>Cause : ton dossier [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca`](../Kablix/kompix_editor/components/meca/), inscrit dans les réglages, contient les mêmes composants que l'extension ; ils passaient tous dans « Ma bibliothèque ».<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.183 ou plus), puis recharger la fenêtre.<br>**2.** « Nouveau volume 3D », l'enregistrer sous `C:\tmp\essai-vue-3.model3d.json`.<br>**3.** Panneau Bibliothèque : déplier « Mécanique ».<br>**4.** Double-clic sur « Aimant ». | Étape 3 : « Mécanique » est là, avec tous ses composants.<br>« Ma bibliothèque » a disparu : tu n'as aucun composant que l'extension ne fournit pas.<br>Étape 4 : l'aimant apparaît cadré à l'écran, sans cliquer « Recadrer ». | ⬜ |
+| 2 | À refaire : le groupe « Mécanique » est revenu (v2026.10.0.183).<br>Cause : ton dossier [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca`](../Kablix/kompix_editor/components/meca/), inscrit dans les réglages, contient les mêmes composants que l'extension ; ils passaient tous dans « Ma bibliothèque ».<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre.<br>**2.** « Nouveau volume 3D », l'enregistrer sous `C:\tmp\essai-vue-3.model3d.json`.<br>**3.** Panneau Bibliothèque : déplier « Mécanique ».<br>**4.** Double-clic sur « Aimant ». | Étape 3 : « Mécanique » est là, avec tous ses composants.<br>« Ma bibliothèque » a disparu : tu n'as aucun composant que l'extension ne fournit pas.<br>Étape 4 : l'aimant apparaît cadré à l'écran, sans cliquer « Recadrer ». | ⬜ |
 | 3 | **1.** Créer un autre volume vide, [`C:\tmp\essai-vue-2.model3d.json`](file:///C:/tmp/essai-vue-2.model3d.json).<br>**2.** Ouvrir un autre fichier : il passe devant.<br>**3.** Fermer VS Code en entier, puis le rouvrir.<br>**4.** Clic sur l'onglet [`essai-vue-2.model3d.json`](file:///C:/tmp/essai-vue-2.model3d.json). | Étape 4 : la grille se voit. | ✅ |
 
 ## K18. Mouvements restants (v2026.10.0.118, Kompix Editor)
@@ -895,7 +903,7 @@ Montage de départ, commun à K18, K19 et K20 : ouvrir [`kompix_editor\component
 | 4 | Changer la liaison en glissière (liste de la section « Contraintes »). | Une flèche droite cyan le long de l'axe, « Libre : 1 translation selon … ».<br>En encastrement : « Entièrement tenue : plus aucun mouvement. », la marque « (−) » disparaît. | ✅ |
 | 5 | Pièce sans aucun lien dans un assemblage lié. | « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) », six flèches. | ✅ |
 | 6 | Face sur face entre deux pièces. | 2 flèches droites dans le plan, 1 flèche courbe autour de la normale.<br>Ajouter un trou sur trou : il ne reste que la rotation. | ✅ |
-| 7 | À refaire : vue éclatée et vue Kablix corrigées (v2026.10.0.184).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.184 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\essai-liaison.model3d.json`](../Kablix/kompix_editor/components/meca/essai-liaison.model3d.json). Choisir une roue.<br>**3.** Pousser le curseur « Éclaté » à fond, puis le ramener à 0.<br>**4.** Cliquer « Vue Kablix », puis recliquer.<br>**5.** « Contraindre », puis Échap. | Étape 3 : les roues s'écartent du châssis, qui ne bouge pas s'il est punaisé. À 0, tout revient en place.<br>Étape 4 : les deux roues sont là, en couleur, un peu simplifiées ; un message le dit.<br>Les flèches magenta disparaissent dans les trois cas et reviennent après. | ⬜ |
+| 7 | À refaire : vue éclatée et vue Kablix corrigées (v2026.10.0.184).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca\essai-liaison.model3d.json`](../Kablix/kompix_editor/components/meca/essai-liaison.model3d.json). Choisir une roue.<br>**3.** Pousser le curseur « Éclaté » à fond, puis le ramener à 0.<br>**4.** Cliquer « Vue Kablix », puis recliquer.<br>**5.** « Contraindre », puis Échap. | Étape 3 : les roues s'écartent du châssis, qui ne bouge pas s'il est punaisé. À 0, tout revient en place.<br>Étape 4 : les deux roues sont là, en couleur, un peu simplifiées ; un message le dit.<br>Les flèches magenta disparaissent dans les trois cas et reviennent après. | ⬜ |
 
 ## K19. Butées des liaisons (v2026.10.0.119, Kompix Editor)
 
@@ -940,7 +948,7 @@ Ouvrir [`components/relais-srd.kompix`](../Kablix/kompix_editor/components/relai
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | À refaire : pattes et textes refaits (v2026.10.0.185).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.185 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (OMRON).<br>**3.** Regarder le volume de dessus, puis de dessous. | Six pattes droites, carrées de 0,5 mm, sous le boîtier.<br>« OMRON » a la forme du vrai logo.<br>Le dessin 2D n'a pas changé : pattes écartées. | ⬜ |
+| 1 | À refaire : pattes et textes refaits (v2026.10.0.185).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) (OMRON).<br>**3.** Regarder le volume de dessus, puis de dessous. | Six pattes droites, carrées de 0,5 mm, sous le boîtier.<br>« OMRON » a la forme du vrai logo.<br>Le dessin 2D n'a pas changé : pattes écartées. | ⬜ |
 | 2 | À refaire : pattes et textes refaits (v2026.10.0.185).<br>**1.** Ouvrir [`relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>**2.** Regarder le dessin, panneau « Dessin ».<br>**3.** Regarder le volume de dessus, puis de dessous. | Pastille « Béta », boîtier bleu marqué « SRD » et la tension dessous (« 5VDC » à l'ouverture), cinq pattes écartées : B1 et B2 (bobine, à gauche en haut et en bas), Com (à gauche au milieu), NO (à droite en haut) et NF (à droite en bas).<br>Volume : cinq broches droites, carrées de 0,5 mm ; « SONGLE » en italique à empattements, comme sur le vrai. | ⬜ |
 | 3 | Propriété « tension de bobine » à 12. | L'inscription devient « 12VDC » sur le dessin, « SRD-12VDC-SL-C » sur le volume. | ✅ |
 | 4 | À refaire : les rallonges sont retirées (v2026.10.0.185).<br>`relais-srd`, vue 3D : tourner autour du volume. | Boîtier bleu avec ses inscriptions (détail en K41).<br>Cinq broches droites sous le boîtier, plus rien entre elles et les pastilles.<br>Taille du boîtier proche du vrai (19,6 × 15,4 × 15,5 mm). | ⬜ |
@@ -967,7 +975,7 @@ Points 3 et 9 de Frank (17/12/2026). Cause du point 3 : le dernier ensemble d'un
 
 ## K23. Billes qui suivent, bulles des axes, symbole des mouvements, outil de pose (v2026.10.0.123, Kompix Editor)
 
-Points 1, 10, 11 et 4 de Frank (17/12/2026). Fichier d'essai : [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json`](../Kablix/kompix_editor/components/SuppressionAssemblage.model3d.json) (servo avec ses axes `horn`, `fixation-1`, `fixation-2`, aimant avec `pose`). Le fermer à la fin sans enregistrer.
+Points 1, 10, 11 et 4 de Frank (17/12/2026). Fichier d'essai : [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\SuppressionAssemblage.model3d.json`](../Kablix/kompix_editor/components/SuppressionAssemblage.model3d.json) (servo avec ses axes « palonnier » (`horn` dans le fichier, voir K57), `fixation-1`, `fixation-2`, aimant avec `pose`). Le fermer à la fin sans enregistrer.
 
 Réponse au point 4 : l'outil qui apparaît au clic sur une pièce (l'aimant par exemple) est l'**outil de pose**.
 
@@ -1010,7 +1018,7 @@ Points 2, 7 et 8 de Frank (17/12/2026).
 | 4 | Les deux pièces de la ligne 2 dépliées.<br>Sous `femur-gh`, taper `30` dans le champ angle de `pivot-1`, Entrée.<br>Regarder la même ligne sous `servo-hanche-gh`.<br>Ctrl+Z. | La patte tourne ; la copie sous `servo-hanche-gh` affiche aussi 30. Ctrl+Z rend l'angle d'avant aux deux copies. | ✅ |
 | 5 | Les deux pièces de la ligne 2 dépliées.<br>Sous `femur-gh`, cliquer ▶ de `pivot-1`. Regarder la copie sous `servo-hanche-gh`. Cliquer ■ sur la copie. | La patte va et vient ; les deux copies montrent ■ et leurs curseurs bougent ensemble. ■ sur la copie arrête tout, la pose revient. | ✅ |
 | 6 | `femur-gh` dépliée : cliquer sa flèche, puis la recliquer. | Ses axes et ses liens se cachent (flèche ▸), puis reviennent (▾).<br>Les pièces qu'elle porte restent visibles. | ✅ |
-| 7 | À refaire : corrigé en v2026.10.0.186.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.186 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**3.** Cliquer la flèche du titre `araignee`.<br>**4.** Cliquer le tibia gauche haut (`tibia-gh`) dans la vue 3D. | Étape 2 : les pièces sont repliées.<br>Étape 3 : toutes les pièces se cachent sous le titre.<br>Étape 4 : l'ensemble s'ouvre, la ligne `tibia-gh` est choisie et visible, les pièces restent repliées. | ⬜ corrigé v2026.10.0.186, à revérifier. Ton constat : ❌ ça repositione sur la ligne mais tout est déplié |
+| 7 | À refaire : corrigé en v2026.10.0.186.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**3.** Cliquer la flèche du titre `araignee`.<br>**4.** Cliquer le tibia gauche haut (`tibia-gh`) dans la vue 3D. | Étape 2 : les pièces sont repliées.<br>Étape 3 : toutes les pièces se cachent sous le titre.<br>Étape 4 : l'ensemble s'ouvre, la ligne `tibia-gh` est choisie et visible, les pièces restent repliées. | ⬜ corrigé v2026.10.0.186, à revérifier. Ton constat : ❌ ça repositione sur la ligne mais tout est déplié |
 | 8 | Cliquer le titre « Pièces ». Le recliquer. | La liste entière se replie, puis revient. | ✅ |
 | 9 | À refaire avec « Mécanique », revenue en v2026.10.0.183.<br>**1.** Déplier « Mécanique ». Laisser la souris sur « Aimant ».<br>**2.** Cliquer le titre « Mécanique ».<br>**3.** Taper `roue` dans la recherche, puis effacer. | Étape 1 : la bulle finit par « Votre version, lue dans vos dossiers de bibliothèque ».<br>Étape 2 : « Mécanique » se replie.<br>Étape 3 : les résultats se montrent quand même ; recherche effacée, « Mécanique » est de nouveau repliée. | ⬜ |
 | 10 | Saisir le bord droit du panneau (le curseur devient ↔, un trait bleu s'allume), glisser vers la droite, puis très loin à gauche, puis très loin à droite. | Le panneau suit la souris ; il ne descend pas sous 90 px et ne dépasse pas 520 px. La vue 3D prend le reste. | ✅ |
@@ -1077,19 +1085,23 @@ Votre demande de B1.7a.
 | 10 | Bouts d'arête en premier (v2026.10.0.187).<br>**1.** « Contraindre ».<br>Poser la souris tout près d'un coin d'une équerre, sans Maj (la plaque a des coins arrondis : elle ne convient pas).<br>**2.** Glisser la souris le long de l'arête, vers son milieu. | Étape 1 : la bulle commence par « bout d'arête ».<br>Étape 2 : loin du coin, la bulle commence par « milieu d'arête ». | ⬜ |
 | 11 | Les trois faces du coin (v2026.10.0.187).<br>**1.** « Contraindre ». Poser la souris tout près d'un coin d'une équerre, sans bouger.<br>**2.** Appuyer sur Espace jusqu'aux « face ».<br>**3.** S'arrêter sur la deuxième face et cliquer.<br>**4.** Échap. | Étape 2 : après les bouts et les milieux, trois faces.<br>La première est celle sous la souris ; le trait jaune change de direction à chaque face.<br>Étape 3 : le panneau du bas annonce « Bouge : face de equerre-… ». | ⬜ |
 
+<!-- #region ✅ K27. Billes et collisions du montage châssis + moteur + roue (v2026.10.0.127, Kompix Editor) : traité -->
+
 ## K27. Billes et collisions du montage châssis + moteur + roue (v2026.10.0.127, Kompix Editor)
 
 Votre demande de B1.7g : comment sont posées les billes, et pourquoi 2 collisions. Les deux étaient fausses ; le calcul des collisions est corrigé.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Explication (à lire) : d'où viennent les billes. | Une bille = un axe d'assemblage (un point, une direction). Trois sources :<br>**1.** **le paquet** — chaque pièce de bibliothèque déclare ses axes nommés dans son `.kompix` (roue : `moyeu` ; châssis : `roue-gauche`, `roue-droite`, fixations du moteur… ; moteur : `arbre`, `fixation-1`, `fixation-2`).<br>À l'insertion, ils sont copiés dans l'assemblage et portés par la pièce (renommés au besoin : `moyeu_2` pour la 2e roue).<br>**2.** **« Ajouter un axe »** (inspecteur) — sur le bord d'un trou (centre du cercle, axe du trou), le milieu d'une arête ou une face (normale).<br>**3.** **La liaison** — elle ne crée pas de bille : elle déplace la première pièce pour que sa bille vienne sur la seconde, zéros confondus, directions alignées ; ⇅ (ou F) retourne la pièce sur l'axe.<br>La liaison est gardée : la pièce suit ensuite celle qui la porte. | ✅ Lu. | ⬜ |
-| 2 | Explication (à lire) : les 2 collisions de B1.7g. | **Châssis × roue** : la jante était comptée par sa boîte englobante, qui déborde d'environ 1 mm sous la plaque ; la vraie jante n'a à cet endroit que le bossage du moyeu (rayon 5 mm), 11 mm sous la plaque.<br>**Roue × moteur** : l'arbre (Ø 5,4) est emmanché dans l'alésage du moyeu (Ø 5,3) : contact voulu.<br>Correction : une pièce à maillage (jante, pneu, moteur) compte par ses vrais triangles ; l'arbre d'une pièce liée en pivot n'est plus signalé contre la pièce qu'il porte. | ✅ Lu. | ⬜ |
+| 1 | Explication (à lire) : d'où viennent les billes. | Une bille = un axe d'assemblage (un point, une direction). Trois sources :<br>**1.** **le paquet** — chaque pièce de bibliothèque déclare ses axes nommés dans son `.kompix` (roue : `moyeu` ; châssis : `roue-gauche`, `roue-droite`, fixations du moteur… ; moteur : `arbre`, `fixation-1`, `fixation-2`).<br>À l'insertion, ils sont copiés dans l'assemblage et portés par la pièce (renommés au besoin : `moyeu_2` pour la 2e roue).<br>**2.** **« Ajouter un axe »** (inspecteur) — sur le bord d'un trou (centre du cercle, axe du trou), le milieu d'une arête ou une face (normale).<br>**3.** **La liaison** — elle ne crée pas de bille : elle déplace la première pièce pour que sa bille vienne sur la seconde, zéros confondus, directions alignées ; ⇅ (ou F) retourne la pièce sur l'axe.<br>La liaison est gardée : la pièce suit ensuite celle qui la porte. | ✅ Lu. |
+| 2 | Explication (à lire) : les 2 collisions de B1.7g. | **Châssis × roue** : la jante était comptée par sa boîte englobante, qui déborde d'environ 1 mm sous la plaque ; la vraie jante n'a à cet endroit que le bossage du moyeu (rayon 5 mm), 11 mm sous la plaque.<br>**Roue × moteur** : l'arbre (Ø 5,4) est emmanché dans l'alésage du moyeu (Ø 5,3) : contact voulu.<br>Correction : une pièce à maillage (jante, pneu, moteur) compte par ses vrais triangles ; l'arbre d'une pièce liée en pivot n'est plus signalé contre la pièce qu'il porte. | ✅ Lu. |
 | 3 | Refaire B1.7d à B1.7f (châssis, moteur, roue ; moteur contraint trou sur trou sur l'équerre intérieure gauche).<br>Puis « Liaison » : bille `moyeu` de la roue, puis bille `roue-gauche` du châssis, type « Pivot », bouton ⇅ (bossage du moyeu côté moteur), « Appliquer ».<br>Cocher « Collisions ». | La roue est au bout de l'arbre, bossage vers le moteur. Aucune collision signalée. | ✅ |
 | 4 | Ctrl+Z (annule la liaison), refaire la liaison sans ⇅, « Appliquer ». | La roue est à l'envers (bossage dehors) : la jante mord vraiment le bord de la plaque (environ 1 mm).<br>Une collision châssis × roue : elle est réelle. | ✅ |
 | 5 | Choisir la roue, la déplacer de 5 mm vers le châssis (flèche X). | Collision châssis × roue : une vraie collision reste vue. Ctrl+Z. | ✅ |
 | 6 | Question : la bille `roue-gauche` du paquet `chassis-2-roues` pose la roue gauche à l'envers sans ⇅.<br>Faut-il la retourner dans le paquet (`inverse`), pour que la roue gauche se monte droite sans ⇅ ?<br>Votre copie du châssis est modifiée et non enregistrée : rien touché. | Votre réponse. | ✅ non pas de modif |
 | 7 | Limites connues : deux pièces à maillage entre elles restent comparées par leurs boîtes ; une pièce dessinée entièrement enfermée dans un maillage n'est pas vue. | Lu. | ✅ |
+
+<!-- #endregion -->
 
 ## K28. Supprimer une carte emporte ses axes et ses billes (v2026.10.0.128, Kompix Editor)
 
@@ -1112,88 +1124,97 @@ Votre constat de B7.3 n'a pas pu être reproduit sur la version actuelle : depui
 
 Votre constat de K6.13 : un clic sur le `.step` l'ouvrait en aperçu, l'onglet actif n'était plus Kompix et l'entrée « Importer dans l'éditeur Kompix ouvert » disparaissait du menu. Restait l'import d'assemblage STEP, qui demande un projet Kablix. L'entrée tient maintenant tant qu'un éditeur Kompix est ouvert, vient en tête du menu et vise le dernier onglet Kompix actif.
 
+Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
+
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\nouveau-volume.model3d.json`](../Kablix/kompix_editor/components/nouveau-volume.model3d.json) (ou Nouveau volume 3D).<br>Dans l'Explorateur de VS Code, clic gauche sur [`kompix_editor\components\imports\lcd\WC1602A.step`](../Kablix/kompix_editor/components/imports/lcd/WC1602A.step) (il s'ouvre en aperçu), puis clic droit dessus, « Importer dans l'éditeur Kompix ouvert ». | L'entrée est la première du groupe Kompix, au-dessus de « Importer un assemblage STEP dans un projet Kablix… ».<br>Aucune boîte de dialogue : les pièces du STEP arrivent dans l'onglet Kompix (OpenCascade se télécharge la première fois, c'est normal). | ⬜ |
-| 2 | Même chose avec un `.stl`, un `.3mf`, puis un `.scad`. | Chaque fichier arrive dans l'onglet Kompix, sans question, en mm, Z en haut. | ⬜ |
-| 3 | Dans l'Explorateur, choisir deux fichiers ensemble (Ctrl+clic, par exemple un `.stl` et un `.step`), clic droit sur l'un, « Importer dans l'éditeur Kompix ouvert ». | Les deux arrivent dans l'onglet Kompix. | ⬜ |
+| 2 | Garder l'onglet de la ligne 1 ouvert.<br>Dans l'Explorateur, clic droit sur chacun de ces fichiers, puis « Importer dans l'éditeur Kompix ouvert » :<br>**1.** [`kompix_editor\components\imports\meshes\608zz_ball_bearing.stl`](../Kablix/kompix_editor/components/imports/meshes/608zz_ball_bearing.stl)<br>**2.** [`kompix_editor\TestKompixEditor\LED-RGB.3mf`](../Kablix/kompix_editor/TestKompixEditor/LED-RGB.3mf)<br>**3.** [`kompix_editor\components\imports\engrenage\engrenage.scad`](../Kablix/kompix_editor/components/imports/engrenage/engrenage.scad) | Chaque fichier arrive dans l'onglet Kompix, sans question, en mm, Z en haut.<br>Étape 1 : un roulement.<br>Étape 2 : une LED RVB.<br>Étape 3 : un engrenage. Il faut OpenSCAD sur le PC ; s'il n'est pas trouvé, un message le dit. | ⬜ |
+| 3 | **1.** Dans l'Explorateur, clic sur [`kompix_editor\components\imports\meshes\608zz_ball_bearing.stl`](../Kablix/kompix_editor/components/imports/meshes/608zz_ball_bearing.stl).<br>**2.** Ctrl+clic sur [`kompix_editor\components\imports\lcd\WC1602A.step`](../Kablix/kompix_editor/components/imports/lcd/WC1602A.step).<br>**3.** Clic droit sur l'un des deux, « Importer dans l'éditeur Kompix ouvert ». | Les deux arrivent dans l'onglet Kompix. | ⬜ |
 | 4 | Ctrl+Z dans l'onglet Kompix. | Le dernier import disparaît en un seul pas (un STEP entier compris). | ⬜ |
-| 5 | Deux volumes ouverts dans deux onglets Kompix : cliquer dans le second, puis clic droit sur un `.stl` dans l'Explorateur, « Importer dans l'éditeur Kompix ouvert ».<br>Fermer tous les onglets Kompix et refaire le clic droit. | La pièce arrive dans le second (le dernier actif). Plus aucun onglet Kompix : l'entrée n'apparaît plus. | ⬜ |
-| 6 | Question : « le clic sur le step puis importer » voulait-il dire choisir le `.step` dans l'Explorateur, puis le bouton « Importer… » de la barre Kompix ?<br>Ce cas garde le sélecteur de fichier (VS Code ne donne pas la sélection de l'Explorateur à l'extension). | Ta réponse. | ⬜ |
+| 5 | **1.** Menu ☰, « Nouveau volume 3D (.model3d.json) », deux fois : `C:\tmp\essai-a.model3d.json`, puis `C:\tmp\essai-b.model3d.json`.<br>**2.** Cliquer dans l'onglet `essai-b`.<br>**3.** Dans l'Explorateur, clic droit sur [`kompix_editor\components\imports\meshes\608zz_ball_bearing.stl`](../Kablix/kompix_editor/components/imports/meshes/608zz_ball_bearing.stl), « Importer dans l'éditeur Kompix ouvert ».<br>**4.** Fermer tous les onglets Kompix, puis refaire le clic droit. | Étape 3 : le roulement arrive dans `essai-b`, le dernier onglet actif.<br>Étape 4 : l'entrée n'est plus dans le menu. | ⬜ |
+| 6 | Question : depuis la barre de Kompix Editor, l'import ouvre toujours une boîte pour choisir le fichier.<br>VS Code ne dit pas à l'extension quel fichier est choisi dans l'Explorateur.<br>**[A]** Le clic droit des lignes 1 à 5 est bien ce que tu voulais.<br>**[B]** Tu voulais dire autre chose : le décrire. | Ta réponse : A ou B. | ⬜ |
 
 ## K30. Boutons clairs, Paramètres et Signaler dans le menu ☰, hauteur des zones du panneau de gauche (v2026.10.0.130, Kompix Editor)
 
 Points neufs 1, 3 et 6 du todo. Boutons : fond blanc au repos, `#E6FBFD` enfoncés, contour de 1 px à la couleur d'accent du thème, dans les deux thèmes. Menu ☰ : rubrique Aide en fin de menu. Panneau de gauche : une poignée sous la bibliothèque, une sous la liste des pièces.
 
+Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
+
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Thème clair (Ctrl+K Ctrl+T). Ouvrir [`kompix_editor\components\nouveau-volume.model3d.json`](../Kablix/kompix_editor/components/nouveau-volume.model3d.json).<br>Regarder la barre d'outils, puis cliquer Grille et Axes pour les enfoncer et les relâcher. | Tous les boutons, menu ☰ compris : fond blanc, fine bordure bleue (accent du thème), dessin aussi grand que possible sans toucher le bord.<br>Enfoncé (Déplacer, Grille, Axes actifs…) : fond bleu clair.<br>Voir [planche avant / après, thème clair](docs/img/recette/k30-boutons-clair.webp). | ⬜ |
+| 1 | Thème clair (Ctrl+K Ctrl+T). Ouvrir [`kompix_editor\components\nouveau-volume.model3d.json`](../Kablix/kompix_editor/components/nouveau-volume.model3d.json).<br>Regarder la barre d'outils, puis cliquer les boutons « Grille » et « Axes » (enfoncés au départ) pour les relâcher et les enfoncer. | Tous les boutons, menu ☰ compris : fond blanc, fine bordure bleue (accent du thème), dessin aussi grand que possible sans toucher le bord.<br>Enfoncé (Déplacer, Grille, Axes actifs…) : fond bleu clair.<br>Voir [planche avant / après, thème clair](docs/img/recette/k30-boutons-clair.webp). | ⬜ |
 | 2 | Passer en thème sombre, même regard. | Les boutons restent clairs (blanc / bleu clair), dessins foncés bien lisibles.<br>Voir [planche avant / après, thème sombre](docs/img/recette/k30-boutons-sombre.webp). | ⬜ |
 | 3 | Survoler un bouton à la souris, puis Tab jusqu'à un bouton. | Un liseré entoure le bouton ; son fond ne change pas. | ⬜ |
 | 4 | ☰ → Paramètres. | Les réglages de VS Code s'ouvrent, filtrés sur Kompix Editor. | ⬜ |
 | 5 | ☰ → Signaler un problème. | Le formulaire « Signaler un problème » de VS Code s'ouvre, Kompix Editor déjà choisi.<br>Rien ne part tant que vous ne validez pas.<br>Les deux entrées existent aussi dans la palette (Ctrl+Maj+P, « Kompix: Paramètres », « Kompix: Signaler un problème »). | ⬜ |
 | 6 | Bibliothèque dépliée : tirer vers le bas puis vers le haut la poignée « ⋯ » placée sous la liste de la bibliothèque. | La liste s'agrandit puis rétrécit, jusqu'à une seule ligne au minimum.<br>Curseur ↕ sur la poignée, bulle « Glisser pour régler la hauteur ». | ⬜ |
-| 7 | Zone « Propriétés » dépliée : tirer la poignée placée sous la liste des pièces.<br>Puis replier « Propriétés ». | La liste des pièces grandit ou rétrécit ; les propriétés prennent le reste et défilent seules s'il manque de place.<br>« Propriétés » repliée : la poignée disparaît, les pièces prennent la place. | ⬜ |
-| 8 | Replier la bibliothèque (clic sur son titre), puis la liste des pièces. | La poignée de la zone repliée disparaît ; dépliée, elle revient avec la hauteur choisie. | ⬜ |
+| 7 | Zone « Propriétés » dépliée : tirer la poignée « ⋯ » placée sous la liste des pièces.<br>Puis replier « Propriétés ». | La liste des pièces grandit ou rétrécit ; les propriétés prennent le reste et défilent seules s'il manque de place.<br>« Propriétés » repliée : la poignée disparaît, les pièces prennent la place. | ⬜ |
+| 8 | Replier la bibliothèque (clic sur son titre), puis la liste des pièces. | Une poignée ne se montre que si sa zone est dépliée et qu'une autre zone dépliée reste dessous.<br>La poignée de la zone repliée disparaît donc.<br>Zone dépliée de nouveau : la poignée revient, avec la hauteur choisie. | ⬜ |
 | 9 | Fermer l'onglet, le rouvrir. | Les deux hauteurs réglées sont retrouvées. | ⬜ |
-| 10 | Question : contour des boutons à la couleur d'**accent** du thème (bleu des boutons de VS Code) plutôt qu'à la couleur du texte.<br>Est-ce bien « la couleur du thème » voulue ? | Ta réponse. | ⬜ |
-| 11 | Question : les dessins des boutons ont un trait foncé fixe, pour rester lisibles sur fond clair en thème sombre.<br>Ça te va ? | Ta réponse. | ⬜ |
-| 12 | Question : « Signaler un problème » ouvre le formulaire de VS Code, pas un panneau maison comme le « Signaler » de Kablix.<br>Ça te va, ou faut-il le même panneau que Kablix ? | Ta réponse. | ⬜ |
-| 13 | Question : poignées sous la bibliothèque et sous la liste des pièces seulement ; la zone « Propriétés » prend le reste.<br>Faut-il aussi une poignée entre les réglages de la pièce et les propriétés du paquet, réunis dans cette zone ? | Ta réponse. | ⬜ |
-| 14 | Question : tant qu'aucune poignée n'a été tirée, les zones dépliées se partagent la hauteur à parts égales (v2026.10.0.186).<br>D'autres hauteurs de départ ? | Ta réponse. | ⬜ |
+| 10 | Question : le contour des boutons suit la couleur d'accent du thème (le bleu des boutons de VS Code).<br>**[A]** C'est bien « la couleur du thème » que tu voulais.<br>**[B]** Prendre plutôt la couleur du texte. | Ta réponse : A ou B. | ⬜ |
+| 11 | Question : les dessins des boutons ont un trait foncé, le même en thème clair et en thème sombre.<br>**[A]** Garder ainsi.<br>**[B]** Changer : dire comment. | Ta réponse : A ou B. | ⬜ |
+| 12 | Question : « Signaler un problème » ouvre le formulaire de VS Code (ligne 5).<br>**[A]** Garder le formulaire de VS Code.<br>**[B]** Faire le même panneau que le « Signaler » de Kablix. | Ta réponse : A ou B. | ⬜ |
+| 13 | Question : il y a une poignée sous la bibliothèque et une sous la liste des pièces.<br>La zone « Propriétés » prend le reste.<br>**[A]** Ça suffit.<br>**[B]** Ajouter une poignée dans « Propriétés », entre les réglages de la pièce et les propriétés du composant. | Ta réponse : A ou B. | ⬜ |
+| 14 | Question : tant que tu n'as tiré aucune poignée, les zones dépliées se partagent la hauteur à parts égales (v2026.10.0.186).<br>**[A]** Garder les parts égales.<br>**[B]** D'autres hauteurs de départ : dire lesquelles. | Ta réponse : A ou B. | ⬜ |
 
 ## K31. Tour complet au glissé gauche, légende des degrés de liberté, plaque du châssis (v2026.10.0.131, Kompix Editor)
 
 Points neufs 2, 4 et 5 du todo. Glisser gauche : rotation sans butée en haut ni en bas. Sous le symbole des mouvements : « N degrés de liberté », flèches aux couleurs des axes (X rouge, Y vert, Z bleu). Plaque du châssis : plus annoncée « tenue ».
 
+Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
+
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix) (ou n'importe quel volume).<br>Glisser gauche de haut en bas, longuement, sans lâcher (ou en plusieurs glissés). | La vue passe par-dessus la pièce et continue : on la voit par-dessous, la tête en bas, puis elle revient à la vue de départ après un tour complet.<br>Plus de butée au pôle. | ⬜ |
-| 2 | Glisser gauche de gauche à droite ; glisser droit ; Ctrl + glisser gauche ; molette. | Rotation horizontale comme avant ;<br>glisser droit et Ctrl + glisser gauche déplacent la vue sans la tourner ;<br>molette = zoom. | ⬜ |
+| 2 | Dans la même vue :<br>**1.** Glisser gauche, de gauche à droite.<br>**2.** Glisser droit.<br>**3.** Ctrl + glisser gauche.<br>**4.** Molette. | Étape 1 : la vue tourne à l'horizontale, comme avant.<br>Étapes 2 et 3 : la vue se déplace sans tourner.<br>Étape 4 : la vue s'approche ou s'éloigne. | ⬜ |
 | 3 | Choisir une pièce puis tirer une de ses poignées (flèche de déplacement). | La pièce bouge, la vue ne tourne pas pendant ce temps. | ⬜ |
-| 4 | Dans le châssis, choisir la plaque. | Inspecteur : « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) ».<br>Sous le symbole, « 6 degrés de liberté » ; six flèches, deux rouges (X), deux vertes (Y), deux bleues (Z).<br>Poignées de déplacement présentes, plus de note « pièce tenue par ses contraintes » en bas à droite.<br>Voir [avant](docs/img/recette/k31-chassis-avant.webp) et [après](docs/img/recette/k31-chassis-apres.webp). | ⬜ |
-| 5 | Dans un ensemble à contraintes ou liaisons (ex. [`docs/exemples/araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json)), choisir une pièce en pivot, puis une pièce entièrement tenue, puis une pièce marquée fixe (punaise). | Pivot : « 1 degré de liberté », une flèche courbe à la couleur de l'axe du pivot (bleue s'il suit Z).<br>Tenue ou fixe : « 0 degré de liberté », sans dessin.<br>Voir [légende sur un pavé libre](docs/img/recette/k31-legende-ddl.webp). | ⬜ |
-| 6 | Vue éclatée, vue Kablix, ou « Contraindre » en cours ; puis un ensemble sans aucune contrainte ni liaison. | Ni symbole ni légende. | ⬜ |
-| 7 | Question : ensemble sans aucune contrainte ni liaison : rien ne s'affiche (ni compteur dans l'inspecteur, ni symbole, ni légende), comme avant.<br>Faut-il afficher « 6 degrés de liberté » dans ce cas ? | Ta réponse. | ⬜ |
-| 8 | Question : une pièce porteuse que le calcul pose pourtant d'après une autre (ex. bague B qui porte la bague A par un pivot, A étant plus haut dans la liste) affiche « Entièrement tenue » et « 0 degré de liberté », mais garde ses poignées et emmène l'autre pièce quand on la tire.<br>Faut-il aligner l'affichage sur les poignées (pièce porteuse = libre) ? | Ta réponse. | ⬜ |
-| 9 | Question : un mouvement oblique (ni X, ni Y, ni Z) garde l'ancienne couleur (cyan pour une translation, magenta pour une rotation).<br>Ça te va ? | Ta réponse. | ⬜ |
-| 10 | Question : la vue 3D de Kablix a la même butée en haut et en bas (même outil de rotation).<br>Faut-il y reporter le tour complet ? | Ta réponse. | ⬜ |
+| 4 | Dans le châssis, choisir la plaque. | Zone « Propriétés » : « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) ».<br>Sous le symbole, « 6 degrés de liberté » ; six flèches, deux rouges (X), deux vertes (Y), deux bleues (Z).<br>Poignées de déplacement présentes, plus de note « pièce tenue par ses contraintes » en bas à droite.<br>Voir [avant](docs/img/recette/k31-chassis-avant.webp) et [après](docs/img/recette/k31-chassis-apres.webp). | ⬜ |
+| 5 | Ouvrir [`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**1.** Clic sur `femur-gh` dans l'arbre (une cuisse, tenue par un pivot).<br>**2.** Clic sur `servo-hanche-gh` (vissé sur le corps).<br>**3.** Clic sur `corps` (pièce fixe, punaise enfoncée). | Étape 1 : « 1 degré de liberté » et une flèche courbe, à la couleur de l'axe du pivot (bleue s'il suit Z).<br>Étapes 2 et 3 : « 0 degré de liberté », sans dessin.<br>Voir [légende sur un pavé libre](docs/img/recette/k31-legende-ddl.webp). | ⬜ |
+| 6 | Même fichier, `femur-gh` choisi.<br>**1.** Tirer le curseur « Éclaté », puis le remettre à zéro.<br>**2.** Enfoncer « Vue Kablix », puis relâcher.<br>**3.** Enfoncer « Contraindre », puis Échap.<br>**4.** Ouvrir [`Kablix-mecatronique\docs\exemples\recette\essai-montage-neuf.model3d.json`](docs/exemples/recette/essai-montage-neuf.model3d.json) (rien n'y est lié) et cliquer sur la roue. | Étapes 1 à 3 : le symbole et sa légende disparaissent, puis reviennent.<br>Étape 4 : ni symbole ni légende. | ⬜ |
+| 7 | Question : dans un ensemble sans aucun lien, rien n'indique les mouvements d'une pièce (ligne 6, étape 4).<br>**[A]** Garder ainsi.<br>**[B]** Afficher « 6 degrés de liberté » dans ce cas aussi. | Ta réponse : A ou B. | ⬜ |
+| 8 | Question : cas rare. La bague B porte la bague A par un pivot, mais A est plus haut dans la liste.<br>B affiche « 0 degré de liberté ». Pourtant on peut la tirer, et elle emmène A.<br>**[A]** Garder ainsi.<br>**[B]** Afficher B comme libre, puisqu'on peut la tirer. | Ta réponse : A ou B. | ⬜ |
+| 9 | Question : les flèches suivent les couleurs des axes.<br>Un mouvement en biais (ni X, ni Y, ni Z) reste en cyan pour un déplacement, en magenta pour une rotation.<br>**[A]** Garder ces deux couleurs.<br>**[B]** En changer : dire lesquelles. | Ta réponse : A ou B. | ⬜ |
+| 10 | Question : dans la vue 3D de Kablix, la rotation bute encore en haut et en bas.<br>**[A]** Y mettre aussi le tour complet.<br>**[B]** Laisser Kablix ainsi. | Ta réponse : A ou B. | ⬜ |
 
 ## K32. Rôle fin de course (v2026.10.0.136, Kompix Editor)
 
 Le rôle `fdc:` (fin de course, celui de Kablix v2026.11.5.484) est désormais connu de Kompix Editor.
 
+Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
+
+Le rôle se lit dans le nom de la pièce : `rôle:repère`. L'éditeur ne sait pas renommer une pièce (question 3). Fichier fourni, déjà nommé : [`Kablix-mecatronique\docs\exemples\recette\essai-role-fdc.model3d.json`](docs/exemples/recette/essai-role-fdc.model3d.json), trois plaques. Le fermer sans enregistrer.
+
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir un `.model3d.json` (ou un `.projix`), y ajouter [`kompix_editor\components\meca\fin-de-course.kompix`](../Kablix/kompix_editor/components/meca/fin-de-course.kompix), puis renommer la pièce `fdc:S1` dans l'inspecteur. | Rôle « fdc », repère S1 affiché ; aucun avertissement de rôle. | ⬜ |
-| 2 | Renommer la même pièce `fdc:` (sans repère). | Avertissement « repère manquant » (rôle écrit sans repère valable) ; la pièce reste sans rôle. | ⬜ |
+| 1 | Ouvrir le fichier d'essai.<br>Clic sur `fdc:S1` dans l'arbre, lire la zone « Propriétés ». | Sous le nom de la pièce : « Rôle : fdc de S1 ». | ⬜ |
+| 2 | **1.** Clic sur `fdc:` (rôle écrit sans repère).<br>**2.** Clic sur `butee:S2` (rôle qui n'existe pas). | Étape 1 : « Rôle fdc sans repère ».<br>Étape 2 : « Rôle inconnu : butee ». | ⬜ |
+| 3 | Question : pour donner un rôle à une pièce, il faut aujourd'hui changer son nom dans le fichier, avec l'éditeur de texte.<br>**[A]** Ajouter un champ « Nom » dans la zone « Propriétés ».<br>**[B]** Laisser ainsi. | Ta réponse : A ou B. | ⬜ |
 
 ## K33. Contraintes quel que soit l'angle (v2026.10.0.137, Kompix Editor)
 
-Votre demande de B1.7a : une contrainte s'applique même quand une plaque a été tournée d'un angle quelconque. La pièce mobile prend la plus petite rotation qui convient (un quart de tour s'il suffit, comme avant). Fichier d'essai : [`C:\- VS Code\Extensions\Kablix\kompix_editor\packages\kompix-core\test\fixtures\Test assemblage.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/Test%20assemblage.model3d.json). Le fermer à la fin sans enregistrer, sauf en 4.
+Votre demande de B1.7a : une contrainte s'applique même quand une plaque a été tournée d'un angle quelconque. La pièce mobile prend la plus petite rotation qui convient (un quart de tour s'il suffit, comme avant). Fichier d'essai : [`C:\- VS Code\Extensions\Kablix\kompix_editor\packages\kompix-core\test\fixtures\Test assemblage.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/Test%20assemblage.model3d.json). Le fermer à la fin sans enregistrer.
+
+Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir le fichier d'essai.<br>Choisir `arduino-uno`, lui donner une rotation Z de 30 dans l'inspecteur (et X de 17 si tu veux la pencher).<br>« Contraindre » : milieu d'une arête longue de la carte, puis milieu d'une arête du châssis, « Appliquer ». | La carte vient se poser, arête sur arête, milieux confondus.<br>Aucun message « Tourner la pièce d'abord ».<br>Rotation affichée : angles quelconques (pas des multiples de 90). | ⬜ |
-| 2 | Même essai avec « face sur face » (dessous de la carte sur le dessus du châssis), puis « trou sur trou » (un trou de fixation de la carte sur un trou du châssis).<br>Essayer aussi le bouton ⇅ (touche F). | La carte se plaque / ses trous se superposent. ⇅ donne l'autre sens de la même pose. | ⬜ |
-| 3 | Ctrl+Z après une contrainte. | La carte revient à sa pose tournée de départ ; la contrainte disparaît de la liste. | ⬜ |
-| 4 | Refaire 1, enregistrer, fermer, rouvrir. | La contrainte est toujours dans la liste, en vert (tenue), la carte à la même place. | ⬜ |
-| 5 | Question : un axe porté par une pièce tournée hors quart de tour (fixations, `usb` de la carte) reste arrondi à x, y ou z (le format ne connaît que ces directions, Kablix aussi).<br>Faut-il que le format porte une direction quelconque (`dir` donné en vecteur, lu aussi par Kablix) ?<br>[Option A] oui, lot format + recopie Kablix ; [Option B] non, garder l'arrondi. | Ta réponse. | ⬜ |
+| 1 | Ouvrir le fichier d'essai.<br>**1.** Clic sur `arduino-uno` dans l'arbre.<br>**2.** Zone « Propriétés », « Rotation (°) » : taper `30` en Z, Entrée. Pour la pencher aussi : `17` en X.<br>**3.** Bouton « Contraindre ». Clic sur le milieu d'un grand bord de la carte (bulle « milieu d'arête »).<br>**4.** Clic sur le milieu d'un bord de `chassis-2-roues`.<br>**5.** « Appliquer ». | La carte vient se poser bord sur bord, milieu sur milieu.<br>Aucun message « Tourner la pièce d'abord ».<br>« Rotation (°) » montre des angles quelconques, pas des multiples de 90. | ⬜ |
+| 2 | Repartir du fichier neuf, carte tournée comme en 1.<br>**1.** « Contraindre » : dessous de la carte, puis dessus du châssis. Ne pas appliquer.<br>**2.** Touche F (ou bouton ⇅ « Inverser »), puis Échap.<br>**3.** « Contraindre » : bord d'un trou de vis de la carte, puis bord d'un trou du châssis.<br>**4.** Touche F, puis Échap. | Étape 1 : type « Face sur face », la carte se plaque sur le châssis.<br>Étape 3 : type « Trou sur trou », les deux trous sont l'un sur l'autre.<br>Étapes 2 et 4 : F donne l'autre sens de la même pose ; Échap rend la carte à sa place de départ. | ⬜ |
+| 3 | Refaire la ligne 1, puis Ctrl+Z.<br>Dans l'arbre, déplier `chassis-2-roues`. | La carte revient à sa pose tournée de départ.<br>Sous le châssis, plus aucun lien avec `arduino-uno`. | ⬜ |
+| 4 | **1.** Refaire la ligne 1.<br>**2.** Menu ☰, « Enregistrer sous… » : `C:\tmp\essai-angle.model3d.json`.<br>**3.** Fermer, rouvrir ce fichier.<br>**4.** Dans l'arbre, déplier `chassis-2-roues`. | La carte est à la même place.<br>Sous le châssis, la ligne du lien avec `arduino-uno` commence par ✓ (bulle « Tenue »). | ⬜ |
+| 5 | Question : une pièce tournée d'un angle quelconque porte des axes (trous de fixation, prise `usb` de la carte).<br>Leur direction est arrondie à x, y ou z, car le fichier ne connaît que ces trois-là.<br>Kablix aussi.<br>**[A]** Permettre une direction quelconque : un lot pour le format, recopié dans Kablix.<br>**[B]** Garder l'arrondi. | Ta réponse : A ou B. | ⬜ |
 
 ## K34. LED 5 mm en 3D : dôme lisse et intérieur (v2026.10.0.138, Kompix Editor)
 
 Votre point 2.1 du todo : « faire un dome aux led et ajouter l'intérieur ». Refait en v2026.10.0.155 (P28.2) : le dôme est maintenant une vraie demi-sphère lisse, d'un seul tenant avec le corps. L'intérieur se voit à travers le boîtier, photodiode et phototransistor compris.
 
-Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.155 ou plus), puis recharger la fenêtre de VS Code. Les paquets sont déjà à jour, rien à récupérer. Les deux images ci-dessous montrent l'ancien dôme (v2026.10.0.138).
-
-Vue Kablix de la LED rouge (de face) : ![K34 LED rouge, vue Kablix](./docs/img/recette/k34-led-interieur.webp)
-
-Vue Kablix de la LED RVB : ![K34 LED RVB, vue Kablix](./docs/img/recette/k34-rgb-interieur.webp)
+Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Les paquets sont déjà à jour, rien à récupérer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\led.kompix`](../Kablix/kompix_editor/components/led.kompix), tourner la vue, puis zoomer sur le haut de la LED. | Le haut est une demi-sphère lisse : ni marche, ni anneau, ni disque visible à travers.<br>Hauteur 8,6 mm au-dessus du sol.<br>À travers le boîtier : enclume large côté cathode (méplat) avec sa coupelle en V, poteau fin côté anode, puce dans la coupelle, fil d'or en arc de la puce au poteau.<br>Les électrodes prolongent les pattes, sans trou. | ⬜ |
-| 2 | Même paquet, panneau « Propriétés » : mettre « Longueur des pattes (mm) » à 8, puis à 2, puis à 27. | À 8 et à 2 : les deux pattes sont coupées à la même longueur, le boîtier ne bouge pas.<br>À 27 : l'anode est de nouveau plus longue que la cathode (27 et 25 mm). | ⬜ |
+| 2 | Même paquet, zone « Propriétés », en bas à gauche : mettre « Longueur des pattes (mm) » à 8, puis à 2, puis à 27. | À 8 et à 2 : les deux pattes sont coupées à la même longueur, le boîtier ne bouge pas.<br>À 27 : l'anode est de nouveau plus longue que la cathode (27 et 25 mm). | ⬜ |
 | 3 | Même paquet : bouton « vue Kablix ». | L'intérieur se voit aussi.<br>Limite connue : la vue Kablix peint une pièce translucide d'un bloc, à sa profondeur moyenne ; la moitié avant de l'intérieur passe par-dessus le boîtier (moins teintée), la moitié arrière dessous.<br>Visible, mais pas exact comme dans la vue 3D de l'éditeur. | ✅ |
 | 4 | Ouvrir [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\rgb-led.kompix`](../Kablix/kompix_editor/components/rgb-led.kompix), tourner la vue.<br>Mettre « Longueur des pattes (mm) » à 8.<br>Cliquer ensuite sur « Vue Kablix ». | Même demi-sphère lisse que la LED simple.<br>Les quatre pattes sont coupées à 8 mm.<br>La vue Kablix montre aussi le boîtier et son dôme. | ⬜ |
 | 5 | Ouvrir [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\photodiode.kompix`](../Kablix/kompix_editor/components/photodiode.kompix) et [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\phototransistor.kompix`](../Kablix/kompix_editor/components/phototransistor.kompix).<br>Zoomer sur le boîtier, puis changer « Teinte du boîtier (3D) » : Transparent, Bleu clair, Bleu, Bleu nuit, Noir. | Demi-sphère lisse.<br>À travers le boîtier transparent : une plage plate avec une grande puce, un poteau et un fil d'or.<br>La surface sensible est plus petite sur le phototransistor.<br>La teinte suit le choix ; en noir, l'intérieur ne se devine presque plus. | ⬜ |
@@ -1213,7 +1234,7 @@ Vos points B3.4, B3.8 et X.1 / A11.5. Le nom proposé part de l'ensemble ; l'exp
 | 2 | Même paquet, menu ☰ → « Exporter en STL pour l'impression 3D ».<br>Choisir la pièce `plaque`. | Nom proposé : `chassis-2-roues-plaque.stl`. | ✅ |
 | 3 | Même paquet, menu ☰ → « Exporter la pièce pour la découpe laser (SVG/DXF) ».<br>Choisir `plaque`.<br>Largeur du trait : `0.1`, Entrée. | Nom proposé : `chassis-2-roues-plaque-kerf-01.svg`. | ✅ |
 | 4 | Même export laser, largeur du trait : `0`, Entrée. | Nom proposé : `chassis-2-roues-plaque-kerf-0.svg`. | ✅ |
-| 5 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Ouvrir la liste de la propriété `voltage`. | Dix valeurs : 3, 5, 6, 9, 12, 15, 18, 24, 48, 60. | ⬜ volume refait avec son marquage (v2026.10.0.160) : à refaire en K41.4 et K41.5 |
+| 5 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Zone « Propriétés » : ouvrir la liste « Tension de commande (V) ». | Dix valeurs : 3, 5, 6, 9, 12, 15, 18, 24, 48, 60. | ⬜ volume refait avec son marquage (v2026.10.0.160) : à refaire en K41.4 et K41.5 |
 | 6 | Même paquet : choisir 48, puis 60. | « 48VDC » puis « 60VDC » lisibles sous « SRD », dans le boîtier bleu. | ✅ |
 | 7 | Question : pièce dont le nom commence déjà par celui de l'ensemble (`chassis-2-roues-plaque`).<br>Choix fait sans toi : pas de doublon, `chassis-2-roues-plaque.stl`.<br>Ça te va ? | Ta réponse. | ✅ |
 | 8 | Question : la largeur du trait était déjà demandée avant le choix du fichier.<br>Ordre gardé : largeur, puis fichier.<br>Ça te va ? | Ta réponse. | ✅ |
@@ -1221,12 +1242,12 @@ Vos points B3.4, B3.8 et X.1 / A11.5. Le nom proposé part de l'ensemble ; l'exp
 
 ## K36. Ctrl+A, bulles, légende contrastée, arborescence en retrait (v2026.10.0.154, Kompix Editor)
 
-Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.154 ou plus), puis recharger la fenêtre de VS Code.
+Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Cliquer dans la vue 3D, puis Ctrl+A. | Toutes les pièces visibles sont teintées dans la vue et surlignées dans la liste.<br>Aucun texte de la page n'est sélectionné. | ⬜ |
-| 2 | À la suite : décocher une pièce dans la liste, Ctrl+A, puis Suppr.<br>Ensuite Ctrl+Z, une seule fois. | Suppr retire toutes les pièces visibles et garde la pièce décochée.<br>Un seul Ctrl+Z les rend toutes. | ⬜ |
+| 2 | À la suite : décocher la case « Afficher ou cacher » d'une pièce dans l'arbre, Ctrl+A, puis Suppr.<br>Ensuite Ctrl+Z, une seule fois. | Suppr retire toutes les pièces visibles et garde la pièce décochée.<br>Un seul Ctrl+Z les rend toutes. | ⬜ |
 | 3 | Ctrl+A, puis Échap. | Plus aucune pièce choisie. | ⬜ |
 | 4 | Choisir une pièce, cliquer dans son champ Position X, puis Ctrl+A. | Seul le contenu du champ est sélectionné ; la pièce choisie ne change pas. | ⬜ |
 | 5 | S'arrêter avec la souris sur chaque bouton de la barre du haut, puis ouvrir le menu ☰ et s'arrêter sur ses lignes. | Chaque bulle commence par le nom du bouton ou de la ligne, par exemple « Contraindre : … ». | ⬜ |
@@ -1235,20 +1256,20 @@ Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un
 | 8 | Dans la même liste, cliquer la flèche d'une pièce qui en porte d'autres, puis recliquer. | Ses axes et ses liens se montrent, puis se cachent.<br>Les pièces portées restent visibles (changé en v2026.10.0.186, question K24.22).<br>Rien ne change dans la vue 3D. | ⬜ |
 | 9 | Dans le même fichier, cliquer la punaise d'une pièce (elle devient fixe) et choisir cette pièce.<br>Ctrl+Z ensuite. | « 0 degré de liberté » est lisible, dans un rectangle arrondi clair en thème sombre, foncé en thème clair. | ⬜ |
 | 10 | Question : après Ctrl+A, on peut seulement supprimer les pièces, pas les déplacer ensemble.<br>[A] Ça suffit.<br>[B] Il faut aussi pouvoir les déplacer ensemble. | Ta réponse. | ⬜ |
-| 11 | Question : ton enregistrement « tests » a changé des fichiers livrés : LED blanche au lieu de rouge, relais SRD à 60 V au lieu de 5 V, araignée et châssis.<br>Neuf tests automatiques échouent depuis.<br>[A] Garder tes valeurs : j'adapte les tests.<br>[B] Remettre les anciennes valeurs. | Ta réponse. | ⬜ |
+| 11 | Question : ton enregistrement « tests » a changé des fichiers livrés.<br>Le relais SRD est revenu à 5 V avec tes retouches. Restent la LED blanche au lieu de rouge, l'araignée et le châssis.<br>Huit tests automatiques échouent encore : cinq pour l'araignée, un pour le châssis, deux pour la LED.<br>**[A]** Garder tes valeurs : j'adapte les tests.<br>**[B]** Remettre les anciennes valeurs. | Ta réponse : A ou B. | ⬜ |
 
 ---
 
 ## K37. HC-SR04 : circuits intégrés noirs, dos complet, point d'ancrage (v2026.10.0.156, Kompix Editor)
 
-Points neufs 4 et 5 du todo (P28.3). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.156 ou plus), puis recharger la fenêtre de VS Code.
+Points neufs 4 et 5 du todo (P28.3). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>Regarder la face avant (les deux transducteurs vers toi). | Carte bleue, deux transducteurs à grille, quartz, inscriptions blanches.<br>Un trou de fixation à chaque coin. | ⬜ |
 | 2 | Tourner la vue pour voir le dos de la carte. | Trois circuits intégrés **noirs** à pattes grises.<br>Entre eux, deux colonnes de six petits composants avec leur nom (R1, C1…).<br>Points de soudure brillants. | ⬜ |
 | 3 | Regarder la barrette de broches, en bas au dos. | Corps noir, quatre broches coudées vers le bas.<br>Au dos, les noms VCC, TRIG, ECHO, GND sont en face des broches. | ⬜ |
-| 4 | Cocher Axes. | Deux axes : `faisceau` au centre des transducteurs, `patte-1` au bout de la broche VCC. | ⬜ |
+| 4 | Regarder les axes dans la vue : bouton « Axes » de la barre enfoncé (il l'est au départ). | Deux axes : `faisceau` au centre des transducteurs, `patte-1` au bout de la broche VCC. | ⬜ |
 | 5 | Comparer avec un vrai HC-SR04 ou sa photo, recto et verso. | Ça ressemble au module. Sinon, dire ce qui cloche. | ⬜ |
 | 6 | Regarder la planche des briques communes : ![K37 planche des briques](../Kablix/kompix_editor/docs/img/briques.png) | Chaque composant se reconnaît (circuits intégrés, barrettes, borniers, prises USB, jack, bouton…).<br>Sinon, dire lequel est à revoir : il servira à toutes les cartes. | ⬜ |
 | 7 | Question : les circuits intégrés du HC-SR04 n'ont rien d'écrit dessus, car leur référence change selon le fabricant.<br>[A] Les laisser vierges.<br>[B] Écrire une référence (donne-la pour U1, U2 et U3). | Ta réponse. | ⬜ |
@@ -1258,7 +1279,7 @@ Points neufs 4 et 5 du todo (P28.3). Avant de commencer : installer un Kompix Ed
 
 ## K38. DHT22 et PIR refaits comme les vrais modules (v2026.10.0.157, Kompix Editor)
 
-Refait les lignes B2.10 et B2.11 (P28.4). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.157 ou plus), puis recharger la fenêtre de VS Code.
+Refait les lignes B2.10 et B2.11 (P28.4). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1266,7 +1287,7 @@ Refait les lignes B2.10 et B2.11 (P28.4). Avant de commencer : installer un Komp
 | 2 | Tourner la vue pour voir les côtés et les broches. | Les fentes entament les côtés du boîtier.<br>Quatre broches grises sortent du bas, bien parallèles. | ⬜ |
 | 3 | Ouvrir [`kompix_editor\components\pir.kompix`](../Kablix/kompix_editor/components/pir.kompix).<br>Regarder le dôme de près, en tournant autour. | Un vrai dôme blanc à facettes, d'un seul tenant, sans tranches empilées.<br>Chaque facette a son cadre et son creux. | ⬜ |
 | 4 | Tourner la vue pour voir le dos de la carte du PIR. | Carte bleue, circuits intégrés **noirs**, deux réglages à disque orange (SENS et TIME), un cavalier jaune, quatre condensateurs ronds.<br>Trois broches dorées, avec les noms VCC, OUT et GND. | ⬜ |
-| 5 | Dans chacun des deux fichiers, cocher Axes. | Un axe `patte-1` au bout de la broche VCC. | ⬜ |
+| 5 | Dans chacun des deux fichiers, regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` au bout de la broche VCC. | ⬜ |
 | 6 | Comparer les deux avec les vrais modules ou leur photo. | Ça ressemble. Sinon, dire lequel et ce qui cloche. | ⬜ |
 | 7 | Question : le PIR a maintenant la taille du vrai module (32 × 24 mm), plus grand que son dessin à plat (24 × 20 mm).<br>[A] Garder la vraie taille.<br>[B] Agrandir aussi le dessin à plat pour qu'ils aillent ensemble. | Ta réponse. | ⬜ |
 | 8 | Question : dôme vers toi et broches en bas, le dessin de Kablix donne VCC, OUT, GND de gauche à droite.<br>Les photos du vrai module montrent GND, OUT, VCC.<br>[A] Garder l'ordre du dessin (les schémas existants ne bougent pas).<br>[B] Inverser VCC et GND, dessin et volume, comme sur le vrai module. | Ta réponse. | ⬜ |
@@ -1275,7 +1296,7 @@ Refait les lignes B2.10 et B2.11 (P28.4). Avant de commencer : installer un Komp
 
 ## K39. Capteurs de flamme, de lumière, de gaz et de son refaits (v2026.10.0.158, Kompix Editor)
 
-Refait la ligne B2.12 (P28.5). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.158 ou plus), puis recharger la fenêtre de VS Code.
+Refait la ligne B2.12 (P28.5). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1284,7 +1305,7 @@ Refait la ligne B2.12 (P28.5). Avant de commencer : installer un Kompix Editor �
 | 3 | Ouvrir [`kompix_editor\components\photoresistor.kompix`](../Kablix/kompix_editor/components/photoresistor.kompix).<br>Regarder le capteur au bout de la carte. | Même carte que le capteur de flamme.<br>Au bout, une pastille claire avec un serpentin, tournée vers l'extérieur. | ⬜ |
 | 4 | Ouvrir [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix).<br>Regarder le dessus, puis le dos. | Dessus : gros capteur rond en métal, coiffé d'une toile métallique, sur une carte bleue.<br>Dos : circuits intégrés **noirs** et petits composants, avec l'inscription MQ-2. | ⬜ |
 | 5 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix).<br>Regarder le dessus de la carte. | Carte rouge.<br>Gros micro rond en aluminium, face noire, couché dans l'encoche au bout.<br>Grand réglage bleu à vis dorée, circuit intégré **noir**. | ⬜ |
-| 6 | Dans chacun des quatre fichiers, cocher Axes. | Un axe `patte-1` au bout d'une broche : VCC pour `flame` et `photoresistor`, AOUT (marquée AO) pour `gas-sensor` et `sound`. | ⬜ |
+| 6 | Dans chacun des quatre fichiers, regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` au bout d'une broche : VCC pour `flame` et `photoresistor`, AOUT (marquée AO) pour `gas-sensor` et `sound`. | ⬜ |
 | 7 | Comparer les quatre avec les vrais modules ou leur photo. | Ça ressemble. Sinon, dire lequel et ce qui cloche. | ⬜ |
 | 8 | Question : les quatre cartes ont maintenant la taille du vrai module, différente de leur dessin à plat (exemple, le gaz : 40 × 21 mm, contre 29 × 16 mm).<br>[A] Garder la vraie taille.<br>[B] Reprendre aussi les dessins à plat pour qu'ils aillent ensemble. | Ta réponse. | ⬜ |
 | 9 | Question : le capteur de flamme est sur une carte bleue, comme son dessin.<br>Le modèle KY-026 est souvent noir, avec un grand réglage à vis dorée.<br>[A] Garder la carte bleue.<br>[B] Passer au modèle noir. | Ta réponse. | ⬜ |
@@ -1294,14 +1315,14 @@ Refait la ligne B2.12 (P28.5). Avant de commencer : installer un Kompix Editor �
 
 ## K40. Capteurs de température, de pouls et d'inclinaison refaits (v2026.10.0.159, Kompix Editor)
 
-Refait la ligne B2.13 (P28.5b). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.159 ou plus), puis recharger la fenêtre de VS Code.
+Refait la ligne B2.13 (P28.5b). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\ntc-temp.kompix`](../Kablix/kompix_editor/components/ntc-temp.kompix).<br>Regarder le dessus de la carte. | Petite carte bleu nuit criblée de trous étamés.<br>Hors de la carte, une perle **noire** au bout de deux fils fins cintrés.<br>Une résistance marquée 103, des inscriptions blanches. | ⬜ |
 | 2 | Ouvrir [`kompix_editor\components\heartbeat.kompix`](../Kablix/kompix_editor/components/heartbeat.kompix).<br>Regarder la LED et le récepteur. | Une LED transparente couchée sur la carte, métal visible à l'intérieur.<br>Hors de la carte, un petit récepteur plat, transparent lui aussi. | ⬜ |
 | 3 | Ouvrir [`kompix_editor\components\tilt.kompix`](../Kablix/kompix_editor/components/tilt.kompix).<br>Regarder le dessus de la carte. | Un corps **bleu** à embouts blancs, couché en diagonale, un fil à chaque bout.<br>Il passe au-dessus d'une résistance sans la toucher. | ⬜ |
-| 4 | Dans chacun des trois fichiers, cocher Axes. | Un axe `patte-1` au bout de la broche GND, du côté marqué « - ». | ⬜ |
+| 4 | Dans chacun des trois fichiers, regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` au bout de la broche GND, du côté marqué « - ». | ⬜ |
 | 5 | Comparer les trois avec les vrais modules ou leur photo. | Ça ressemble. Sinon, dire lequel et ce qui cloche. | ⬜ |
 | 6 | Ouvrir [`kompix_editor\components\pir.kompix`](../Kablix/kompix_editor/components/pir.kompix).<br>Tourner la vue pour voir le dos de la carte. | Les inscriptions (HC-SR501, SENS, TIME) sont **blanches**, plus bleu clair. | ⬜ |
 | 7 | Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>Tourner la vue pour voir le dos de la carte. | Les inscriptions (HC-SR04, U1, VCC…) sont **blanches**, plus bleu clair. | ⬜ |
@@ -1313,16 +1334,16 @@ Refait la ligne B2.13 (P28.5b). Avant de commencer : installer un Kompix Editor 
 
 ## K41. Relais OMRON et SRD refaits, marquage sur le volume (v2026.10.0.160, Kompix Editor)
 
-Refait les lignes B2.14 et K35.5 (P28.6). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.160 ou plus), puis recharger la fenêtre de VS Code.
+Refait les lignes B2.14 et K35.5 (P28.6). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix).<br>Regarder le volume de dessus. | Boîtier **noir** à arêtes arrondies.<br>On lit OMRON, G5V-1, 5VDC et MADE IN CHINA.<br>Un trait blanc à gauche. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix).<br>Regarder le volume de dessus. | Boîtier **noir** à arêtes arrondies.<br>On lit OMRON (la forme du vrai logo depuis la v2026.10.0.185), G5V-1, 5VDC et MADE IN CHINA.<br>Un trait blanc à gauche. | ⬜ |
 | 2 | Tourner la vue pour voir les pattes. | Le boîtier est porté par six pattes grises.<br>Droites, carrées de 0,5 mm, au pas de 2,54 mm (v2026.10.0.185). | ⬜ |
-| 3 | Même fichier : régler la propriété `voltage` à 24. | « 24VDC » sur le dessin **et** sur le volume. | ⬜ |
-| 4 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Regarder le volume de dessus. | Boîtier **bleu vif** à inscriptions claires : logo, SONGLE, 10A 250VAC…<br>Deux creux ronds.<br>En bas, la référence du relais. | ⬜ |
-| 5 | Même fichier : régler `voltage` à 5, puis à 48. | Sur le volume : « SRD-05VDC-SL-C », puis « SRD-48VDC-SL-C ». | ⬜ |
-| 6 | Dans chacun des deux fichiers, cocher Axes. | Un axe `patte-1` au bout de la patte B1, au sol, juste sous le boîtier. | ⬜ |
+| 3 | Même fichier : zone « Propriétés », « Tension de commande (V) » : choisir 24. | « 24VDC » sur le dessin **et** sur le volume. | ⬜ |
+| 4 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Regarder le volume de dessus. | Boîtier **bleu vif** à inscriptions claires : logo, SONGLE en italique, 10A 250VAC…<br>Deux creux ronds.<br>En bas, la référence du relais. | ⬜ |
+| 5 | Même fichier : « Tension de commande (V) » : choisir 5, puis 48. | Sur le volume : « SRD-05VDC-SL-C », puis « SRD-48VDC-SL-C ». | ⬜ |
+| 6 | Dans chacun des deux fichiers, regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` au bout de la patte B1, au sol, juste sous le boîtier. | ⬜ |
 | 7 | Comparer les deux avec les vrais relais ou leur photo. | Ça ressemble. Sinon, dire lequel et ce qui cloche. | ⬜ |
 | 8 | Question : le relais bleu porte la marque SONGLE, celle des modules pour Arduino.<br>Le composant s'appelle « Relais SANYOU SRD ».<br>[A] Garder SONGLE sur le boîtier.<br>[B] Écrire SANYOU sur le boîtier.<br>[C] Garder SONGLE et renommer le composant « Relais SRD ». | Ta réponse. | ⬜ |
 | 9 | Question : le dessin de l'OMRON est plus large que le vrai relais.<br>Pattes du volume pliées vers les pastilles, ou droites ? | Ta réponse. | ✅ répondu en K21.1 : pattes droites en 3D, pastilles du dessin inchangées.<br>→ fait (v2026.10.0.185) |
@@ -1333,34 +1354,36 @@ Refait les lignes B2.14 et K35.5 (P28.6). Avant de commencer : installer un Komp
 
 ## K42. Carte PCA9685 refaite, capteur Hall marqué (v2026.10.0.161, Kompix Editor)
 
-Refait les lignes B2.15 et B1.9 (P28.7). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.161 ou plus), puis recharger la fenêtre de VS Code.
+Refait les lignes B2.15 et B1.9 (P28.7). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix).<br>Regarder le volume de dessus. | Carte bleue à cinq trous.<br>Huit barrettes de broches, quatre en haut et quatre en bas.<br>Prise Grove **blanche** à gauche, bornier **bleu** à leviers orange à droite. | ⬜ |
 | 2 | Même fichier : zoomer sur le milieu de la carte. | Circuit **noir** marqué PCA9685, avec ses pattes.<br>Oscillateur à couvercle métallique et deux condensateurs ronds en aluminium. | ⬜ |
 | 3 | Tourner la vue pour voir le dos de la carte. | Soudures des broches, six plages d'adresse AD0 à AD5 et inscriptions blanches. | ⬜ |
-| 4 | Même fichier : cocher Axes. | Un axe `patte-1` sur la prise Grove, côté GND. | ⬜ |
+| 4 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` sur la prise Grove, côté GND. | ⬜ |
 | 5 | Comparer la carte avec la vraie ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 6 | Ouvrir [`kompix_editor\components\meca\hall.kompix`](../Kablix/kompix_editor/components/meca/hall.kompix).<br>Tourner la vue. | Boîtier noir arrondi, avec une face plate.<br>On lit **A3144** sur la face plate.<br>Trois pattes grises, les deux de côté sont coudées. | ⬜ |
-| 7 | Même fichier : cocher Axes. | Un axe `patte-1` au bout de la patte V+, à gauche quand on lit A3144. | ⬜ |
+| 7 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` au bout de la patte V+, à gauche quand on lit A3144. | ⬜ |
 | 8 | Question : la carte PCA9685 a la taille de ton dessin, 68,5 × 48,1 mm.<br>Les composants du vrai module ont été écartés de 6 à 9 % pour suivre.<br>[A] Garder la taille du dessin.<br>[B] Passer à la vraie taille, quitte à refaire le dessin (les schémas existants seront à recâbler). | Ta réponse. | ⬜ |
 | 9 | Question : ton dessin a des pastilles I²C et d'alimentation à côté de la carte.<br>Le vrai module n'a pas de broche à ces endroits, le volume non plus.<br>[A] Garder ainsi.<br>[B] Ajouter des fils en volume jusqu'à ces pastilles. | Ta réponse. | ⬜ |
 | 10 | Question : le capteur Hall a le boîtier rond du fichier que tu as choisi.<br>Le vrai A3144 est souvent plus plat.<br>[A] Garder le boîtier rond.<br>[B] Passer au boîtier plat. | Ta réponse. | ⬜ |
 
 ## K43. Cartes Arduino Uno et Mega refaites (v2026.10.0.162, Kompix Editor)
 
-Refait la ligne B7.6 pour l'Uno et la Mega (P28.8). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.162 ou plus), puis recharger la fenêtre de VS Code.
+Refait la ligne B7.6 pour l'Uno et la Mega (P28.8). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
+
+Dans l'arbre, une carte tient en une seule ligne : ses axes ne se voient plus que dans la vue 3D (K60).
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Regarder le volume de dessus. | Carte bleu-vert au contour de la vraie Uno.<br>Prise USB et jack à gauche, connecteurs noirs en haut et en bas.<br>Signe de l'infini, ARDUINO et UNO R3 en blanc. | ⬜ |
 | 2 | Même fichier : zoomer sur le bas à droite de la carte. | Long circuit **noir** marqué ATMEGA328P-PU, posé sur son support.<br>Nom de chaque broche écrit à côté du connecteur. | ⬜ |
 | 3 | Tourner la vue pour voir le dos de la carte. | Soudures sous chaque connecteur.<br>Inscriptions blanches qui se lisent à l'endroit. | ⬜ |
-| 4 | Même fichier : cocher Axes. | Un axe sous chacun des quatre trous, un à la prise USB, un au centre.<br>Un axe `patte-1` au bout gauche du connecteur d'alimentation. | ⬜ |
+| 4 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe sous chacun des quatre trous, un à la prise USB, un au centre.<br>Un axe `patte-1` au bout gauche du connecteur d'alimentation. | ⬜ |
 | 5 | Comparer l'Uno avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 6 | Ouvrir [`kompix_editor\components\arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix).<br>Regarder le volume de dessus. | Même allure que l'Uno, en plus long.<br>Circuit noir carré ATMEGA2560 au milieu.<br>Double barrette 22 à 53 à droite. | ⬜ |
-| 7 | Même fichier : tourner la vue pour voir le dos, puis cocher Axes. | Soudures et inscriptions au dos.<br>Six axes de fixation, et `patte-1` au bout gauche du connecteur d'alimentation. | ⬜ |
+| 7 | Même fichier : tourner la vue pour voir le dos, puis regarder les axes (bouton « Axes » enfoncé, il l'est au départ). | Soudures et inscriptions au dos.<br>Six axes de fixation, et `patte-1` au bout gauche du connecteur d'alimentation. | ⬜ |
 | 8 | Comparer la Mega avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 9 | Question : les pistes de cuivre, visibles sous le vernis des vraies cartes, ne sont pas dessinées.<br>[A] Garder ainsi.<br>[B] Ajouter les pistes principales, en plus foncé (paquets plus lourds). | Ta réponse. | ⬜ |
 
@@ -1368,7 +1391,9 @@ Refait la ligne B7.6 pour l'Uno et la Mega (P28.8). Avant de commencer : install
 
 ## K44. Cartes Arduino Nano et Raspberry Pi Pico refaites (v2026.10.0.163, Kompix Editor)
 
-Refait la ligne B7.6 pour le Nano et les quatre Pico (P28.9). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.163 ou plus), puis recharger la fenêtre de VS Code.
+Refait la ligne B7.6 pour le Nano et les quatre Pico (P28.9). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
+
+Dans l'arbre, une carte tient en une seule ligne : ses axes ne se voient plus que dans la vue 3D (K60). Les Pico s'ouvrent sans barrettes de broches ; la propriété « Barrettes de broches » les ajoute, essai en K61.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1377,22 +1402,22 @@ Refait la ligne B7.6 pour le Nano et les quatre Pico (P28.9). Avant de commencer
 | 3 | Comparer le Nano avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 4 | Ouvrir [`kompix_editor\components\pico.kompix`](../Kablix/kompix_editor/components/pico.kompix).<br>Regarder le volume de dessus. | Carte verte à bord crénelé, pastilles dorées percées.<br>Prise micro-USB à gauche, bouton blanc BOOTSEL.<br>Circuit noir carré avec la framboise. | ⬜ |
 | 5 | Même fichier : tourner la vue pour voir le dos. | Nom de chaque broche en blanc, lisible à l'endroit. | ⬜ |
-| 6 | Même fichier : cocher Axes. | Un axe sous chacun des quatre trous, un à la prise USB, un au centre.<br>Un axe `patte-1` sur la pastille 1. | ⬜ |
+| 6 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe sous chacun des quatre trous, un à la prise USB, un au centre.<br>Un axe `patte-1` sur la pastille 1. | ⬜ |
 | 7 | Ouvrir [`kompix_editor\components\picow.kompix`](../Kablix/kompix_editor/components/picow.kompix).<br>Comparer avec la vraie carte ou sa photo. | Comme la Pico, avec un capot métallique à droite du circuit noir.<br>Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 8 | Ouvrir [`kompix_editor\components\pico2.kompix`](../Kablix/kompix_editor/components/pico2.kompix), puis [`kompix_editor\components\pico2w.kompix`](../Kablix/kompix_editor/components/pico2w.kompix). | Mêmes cartes que la Pico et la Pico W.<br>Le circuit noir est marqué RP2350. | ⬜ |
-| 9 | Question : le Nano est dessiné avec ses barrettes soudées, broches vers le bas.<br>[A] Garder ainsi.<br>[B] Sans barrettes, comme les Pico : la carte se pose à plat. | Ta réponse. | ⬜ |
+| 9 | Question : le Nano est dessiné avec ses barrettes soudées, broches vers le bas.<br>[A] Garder ainsi.<br>[B] Au choix, comme les Pico : une propriété « Barrettes de broches » (K61). | Ta réponse. | ⬜ |
 
 ---
 
 ## K45. Grove Shield pour Pico et platine d'essai refaits (v2026.10.0.164, Kompix Editor)
 
-Refait la ligne B2.16 pour ces deux composants (P28.10). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.164 ou plus), puis recharger la fenêtre de VS Code.
+Refait la ligne B2.16 pour ces deux composants (P28.10). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\grove-pico.kompix`](../Kablix/kompix_editor/components/grove-pico.kompix).<br>Regarder le volume de dessus. | Carte verte, cinq prises Grove blanches en haut et cinq en bas.<br>Deux longues barrettes noires au milieu.<br>Broches SPI dorées en bas à gauche, interrupteur métallique en haut à gauche.<br>Noms des prises en blanc. | ⬜ |
 | 2 | Même fichier : tourner la vue pour voir le dos. | Un point de soudure par broche. | ⬜ |
-| 3 | Même fichier : cocher Axes. | Un axe `patte-1` sur le premier contact de la barrette noire du bas, à gauche (GP0).<br>Un axe `dessous`, un axe `socle`. | ⬜ |
+| 3 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` sur le premier contact de la barrette noire du bas, à gauche (GP0).<br>Un axe `dessous`, un axe `socle`. | ⬜ |
 | 4 | Comparer le shield avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
 | 5 | Ouvrir [`kompix_editor\components\breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix).<br>Regarder le volume de dessus. | Platine crème, trous à fond sombre, rainure au milieu.<br>Numéros de colonnes, lettres a à j, + et −.<br>Traits rouges et bleus le long des rails, petits tenons sur deux bords. | ⬜ |
 | 6 | Même fichier : mettre la propriété Taille sur Grande, puis sur Mini. | Grande : même platine, 63 colonnes.<br>Mini : petite platine blanche à bord chanfreiné, sans rails ni inscriptions. | ⬜ |
@@ -1403,16 +1428,16 @@ Refait la ligne B2.16 pour ces deux composants (P28.10). Avant de commencer : in
 
 ## K46. Grove Shield pour Uno (v2026.10.0.165, Kompix Editor)
 
-Dernier composant de la ligne B2.16 (P28.10b). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.165 ou plus), puis recharger la fenêtre de VS Code.
+Dernier composant de la ligne B2.16 (P28.10b). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\grove-uno.kompix`](../Kablix/kompix_editor/components/grove-uno.kompix).<br>Regarder le volume de dessus. | Carte noire, barrettes bleues en haut et en bas.<br>Quatre prises blanches couchées à gauche (A0 à A3), douze prises debout.<br>En bas à gauche : interrupteur gris, bouton, LED verte.<br>Noms des prises et des contacts en blanc. | ⬜ |
 | 2 | Même fichier : tourner la vue pour voir le dos. | Longues broches dorées sous les barrettes bleues.<br>Une prise noire à six trous (ICSP).<br>Points de soudure et inscriptions. | ⬜ |
-| 3 | Même fichier : cocher Axes. | Un axe `patte-1` sur la première broche de la barrette bleue du bas, à gauche.<br>Un axe `uno` juste dessous, sous la carte.<br>Un axe `dessous` au centre. | ⬜ |
+| 3 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` sur la première broche de la barrette bleue du bas, à gauche.<br>Un axe `uno` juste dessous, sous la carte.<br>Un axe `dessous` au centre. | ⬜ |
 | 4 | Comparer avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
-| 5 | Créer un `.kompix` vide.<br>Depuis la bibliothèque, y glisser l'Arduino Uno, puis le Grove Shield (Uno). | Les deux cartes sont dans la vue. | ⬜ |
-| 6 | Bouton « Liaison » de la barre.<br>Premier clic : axe `uno` du shield.<br>Second clic : axe `patte-1` de l'Uno.<br>Type « Pivot », puis « Appliquer ». | Le shield se pose au-dessus de l'Uno.<br>Ses broches entrent dans les barrettes de l'Uno. | ⬜ |
+| 5 | Menu ☰, « Nouveau volume 3D (.model3d.json) » : `C:\tmp\essai-shield.model3d.json`.<br>Depuis la bibliothèque, y glisser l'Arduino Uno, puis le Grove Shield (Uno). | Les deux cartes sont dans la vue. | ⬜ |
+| 6 | Bouton « Liaison » de la barre.<br>Premier clic : axe `uno` du shield.<br>Second clic : axe `patte-1` de l'Uno (au bout gauche du connecteur d'alimentation).<br>Type « Pivot », puis « Appliquer ». | Le shield se pose au-dessus de l'Uno.<br>Ses broches entrent dans les barrettes de l'Uno. | ⬜ |
 | 7 | Tourner la vue, regarder de côté entre les deux cartes. | Rien ne se touche : la prise USB et le jack passent sous le shield. | ⬜ |
 | 8 | Question : 12,5 mm séparent les deux cartes. Les broches ne vont pas au fond, pour laisser passer le jack.<br>[A] Garder ainsi.<br>[B] Une autre distance, mesurée sur tes cartes : donner la valeur. | Ta réponse. | ⬜ |
 
@@ -1420,16 +1445,16 @@ Dernier composant de la ligne B2.16 (P28.10b). Avant de commencer : installer un
 
 ## K47. Roue folle (v2026.10.0.166, Kompix Editor)
 
-Point 7 de tes demandes du 28/12 (P28.12). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.166 ou plus), puis recharger la fenêtre de VS Code.
+Point 7 de tes demandes du 28/12 (P28.12). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\meca\roue-folle.kompix`](../Kablix/kompix_editor/components/meca/roue-folle.kompix).<br>Tourner autour du volume. | Platine grise à quatre oreilles percées, en haut.<br>Dessous, une chape grise à deux joues.<br>Un galet blanc entre les joues, un peu en arrière. | ⬜ |
 | 2 | Comparer avec la photo de ton lien (point 7 des demandes). | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ |
-| 3 | Même fichier : cocher Axes. | `pose` au centre du dessus de la platine.<br>`fixation-1` à `fixation-4` au centre des trous.<br>`pivot` sous le rivet, `moyeu` au centre du galet. | ⬜ |
-| 4 | Créer un `.kompix` vide.<br>Depuis la bibliothèque, y glisser le châssis 2 roues, puis la roue folle. | Les deux pièces sont dans la vue. | ⬜ |
+| 3 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | `pose` au centre du dessus de la platine.<br>`fixation-1` à `fixation-4` au centre des trous.<br>`pivot` sous le rivet, `moyeu` au centre du galet. | ⬜ |
+| 4 | Menu ☰, « Nouveau volume 3D (.model3d.json) » : `C:\tmp\essai-roue-folle.model3d.json`.<br>Depuis la bibliothèque, y glisser le châssis 2 roues, puis la roue folle. | Les deux pièces sont dans la vue. | ⬜ |
 | 5 | Bouton « Liaison » de la barre.<br>Premier clic : axe `pose` de la roue folle.<br>Second clic : axe `roue-folle` du châssis.<br>Type « Pivot », puis « Appliquer ». | La roue folle se plaque sous le châssis, à l'arrière. | ⬜ |
-| 6 | Section « Contraintes » : taper `-45` dans « Angle (°) » de cette liaison.<br>Cocher « Collisions ». | Deux trous de la platine tombent en face des deux trous du châssis.<br>Aucune collision. | ⬜ |
+| 6 | Dans l'arbre, déplier `roue-folle`. Sur la ligne de la liaison, taper `-45` dans « Angle (°) », Entrée.<br>Enfoncer le bouton « Collisions » de la barre. | Deux trous de la platine tombent en face des deux trous du châssis.<br>À côté du bouton : « Aucune collision ». | ⬜ |
 | 7 | Question : le vendeur ne donne pas les cotes. Hauteur 43,75 mm, galet Ø 30 × 14, trous à 30 mm en diagonale : estimés.<br>**[A]** Garder : elle va pile sous le châssis 2 roues.<br>**[B]** Prendre les cotes de la tienne : donner hauteur, diamètre et largeur du galet, entraxe des trous. | Ta réponse : A ou B. | ⬜ |
 | 8 | Question : la roue folle est d'un seul bloc. En simulation, elle ne pivote pas et son galet ne tourne pas.<br>**[A]** Laisser ainsi.<br>**[B]** La faire pivoter et rouler avec le robot, dans un prochain lot. | Ta réponse : A ou B. | ⬜ |
 
@@ -1437,13 +1462,13 @@ Point 7 de tes demandes du 28/12 (P28.12). Avant de commencer : installer un Kom
 
 ## K48. Roue agrandie et pièce qui ne se retourne plus (v2026.10.0.167, Kompix Editor)
 
-Tes constats de K12.5 et K13.1 (P28.13). Lignes 1 à 3 et 8 réécrites pour la nouvelle roue (v2026.10.0.172). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.172 ou plus), puis recharger la fenêtre de VS Code. Fichier d'essai : [`Kablix-mecatronique\docs\exemples\recette\essai-montage.model3d.json`](docs/exemples/recette/essai-montage.model3d.json). Le fermer à la fin sans enregistrer.
+Tes constats de K12.5 et K13.1 (P28.13). Lignes 1 à 3 et 8 réécrites pour la nouvelle roue (v2026.10.0.172). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Fichier d'essai : [`Kablix-mecatronique\docs\exemples\recette\essai-montage-neuf.model3d.json`](docs/exemples/recette/essai-montage-neuf.model3d.json). Le fermer à la fin sans enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir le fichier d'essai.<br>Clic sur la roue, lire l'inspecteur. | Diamètre : 65.<br>« Largeur (mm) » : 25,2 environ, en gris (elle se règle plus bas, dans « Largeur (bande de roulement) »). | ⬜ |
+| 1 | Ouvrir le fichier d'essai.<br>Clic sur la roue, lire la zone « Propriétés ». | Diamètre : 65.<br>« Largeur (mm) » : 25,2 environ, en gris (elle se règle plus bas, dans « Largeur (bande de roulement) »). | ⬜ |
 | 2 | Diamètre : taper `100`, Entrée.<br>Puis `40`, Entrée. | La roue est plus haute, puis plus basse.<br>Largeur : toujours 25,2. Le moyeu ne grossit pas. | ⬜ |
-| 3 | Ctrl+Z deux fois.<br>Clic sur le moteur, lire l'inspecteur. | La roue revient à 65.<br>Pour le moteur, le champ s'appelle toujours « Épaisseur (mm) ». | ⬜ |
+| 3 | Ctrl+Z deux fois.<br>Clic sur le moteur, lire la zone « Propriétés ». | La roue revient à 65.<br>Pour le moteur, le champ s'appelle toujours « Épaisseur (mm) ». | ⬜ |
 | 4 | Se placer à droite du montage, pour voir le flanc du moteur et l'équerre la plus à droite du châssis.<br>« Contraindre ». Clic sur le bord du trou de vis du haut, sur ce flanc du moteur.<br>Clic sur le bord du trou du haut de l'équerre.<br>Ne pas appliquer. | Le moteur vient à l'équerre sans se retourner : il montre toujours le même flanc.<br>Les deux trous sont l'un sur l'autre, les deux faces dans le même plan. | ⬜ |
 | 5 | Taper `-3` dans « Décalage » (l'épaisseur de l'équerre), puis « Appliquer ». | Le moteur se range entre les deux équerres de droite. | ⬜ |
 | 6 | Refaire « Contraindre » avec les trous du bas, Décalage `-3`, « Appliquer ». | Rien ne bouge. | ⬜ |
@@ -1455,7 +1480,7 @@ Tes constats de K12.5 et K13.1 (P28.13). Lignes 1 à 3 et 8 réécrites pour la 
 
 ## K49. Bras robot et import des dessins SVG (v2026.10.0.169, Kompix Editor)
 
-Ta demande de K10.6 (P28.16), première partie : la mécanique. Le câblage dans Kablix et l'assemblage importé d'un coup viendront ensuite. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.169 ou plus), puis recharger la fenêtre de VS Code. Dossier de l'exemple : [`kompix_editor\docs\exemples\bras-robot`](../Kablix/kompix_editor/docs/exemples/bras-robot/). Tout fermer à la fin sans enregistrer.
+Ta demande de K10.6 (P28.16), première partie : la mécanique. La suite est livrée : le câblage dans Kablix en K50, l'assemblage importé d'un coup en K51. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Dossier de l'exemple : [`kompix_editor\docs\exemples\bras-robot`](../Kablix/kompix_editor/docs/exemples/bras-robot/). Tout fermer à la fin sans enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1484,7 +1509,7 @@ Ta demande de K10.6 (P28.16b), deuxième partie : l'électronique. Avant de comm
 | 5 | Arrêter. Dans [`bras-robot.py`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.py), remplacer les quatre `170` par `10` (Tourner, Poser, Lâcher, Relever).<br>Relancer. | Le bras tourne et dépose de l'autre côté. | ⬜ |
 | 6 | Ctrl+Z dans le programme pour remettre les `170`.<br>Supprimer le fil rouge entre l'alimentation et la carte, puis relancer. | Les servos ne bougent plus : ils n'ont plus de courant. | ⬜ |
 | 7 | Ctrl+Z sur la feuille pour remettre le fil.<br>Lire dans le guide [`README.md`](../Kablix/kompix_editor/docs/exemples/bras-robot/README.md) la partie « Le faire bouger dans Kablix ». | Le câblage et les angles décrits sont ceux que tu vois. Sinon, dire lesquels. | ⬜ |
-| 8 | Question : Kablix n'a pas le volume 3D du Pico ni de la PCA9685. Je les ai mis dans le projet.<br>**[A]** Garder ainsi : le projet s'ouvre partout, mais déplacer une carte sur la feuille ne la bouge pas en 3D.<br>**[B]** Ajouter ces deux volumes à Kablix, dans un prochain lot : les cartes suivront la feuille, l'extension sera un peu plus lourde. | Ta réponse : A ou B. | ⬜ |
+| 8 | Question : le projet du bras transporte ses propres volumes du Pico et de la PCA9685.<br>Depuis, Kablix connaît le volume des quatre Pico (v2026.11.5.532, essai en A17). Il ne manque plus que la PCA9685.<br>**[A]** Garder ainsi : le projet s'ouvre partout, mais déplacer une de ces deux cartes sur la feuille ne la bouge pas en 3D.<br>**[B]** Ajouter la PCA9685 à Kablix, dans un prochain lot : les deux cartes suivront la feuille, l'extension sera un peu plus lourde. | Ta réponse : A ou B. | ⬜ |
 
 ## K51. Bras robot importé d'un coup (v2026.10.0.171, Kompix Editor)
 
@@ -1506,7 +1531,7 @@ Ta demande de K10.6 (P28.16c), deuxième exemple : un assemblage 3D complet en c
 
 ## K52. Roue réglable et imprimable (v2026.10.0.172, Kompix Editor)
 
-Ton constat de K12.5 (P29.3). La roue du `.model3d.json` ne marchait pas parce que ton Kompix Editor installé contient encore une ancienne roue. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.172 ou plus), puis recharger la fenêtre de VS Code. Tout fermer à la fin sans enregistrer.
+Ton constat de K12.5 (P29.3). La roue du `.model3d.json` ne marchait pas parce que ton Kompix Editor installé contient encore une ancienne roue. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Tout fermer à la fin sans enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1526,7 +1551,7 @@ Ton constat de K12.5 (P29.3). La roue du `.model3d.json` ne marchait pas parce q
 
 ## K53. Bibliothèque en accordéon (v2026.10.0.173, Kompix Editor)
 
-Ta demande du 29/12 (P29.2). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.173 ou plus), puis recharger la fenêtre de VS Code. Tout fermer à la fin sans enregistrer.
+Ta demande du 29/12 (P29.2). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Tout fermer à la fin sans enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1541,7 +1566,7 @@ Ta demande du 29/12 (P29.2). Avant de commencer : installer un Kompix Editor à 
 
 ## K54. Fichiers récents (v2026.10.0.174, Kompix Editor)
 
-Ta demande du 29/12 (P29.1). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.174 ou plus), puis recharger la fenêtre de VS Code. Au départ la liste est vide : elle se remplit à partir de cette version.
+Ta demande du 29/12 (P29.1). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Au départ la liste est vide : elle se remplit à partir de cette version.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1559,7 +1584,7 @@ Ta demande du 29/12 (P29.1). Avant de commencer : installer un Kompix Editor à 
 
 ## K55. Liaisons d'une pièce cachée (v2026.10.0.175, Kompix Editor)
 
-Défaut trouvé en remettant le banc d'essai en état (P29.7). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.175 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+Défaut trouvé en remettant le banc d'essai en état (P29.7). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1571,7 +1596,7 @@ Défaut trouvé en remettant le banc d'essai en état (P29.7). Avant de commence
 
 ## K56. Collisions entre pièces importées (v2026.10.0.176, Kompix Editor)
 
-Suite de K51 (P28.16d) : deux pièces importées se comparent par leurs vraies formes, et non plus par leurs boîtes. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.176 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+Suite de K51 (P28.16d) : deux pièces importées se comparent par leurs vraies formes, et non plus par leurs boîtes. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1585,7 +1610,7 @@ Suite de K51 (P28.16d) : deux pièces importées se comparent par leurs vraies f
 
 ## K57. « horn » devient « palonnier » (v2026.10.0.178, Kompix Editor)
 
-Point P30.3. L'axe de sortie des servos se lit « palonnier » dans Kompix Editor en français. Dans les fichiers, il s'appelle toujours `horn` : les montages existants marchent comme avant. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.178 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+Point P30.3. L'axe de sortie des servos se lit « palonnier » dans Kompix Editor en français. Dans les fichiers, il s'appelle toujours `horn` : les montages existants marchent comme avant. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1602,7 +1627,7 @@ Point P30.3. L'axe de sortie des servos se lit « palonnier » dans Kompix Edito
 
 Point P30.5. Ta question : « Je fais comment pour les récupérer ? » Réponse : ouvrir le composant dans Kompix Editor, puis menu ☰ → « Exporter vers FreeCAD (.FCStd) ». Les étapes 1 à 3 le font pas à pas. Les composants sont dans [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\`](../Kablix/kompix_editor/components/) (mécanique dans le sous-dossier `meca`).
 
-Une pièce calculée par Kompix Editor arrive en vrai solide. Une pièce importée (GLB, STL, STEP) arrive en maillage. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.179 ou plus), puis recharger la fenêtre de VS Code. Enregistrer les `.FCStd` dans un dossier jetable, par exemple [`C:\tmp`](file:///C:/tmp/).
+Une pièce calculée par Kompix Editor arrive en vrai solide. Une pièce importée (GLB, STL, STEP) arrive en maillage. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Enregistrer les `.FCStd` dans un dossier jetable, par exemple [`C:\tmp`](file:///C:/tmp/).
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1618,7 +1643,7 @@ Une pièce calculée par Kompix Editor arrive en vrai solide. Une pièce import�
 
 ## K59. Lettres nettes sur les cartes et les composants (v2026.10.0.180, Kompix Editor)
 
-Point P30.6. Les inscriptions étaient faites de traits dont les angles débordaient. Ce sont maintenant de vraies lettres pleines (police Arimo, libre, proche d'Arial). Les composants sont dans [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.180 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+Point P30.6. Les inscriptions étaient faites de traits dont les angles débordaient. Ce sont maintenant de vraies lettres pleines (police Arimo, libre, proche d'Arial). Les composants sont dans [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1633,7 +1658,7 @@ Point P30.6. Les inscriptions étaient faites de traits dont les angles déborda
 
 ## K60. Une carte tient en une ligne dans l'arbre (v2026.10.0.181, Kompix Editor)
 
-Point P30.7. Une carte ou un module de la bibliothèque n'étale plus ses axes dans l'arbre des pièces. Kablix n'est pas concerné : sa vue 3D n'a pas d'arbre. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.181 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+Point P30.7. Une carte ou un module de la bibliothèque n'étale plus ses axes dans l'arbre des pièces. Kablix n'est pas concerné : sa vue 3D n'a pas d'arbre. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
@@ -1646,7 +1671,7 @@ Point P30.7. Une carte ou un module de la bibliothèque n'étale plus ses axes d
 
 ## K61. Des broches sous les Pico (v2026.10.0.182, Kompix Editor)
 
-Point P30.8. Les quatre Pico ont une propriété « Barrettes de broches » : sans, ou soudées avec les broches vers le bas. Le même réglage dans Kablix se vérifie en A17. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.182 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
+Point P30.8. Les quatre Pico ont une propriété « Barrettes de broches » : sans, ou soudées avec les broches vers le bas. Le même réglage dans Kablix se vérifie en A17. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |

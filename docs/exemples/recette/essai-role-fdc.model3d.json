@@ -1,0 +1,57 @@
+{
+  "assemblies": {
+    "essai-role": {
+      "source": "editor",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "axes": {},
+      "pieces": [
+        {
+          "name": "fdc:S1",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 10,
+          "pos": {
+            "x": -40,
+            "y": 0,
+            "z": 5
+          },
+          "w": 30,
+          "h": 20,
+          "poly": []
+        },
+        {
+          "name": "fdc:",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 10,
+          "pos": {
+            "x": 0,
+            "y": 0,
+            "z": 5
+          },
+          "w": 30,
+          "h": 20,
+          "poly": []
+        },
+        {
+          "name": "butee:S2",
+          "plan": "dessus",
+          "mat": "alu",
+          "ep": 10,
+          "pos": {
+            "x": 40,
+            "y": 0,
+            "z": 5
+          },
+          "w": 30,
+          "h": 20,
+          "poly": []
+        }
+      ]
+    }
+  }
+}
