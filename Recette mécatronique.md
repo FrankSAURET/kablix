@@ -1327,33 +1327,33 @@ Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un
 
 ## K37. HC-SR04 : circuits intégrés noirs, dos complet, point d'ancrage (v2026.10.0.156, Kompix Editor)
 
-Points neufs 4 et 5 du todo (P28.3). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
+Points neufs 4 et 5 du todo (P28.3), puis P31.13 pour les lignes 1 et 5. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.201 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>Regarder la face avant (les deux transducteurs vers toi). | Carte bleue, deux transducteurs à grille, quartz, inscriptions blanches.<br>Un trou de fixation à chaque coin. | ❓ Textes Vcc, trig, echo et gnd à grossir (même taille qu'u dos) Indiquer en bas T à gauche et R à droite |
+| 1 | À refaire : inscriptions de la face refaites (v2026.10.0.201).<br>**1.** Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>**2.** Regarder la face avant (les deux transducteurs vers toi).<br>**3.** Tourner la vue pour comparer avec le dos. | VCC, TRIG, ECHO et GND se lisent, à la même taille qu'au dos.<br>T en bas à gauche, R en bas à droite.<br>Un trou de fixation à chaque coin. | ⬜ corrigé v2026.10.0.201, à revérifier. Ton constat : ❓ Textes Vcc, trig, echo et gnd à grossir (même taille qu'u dos) Indiquer en bas T à gauche et R à droite |
 | 2 | Tourner la vue pour voir le dos de la carte. | Trois circuits intégrés **noirs** à pattes grises.<br>Entre eux, deux colonnes de six petits composants avec leur nom (R1, C1…).<br>Points de soudure brillants. | ✅ |
 | 3 | Regarder la barrette de broches, en bas au dos. | Corps noir, quatre broches coudées vers le bas.<br>Au dos, les noms VCC, TRIG, ECHO, GND sont en face des broches. | ✅ |
 | 4 | Regarder les axes dans la vue : bouton « Axes » de la barre enfoncé (il l'est au départ). | Deux axes : `faisceau` au centre des transducteurs, `patte-1` à la base de la broche VCC, au bord de la carte (depuis la v2026.10.0.194 ; avant, au bout de la broche). | ✅ |
-| 5 | Comparer avec un vrai HC-SR04 ou sa photo, recto et verso. | Ça ressemble au module. Sinon, dire ce qui cloche. | ❓ si possible : couleur transducteur = alu grille noire et plus fine et vue sur l'intérieur. Quartz couleur inox ou nickel |
+| 5 | À refaire : transducteurs, grilles et marquage refaits (v2026.10.0.201).<br>**1.** Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>**2.** Zoomer sur un transducteur, de face puis un peu de côté.<br>**3.** Regarder le quartz, puis les trois circuits intégrés au dos.<br>**4.** Comparer avec un vrai HC-SR04 ou sa photo. | Étape 2 : transducteurs couleur aluminium, grille noire fine. À travers, on voit un disque et un petit cornet au fond.<br>Étape 3 : quartz en inox. U1 marqué EM78P153S, U2 LM324, U3 MAX232.<br>Étape 4 : ça ressemble au module. Sinon, dire ce qui cloche. | ⬜ corrigé v2026.10.0.201, à revérifier. Ton constat : ❓ si possible : couleur transducteur = alu grille noire et plus fine et vue sur l'intérieur. Quartz couleur inox ou nickel |
 | 6 | Regarder la planche des briques communes : ![K37 planche des briques](../Kablix/kompix_editor/docs/img/briques.png) | Chaque composant se reconnaît (circuits intégrés, barrettes, borniers, prises USB, jack, bouton…).<br>Sinon, dire lequel est à revoir : il servira à toutes les cartes. | ✅ |
-| 7 | Question : les circuits intégrés du HC-SR04 n'ont rien d'écrit dessus, car leur référence change selon le fabricant.<br>[A] Les laisser vierges.<br>[B] Écrire une référence (donne-la pour U1, U2 et U3). | Ta réponse. | ⬜ U1 : EM78P153S, U2 : LM324, U3 : MAX232 |
+| 7 | Question : les circuits intégrés du HC-SR04 n'ont rien d'écrit dessus, car leur référence change selon le fabricant.<br>[A] Les laisser vierges.<br>[B] Écrire une référence (donne-la pour U1, U2 et U3). | Ta réponse. | ✅ U1 : EM78P153S, U2 : LM324, U3 : MAX232<br>→ fait (v2026.10.0.201), essai en ligne 5 |
 | 8 | Question : le point d'ancrage `patte-1` est au bout de la broche VCC, là où elle entre dans la platine d'essai.<br>[A] Bien placé.<br>[B] Le mettre à la base de la broche, contre la carte. | Ta réponse. | ✅ b<br>→ fait (v2026.10.0.194), essai en K64 |
 
 ---
 
 ## K38. DHT22 et PIR refaits comme les vrais modules (v2026.10.0.157, Kompix Editor)
 
-Refait les lignes B2.10 et B2.11 (P28.4). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
+Refait les lignes B2.10 et B2.11 (P28.4), puis P31.13 pour la ligne 1. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.201 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix).<br>Regarder la face du dessus. | Boîtier blanc, cinq rangées de fentes.<br>Les fentes sont de vrais trous : on voit le circuit au fond.<br>Une patte percée d'un trou rond en haut, l'inscription DHT22 en bas. | ❌ plus blanc. Vu de coté ou de dessus les fentes ne sont pas traversantes |
+| 1 | À refaire : boîtier plus blanc, fentes ouvertes aussi sur les côtés (v2026.10.0.201).<br>Avant, une paroi très mince les bouchait de côté.<br>**1.** Ouvrir [`kompix_editor\components\dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix).<br>**2.** Regarder la face du dessus.<br>**3.** Regarder le capteur de côté, à hauteur des fentes. | Étape 2 : boîtier blanc, cinq rangées de fentes, le circuit visible au fond.<br>Étape 3 : on voit l'intérieur par les fentes, et le jour de l'autre côté.<br>Si tu voulais au contraire des fentes fermées, le dire ici. | ⬜ corrigé v2026.10.0.201, à revérifier. Ton constat : ❌ plus blanc. Vu de coté ou de dessus les fentes ne sont pas traversantes |
 | 2 | Tourner la vue pour voir les côtés et les broches. | Les fentes entament les côtés du boîtier.<br>Quatre broches grises sortent du bas, bien parallèles. | ✅ |
 | 3 | Ouvrir [`kompix_editor\components\pir.kompix`](../Kablix/kompix_editor/components/pir.kompix).<br>Regarder le dôme de près, en tournant autour. | Un vrai dôme blanc à facettes, d'un seul tenant, sans tranches empilées.<br>Chaque facette a son cadre et son creux. | ❌ fait celui ci plutot https://www.gotronic.fr/art-detecteur-infrarouge-pir-101020060-21995.htm avec dome plus blanc et opalescent (laiteux sans qu'on voit au travers) |
 | 4 | Tourner la vue pour voir le dos de la carte du PIR. | Carte bleue, circuits intégrés **noirs**, deux réglages à disque orange (SENS et TIME), un cavalier jaune, quatre condensateurs ronds.<br>Trois broches dorées, avec les noms VCC, OUT et GND. | ❌ cf ci dessus |
 | 5 | Dans chacun des deux fichiers, regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` à la base de la broche VCC, contre le boîtier ou la carte (depuis la v2026.10.0.194 ; avant, au bout de la broche). | ✅ voir réponse hcsr04<br>→ fait (v2026.10.0.194), essai en K64 |
-| 6 | Comparer les deux avec les vrais modules ou leur photo. | Ça ressemble. Sinon, dire lequel et ce qui cloche. | ❌ cf ci dessus |
+| 6 | Comparer les deux avec les vrais modules ou leur photo. | Ça ressemble. Sinon, dire lequel et ce qui cloche. | ❌ cf ci dessus<br>→ DHT22 fait (v2026.10.0.201), essai en ligne 1 ; PIR à venir (P31.14) |
 | 7 | Question : le PIR a maintenant la taille du vrai module (32 × 24 mm), plus grand que son dessin à plat (24 × 20 mm).<br>[A] Garder la vraie taille.<br>[B] Agrandir aussi le dessin à plat pour qu'ils aillent ensemble. | Ta réponse. | ❌ Refaire le desin à plat pour qu'il coresponde à celui de seed studio |
 | 8 | Question : dôme vers toi et broches en bas, le dessin de Kablix donne VCC, OUT, GND de gauche à droite.<br>Les photos du vrai module montrent GND, OUT, VCC.<br>[A] Garder l'ordre du dessin (les schémas existants ne bougent pas).<br>[B] Inverser VCC et GND, dessin et volume, comme sur le vrai module. | Ta réponse. | ❌ B comme sur le module demandé |
 
@@ -1820,7 +1820,7 @@ Pas encore faits (P31.7a) : LED, LED RVB, phototransistor, les deux relais et le
 | 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Regarder la prise USB et le quartz, de dessus. | Prise et quartz de la même teinte inox, gris clair un peu bleuté. | ⬜ |
 | 2 | Même fichier : tourner la vue pour voir le dos, puis la faire bouger doucement. | Soudures étain-plomb, plus claires que l'inox.<br>Reflets qui se déplacent avec la vue. | ⬜ |
 | 3 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix), puis [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix). | Capsule du micro et embase du capteur de gaz en inox.<br>Soudures brillantes. | ⬜ |
-| 4 | Ouvrir [`kompix_editor\components\meca\moteur-dc.kompix`](../Kablix/kompix_editor/components/meca/moteur-dc.kompix), puis [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix). | Corps du moteur en inox.<br>Quartz du HC-SR04 en inox. Ses deux transducteurs n'ont pas changé : ils viennent en P31.13. | ⬜ |
+| 4 | Ouvrir [`kompix_editor\components\meca\moteur-dc.kompix`](../Kablix/kompix_editor/components/meca/moteur-dc.kompix), puis [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix). | Corps du moteur en inox.<br>Quartz du HC-SR04 en inox. Ses deux transducteurs, refaits en v2026.10.0.201, se jugent en K37.5. | ⬜ |
 | 5 | Ouvrir [`kompix_editor\components\transistor.kompix`](../Kablix/kompix_editor/components/transistor.kompix) et choisir le boîtier TO-220 dans les propriétés. | Languette métallique en inox. | ⬜ |
 | 6 | Question : choix fait sans toi.<br>Gardent leur couleur : les pattes, les dorures, le cadre noir du LCD 16 × 2, la bague argent des résistances, le roulement et la roue folle.<br>**[A]** Garder ainsi.<br>**[B]** En passer certains en inox : dire lesquels. | Ta réponse : A ou B. | ⬜ |
 
@@ -2332,7 +2332,7 @@ Détails, axes et essais : K37. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>Tourner autour du volume. | Carte bleue, deux cylindres argentés à grille, quatre broches coudées.<br>Circuits intégrés noirs au dos.<br>Taille : environ 45 × 26 × 16,5 mm. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>Tourner autour du volume. | Carte bleue, deux cylindres en aluminium à grille noire fine, quatre broches coudées.<br>Circuits intégrés noirs au dos.<br>Taille : environ 45 × 26 × 16,5 mm. | ⬜ |
 | 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
 
 ### L4.12 Capteur à effet Hall (hall)
