@@ -1821,6 +1821,33 @@ Pas encore faits (P31.7a) : LED, LED RVB, phototransistor, les deux relais et le
 
 ---
 
+## K66. Exporter la vue en WebP ou en SVG (v2026.10.0.196, Kompix Editor)
+
+Point P31.8, ton point neuf 11. Le SVG est un vrai dessin : des faces et des traits, aucune image glissée dedans. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.196 ou plus), puis recharger la fenêtre de VS Code.
+
+Ce qui diffère de l'écran dans le SVG, c'est voulu :
+
+- **Cylindres** : facettes de couleur unie, pas de dégradé.
+- **Billes d'axe** : couleur unie, sans reflet, dessinées par-dessus tout.
+- **Pièces translucides** : toutes visibles l'une derrière l'autre, alors que l'écran en cache parfois.
+- **Taille** : de 10 Ko pour une pièce simple à environ 4 Mo pour une Arduino Mega, qui demande 2 à 3 secondes.
+
+Déjà contrôlé sans ouvrir VS Code : le SVG de 78 composants comparé point par point à l'écran (1 % d'écart au plus), et les deux WebP. Pas contrôlé : la vraie fenêtre de VS Code et l'ouverture dans Inkscape.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix), tourner la vue.<br>Menu ☰ → rubrique « Vue » → « Exporter la vue (WebP, SVG)… » → « Image WebP ».<br>Enregistrer dans [`C:\tmp`](file:///C:/tmp/). | Nom proposé : `arduino-uno.webp`.<br>L'image montre la même vue, avec le fond de l'écran, plus nette. | ⬜ |
+| 2 | Même chose avec « Image WebP, fond transparent », sous le nom `C:\tmp\uno-transparent.webp`. | Même vue, sans fond. | ⬜ |
+| 3 | Même chose avec « Dessin SVG ».<br>Ouvrir `C:\tmp\arduino-uno.svg` dans Inkscape et cliquer sur une face. | Même vue, sans fond.<br>La face se choisit et se recolore. Le dessin reste net en zoomant. | ⬜ |
+| 4 | Cliquer une pièce pour la choisir, puis exporter en WebP. | La pièce choisie n'est pas en surbrillance dans l'image.<br>Elle l'est toujours à l'écran. | ⬜ |
+| 5 | Bouton « Vue Kablix » de la barre enfoncé, exporter en SVG. | Le fichier montre le dessin isométrique de Kablix. | ⬜ |
+| 6 | Clic droit sur un fichier `.step` → « Aperçu 3D dans Kompix Editor », puis exporter la vue par le menu ☰. | Même export que pour un volume. | ⬜ |
+| 7 | Question : choix fait sans toi.<br>La grille et les axes sont exportés s'ils sont affichés. Les boutons « Grille » et « Axes » de la barre les cachent.<br>**[A]** Garder ainsi.<br>**[B]** Ne jamais les exporter. | Ta réponse : A ou B. | ⬜ |
+| 8 | Question : choix fait sans toi.<br>Le WebP est deux fois plus fin que l'écran, 4096 points de côté au plus.<br>**[A]** Garder ainsi.<br>**[B]** Demander la taille à chaque export. | Ta réponse : A ou B. | ⬜ |
+| 9 | Question : choix fait sans toi.<br>Le SVG n'a jamais de fond.<br>**[A]** Garder ainsi.<br>**[B]** Proposer aussi un SVG avec le fond de l'écran. | Ta réponse : A ou B. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.

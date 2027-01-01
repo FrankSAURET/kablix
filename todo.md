@@ -24,7 +24,7 @@
 8. ✅ (P31.4, v2026.10.0.192 Kompix Editor, recette K24.30) — coloriser bib, piece ou propriété dans des teintes différentes (en  respectant le thème)
 9. 🔧 (P31.6 livré, v2026.10.0.194 Kompix Editor, recette K64 ; reste P31.6a) — Pour tous les composant la boule de placement doit permettre d'enficher le composant dns une carte ou une platine d'essais et donc afleurer à sa carte
 10. 🔧 (P31.7 livré, v2026.10.0.195 Kompix Editor, recette K65 ; reste P31.7a) — Couleur des boitier métal des composant = inox pour tous sauf spécifié
-11. Rajouter un export de la vue à l'écran en svg ou webp
+11. ✅ (P31.8, v2026.10.0.196 Kompix Editor, recette K66) — Rajouter un export de la vue à l'écran en svg ou webp
 12. ✅ (P30.1, v2026.11.5.528, recette A14) — Modifie l'icône explication. Le fond du bouton tout rouge (celui actuel), le sumbole jaune par dessus. Pas de contour et pas de blanc de bouton autour
 13. ✅ (P30.2, v2026.11.5.529, recette A15) — Je t'ai fais un bouton 3D dans ![C:\- VS Code\Extensions\Kablix-mecatronique\media\icones](./media/icones.svg)pour remplacer le 3D texte
 14. ✅ (P30.10, v2026.11.5.534, recette K10 à K62) — Reprend les k non traité de la recette pour les mettre à jour avec les modifications et complèter le texte avec les liens, les détails
@@ -63,7 +63,7 @@ Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9
    - 🔧 **P31.6a, Kompix Editor**, après P31.9 — même ancrage pour LED, LED RVB, phototransistor, relais, relais SRD et les quatre Pico (avec barrettes : base de la broche 1). Paquets modifiés par Frank sur son poste (sauf Pico W et Pico 2 W, même famille), donc laissés tels quels. Les retirer ensuite de la liste `EN_ATTENTE` de `packages/kompix-editor/test/ancrage.test.ts`.
 7. ✅ v2026.10.0.195, recette K65.1 à K65.6 — **P31.7, Kompix Editor** — couleurs (point neuf 10, recette K43.3) : boîtiers métalliques couleur inox pour tous les composants, sauf couleur demandée à part ; soudures de tous les composants couleur étain-plomb brillant. Une couleur partagée, pas une valeur par fichier.
    - 🔧 **P31.7a, Kompix Editor**, après P31.9 (à grouper avec P31.6a) — mêmes teintes pour LED, LED RVB, phototransistor, relais, relais SRD et les quatre Pico : paquets modifiés par Frank sur son poste ou de la même famille, laissés tels quels. Les générateurs sont prêts, les versions restent à monter. Les retirer ensuite de la liste `EN_ATTENTE` de `packages/kompix-editor/test/teintes.test.ts`. Consigne : `kompix_editor.71.md`.
-8. 🔧 **P31.8, Kompix Editor** — export de la vue à l'écran en SVG ou en WebP (point neuf 11). WebP : fond transparent au choix. SVG : vrais traits et faces si c'est faisable proprement, sinon le dire dans la recette plutôt que glisser une image dans un SVG.
+8. ✅ v2026.10.0.196, recette K66.1 à K66.9 — **P31.8, Kompix Editor** — export de la vue à l'écran en SVG ou en WebP (point neuf 11). WebP : fond transparent au choix. SVG : vrais traits et faces si c'est faisable proprement, sinon le dire dans la recette plutôt que glisser une image dans un SVG.
 
 ### La recette
 
@@ -929,6 +929,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.196 (Kompix Editor) — P31.8 : export de la vue en WebP ou en SVG (01/01/2027)
+
+1. ✅ **Commande « Exporter la vue (WebP, SVG)… »** : menu ☰, rubrique « Vue », et palette. Marche dans l'éditeur, la vue Kablix et l'aperçu d'un STEP. Code : `src/view-export.ts` (hôte), `src/webview/view-capture.ts` (page).
+2. ✅ **WebP** : deux fois plus fin que l'écran, 4096 points de côté au plus, fond de l'écran ou fond transparent. Sélection et poignées absentes de l'image.
+3. ✅ **SVG** : vraies faces et vrais traits, aucune image dedans. Faces cachées retirées, les autres rangées du fond vers l'avant, coupées si elles se traversent ; une surface plane = un seul tracé (`src/view-svg.ts`).
+4. ℹ️ **Différences avec l'écran, voulues** : cylindres en facettes unies, billes d'axe sans reflet et par-dessus tout, pièces translucides toutes visibles. Jusqu'à environ 4 Mo et 2 à 3 s pour la Mega. Au-delà de 120 000 faces visibles, l'export SVG est refusé avec un message ; aucun composant n'y arrive.
+5. ⏳ **Choix faits sans Frank** : grille et axes exportés s'ils sont affichés, finesse ×2, SVG sans fond. Questions K66.7 à K66.9.
+6. ✅ **Contrôles** : typage, construction et banc verts (739 contrôles). SVG de 78 composants comparés à l'écran : 1 % de points faux au plus. Huit essais neufs dans `view-svg.test.ts`. Sur l'ancien code, ce fichier ne se charge pas (module absent) et deux essais du menu échouent ; la section neuve du banc n'y a pas été jouée. Rendus regardés, dont l'Uno. Pas essayé dans la vraie fenêtre de VS Code ni dans Inkscape : recette K66.
+7. ℹ️ `npm test` : mêmes 36 échecs avant et après ce lot (la consigne en annonçait 8), à reprendre en P31.9.
+8. ℹ️ Textes en anglais et en français, CHANGELOG et README à jour. Pas de `.vsix` : le lanceur de nuit le construit.
 
 # v2026.10.0.195 (Kompix Editor) — P31.7 : boîtiers inox, soudures étain-plomb brillantes (01/01/2027)
 
