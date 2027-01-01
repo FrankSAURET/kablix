@@ -1905,9 +1905,9 @@ Point P30.8. Les quatre Pico ont une propriété « Barrettes de broches » : sa
 | 2 | Choisir « Barrettes soudées, broches vers le bas ».<br>Tourner la vue pour voir le dessous. | Deux barrettes noires de 20 broches dorées, vers le bas.<br>Une soudure sur chaque pastille, dessus. | ✅ |
 | 3 | Même essai avec [`picow.kompix`](../Kablix/kompix_editor/components/picow.kompix), même dossier. | Même résultat, avec le capot métallique du Wi-Fi. | ✅ |
 | 4 | Créer un volume vide (« Nouveau volume 3D »).<br>Depuis la bibliothèque, y glisser la platine d'essai, puis la Pico W.<br>Choisir la Pico W. Dans ses propriétés, mettre les barrettes soudées. | Les broches apparaissent sous la carte.<br>La carte n'a pas bougé. | ✅ |
-| 5 | Bouton « Liaison ».<br>Premier clic : bille `enfichage` de la Pico W (au centre, sous la carte).<br>Second clic : bille `dessus` de la platine (au centre, sur le dessus).<br>Type « Encastrement », puis « Appliquer ». | Le plastique noir des barrettes est posé sur la platine.<br>Les broches sont dedans, rien ne dépasse dessous. | ✅ ![K61-5-20270101-180249.png](recette-images/K61-5-20270101-180249.png) Elle n'est pas bien  alignée |
+| 5 | À refaire avec le nouveau geste (v2026.10.0.204 ou plus).<br>Retirer la liaison si elle existe (croix de la liaison dans la liste).<br>**1.** Bouton « Assemblage électronique », à droite de « Liaison ».<br>**2.** Clic sur la Pico W, puis clic sur le trou `h3` de la platine. | Le plastique noir des barrettes est posé sur la platine, la carte est à cheval sur la rainure.<br>Les 40 broches sont au centre de leur trou : rangée h et rangée c. | ⬜ (ta réponse d'avant : ✅ ![K61-5-20270101-180249.png](recette-images/K61-5-20270101-180249.png) Elle n'est pas bien  alignée) |
 | 6 | Retirer la liaison (déplier la pièce dans la liste, puis croix de la liaison).<br>Choisir la Pico W, ajouter 1,016 à sa position Y. | La carte est à cheval sur la rainure.<br>Chaque broche tombe dans un trou. | ✅ |
-| 7 | Question : la platine d'essai n'a pas d'axe au milieu de sa rainure, d'où le décalage de l'étape 6.<br>**[A]** Ajouter cet axe à la platine : la Pico s'enfiche alors juste du premier coup.<br>**[B]** Laisser ainsi. | Ta réponse : A ou B. | ❌ il faut un protocole qui permet de mettre la patte 1 dans le trou de son  choix |
+| 7 | Ta demande : choisir le trou de la patte 1.<br>Toujours dans « Assemblage électronique » : clic sur la Pico W, passer la souris sur plusieurs trous sans cliquer, puis cliquer le trou `h8`. | La Pico suit la souris de trou en trou. La bulle dit « patte 1 en … ».<br>Au clic, elle reste avec la patte 1 en `h8`. | ⬜ (ta réponse d'avant : ❌ il faut un protocole qui permet de mettre la patte 1 dans le trou de son  choix) |
 
 ---
 
@@ -1959,9 +1959,9 @@ Déjà contrôlé sans ouvrir de fenêtre : un essai pose chaque composant à br
 | --- | --- | --- | --- |
 | 1 | Bouton « Nouveau » de la barre, volume 3D : [`C:\tmp\essai-platine.model3d.json`](file:///C:/tmp/essai-platine.model3d.json).<br>Depuis la bibliothèque, glisser la platine d'essai ([`breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix)), puis à côté la résistance.<br>Bouton « Axes » de la barre enfoncé (il l'est au départ). | Une bille `patte-1` sur le trou a1 de la platine.<br>Une bille `patte-1` à la base d'une patte de la résistance, au niveau du dessous du composant. | ✅ La résistance est à redessinner. Corps plus réaliste, patte cylindriques? Pliures plus proches du crps pour gagner 2 pas. Faire aussi un modèle verticale à choisir dans les propriétés qui permet de se brancher à cheval sur la platine (ligne e et f) |
 | 2 | Bouton « Liaison » de la barre.<br>Premier clic : bille `patte-1` de la résistance.<br>Second clic : bille `patte-1` de la platine.<br>Type « Encastrement », puis « Appliquer ». | La résistance est couchée sur la platine.<br>Ses pattes sont dans les trous, rien ne flotte. | ✅ |
-| 3 | Recommencer dans un volume neuf avec le DHT22. | Capteur debout, son boîtier touche la platine, ses quatre broches sont dedans. | ❌ on doit voir la bas de ces pattes pour savoir dans quels trous il est enfiché |
+| 3 | À refaire avec le nouveau geste (v2026.10.0.204 ou plus).<br>Volume neuf : platine d'essai, puis DHT22 à côté.<br>Bouton « Assemblage électronique », clic sur le DHT22, clic sur le trou `a12`. | Capteur debout, son boîtier touche la platine.<br>Le bas des quatre pattes se voit à travers le boîtier et la platine, patte 1 en orange.<br>Le panneau donne les trous : 1 → a12, 2 → a13, 3 → a14, 4 → a15. | ⬜ (ta réponse d'avant : ❌ on doit voir la bas de ces pattes pour savoir dans quels trous il est enfiché) |
 | 4 | Recommencer dans un volume neuf avec le HC-SR04, puis dans un autre avec le capteur de flamme. | Carte debout, broches en bas, dans les trous.<br>Le bord de la carte touche la platine. | ✅                                                                                                                                          |
-| 5 | Recommencer dans un volume neuf avec un composant de ton choix, hors ceux de la liste P31.6a ci-dessus. | Il s'enfiche et affleure. Sinon, dire lequel. | ❌ c'est pas fiable. On ne peut pas tourner les composants cf todo |
+| 5 | À refaire avec le nouveau geste (v2026.10.0.204 ou plus).<br>Volume neuf : platine d'essai et un composant à pattes de ton choix.<br>**1.** L'enficher dans le trou de ton choix.<br>**2.** Touche `+` du clavier, plusieurs fois, puis touche `-`. | Étape 1 : il s'enfiche là où tu as cliqué et affleure.<br>Étape 2 : il tourne de 90° à chaque appui, la patte 1 reste dans son trou.<br>Sinon, dire quel composant. | ⬜ (ta réponse d'avant : ❌ c'est pas fiable. On ne peut pas tourner les composants cf todo) |
 
 ---
 
@@ -2075,6 +2075,21 @@ Point P32.1 : tes points neufs 4 et 5 du 01/01/2027, et ta demande en K62.3. Le 
 | 2 | Même fichier : ☰ → « Exporter… », choisir « Ensemble entier ».<br>Dérouler la liste des types, puis annuler. | Trois types : 3MF, STL, FreeCAD.<br>Pas de SVG ni de DXF : un ensemble ne se découpe pas à plat. | ⬜ |
 | 3 | Copie d'écran.<br>**1.** Même fichier : cliquer le bouton à l'appareil photo, juste à gauche de ☰.<br>**2.** Choisir « Dessin SVG », enregistrer, ouvrir le fichier dans Inkscape ou un navigateur.<br>**3.** ☰ → « Copie d'écran… ». | Étape 1 : quatre choix : image WebP ou dessin SVG, chacun avec le fond de l'écran ou sur fond transparent.<br>Étape 2 : le dessin a le fond de la vue (le SVG avec fond est nouveau).<br>Étape 3 : les mêmes quatre choix. | ⬜ |
 | 4 | Cliquer Nouveau (première icône de la barre), lire le nom proposé, annuler.<br>Recommencer. | `nouveau-volume-` suivi de 11 chiffres : année (27), jour de l'année (002 le 2 janvier), heure, minute, seconde.<br>Le second nom est différent du premier. | ⬜ |
+
+---
+
+## K71. Enficher une carte capteur sur la platine (v2026.10.0.204, Kompix Editor)
+
+Point P32.2 : ta question du point neuf 3, et le mode demandé au point neuf 6. Les lignes 1 à 4 sont le pas à pas complet. La Pico W, le DHT22 et la rotation d'un composant de ton choix sont en K61 et K64. Les fils viennent avec P32.3. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.204 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Préparer.<br>**1.** Bouton « Nouveau » de la barre, volume 3D, dans [`C:\tmp`](file:///C:/tmp/).<br>**2.** Depuis la bibliothèque, glisser la platine d'essai ([`breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix)).<br>**3.** Glisser à côté le capteur de flamme ([`flame.kompix`](../Kablix/kompix_editor/components/flame.kompix)). | Les deux composants sont posés côte à côte. | ⬜ |
+| 2 | Cliquer le bouton « Assemblage électronique », à droite de « Liaison ». | « Contraindre » et « Liaison » disparaissent. « Câblage » apparaît, grisé.<br>Un panneau en bas de la vue dit quoi cliquer. | ⬜ |
+| 3 | Viser.<br>**1.** Cliquer le capteur.<br>**2.** Passer la souris sur les trous de la platine, sans cliquer.<br>**3.** Appuyer sur `+`, puis sur `-`. | Étape 2 : le capteur se montre dans le trou visé.<br>Un anneau marque le trou de chaque patte : orange pour la patte 1, bleu pour les autres, rouge si une patte n'a pas de trou.<br>Étape 3 : il tourne de 90° autour de la patte 1, puis revient. | ⬜ |
+| 4 | Poser : cliquer le trou voulu pour la patte 1. | Le capteur est enfiché. Les pattes restent dessinées jusqu'en bas, et le panneau donne le trou de chacune. | ⬜ |
+| 5 | Déplacer la platine.<br>**1.** Cliquer la platine.<br>**2.** Tirer une de ses flèches.<br>**3.** Ctrl+Z. | Étape 2 : le capteur suit, chaque patte reste dans son trou.<br>Étape 3 : les deux reviennent ensemble. | ⬜ |
+| 6 | Trou déjà pris.<br>**1.** Glisser un second capteur de flamme depuis la bibliothèque.<br>**2.** Le cliquer, puis cliquer un trou occupé par le premier.<br>**3.** Échap, deux fois. | Étape 2 : pose refusée, le panneau dit quels trous sont pris.<br>Étape 3 : le premier Échap repose le capteur à côté, le second quitte le mode et rend « Contraindre » et « Liaison ». | ⬜ |
 
 ---
 
