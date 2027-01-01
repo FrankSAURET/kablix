@@ -69,7 +69,8 @@ Ordre de Frank (31/12/2026) : travail en continu, fin **vendredi 01/01/2027 à 9
 
 9. ✅ v2026.10.0.197 (sauf P31.9a), recette K67 — **P31.9, Kompix Editor** — fichiers d'essai remis d'aplomb, à faire **avant P31.10** (K36.11 B) : remettre les anciennes valeurs de la LED (rouge), de l'araignée et du châssis, changées par l'enregistrement « tests » (`d54a91f`) puis par les essais de Frank ; version de Frank copiée d'abord dans `A Examiner/`. Les 8 échecs connus de `npm test` doivent disparaître, ainsi que les autres relevés au lot v2026.10.0.189 (36 lignes en tout, item 7 du journal).
    - ⏳ **P31.9a, Kompix Editor** — attend ta réponse en K67.3 : les 32 lignes encore rouges de `npm test` sur ton poste viennent de huit autres fichiers que tu as modifiés sans les enregistrer (`phototransistor`, `pico`, `pico2`, `relais`, `relais-srd`, `rgb-led`, `bras-importe.model3d.json`, `bras-robot.projix`). Ta réponse K36.11 ne les citait pas, donc laissés tels quels. `bras-robot.projix` est à régénérer dans tous les cas (`build-bras-robot-projix.ts`) : la version enregistrée contient une PCA9685 d'avant la v2026.10.0.194.
-10. 🔧 **P31.10, Kompix Editor** — défauts de mouvement et d'assemblage : K31.4 ❌ (châssis, choisir la plaque : rien n'apparaît), K31.8 B (bague B affichée libre), K32.1 (« Volume 3D invalide : an extruded piece needs at least 3 points », image à la ligne), K48.5 ❌ (le décalage ne marche pas), K48.3 (impossible de changer l'épaisseur du moteur), K55.1 (ajouter des éléments dans le fichier fait bouger les pattes toutes seules).
+10. ✅ v2026.10.0.198 (sauf P31.10a), recette K31.4, K32.1, K48.5 et K68 — **P31.10, Kompix Editor** — défauts de mouvement et d'assemblage : K31.4 ❌ (châssis, choisir la plaque : rien n'apparaît), K31.8 B (bague B affichée libre), K32.1 (« Volume 3D invalide : an extruded piece needs at least 3 points », image à la ligne), K48.5 ❌ (le décalage ne marche pas), K48.3 (impossible de changer l'épaisseur du moteur), K55.1 (ajouter des éléments dans le fichier fait bouger les pattes toutes seules).
+   - 🔧 **P31.10a, Kablix** — même règle de montage que Kompix Editor dans la vue 3D de Kablix (`centreXY` et `montage` de `src/webview/composants/iso3d.mts`) : un composant, un maillage ou un axe ajouté à un ensemble articulé ne doit pas faire tourner ses pattes (K55.1). Sans ce point, un volume ainsi complété se monte autrement dans Kablix. Consigne de nuit `Kablix.72.md`.
 11. 🔧 **P31.11, Kompix Editor** — vue et sélection : K18.7 ❓ (texte d'avertissement en haut à gauche de la zone de visualisation, qui suit la barre quand elle passe sur deux lignes), K36.2 ❌ (Ctrl+Z après Suppr rend la pièce décochée donc invisible), K36.10 B (déplacer ensemble les pièces choisies par Ctrl+A), K29.6 ❌ (Maj + glisser un fichier depuis l'Explorateur vers Kompix Editor l'importe).
 12. 🔧 **P31.12, Kompix Editor** — « Signaler un problème » (K30.5 ❓, K30.12 B) : même panneau et même destinataire que le « Signaler » de Kablix (`src/signaler.ts`), plus le formulaire de VS Code. Aucun envoi réel pendant les essais.
 13. 🔧 **P31.13, Kompix Editor** — HC-SR04 et DHT22 : K37.1 ❓ (textes Vcc, Trig, Echo, Gnd à la taille de ceux du dos ; T en bas à gauche, R en bas à droite), K37.5 ❓ (transducteurs alu, grille noire plus fine laissant voir l'intérieur, quartz inox ou nickel), K37.7 (U1 `EM78P153S`, U2 `LM324`, U3 `MAX232`), K38.1 ❌ (DHT22 plus blanc, fentes non traversantes).
@@ -930,6 +931,19 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.198 (Kompix Editor) — P31.10 : défauts de mouvement et d'assemblage (01/01/2027)
+
+1. ✅ **K48.5, décalage** : le signe moins tapé seul était lu comme zéro et s'effaçait, d'où un décalage négatif impossible au clavier. Corrigé (`signedNum`, `src/webview/main.ts`).
+2. ✅ **K55.1, pattes qui bougent** : l'angle des pattes suivait le centre de toutes les pièces, composants ajoutés compris, et l'axe d'un composant pouvait prendre la place de celui d'une articulation. Seules les pièces dessinées comptent désormais, et les axes propres de l'ensemble passent d'abord (`montage.ts`).
+3. ✅ **K31.8 B, bagues** : une pièce qui emmène la pièce de départ est annoncée libre en tout (`carriesRoot`, `solver.ts`). Dans l'arbre, la pièce de départ se range sous elle.
+4. ✅ **K48.3, épaisseur du moteur** : le moteur est un modèle du commerce sans propriété, sa taille reste figée. Une phrase sous le champ gris dit maintenant pourquoi et où agir. Question K68.4.
+5. ✅ **K32.1, fichier d'essai** : ses plaques n'avaient pas de contour, c'était ma faute. Fichier refait dans `kompix_editor/recette/` ; l'ancien reste dans `docs/exemples/recette/`, à ne plus utiliser. Le message d'erreur est traduit en français.
+6. ℹ️ **K31.4, châssis** : pas un défaut du logiciel. `chassis-2-roues.kompix` n'a plus de lien depuis la v2026.10.0.134, et un ensemble sans lien n'affiche rien (choix A en K31.7). Essai refait sur un châssis avec contraintes, `recette/chassis-lie.model3d.json`.
+7. ℹ️ **Limite de K55.1** : ajouter ou déplacer une pièce **dessinée** (plaque, SVG importé) change encore le centre, donc peut tourner les pattes.
+8. 🔧 **P31.10a** : même règle à reporter dans la vue 3D de Kablix, consigne `Kablix.72.md` déposée.
+9. ✅ **Contrôles** : typage, construction et banc verts (742 contrôles). `npm test` : mêmes 32 échecs avant et après (P31.9a). Les essais neufs de K31.8, K48.3, K48.5 et K55.1 échouent sur l'ancien code. Pas essayé dans la vraie fenêtre de VS Code.
+10. ℹ️ Aucun paquet changé, rien à ajouter en P31.24. CHANGELOG à jour. Pas de `.vsix` : le lanceur de nuit le construit.
 
 # v2026.10.0.197 (Kompix Editor) — P31.9 : LED rouge, araignée et châssis remis d'aplomb (01/01/2027)
 
