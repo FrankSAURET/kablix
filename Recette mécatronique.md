@@ -68,6 +68,8 @@ Les lots du 04 au 07/12 n'avaient pas touché la recette, que tu avais modifiée
 
 ---
 
+<!-- #region ✅ R. Page de saisie de la recette (v2026.11.5.473, v477, v478, v480, v483, v488) : traité -->
+
 # R. Page de saisie de la recette (v2026.11.5.473, v477, v478, v480, v483, v488)
 
 À quoi ça sert : répondre à la recette avec des boutons et des sections repliables, sans toucher au Markdown. Le fichier `.md` reste la référence ; la page ne fait que remplir sa colonne Résultat.
@@ -104,6 +106,8 @@ Les lots du 04 au 07/12 n'avaient pas touché la recette, que tu avais modifiée
 | R.28 | **1.** Double-cliquer une vignette de R.27.<br>**2.** Revenir à la page, placer le curseur juste après une vignette, appuyer sur Retour arrière. | Le double-clic ouvre l'image en grand dans un onglet.<br>Retour arrière retire la vignette de la case ; le fichier reste dans `recette-images`. | ✅ |
 | R.29 | Fermer l'onglet, rouvrir la page. | Les vignettes de R.26 et R.27 sont toujours là. | ✅ |
 | R.30 | v2026.11.5.538, réouverture de la page.<br>**1.** Appuyer deux fois sur F5 : la première prend la nouvelle page, la seconde l'essaie.<br>**2.** Regarder le texte d'état, dans la barre du haut. | La recette revient toute seule.<br>Si la lecture prend du temps, « Réouverture de « Recette mécatronique.md »… » s'affiche en attendant.<br>Si Chrome n'a pas gardé l'accès au fichier, le bouton « Rouvrir le dernier fichier » apparaît, comme avant. | ✅ |
+
+<!-- #endregion -->
 
 ---
 
@@ -280,6 +284,8 @@ Réponse au point 6 : oui, ton « Neopixel ring » et le « LED ring » sont le 
 
 <!-- #endregion -->
 
+<!-- #region ✅ A10. Halos des LED et fin de course : pas encore faits (réponses du 16/12) : traité -->
+
 ## A10. Halos des LED et fin de course : pas encore faits (réponses du 16/12)
 
 Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 à 10), reportées ici mot pour mot. Ces lots ne sont **pas encore faits** : tu as testé l'état d'avant, d'où « pas de halo » et « pas trouvé ». Rien à tester pour l'instant ; chaque lot livré remplacera sa ligne par de vraies étapes. Tes constats servent d'état de départ.
@@ -330,6 +336,8 @@ Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 
 | A10.9 | Longueur des pattes d'une seule LED, repris en v2026.11.5.536.<br>Ouvrir [`led.kompix`](../Kablix/kompix_editor/components/led.kompix) change le composant lui-même, donc toutes les LED.<br>Pour une seule LED, passer par le projet :<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\led-3d\led-3d.projix`](docs/exemples/mecanique/led-3d/led-3d.projix), cliquer « 3D ».<br>**2.** Cliquer une LED **dans la vue 3D** (ou sur la feuille).<br>**3.** Dans l'inspecteur, section « Aspect en 3D », mettre « Longueur des pattes (mm) » à `8`.<br>**4.** Ctrl+Z.<br>**5.** Fermer sans enregistrer. | Étape 2 : la LED est sélectionnée sur la feuille, ses propriétés s'affichent.<br>Étape 3 : la valeur de départ est 27.<br>À 8, les pattes de cette LED raccourcissent, celles de l'autre ne changent pas.<br>Étape 4 : elles reprennent leur longueur. | ✅ |
 | A10.9a | Boîtier de la LED RVB, repris en v2026.11.5.536 (le reste était ok).<br>**1.** Projet neuf : poser une LED RVB.<br>**2.** La cliquer, ouvrir la section « Aspect en 3D ».<br>**3.** Passer le boîtier de diffusant à transparent, puis revenir. | Le dessin de la feuille change aussitôt.<br>Transparent : le boîtier s'efface, on voit mieux l'intérieur.<br>Diffusant : le dessin d'avant revient. | ✅ |
 
+<!-- #endregion -->
+
 <!-- #region ✅ A11. Relais SANYOU SRD simulé dans Kablix (v2026.11.5.468) : traité -->
 
 ## A11. Relais SANYOU SRD simulé dans Kablix (v2026.11.5.468)
@@ -350,11 +358,15 @@ Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 
 
 <!-- #endregion -->
 
+<!-- #region ✅ A12. Contrôle du code sur un programme Pico (v2026.11.5.523) : traité -->
+
 ## A12. Contrôle du code sur un programme Pico (v2026.11.5.523)
 
 | #     | Faire | Attendu | Résultat |
 | ----- | ----- | ------- | -------- |
 | A12.1 | Ruban plus long que ce que pilote le programme.<br>**1.** Ouvrir [`Kablix-mecatronique\testkablix\led-strip-apa102-pico.projix`](testkablix/led-strip-apa102-pico.projix) + `led-strip-apa102-pico.py` (même dossier).<br>**2.** Dans VS Code, barre du bas, vérifier que le `.py` est en « CRLF ».<br>**3.** Cliquer le ruban, mettre le nombre de LED à 60.<br>**4.** Lancer la simulation.<br>**5.** Fermer sans enregistrer. | Le ruban est encadré en rouge.<br>Le message dit que le code pilote 30 LED mais que le ruban en compte 60. | ✅ |
+
+<!-- #endregion -->
 
 <!-- #region ✅ A13. Fiches d'aide : propriétés exactes (v2026.11.5.524) : traité -->
 
@@ -369,6 +381,8 @@ Tes réponses écrites dans le `todo.md` le 16/12 (priorité du 15/12, points 5 
 
 <!-- #endregion -->
 
+<!-- #region ✅ A14. Boutons de la barre de simulation (v2026.11.5.528) : traité -->
+
 ## A14. Boutons de la barre de simulation (v2026.11.5.528)
 
 Point P30.1. Avant de commencer : installer un Kablix à jour (v2026.11.5.528 ou plus), puis recharger la fenêtre de VS Code.
@@ -377,6 +391,10 @@ Point P30.1. Avant de commencer : installer un Kablix à jour (v2026.11.5.528 ou
 | ----- | ----- | ------- | -------- |
 | A14.1 | Bouton des explications de défaut.<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\led-3d\led-3d.projix`](docs/exemples/mecanique/led-3d/led-3d.projix).<br>**2.** Regarder la barre en haut à gauche de la feuille : le triangle est le dernier bouton. | Bouton entièrement rouge, triangle jaune par-dessus.<br>Ni contour, ni blanc autour. | ✅ |
 | A14.2 | **1.** Cliquer ce bouton.<br>**2.** Le recliquer.<br>**3.** Fermer sans enregistrer. | Étape 1 : il s'assombrit, les explications sont masquées.<br>Étape 2 : il redevient rouge vif. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ A15. Bouton de la vue 3D (v2026.11.5.529) : traité -->
 
 ## A15. Bouton de la vue 3D (v2026.11.5.529)
 
@@ -387,6 +405,10 @@ Point P30.2. Avant de commencer : installer un Kablix à jour (v2026.11.5.529 ou
 | A15.1 | Ton dessin sur le bouton.<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\led-3d\led-3d.projix`](docs/exemples/mecanique/led-3d/led-3d.projix).<br>**2.** Regarder la barre du haut, à droite du « T ».<br>**3.** Cliquer ce bouton.<br>**4.** Fermer sans enregistrer. | Étape 2 : ton cube bleu entre deux flèches jaunes remplace le texte « 3D ».<br>Même taille que les icônes voisines.<br>Étape 3 : la vue 3D s'ouvre. | ✅ |
 | A15.2 | Ouvrir [`Kablix-mecatronique\testkablix\led-pico.projix`](testkablix/led-pico.projix), un projet sans montage 3D. | Le bouton n'est pas dans la barre. | ✅ |
 
+<!-- #endregion -->
+
+<!-- #region ✅ A16. Palonnier du servo, inscriptions nettes en 3D (v2026.11.5.530) : traité -->
+
 ## A16. Palonnier du servo, inscriptions nettes en 3D (v2026.11.5.530)
 
 Points P30.3 et P30.6. Avant de commencer : installer un Kablix à jour (v2026.11.5.530 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
@@ -396,6 +418,10 @@ Points P30.3 et P30.6. Avant de commencer : installer un Kablix à jour (v2026.1
 | A16.1 | Le mot « palonnier ».<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\bras-servo-aimant\bras-servo-aimant.projix`](docs/exemples/mecanique/bras-servo-aimant/bras-servo-aimant.projix).<br>**2.** Cliquer le servo et lire ses propriétés.<br>**3.** Dérouler la liste « Palonnier ». | Étape 2 : la propriété s'appelle « Palonnier », plus « Bras ».<br>Étape 3 : « Palonnier simple », « Palonnier double », « Palonnier en croix ». | ✅ |
 | A16.2 | Même projet.<br>**1.** Cliquer « 3D ».<br>**2.** Lancer la simulation.<br>**3.** Zoomer sur le capteur à effet Hall. | Étape 2 : le palonnier et son aimant tournent comme avant.<br>Étape 3 : inscriptions nettes, aucun angle qui déborde. | ✅ |
 | A16.3 | **1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\radar-ultrason\radar-ultrason.projix`](docs/exemples/mecanique/radar-ultrason/radar-ultrason.projix).<br>**2.** Cliquer « 3D ».<br>**3.** Zoomer sur la carte du HC-SR04. | Inscriptions nettes, aucun angle qui déborde. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ A17. Barrettes de broches des Pico en 3D (v2026.11.5.532) : traité -->
 
 ## A17. Barrettes de broches des Pico en 3D (v2026.11.5.532)
 
@@ -409,6 +435,10 @@ Point P30.8, partie Kablix (la partie Kompix Editor est en K61). Avant de commen
 | A17.4 | Même projet, barrettes soudées.<br>**1.** Lancer la simulation.<br>**2.** L'arrêter, puis fermer sans enregistrer. | La LED clignote sur la feuille et en 3D. | ✅ |
 | A17.5 | **1.** Ouvrir [`Kablix-mecatronique\testkablix\led-pico.projix`](testkablix/led-pico.projix).<br>**2.** Cliquer la carte et lire ses propriétés. | La propriété « Barrettes de broches » est là aussi.<br>Ce projet n'a pas de montage 3D : la changer ne modifie rien sur la feuille. | ✅ |
 
+<!-- #endregion -->
+
+<!-- #region ✅ A18. Bouton « Recadrer » de la feuille (v2026.11.5.533) : traité -->
+
 ## A18. Bouton « Recadrer » de la feuille (v2026.11.5.533)
 
 Point P30.9. Avant de commencer : installer un Kablix à jour (v2026.11.5.533 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
@@ -418,6 +448,10 @@ Point P30.9. Avant de commencer : installer un Kablix à jour (v2026.11.5.533 ou
 | A18.1 | **1.** Ouvrir [`Kablix-mecatronique\testkablix\led-pico.projix`](testkablix/led-pico.projix).<br>**2.** Regarder la barre de dessin, à droite de la feuille. | Le bouton qui recadre la vue montre quatre coins et un œil, comme dans Kompix Editor.<br>L'ancienne cible rouge a disparu.<br>L'icône a la même taille que ses voisines. | ✅ |
 | A18.2 | Même projet.<br>**1.** Zoomer fort, puis déplacer la feuille.<br>**2.** Cliquer ce bouton. | Tout le montage revient dans la vue, comme avant. | ✅ |
 | A18.3 | Question : le cube de la vue 3D a son propre bouton de recadrage, une cible.<br>Il est identique dans Kablix et dans Kompix Editor.<br>Que veux-tu ?<br>**[A]** Garder la cible.<br>**[B]** Y mettre aussi les quatre coins et l'œil, dans les deux logiciels. | Ta réponse : A ou B. | ✅ B |
+
+<!-- #endregion -->
+
+<!-- #region ✅ A19. Relais SRD : NO en haut, NF en bas (v2026.11.5.535) : traité -->
 
 ## A19. Relais SRD : NO en haut, NF en bas (v2026.11.5.535)
 
@@ -433,6 +467,10 @@ Faire A19.1 en premier : le relais SRD de ta bibliothèque Kablix passe avant ce
 | A19.4 | Même projet, à l'arrêt.<br>**1.** Déplacer le bout du fil vert de NO vers NF, sur Rl1.<br>**2.** Relancer la simulation.<br>**3.** Fermer sans enregistrer. | C'est l'inverse : L1 est allumée quand Rl1 est au repos, éteinte quand il colle. | ✅ |
 | A19.5 | Mêmes essais que A19.2 et A19.3 avec [`Kablix-mecatronique\testkablix\relais-srd-pico.projix`](testkablix/relais-srd-pico.projix). | Même résultat sur le Pico. | ✅ |
 
+<!-- #endregion -->
+
+<!-- #region ✅ A20. Vue 3D : atteindre un composant, LED RVB (v2026.11.5.536) : traité -->
+
 ## A20. Vue 3D : atteindre un composant, LED RVB (v2026.11.5.536)
 
 Point P30.17. Avant de commencer : installer un Kablix à jour (v2026.11.5.536 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
@@ -444,6 +482,10 @@ Point P30.17. Avant de commencer : installer un Kablix à jour (v2026.11.5.536 o
 | A20.3 | Même projet.<br>**1.** Glisser dans la vue 3D en partant d'une LED.<br>**2.** Déplacer le panneau par son titre, le fermer, le rouvrir. | Étape 1 : la vue tourne, la sélection ne change pas.<br>Étape 2 : le panneau revient où tu l'avais mis. | ✅ |
 | A20.4 | Même projet.<br>Lancer la simulation, vue 3D ouverte. | Les deux LED passent ensemble au rouge, au vert, au bleu, puis au blanc. | ✅ |
 
+<!-- #endregion -->
+
+<!-- #region ✅ A21. Fin de course en 3D : le bouton rouge suit la tige (v2026.11.5.537) : traité -->
+
 ## A21. Fin de course en 3D : le bouton rouge suit la tige (v2026.11.5.537)
 
 Point P30.18. Avant de commencer : installer un Kablix à jour (v2026.11.5.537 ou plus), puis recharger la fenêtre de VS Code. Ne rien enregistrer.
@@ -451,6 +493,8 @@ Point P30.18. Avant de commencer : installer un Kablix à jour (v2026.11.5.537 o
 | #     | Faire | Attendu | Résultat |
 | ----- | ----- | ------- | -------- |
 | A21.1 | **1.** Ouvrir [`Kablix-mecatronique\docs\exemples\mecanique\fin-de-course-3d\fin-de-course-3d.projix`](docs/exemples/mecanique/fin-de-course-3d/fin-de-course-3d.projix).<br>**2.** Cliquer le servo, mettre « Temps de rotation (s/tour) » à `20`.<br>**3.** Cliquer « 3D », s'approcher du bouton rouge, vue de dessus.<br>**4.** Lancer la simulation, suivre le bras de 60° à 120°. | Au repos, le bouton rouge touche la tige sans la traverser.<br>Quand le bras pousse, il rentre dans le boîtier, toujours sous la tige.<br>Quand le bras repart, il ressort.<br>Image au repos : [`docs/img/recette/a21-1-poussoir-repos.webp`](docs/img/recette/a21-1-poussoir-repos.webp).<br>Image à 90° : [`docs/img/recette/a21-1-poussoir-enfonce.webp`](docs/img/recette/a21-1-poussoir-enfonce.webp). | ✅ |
+
+<!-- #endregion -->
 
 ---
 
@@ -839,6 +883,8 @@ Sur une pièce extrudée (ex. [`kompix_editor\components\meca\chassis-2-roues.ko
 
 <!-- #endregion -->
 
+<!-- #region ✅ K12. Bibliothèque de composants assemblables (v2026.10.0.85) : traité -->
+
 ## K12. Bibliothèque de composants assemblables (v2026.10.0.85)
 
 | # | Faire | Attendu | Résultat |
@@ -852,6 +898,10 @@ Sur une pièce extrudée (ex. [`kompix_editor\components\meca\chassis-2-roues.ko
 | 7 | Enregistrer, fermer, rouvrir | Identique. | ✅ |
 | 8 | Un composant dont le paquet n'existe pas. Fichier fourni, rien à modifier.<br>**1.** Ouvrir [`Kablix-mecatronique\docs\exemples\recette\essai-introuvable.model3d.json`](docs/exemples/recette/essai-introuvable.model3d.json) : un châssis, et une roue dont le type `roue-inconnue` n'existe pas.<br>**2.** Lire le message, puis clic sur la boîte grise.<br>**3.** Fermer sans enregistrer. | Étape 1 : le châssis est normal ; à côté, une boîte grise de la taille de la roue.<br>Étape 2 : un avertissement dit que le paquet `roue-inconnue` est introuvable et que rien n'est perdu. | ✅ réécrite v2026.11.5.519 — ton constat : je ne sais pas quoi faire |
 | 9 | Ajouter un dossier à toi dans la bibliothèque.<br>**1.** Ouvrir un `.model3d.json`, menu ☰, Aide, « Paramètres ».<br>**2.** Chercher `kompixEditor.libraryFolders`, puis « Ajouter un élément ».<br>**3.** Taper [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca`](../Kablix/kompix_editor/components/meca/), puis OK.<br>**4.** Revenir au volume, regarder la Bibliothèque.<br>**5.** Retirer l'élément du réglage. | Étape 4 : un groupe « Ma bibliothèque » en tête, avec les pièces de ce dossier.<br>S'il n'y est pas : fermer puis rouvrir le volume, et me le dire.<br>Étape 5 : le groupe disparaît. | ✅ réécrite v2026.11.5.519 — ton constat : je ne sais pas quoi faire |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K13. Contraintes sur les arêtes et liaisons (v2026.10.0.86) : traité -->
 
 ## K13. Contraintes sur les arêtes et liaisons (v2026.10.0.86)
 
@@ -868,6 +918,8 @@ Insérer châssis, moteur TT et roue (K12). Mode « Contraindre » : premier cli
 | 7 | Déplacer le moteur | La roue suit (le porteur entraîne ses pièces). | ✅ |
 | 8 | Enregistrer, rouvrir | Contraintes et liaison gardées. | ✅ |
 
+<!-- #endregion -->
+
 <!-- #region ✅ K14. Arbre des pièces : suppression, ensembles, couleurs, démarrage (v2026.10.0.104 à .108) : traité -->
 
 ## K14. Arbre des pièces : suppression, ensembles, couleurs, démarrage (v2026.10.0.104 à .108)
@@ -880,6 +932,8 @@ Insérer châssis, moteur TT et roue (K12). Mode « Contraindre » : premier cli
 | 4 | Barre d'activité : icône cube de Kompix Editor | Vue « Démarrer » à trois boutons (Nouveau volume 3D, Ouvrir…, Importer un assemblage STEP…).<br>« Nouveau volume 3D » : dialogue d'enregistrement ; nommer `robot` → fichier `robot.model3d.json`, ouvert avec un ensemble vide nommé `robot`.<br>Un `.model3d.json` vide (0 octet, créé dans l'Explorateur) s'ouvre comme un volume neuf, sans erreur — v2026.10.0.108, à vérifier. | ✅ |
 
 <!-- #endregion -->
+
+<!-- #region ✅ K15. Pièce fixe et inversion du sens (v2026.10.0.115, Kompix Editor) : traité -->
 
 ## K15. Pièce fixe et inversion du sens (v2026.10.0.115, Kompix Editor)
 
@@ -907,6 +961,10 @@ Où lire une contrainte ou une liaison : dans l'arbre des pièces, à gauche.
 | 6 | Inverser une liaison. Le bouton « Axes » de la barre doit être enfoncé (il l'est au départ) : il montre les billes.<br>**1.** Bouton « Liaison ». Clic sur la bille `moyeu` de la roue, puis sur la bille `arbre` du moteur.<br>**2.** Type « Pivot », « Appliquer ».<br>**3.** Clic sur la roue, lire « Rotation (°) » dans la zone « Propriétés ».<br>**4.** Ctrl+Z. Refaire 1 et 2 avec un appui sur F avant « Appliquer ». Relire « Rotation (°) ».<br>**5.** Ctrl+Z. Refaire 1, choisir le type « Rotule », regarder ⇅. Échap. | Étape 2 : la roue vient au centre du moteur et le traverse. C'est connu : la bille `arbre` est au milieu de l'arbre.<br>Étape 3 : Z = 0.<br>Étape 4 : Z = 180, la roue est montée à l'envers. La différence se voit peu, d'où la lecture du chiffre.<br>Étape 5 : ⇅ est grisé. | ✅ réécrite v2026.11.5.519 — ton constat : A détailler |
 | 7 | Le sens inversé est gardé.<br>**1.** Refaire la liaison inversée de la ligne 6 (avec F), « Appliquer ».<br>**2.** Clic sur le moteur, le déplacer avec la flèche X.<br>**3.** Menu ☰, « Enregistrer sous… » : [`C:\tmp\essai-sens.model3d.json`](file:///C:/tmp/essai-sens.model3d.json). Fermer, puis rouvrir ce fichier.<br>**4.** Clic sur la roue, lire « Rotation (°) » dans la zone « Propriétés ». | Étape 2 : la roue suit le moteur.<br>Étape 4 : toujours Z = 180, la roue est encore sur le moteur. | ✅ réécrite v2026.11.5.519 — ton constat : A détailler |
 
+<!-- #endregion -->
+
+<!-- #region ✅ K16. Aperçu de la pose et type de contrainte (v2026.10.0.116, Kompix Editor) : traité -->
+
 ## K16. Aperçu de la pose et type de contrainte (v2026.10.0.116, Kompix Editor)
 
 Montage de départ : le même qu'en K15, [`Kablix-mecatronique\docs\exemples\recette\essai-montage-neuf.model3d.json`](docs/exemples/recette/essai-montage-neuf.model3d.json). Le rouvrir neuf avant chaque ligne, fermer sans enregistrer.
@@ -920,7 +978,11 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus)
 | 6 | Changer le type après coup, dans l'arbre des pièces.<br>**1.** Lier la roue au moteur en « Pivot » (gestes de K15, ligne 6).<br>**2.** Dans l'arbre, déplier `roue`. Sur la ligne de la liaison, choisir « Glissière » dans la liste.<br>**3.** Ctrl+Z.<br>**4.** Poser la carte bord sur bord (« Arête sur arête », gestes de K15, ligne 5b), « Appliquer ».<br>Dans l'arbre, déplier `chassis-2-roues`. Sur la ligne du lien, changer le type en « Arêtes parallèles ».<br>**5.** Ctrl+Z deux fois. Poser la carte « Face sur face », « Appliquer ». Regarder la liste du type, sur la même ligne. | Étape 2 : ligne toujours ✓.<br>Étape 3 : retour à « Pivot ».<br>Étape 4 : le changement est accepté, ligne ✓.<br>Étape 5 : liste grisée, un seul type est possible. | ✅ |
 | 7 | Le type changé est gardé.<br>**1.** Refaire les étapes 1 et 2 de la ligne 6 (roue en « Glissière »).<br>**2.** Menu ☰, « Enregistrer sous… » : [`C:\tmp\essai-type.model3d.json`](file:///C:/tmp/essai-type.model3d.json). Fermer, puis rouvrir ce fichier.<br>**3.** Dans l'arbre, déplier `roue` et lire la ligne de la liaison. | Étape 3 : le type est toujours « Glissière ». | ✅ |
 
+<!-- #endregion -->
+
 Lignes 1 à 3 retirées : elles sont dans K15, ligne 4. Copie des lignes retirées : [`Kablix-mecatronique\A Examiner\recette-lignes-redondantes-v519.md`](A%20Examiner/recette-lignes-redondantes-v519.md).
+
+<!-- #region ✅ K17. Vue au lancement (v2026.10.0.117, Kompix Editor) : traité -->
 
 ## K17. Vue au lancement (v2026.10.0.117, Kompix Editor)
 
@@ -929,6 +991,10 @@ Lignes 1 à 3 retirées : elles sont dans K15, ligne 4. Copie des lignes retiré
 | 1 | **1.** Barre d'activité de VS Code, icône cube « Kompix Editor », « Nouveau volume 3D ».<br>**2.** L'enregistrer sous [`C:\tmp\essai-vue.model3d.json`](file:///C:/tmp/essai-vue.model3d.json).<br>**3.** Ne toucher à rien. | La grille se voit tout de suite, sans cliquer « Recadrer ». | ✅ |
 | 2 | À refaire : le groupe « Mécanique » est revenu (v2026.10.0.183).<br>Cause : ton dossier [`C:\- VS Code\Extensions\Kablix\kompix_editor\components\meca`](../Kablix/kompix_editor/components/meca/), inscrit dans les réglages, contient les mêmes composants que l'extension ; ils passaient tous dans « Ma bibliothèque ».<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre.<br>**2.** « Nouveau volume 3D », l'enregistrer sous [`C:\tmp\essai-vue-3.model3d.json`](file:///C:/tmp/essai-vue-3.model3d.json).<br>**3.** Panneau Bibliothèque : déplier « Mécanique ».<br>**4.** Double-clic sur « Aimant ». | Étape 3 : « Mécanique » est là, avec tous ses composants.<br>« Ma bibliothèque » a disparu : tu n'as aucun composant que l'extension ne fournit pas.<br>Étape 4 : l'aimant apparaît cadré à l'écran, sans cliquer « Recadrer ». | ✅ |
 | 3 | **1.** Créer un autre volume vide, [`C:\tmp\essai-vue-2.model3d.json`](file:///C:/tmp/essai-vue-2.model3d.json).<br>**2.** Ouvrir un autre fichier : il passe devant.<br>**3.** Fermer VS Code en entier, puis le rouvrir.<br>**4.** Clic sur l'onglet [`essai-vue-2.model3d.json`](file:///C:/tmp/essai-vue-2.model3d.json). | Étape 4 : la grille se voit. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K18. Mouvements restants (v2026.10.0.118, Kompix Editor) : traité -->
 
 ## K18. Mouvements restants (v2026.10.0.118, Kompix Editor)
 
@@ -949,7 +1015,11 @@ Montage de départ, commun à K18, K19 et K20 : ouvrir [`kompix_editor\component
 | 4 | Changer la liaison en glissière (liste de la section « Contraintes »). | Une flèche droite cyan le long de l'axe, « Libre : 1 translation selon … ».<br>En encastrement : « Entièrement tenue : plus aucun mouvement. », la marque « (−) » disparaît. | ✅ |
 | 5 | Pièce sans aucun lien dans un assemblage lié. | « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) », six flèches. | ✅ |
 | 6 | Face sur face entre deux pièces. | 2 flèches droites dans le plan, 1 flèche courbe autour de la normale.<br>Ajouter un trou sur trou : il ne reste que la rotation. | ✅ |
-| 7 | À refaire : avertissement déplacé (v2026.10.0.199).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.199 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\components\meca\essai-liaison.model3d.json`](../Kablix/kompix_editor/components/meca/essai-liaison.model3d.json), cliquer « Vue Kablix ».<br>**3.** Rétrécir la fenêtre jusqu'à ce que la barre passe sur deux lignes ou plus, puis l'élargir. | Étape 2 : l'avertissement des pièces simplifiées est en haut à gauche de la vue 3D.<br>Étape 3 : il descend et remonte avec la vue. Il ne passe jamais sous la barre ni sous le menu ☰. | ⬜ corrigé v2026.10.0.199, à revérifier. Ton constat : ❓ si le menu hamburger est passé sur une deuxième ligne le texte d'avertissement passe dessus. Ce texte devrait être positionner en haut à gauche de la partie visualisation de façon que la réorganisation de la barre le déplace automatiquement |
+| 7 | À refaire : avertissement déplacé (v2026.10.0.199).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.199 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\components\meca\essai-liaison.model3d.json`](../Kablix/kompix_editor/components/meca/essai-liaison.model3d.json), cliquer « Vue Kablix ».<br>**3.** Rétrécir la fenêtre jusqu'à ce que la barre passe sur deux lignes ou plus, puis l'élargir. | Étape 2 : l'avertissement des pièces simplifiées est en haut à gauche de la vue 3D.<br>Étape 3 : il descend et remonte avec la vue. Il ne passe jamais sous la barre ni sous le menu ☰. | ✅                                                                                                                                                                                                                                                                                                                                                                           |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K19. Butées des liaisons (v2026.10.0.119, Kompix Editor) : traité -->
 
 ## K19. Butées des liaisons (v2026.10.0.119, Kompix Editor)
 
@@ -968,6 +1038,10 @@ Ouvrir [`essai-liaison.model3d.json`](../Kablix/kompix_editor/components/meca/es
 | 7 | Changer la liaison en pivot glissant. | Butées gardées (degrés).<br>Puis en glissière : butées vidées, libellés « Min (mm) » / « Max (mm) », champ « Position (mm) » à 0. | ✅ |
 | 8 | Glissière, max 5 : position 12 | La roue s'arrête à 5 mm. Tirer la roue à la souris le long de l'axe : elle s'arrête aussi à la butée. | ✅ |
 | 9 | Enregistrer, fermer, rouvrir. | Butées relues dans Kompix Editor.<br>Côté Kablix, les butées sont relues depuis v2026.11.5.475 mais la conversion n'est pas encore branchée (B6.1) : ne pas les chercher dans la simulation Kablix pour l'instant. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K20. Animer une liaison (v2026.10.0.120, Kompix Editor) : traité -->
 
 ## K20. Animer une liaison (v2026.10.0.120, Kompix Editor)
 
@@ -988,6 +1062,10 @@ Ouvrir [`essai-liaison.model3d.json`](../Kablix/kompix_editor/components/meca/es
 | 9 | Pendant l'animation : passer sur un autre onglet ;<br>puis retirer la liaison (✕) ;<br>puis modifier le fichier à la main ;<br>puis commencer une contrainte ;<br>puis saisir une poignée. | Dans chaque cas, l'animation s'arrête et rend la pose. | ✅ |
 | 10 | Dans un pivot glissant. | Même bouton et même curseur, sur l'angle. | ✅ |
 
+<!-- #endregion -->
+
+<!-- #region ✅ K21. Relais SANYOU SRD, en plus de l'OMRON (v2026.10.0.121, Kompix Editor) : traité -->
+
 ## K21. Relais SANYOU SRD, en plus de l'OMRON (v2026.10.0.121, Kompix Editor)
 
 Ouvrir [`components/relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix) dans Kompix Editor, puis [`components/relais.kompix`](../Kablix/kompix_editor/components/relais.kompix) pour comparer. Le dessin 2D a été fait sans Frank. Ce tableau se teste dans Kompix Editor ; le relais SRD dans Kablix se teste en A11.
@@ -1001,6 +1079,10 @@ Ouvrir [`components/relais-srd.kompix`](../Kablix/kompix_editor/components/relai
 | 5 | À refaire : contacts échangés (v2026.10.0.185).<br>`relais-srd` : lire le nom des deux pattes de droite. | NO en haut (nord), NF en bas (sud). | ✅ |
 | 6 | Description (EN et FR) et aide. | La licence CC-BY-SA 4.0 du modèle KiCad est citée. L'aide FR donne 0,36 W et un collage à 75 % de la tension. | ✅ |
 | 7 | Question : le dessin sommaire du SRD convient-il, ou le redessines-tu dans `Composants2D.svg` ? | Ta réponse. | ✅ il convient |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K22. Ensemble tout seul, nom complété (v2026.10.0.122, Kompix Editor) : traité -->
 
 ## K22. Ensemble tout seul, nom complété (v2026.10.0.122, Kompix Editor)
 
@@ -1018,6 +1100,10 @@ Points 3 et 9 de Frank (17/12/2026). Cause du point 3 : le dernier ensemble d'un
 | 8 | Recommencer en tapant `essai-nom.model3d.json`. | La boîte de Windows elle-même demande de remplacer (une seule question, pas deux). | ✅ |
 | 9 | Dans `essai-nom.model3d.json` ouvert, Ctrl+Maj+S, taper `copie` et valider ; puis refaire Ctrl+Maj+S en tapant de nouveau `copie`. | Première fois : `copie.model3d.json` créé et ouvert. Seconde fois : question avant de remplacer `copie.model3d.json`. | ✅ |
 | 10 | Ranger : `essai-nom.model3d.json` et `copie.model3d.json` créés pour l'essai. | Ils sont à vous : à déplacer ou supprimer à la main. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K23. Billes qui suivent, bulles des axes, symbole des mouvements, outil de pose (v2026.10.0.123, Kompix Editor) : traité -->
 
 ## K23. Billes qui suivent, bulles des axes, symbole des mouvements, outil de pose (v2026.10.0.123, Kompix Editor)
 
@@ -1043,6 +1129,10 @@ Réponse au point 4 : l'outil qui apparaît au clic sur une pièce (l'aimant par
 | 11 | Ctrl+K Ctrl+T : passer en thème clair, refaire 6 et 9 ; revenir au thème sombre. | Bulles et symbole lisibles dans les deux thèmes. | ✅ |
 | 12 | Question : symbole de 96 px sous le cube, dans un carré sans cadre (choix le plus simple, fait sans vous).<br>Le garder, ou le préférer plus grand, encadré, ou ailleurs ? | Votre réponse. | ✅ trés bien  comme ça |
 | 13 | Bulle du cercle jaune (v2026.10.0.187).<br>**1.** Cliquer le servo, puis le bouton « Tourner ».<br>**2.** Survoler le grand cercle jaune, à l'extérieur des anneaux, sans cliquer.<br>**3.** Survoler l'anneau rouge, puis le vert, puis le bleu. | Étape 2 : « Cercle jaune : tourne la pièce dans le plan de l'écran, autour de la direction du regard. »<br>Étape 3 : bulles « x », « y », « z ». L'anneau survolé devient jaune lui aussi, c'est normal. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K24. Arbre des pièces, bibliothèque et panneau repliables (v2026.10.0.124, Kompix Editor) : traité -->
 
 ## K24. Arbre des pièces, bibliothèque et panneau repliables (v2026.10.0.124, Kompix Editor)
 
@@ -1079,17 +1169,19 @@ Points 2, 7 et 8 de Frank (17/12/2026).
 | 18 | Titre « Propriétés ».<br>**1.** Choisir une pièce.<br>**2.** Cliquer le titre « Propriétés », puis le recliquer.<br>**3.** Échap, pour ne plus rien choisir. | Étape 1 : les réglages de la pièce sont sous le titre.<br>Étape 2 : ils se replient, puis reviennent.<br>Étape 3 : « Choisir une pièce ou un axe pour voir ses propriétés. » | ✅ |
 | 19 | Hauteurs.<br>**1.** Déplier les trois zones.<br>**2.** Replier « Bibliothèque » et « Propriétés ».<br>**3.** Les déplier, puis réduire la hauteur de la fenêtre. | Étape 1 : les zones se partagent la hauteur, chacune avec son défilement.<br>Étape 2 : « Pièces » prend toute la place, les deux autres ne gardent que leur titre.<br>Étape 3 : aucune zone ne sort de la fenêtre. | ✅ |
 | 20 | Cacher « Bibliothèque » avec son bouton, replier « Propriétés ».<br>Fermer l'onglet, rouvrir le fichier. | « Bibliothèque » est toujours cachée, « Propriétés » toujours repliée. | ✅ |
-| 21 | À refaire : corrigé en v2026.10.0.192.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.192 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**3.** Déplier plusieurs pièces dans la liste.<br>**4.** Dans la vue, cliquer la bille d'un axe. | Tout ce qui était déplié se replie.<br>Seule la branche de la pièce reste ouverte : la pièce qui porte l'axe et celles qui la portent.<br>La ligne de l'axe est choisie et visible. | ⬜ corrigé v2026.10.0.192, à revérifier. Ton constat : ❌ ce qui était déplier le reste la piece clique est sélectionnée |
+| 21 | À refaire : corrigé en v2026.10.0.192.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.192 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**3.** Déplier plusieurs pièces dans la liste.<br>**4.** Dans la vue, cliquer la bille d'un axe. | Tout ce qui était déplié se replie.<br>Seule la branche de la pièce reste ouverte : la pièce qui porte l'axe et celles qui la portent.<br>La ligne de l'axe est choisie et visible. | ✅ corrigé v2026.10.0.192, à revérifier. Ton constat : ❌ ce qui était déplier le reste la piece clique est sélectionnée |
 | 22 | Question : choix fait sans toi.<br>La flèche d'une pièce cache ses axes et ses liens, mais plus les pièces qu'elle porte.<br>Sinon, pièces repliées, on ne verrait que `corps` : tout le reste est posé dessus.<br>**[A]** Garder ainsi.<br>**[B]** Cacher aussi les pièces portées.<br>Fait en v2026.10.0.192, à vérifier ligne 28. | Ta réponse : A ou B. | ✅ B |
-| 23 | Une seule ligne par liaison.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.190 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir le fichier d'essai.<br>**3.** Déplier `femur-gh` et `servo-hanche-gh`. | Sous `femur-gh`, la pièce qui bouge : « pivot-1 ↔ servo-hanche-gh », avec tous ses réglages et le curseur.<br>Sous `servo-hanche-gh` : « pivot-1 ↔ femur-gh » en atténué, sans aucun réglage. | ⬜ |
-| 24 | Sous `femur-gh` :<br>**1.** Taper `30` dans le champ angle de `pivot-1`, Entrée, puis Ctrl+Z.<br>**2.** Cliquer ▶, puis ■. | Étape 1 : la patte tourne, puis revient.<br>Étape 2 : la patte va et vient avec le curseur ; ■ rend la pose de départ. | ⬜ |
-| 25 | Replier `femur-gh`.<br>Sous `servo-hanche-gh`, s'arrêter avec la souris sur « pivot-1 ↔ femur-gh », puis cliquer. | Bulle : « Réglages sous « femur-gh » : cliquer pour y aller ».<br>Au clic, `femur-gh` se déplie et la ligne de `pivot-1` est surlignée un instant. | ⬜ |
-| 26 | Ton cas : un moteur et une roue liés par un pivot.<br>Ouvrir [`nouveau-volume.model3d.json`](../Kablix/kompix_editor/nouveau-volume.model3d.json), déplier `roue` et `moteur-dc`. Ne rien enregistrer. | Le curseur et les réglages de `pivot-1` sont sous `roue` seulement.<br>Sous `moteur-dc` : le renvoi « pivot-1 ↔ roue ». | ⬜ |
-| 27 | Question : choix fait sans toi.<br>Les contraintes (face sur face, coaxial…) suivent la même règle : une ligne sous la pièce posée en dernier, un renvoi sous l'autre.<br>**[A]** Garder ainsi.<br>**[B]** Remettre les contraintes sous leurs deux pièces. | Ta réponse : A ou B. | ⬜ |
-| 28 | Ta réponse B de la ligne 22.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.192 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**3.** Cliquer la flèche de `corps`, puis la recliquer. | Au premier clic, `corps` montre ses axes, ses liens et les pièces posées dessus, elles-mêmes repliées.<br>Au second, tout se cache, pièces portées comprises.<br>Fichier jamais ouvert avant : seule `corps` se voit au départ.<br>Rien ne change dans la vue 3D. | ⬜ |
-| 29 | Même fichier, les trois zones dépliées.<br>**1.** Cliquer le titre « Bibliothèque » pour la replier, puis le recliquer.<br>**2.** Déplier une catégorie, pour remplir la zone.<br>**3.** Replier puis déplier encore « Bibliothèque ».<br>**4.** Faire de même avec « Pièces », puis « Propriétés » (une pièce choisie). | La zone dépliée grandit jusqu'à montrer tout son contenu, ou toute la place disponible s'il est plus long.<br>Les autres zones gardent leur titre et au moins une ligne.<br>Repliée, la zone rend la place. | ⬜ |
-| 30 | Regarder le fond des trois zones.<br>Ctrl+K Ctrl+T : essayer un thème clair, un thème sombre, puis un thème à contraste élevé. Revenir à ton thème. | Bibliothèque bleutée, pièces verdâtres, propriétés orangées, titre plus marqué que le fond.<br>Textes lisibles dans tous les thèmes. | ⬜ |
-| 31 | Question : teintes choisies sans toi, discrètes.<br>**[A]** Garder ainsi.<br>**[B]** Plus marquées.<br>**[C]** D'autres couleurs : dire lesquelles. | Ta réponse : A, B ou C. | ⬜ |
+| 23 | Une seule ligne par liaison.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.190 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir le fichier d'essai.<br>**3.** Déplier `femur-gh` et `servo-hanche-gh`. | Sous `femur-gh`, la pièce qui bouge : « pivot-1 ↔ servo-hanche-gh », avec tous ses réglages et le curseur.<br>Sous `servo-hanche-gh` : « pivot-1 ↔ femur-gh » en atténué, sans aucun réglage. | ✅ |
+| 24 | Sous `femur-gh` :<br>**1.** Taper `30` dans le champ angle de `pivot-1`, Entrée, puis Ctrl+Z.<br>**2.** Cliquer ▶, puis ■. | Étape 1 : la patte tourne, puis revient.<br>Étape 2 : la patte va et vient avec le curseur ; ■ rend la pose de départ. | ✅ |
+| 25 | Replier `femur-gh`.<br>Sous `servo-hanche-gh`, s'arrêter avec la souris sur « pivot-1 ↔ femur-gh », puis cliquer. | Bulle : « Réglages sous « femur-gh » : cliquer pour y aller ».<br>Au clic, `femur-gh` se déplie et la ligne de `pivot-1` est surlignée un instant. | ✅ |
+| 26 | Ton cas : un moteur et une roue liés par un pivot.<br>Ouvrir [`nouveau-volume.model3d.json`](../Kablix/kompix_editor/nouveau-volume.model3d.json), déplier `roue` et `moteur-dc`. Ne rien enregistrer. | Le curseur et les réglages de `pivot-1` sont sous `roue` seulement.<br>Sous `moteur-dc` : le renvoi « pivot-1 ↔ roue ». | ✅ |
+| 27 | Question : choix fait sans toi.<br>Les contraintes (face sur face, coaxial…) suivent la même règle : une ligne sous la pièce posée en dernier, un renvoi sous l'autre.<br>**[A]** Garder ainsi.<br>**[B]** Remettre les contraintes sous leurs deux pièces. | Ta réponse : A ou B. | ✅ a |
+| 28 | Ta réponse B de la ligne 22.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.192 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**3.** Cliquer la flèche de `corps`, puis la recliquer. | Au premier clic, `corps` montre ses axes, ses liens et les pièces posées dessus, elles-mêmes repliées.<br>Au second, tout se cache, pièces portées comprises.<br>Fichier jamais ouvert avant : seule `corps` se voit au départ.<br>Rien ne change dans la vue 3D. | ✅ |
+| 29 | Même fichier, les trois zones dépliées.<br>**1.** Cliquer le titre « Bibliothèque » pour la replier, puis le recliquer.<br>**2.** Déplier une catégorie, pour remplir la zone.<br>**3.** Replier puis déplier encore « Bibliothèque ».<br>**4.** Faire de même avec « Pièces », puis « Propriétés » (une pièce choisie). | La zone dépliée grandit jusqu'à montrer tout son contenu, ou toute la place disponible s'il est plus long.<br>Les autres zones gardent leur titre et au moins une ligne.<br>Repliée, la zone rend la place. | ✅ |
+| 30 | Regarder le fond des trois zones.<br>Ctrl+K Ctrl+T : essayer un thème clair, un thème sombre, puis un thème à contraste élevé. Revenir à ton thème. | Bibliothèque bleutée, pièces verdâtres, propriétés orangées, titre plus marqué que le fond.<br>Textes lisibles dans tous les thèmes. | ✅ |
+| 31 | Question : teintes choisies sans toi, discrètes.<br>**[A]** Garder ainsi.<br>**[B]** Plus marquées.<br>**[C]** D'autres couleurs : dire lesquelles. | Ta réponse : A, B ou C. | ✅ a |
+
+<!-- #endregion -->
 
 ## K25. Barre à icônes, bascules et menu ☰ (v2026.10.0.125, Kompix Editor)
 
@@ -1115,10 +1207,12 @@ Point 12 de Frank (17/12/2026) et remarque de B1.7h. Les boutons de la barre mon
 | 16 | Question : contenu du menu ☰ (Importer, Fabrication, Maillages, Fichier — « Associer les fichiers .kompix » seulement sous Windows).<br>Une fonction à ajouter, retirer ou déplacer ? | Votre réponse. | ✅ non  |
 | 17 | Pas de grille et pas d'angle (v2026.10.0.187).<br>**1.** Survoler le bouton Aimanter (l'aimant).<br>**2.** Clic droit dessus.<br>**3.** Taper 5 dans « Pas de grille (mm) » et 45 dans « Pas d'angle (°) ».<br>**4.** Échap. Survoler de nouveau le bouton.<br>**5.** Clic droit, puis cliquer dans la vue.<br>**6.** Clic gauche sur le bouton, deux fois. | Étape 1 : la bulle donne les deux pas en cours (1 mm et 15°) et annonce le clic droit.<br>Étape 2 : un petit panneau s'ouvre sous le bouton, avec les deux champs.<br>Étape 4 : panneau fermé ; la bulle dit 5 mm et 45°.<br>Étape 5 : le panneau se ferme, les valeurs restent.<br>Étape 6 : l'aimant se relâche puis se renfonce, sans ouvrir le panneau. | ✅ |
 | 18 | Même panneau, au clavier et en vue étroite.<br>**1.** Cliquer deux fois Aimanter, puis Maj+F10 (ou la touche Menu).<br>**2.** Échap.<br>**3.** Rétrécir la vue jusqu'à ce que la barre passe sur plusieurs lignes.<br>**4.** Clic droit sur Aimanter. | Étape 1 : le panneau s'ouvre.<br>Étape 4 : le panneau est entier dans la fenêtre. | ✅ |
-| 19 | Boutons de fichier (v2026.10.0.191, points neufs 3 et 4 du 31/12).<br>Installer un Kompix Editor à jour, recharger la fenêtre, ouvrir le fichier d'essai.<br>**1.** Regarder le début de la barre.<br>**2.** Survoler les cinq premiers boutons. | Étape 1 : tout à gauche, cinq icônes : Nouveau (feuille), Ouvrir (dossier à flèche), Récents (dossier à horloge), Enregistrer (disquette bleue), Enregistrer sous (disquette au crayon).<br>Tous les boutons de la barre sont plus serrés qu'avant, sans se toucher.<br>Étape 2 : chaque bulle commence par le nom du bouton. | ⬜ |
-| 20 | Dans une copie du fichier d'essai (étape 1 la crée).<br>**1.** Cliquer Enregistrer sous, nommer `essai-barre`.<br>**2.** Dans la copie, déplacer une pièce, puis cliquer Enregistrer.<br>**3.** Cliquer Récents, puis Échap.<br>**4.** Cliquer Ouvrir, puis annuler.<br>**5.** Cliquer Nouveau, puis annuler. | Étape 1 : la copie s'ouvre à la place de l'original.<br>Étape 2 : le point de fichier modifié apparaît sur l'onglet, puis disparaît.<br>Étape 3 : la liste des fichiers récents s'affiche en haut de la fenêtre.<br>Étapes 4 et 5 : la boîte de fichier s'affiche. | ⬜ |
-| 21 | Cliquer ☰. | Trois rubriques à titre : Importer, Fabrication, Maillages.<br>Plus de rubriques « Fichier » ni « Aide ».<br>En bas, sous un trait et sans titre : Associer les fichiers .kompix (Windows), Paramètres, Signaler un problème. | ⬜ |
-| 22 | Question : Kablix n'a pas d'icône « Récents ».<br>J'en ai dessiné une : le dossier violet d'Ouvrir, sans sa flèche, avec une horloge bleue.<br>**[A]** La garder.<br>**[B]** Tu en dessines une, et je l'intègre. | Ta réponse : A ou B. | ⬜ |
+| 19 | Boutons de fichier (v2026.10.0.191, points neufs 3 et 4 du 31/12).<br>Installer un Kompix Editor à jour, recharger la fenêtre, ouvrir le fichier d'essai.<br>**1.** Regarder le début de la barre.<br>**2.** Survoler les cinq premiers boutons. | Étape 1 : tout à gauche, cinq icônes : Nouveau (feuille), Ouvrir (dossier à flèche), Récents (dossier à horloge), Enregistrer (disquette bleue), Enregistrer sous (disquette au crayon).<br>Tous les boutons de la barre sont plus serrés qu'avant, sans se toucher.<br>Étape 2 : chaque bulle commence par le nom du bouton. | ❓ ![K25-19-20270101-110253.png](recette-images/K25-19-20270101-110253.png)J'ai changé d'avis. Fais moi un menu hamburger inspiré de celui-ci dans le quel tu places en haut les 5 bouton  de fichiers (icone + titre) et les catégories misent en valeur |
+| 20 | Dans une copie du fichier d'essai (étape 1 la crée).<br>**1.** Cliquer Enregistrer sous, nommer `essai-barre`.<br>**2.** Dans la copie, déplacer une pièce, puis cliquer Enregistrer.<br>**3.** Cliquer Récents, puis Échap.<br>**4.** Cliquer Ouvrir, puis annuler.<br>**5.** Cliquer Nouveau, puis annuler. | Étape 1 : la copie s'ouvre à la place de l'original.<br>Étape 2 : le point de fichier modifié apparaît sur l'onglet, puis disparaît.<br>Étape 3 : la liste des fichiers récents s'affiche en haut de la fenêtre.<br>Étapes 4 et 5 : la boîte de fichier s'affiche. | ✅ |
+| 21 | Cliquer ☰. | Trois rubriques à titre : Importer, Fabrication, Maillages.<br>Plus de rubriques « Fichier » ni « Aide ».<br>En bas, sous un trait et sans titre : Associer les fichiers .kompix (Windows), Paramètres, Signaler un problème. | ✅ |
+| 22 | Question : Kablix n'a pas d'icône « Récents ».<br>J'en ai dessiné une : le dossier violet d'Ouvrir, sans sa flèche, avec une horloge bleue.<br>**[A]** La garder.<br>**[B]** Tu en dessines une, et je l'intègre. | Ta réponse : A ou B. | ✅ a |
+
+<!-- #region ✅ K26. Touche Espace : repère candidat suivant (v2026.10.0.126, Kompix Editor) : traité -->
 
 ## K26. Touche Espace : repère candidat suivant (v2026.10.0.126, Kompix Editor)
 
@@ -1145,6 +1239,8 @@ Votre demande de B1.7a.
 | 10 | Bouts d'arête en premier (v2026.10.0.187).<br>**1.** « Contraindre ».<br>Poser la souris tout près d'un coin d'une équerre, sans Maj (la plaque a des coins arrondis : elle ne convient pas).<br>**2.** Glisser la souris le long de l'arête, vers son milieu. | Étape 1 : la bulle commence par « bout d'arête ».<br>Étape 2 : loin du coin, la bulle commence par « milieu d'arête ». | ✅ |
 | 11 | Les trois faces du coin (v2026.10.0.187).<br>**1.** « Contraindre ». Poser la souris tout près d'un coin d'une équerre, sans bouger.<br>**2.** Appuyer sur Espace jusqu'aux « face ».<br>**3.** S'arrêter sur la deuxième face et cliquer.<br>**4.** Échap. | Étape 2 : après les bouts et les milieux, trois faces.<br>La première est celle sous la souris ; le trait jaune change de direction à chaque face.<br>Étape 3 : le panneau du bas annonce « Bouge : face de equerre-… ». | ✅ |
 
+<!-- #endregion -->
+
 <!-- #region ✅ K27. Billes et collisions du montage châssis + moteur + roue (v2026.10.0.127, Kompix Editor) : traité -->
 
 ## K27. Billes et collisions du montage châssis + moteur + roue (v2026.10.0.127, Kompix Editor)
@@ -1163,6 +1259,8 @@ Votre demande de B1.7g : comment sont posées les billes, et pourquoi 2 collisio
 
 <!-- #endregion -->
 
+<!-- #region ✅ K28. Supprimer une carte emporte ses axes et ses billes (v2026.10.0.128, Kompix Editor) : traité -->
+
 ## K28. Supprimer une carte emporte ses axes et ses billes (v2026.10.0.128, Kompix Editor)
 
 Votre constat de B7.3 n'a pas pu être reproduit sur la version actuelle : depuis la v2026.10.0.104 (10/12), supprimer un composant de bibliothèque retire ses axes, et les cartes en font partie.
@@ -1180,6 +1278,8 @@ Votre constat de B7.3 n'a pas pu être reproduit sur la version actuelle : depui
 | 5 | Carte liée au châssis (B7.4 : `fixation-1` coaxial sur un trou de la plaque), puis supprimer la carte. | La liaison (ou contrainte) disparaît avec la carte ; les billes du châssis restent. Ctrl+Z rend tout. | ✅ |
 | 6 | Pièce de bibliothèque quelconque : insérer un moteur TT et une roue, supprimer le moteur.<br>Ajouter d'abord un axe à la main sur le moteur (« Ajouter un axe »). | Billes `arbre`, `fixation-1`, `fixation-2` du moteur parties ;<br>la roue garde `moyeu` ;<br>l'axe ajouté à la main reste, fixe dans l'ensemble (choix de la v.104). | ✅ |
 
+<!-- #endregion -->
+
 ## K29. Clic droit « Importer dans l'éditeur Kompix ouvert » : le fichier cliqué (v2026.10.0.129, Kompix Editor)
 
 Votre constat de K6.13 : un clic sur le `.step` l'ouvrait en aperçu, l'onglet actif n'était plus Kompix et l'entrée « Importer dans l'éditeur Kompix ouvert » disparaissait du menu. Restait l'import d'assemblage STEP, qui demande un projet Kablix. L'entrée tient maintenant tant qu'un éditeur Kompix est ouvert, vient en tête du menu et vise le dernier onglet Kompix actif.
@@ -1193,7 +1293,9 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus)
 | 3 | **1.** Dans l'Explorateur, clic sur [`kompix_editor\components\imports\meshes\608zz_ball_bearing.stl`](../Kablix/kompix_editor/components/imports/meshes/608zz_ball_bearing.stl).<br>**2.** Ctrl+clic sur [`kompix_editor\components\imports\lcd\WC1602A.step`](../Kablix/kompix_editor/components/imports/lcd/WC1602A.step).<br>**3.** Clic droit sur l'un des deux, « Importer dans l'éditeur Kompix ouvert ». | Les deux arrivent dans l'onglet Kompix. | ✅ |
 | 4 | Ctrl+Z dans l'onglet Kompix. | Le dernier import disparaît en un seul pas (un STEP entier compris). | ✅ |
 | 5 | **1.** Menu ☰, « Nouveau volume 3D (.model3d.json) », deux fois : [`C:\tmp\essai-a.model3d.json`](file:///C:/tmp/essai-a.model3d.json), puis [`C:\tmp\essai-b.model3d.json`](file:///C:/tmp/essai-b.model3d.json).<br>**2.** Cliquer dans l'onglet `essai-b`.<br>**3.** Dans l'Explorateur, clic droit sur [`kompix_editor\components\imports\meshes\608zz_ball_bearing.stl`](../Kablix/kompix_editor/components/imports/meshes/608zz_ball_bearing.stl), « Importer dans l'éditeur Kompix ouvert ».<br>**4.** Fermer tous les onglets Kompix, puis refaire le clic droit. | Étape 3 : le roulement arrive dans `essai-b`, le dernier onglet actif.<br>Étape 4 : l'entrée n'est plus dans le menu. | ✅ |
-| 6 | À refaire autrement (v2026.10.0.199).<br>Maj + glisser jusque dans la vue 3D est impossible : VS Code ne transmet rien à la vue quand le fichier vient de son Explorateur (essayé à la vraie souris).<br>À la place, une ligne de dépôt dans l'Explorateur.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.199 ou plus), puis recharger la fenêtre.<br>**2.** Menu ☰, « Nouveau volume 3D (.model3d.json) ».<br>**3.** En bas de l'Explorateur, repérer « Importer dans Kompix Editor » ; la déplier si elle est repliée.<br>**4.** Glisser [`kompix_editor\components\imports\meshes\608zz_ball_bearing.stl`](../Kablix/kompix_editor/components/imports/meshes/608zz_ball_bearing.stl) sur la ligne « Déposer les fichiers ici ».<br>**5.** Fermer tous les onglets Kompix. | Étape 3 : la ligne donne le nom du fichier qui recevra l'import.<br>Étape 4 : le roulement arrive dans l'éditeur, sans question, avec ou sans Maj.<br>Étape 5 : la ligne disparaît. | ⬜ fait autrement en v2026.10.0.199, à vérifier. Ta réponse : ❌ un maj plus déplacer pour coller dans kompix editor |
+| 6 | À refaire autrement (v2026.10.0.199).<br>Maj + glisser jusque dans la vue 3D est impossible : VS Code ne transmet rien à la vue quand le fichier vient de son Explorateur (essayé à la vraie souris).<br>À la place, une ligne de dépôt dans l'Explorateur.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.199 ou plus), puis recharger la fenêtre.<br>**2.** Menu ☰, « Nouveau volume 3D (.model3d.json) ».<br>**3.** En bas de l'Explorateur, repérer « Importer dans Kompix Editor » ; la déplier si elle est repliée.<br>**4.** Glisser [`kompix_editor\components\imports\meshes\608zz_ball_bearing.stl`](../Kablix/kompix_editor/components/imports/meshes/608zz_ball_bearing.stl) sur la ligne « Déposer les fichiers ici ».<br>**5.** Fermer tous les onglets Kompix. | Étape 3 : la ligne donne le nom du fichier qui recevra l'import.<br>Étape 4 : le roulement arrive dans l'éditeur, sans question, avec ou sans Maj.<br>Étape 5 : la ligne disparaît. | ❓ ok. mais pourquoi pas directement un maj puis glisser poser dans la vue de dessin ?                              |
+
+<!-- #region ✅ K30. Boutons clairs, Paramètres et Signaler dans le menu ☰, hauteur des zones du panneau de gauche (v2026.10.0.130, Kompix Editor) : traité -->
 
 ## K30. Boutons clairs, Paramètres et Signaler dans le menu ☰, hauteur des zones du panneau de gauche (v2026.10.0.130, Kompix Editor)
 
@@ -1207,7 +1309,7 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.200 ou plus)
 | 2 | Passer en thème sombre, même regard. | Les boutons restent clairs (blanc / bleu clair), dessins foncés bien lisibles.<br>Voir [planche avant / après, thème sombre](docs/img/recette/k30-boutons-sombre.webp). | ✅ |
 | 3 | Survoler un bouton à la souris, puis Tab jusqu'à un bouton. | Un liseré entoure le bouton ; son fond ne change pas. | ✅ |
 | 4 | ☰ → Paramètres. | Les réglages de VS Code s'ouvrent, filtrés sur Kompix Editor. | ✅ |
-| 5 | À refaire : même page que dans Kablix (v2026.10.0.200).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.200 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>**3.** ☰ → Signaler un problème.<br>**4.** Fermer la page, puis Ctrl+Maj+P, « Kompix: Signaler un problème ». | Étape 3 : une page « Kompix Editor — Signaler un problème » s'ouvre, pas le formulaire de VS Code.<br>La case « Joindre le volume » donne le nom [`chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Rien ne part avant l'appui sur « Envoyer ».<br>Étape 4 : la même page s'ouvre. | ⬜ corrigé v2026.10.0.200, à revérifier. Ton constat : ❓ je ne veux pas signaler de pb à vscode. Juste à moi. Reprend le signalement de kablix |
+| 5 | À refaire : même page que dans Kablix (v2026.10.0.200).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.200 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>**3.** ☰ → Signaler un problème.<br>**4.** Fermer la page, puis Ctrl+Maj+P, « Kompix: Signaler un problème ». | Étape 3 : une page « Kompix Editor — Signaler un problème » s'ouvre, pas le formulaire de VS Code.<br>La case « Joindre le volume » donne le nom [`chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Rien ne part avant l'appui sur « Envoyer ».<br>Étape 4 : la même page s'ouvre. | ✅ corrigé v2026.10.0.200, à revérifier. Ton constat : ❓ je ne veux pas signaler de pb à vscode. Juste à moi. Reprend le signalement de kablix |
 | 6 | Bibliothèque dépliée : tirer vers le bas puis vers le haut la poignée « ⋯ » placée sous la liste de la bibliothèque. | La liste s'agrandit puis rétrécit, jusqu'à une seule ligne au minimum.<br>Curseur ↕ sur la poignée, bulle « Glisser pour régler la hauteur ». | ✅ |
 | 7 | Zone « Propriétés » dépliée : tirer la poignée « ⋯ » placée sous la liste des pièces.<br>Puis replier « Propriétés ». | La liste des pièces grandit ou rétrécit ; les propriétés prennent le reste et défilent seules s'il manque de place.<br>« Propriétés » repliée : la poignée disparaît, les pièces prennent la place. | ✅ |
 | 8 | Replier la bibliothèque (clic sur son titre), puis la liste des pièces. | Une poignée ne se montre que si sa zone est dépliée et qu'une autre zone dépliée reste dessous.<br>La poignée de la zone repliée disparaît donc.<br>Zone dépliée de nouveau : la poignée revient, avec la hauteur choisie. | ✅ |
@@ -1217,9 +1319,13 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.200 ou plus)
 | 12 | Question : « Signaler un problème » ouvre le formulaire de VS Code (ligne 5).<br>**[A]** Garder le formulaire de VS Code.<br>**[B]** Faire le même panneau que le « Signaler » de Kablix. | Ta réponse : A ou B. | ✅ b<br>→ fait (v2026.10.0.200), essai en lignes 5, 15 et 16 |
 | 13 | Question : il y a une poignée sous la bibliothèque et une sous la liste des pièces.<br>La zone « Propriétés » prend le reste.<br>**[A]** Ça suffit.<br>**[B]** Ajouter une poignée dans « Propriétés », entre les réglages de la pièce et les propriétés du composant. | Ta réponse : A ou B. | ✅ a |
 | 14 | Question : tant que tu n'as tiré aucune poignée, les zones dépliées se partagent la hauteur à parts égales (v2026.10.0.186).<br>**[A]** Garder les parts égales.<br>**[B]** D'autres hauteurs de départ : dire lesquelles. | Ta réponse : A ou B. | ✅ a |
-| 15 | À la suite de la ligne 5, page ouverte (v2026.10.0.200). Rien n'est envoyé.<br>**1.** Écrire une phrase dans la description, cocher « Joindre le volume ».<br>**2.** « Enregistrer une copie… », choisir un dossier.<br>**3.** Ouvrir le zip : lire `rapport.txt`, un fichier de `journaux`, regarder `projet`. | Étape 2 : « Rapport enregistré. »<br>Étape 3 : ta phrase est dans `rapport.txt`, le volume dans `projet`.<br>Ni ton nom d'utilisateur, ni celui de l'ordinateur, ni ton adresse mail dans les journaux. | ⬜ |
-| 16 | Envoi réel (v2026.10.0.200, jamais essayé de mon côté).<br>**1.** Même page, écrire « essai K30 », volume coché.<br>**2.** « Envoyer ».<br>**3.** Regarder ta boîte mail. | Étape 2 : « Rapport envoyé. Merci ! », puis « Envoyer » reste grisé tant que le texte ne change pas.<br>Étape 3 : un mail arrive avec le zip, à la même adresse que les rapports de Kablix. | ⬜ |
-| 17 | Question : l'objet du mail est « [Kablix 2026.10.0] Kompix Editor : … ».<br>Le script qui reçoit les rapports écrit toujours « Kablix ».<br>**[A]** Garder ainsi.<br>**[B]** Écrire « [Kompix Editor 2026.10.0] … » : je change le script, tu le redéploies. | Ta réponse : A ou B. | ⬜ |
+| 15 | À la suite de la ligne 5, page ouverte (v2026.10.0.200). Rien n'est envoyé.<br>**1.** Écrire une phrase dans la description, cocher « Joindre le volume ».<br>**2.** « Enregistrer une copie… », choisir un dossier.<br>**3.** Ouvrir le zip : lire `rapport.txt`, un fichier de `journaux`, regarder `projet`. | Étape 2 : « Rapport enregistré. »<br>Étape 3 : ta phrase est dans `rapport.txt`, le volume dans `projet`.<br>Ni ton nom d'utilisateur, ni celui de l'ordinateur, ni ton adresse mail dans les journaux. | ✅ |
+| 16 | Envoi réel (v2026.10.0.200, jamais essayé de mon côté).<br>**1.** Même page, écrire « essai K30 », volume coché.<br>**2.** « Envoyer ».<br>**3.** Regarder ta boîte mail. | Étape 2 : « Rapport envoyé. Merci ! », puis « Envoyer » reste grisé tant que le texte ne change pas.<br>Étape 3 : un mail arrive avec le zip, à la même adresse que les rapports de Kablix. | ✅ |
+| 17 | Question : l'objet du mail est « [Kablix 2026.10.0] Kompix Editor : … ».<br>Le script qui reçoit les rapports écrit toujours « Kablix ».<br>**[A]** Garder ainsi.<br>**[B]** Écrire « [Kompix Editor 2026.10.0] … » : je change le script, tu le redéploies. | Ta réponse : A ou B. | ✅ b |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K31. Tour complet au glissé gauche, légende des degrés de liberté, plaque du châssis (v2026.10.0.131, Kompix Editor) : traité -->
 
 ## K31. Tour complet au glissé gauche, légende des degrés de liberté, plaque du châssis (v2026.10.0.131, Kompix Editor)
 
@@ -1232,13 +1338,15 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus)
 | 1 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix) (ou n'importe quel volume).<br>Glisser gauche de haut en bas, longuement, sans lâcher (ou en plusieurs glissés). | La vue passe par-dessus la pièce et continue : on la voit par-dessous, la tête en bas, puis elle revient à la vue de départ après un tour complet.<br>Plus de butée au pôle. | ✅ |
 | 2 | Dans la même vue :<br>**1.** Glisser gauche, de gauche à droite.<br>**2.** Glisser droit.<br>**3.** Ctrl + glisser gauche.<br>**4.** Molette. | Étape 1 : la vue tourne à l'horizontale, comme avant.<br>Étapes 2 et 3 : la vue se déplace sans tourner.<br>Étape 4 : la vue s'approche ou s'éloigne. | ✅ |
 | 3 | Choisir une pièce puis tirer une de ses poignées (flèche de déplacement). | La pièce bouge, la vue ne tourne pas pendant ce temps. | ✅ |
-| 4 | Réécrite (v2026.10.0.198, à installer avant).<br>Ouvrir [`kompix_editor\recette\chassis-lie.model3d.json`](../Kablix/kompix_editor/recette/chassis-lie.model3d.json) : le même châssis, avec une équerre contrainte à la plaque.<br>Clic sur `plaque` dans l'arbre.<br>Pourquoi un autre fichier : depuis la v2026.10.0.134, [`chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix) n'a plus aucun lien.<br>Sans lien, rien ne s'affiche (ton choix A en ligne 7).<br>L'araignée a des liens, donc elle affiche. | Zone « Propriétés » : « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) ».<br>Sous le symbole, « 6 degrés de liberté » ; six flèches, deux rouges (X), deux vertes (Y), deux bleues (Z).<br>Poignées de déplacement présentes, plus de note « pièce tenue par ses contraintes » en bas à droite.<br>Voir [avant](docs/img/recette/k31-chassis-avant.webp) et [après](docs/img/recette/k31-chassis-apres.webp). | ⬜ rien n'apparait alors que jusque là ça marchait et ça marche pour l'araignée |
+| 4 | Réécrite (v2026.10.0.198, à installer avant).<br>Ouvrir [`kompix_editor\recette\chassis-lie.model3d.json`](../Kablix/kompix_editor/recette/chassis-lie.model3d.json) : le même châssis, avec une équerre contrainte à la plaque.<br>Clic sur `plaque` dans l'arbre.<br>Pourquoi un autre fichier : depuis la v2026.10.0.134, [`chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix) n'a plus aucun lien.<br>Sans lien, rien ne s'affiche (ton choix A en ligne 7).<br>L'araignée a des liens, donc elle affiche. | Zone « Propriétés » : « Libre : 3 translations (x, y, z), 3 rotations (x, y, z) ».<br>Sous le symbole, « 6 degrés de liberté » ; six flèches, deux rouges (X), deux vertes (Y), deux bleues (Z).<br>Poignées de déplacement présentes, plus de note « pièce tenue par ses contraintes » en bas à droite.<br>Voir [avant](docs/img/recette/k31-chassis-avant.webp) et [après](docs/img/recette/k31-chassis-apres.webp). | ✅ rien n'apparait alors que jusque là ça marchait et ça marche pour l'araignée |
 | 5 | Ouvrir [`kompix_editor\docs\exemples\araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json).<br>**1.** Clic sur `femur-gh` dans l'arbre (une cuisse, tenue par un pivot).<br>**2.** Clic sur `servo-hanche-gh` (vissé sur le corps).<br>**3.** Clic sur `corps` (pièce fixe, punaise enfoncée). | Étape 1 : « 1 degré de liberté » et une flèche courbe, à la couleur de l'axe du pivot (bleue s'il suit Z).<br>Étapes 2 et 3 : « 0 degré de liberté », sans dessin.<br>Voir [légende sur un pavé libre](docs/img/recette/k31-legende-ddl.webp). | ✅ |
 | 6 | Même fichier, `femur-gh` choisi.<br>**1.** Tirer le curseur « Éclaté », puis le remettre à zéro.<br>**2.** Enfoncer « Vue Kablix », puis relâcher.<br>**3.** Enfoncer « Contraindre », puis Échap.<br>**4.** Ouvrir [`Kablix-mecatronique\docs\exemples\recette\essai-montage-neuf.model3d.json`](docs/exemples/recette/essai-montage-neuf.model3d.json) (rien n'y est lié) et cliquer sur la roue. | Étapes 1 à 3 : le symbole et sa légende disparaissent, puis reviennent.<br>Étape 4 : ni symbole ni légende. | ✅ |
 | 7 | Question : dans un ensemble sans aucun lien, rien n'indique les mouvements d'une pièce (ligne 6, étape 4).<br>**[A]** Garder ainsi.<br>**[B]** Afficher « 6 degrés de liberté » dans ce cas aussi. | Ta réponse : A ou B. | ✅ a |
 | 8 | Question : cas rare. La bague B porte la bague A par un pivot, mais A est plus haut dans la liste.<br>B affiche « 0 degré de liberté ». Pourtant on peut la tirer, et elle emmène A.<br>**[A]** Garder ainsi.<br>**[B]** Afficher B comme libre, puisqu'on peut la tirer. | Ta réponse : A ou B. | ✅ b       |
 | 9 | Question : les flèches suivent les couleurs des axes.<br>Un mouvement en biais (ni X, ni Y, ni Z) reste en cyan pour un déplacement, en magenta pour une rotation.<br>**[A]** Garder ces deux couleurs.<br>**[B]** En changer : dire lesquelles. | Ta réponse : A ou B. | ✅ a |
 | 10 | Question : dans la vue 3D de Kablix, la rotation bute encore en haut et en bas.<br>**[A]** Y mettre aussi le tour complet.<br>**[B]** Laisser Kablix ainsi. | Ta réponse : A ou B. | ✅ a |
+
+<!-- #endregion -->
 
 ## K32. Rôle fin de course (v2026.10.0.136, Kompix Editor)
 
@@ -1252,9 +1360,11 @@ Ton image de la ligne 1 (« Volume 3D invalide ») : le premier fichier d'essai 
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir le fichier d'essai.<br>Clic sur `fdc:S1` dans l'arbre, lire la zone « Propriétés ». | Sous le nom de la pièce : « Rôle : fdc de S1 ». | ⬜ ![K32-1-20261231-161316.png](recette-images/K32-1-20261231-161316.png) à l'ouverture |
-| 2 | **1.** Clic sur `fdc:` (rôle écrit sans repère).<br>**2.** Clic sur `butee:S2` (rôle qui n'existe pas). | Étape 1 : « Rôle fdc sans repère ».<br>Étape 2 : « Rôle inconnu : butee ». | ⬜ |
-| 3 | Question : pour donner un rôle à une pièce, il faut aujourd'hui changer son nom dans le fichier, avec l'éditeur de texte.<br>**[A]** Ajouter un champ « Nom » dans la zone « Propriétés ».<br>**[B]** Laisser ainsi. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir le fichier d'essai.<br>Clic sur `fdc:S1` dans l'arbre, lire la zone « Propriétés ». | Sous le nom de la pièce : « Rôle : fdc de S1 ». | ❓ OK mais dans ce fichier je ne vois que trois bloc gris                               |
+| 2 | **1.** Clic sur `fdc:` (rôle écrit sans repère).<br>**2.** Clic sur `butee:S2` (rôle qui n'existe pas). | Étape 1 : « Rôle fdc sans repère ».<br>Étape 2 : « Rôle inconnu : butee ». | ✅ |
+| 3 | Question : pour donner un rôle à une pièce, il faut aujourd'hui changer son nom dans le fichier, avec l'éditeur de texte.<br>**[A]** Ajouter un champ « Nom » dans la zone « Propriétés ».<br>**[B]** Laisser ainsi. | Ta réponse : A ou B. | ✅ a |
+
+<!-- #region ✅ K33. Contraintes quel que soit l'angle (v2026.10.0.137, Kompix Editor) : traité -->
 
 ## K33. Contraintes quel que soit l'angle (v2026.10.0.137, Kompix Editor)
 
@@ -1269,6 +1379,10 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus)
 | 3 | Refaire la ligne 1, puis Ctrl+Z.<br>Dans l'arbre, déplier `chassis-2-roues`. | La carte revient à sa pose tournée de départ.<br>Sous le châssis, plus aucun lien avec `arduino-uno`. | ✅ |
 | 4 | **1.** Refaire la ligne 1.<br>**2.** Menu ☰, « Enregistrer sous… » : [`C:\tmp\essai-angle.model3d.json`](file:///C:/tmp/essai-angle.model3d.json).<br>**3.** Fermer, rouvrir ce fichier.<br>**4.** Dans l'arbre, déplier `chassis-2-roues`. | La carte est à la même place.<br>Sous le châssis, la ligne du lien avec `arduino-uno` commence par ✓ (bulle « Tenue »). | ✅ |
 | 5 | Question : une pièce tournée d'un angle quelconque porte des axes (trous de fixation, prise `usb` de la carte).<br>Leur direction est arrondie à x, y ou z, car le fichier ne connaît que ces trois-là.<br>Kablix aussi.<br>**[A]** Permettre une direction quelconque : un lot pour le format, recopié dans Kablix.<br>**[B]** Garder l'arrondi. | Ta réponse : A ou B. | ✅ a |
+
+<!-- #endregion -->
+
+<!-- #region ✅ K34. LED 5 mm en 3D : dôme lisse et intérieur (v2026.10.0.138, Kompix Editor) : traité -->
 
 ## K34. LED 5 mm en 3D : dôme lisse et intérieur (v2026.10.0.138, Kompix Editor)
 
@@ -1289,6 +1403,10 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus)
 | 9 | Question : la teinte de la photodiode et du phototransistor se choisit dans une liste de cinq, transparent par défaut.<br>[A] Ça suffit.<br>[B] Il faut pouvoir choisir n'importe quelle couleur. | Ta réponse. | ✅ a |
 | 10 | Question : la longueur des pattes, le boîtier et la teinte ne changent que le volume 3D.<br>Le dessin à plat de la feuille ne bouge pas.<br>[A] Ça va.<br>[B] Le dessin à plat doit suivre la teinte. | Ta réponse. | ✅ b |
 
+<!-- #endregion -->
+
+<!-- #region ✅ K35. Noms proposés à l'export, tensions du relais SRD (v2026.10.0.139, Kompix Editor) : traité -->
+
 ## K35. Noms proposés à l'export, tensions du relais SRD (v2026.10.0.139, Kompix Editor)
 
 Vos points B3.4, B3.8 et X.1 / A11.5. Le nom proposé part de l'ensemble ; l'export laser y ajoute la largeur du trait. Le relais SRD propose toute sa série, de 3 à 60 V.
@@ -1305,6 +1423,8 @@ Vos points B3.4, B3.8 et X.1 / A11.5. Le nom proposé part de l'ensemble ; l'exp
 | 8 | Question : la largeur du trait était déjà demandée avant le choix du fichier.<br>Ordre gardé : largeur, puis fichier.<br>Ça te va ? | Ta réponse. | ✅ |
 | 9 | Question : largeurs écrites sans virgule ni zéro de fin.<br>0,15 → `-kerf-015`, 1,5 → `-kerf-15`, 0,2 → `-kerf-02`.<br>Ça te va ? | Ta réponse. | ✅ |
 
+<!-- #endregion -->
+
 ## K36. Ctrl+A, bulles, légende contrastée, arborescence en retrait (v2026.10.0.154, Kompix Editor)
 
 Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code.
@@ -1312,7 +1432,7 @@ Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Cliquer dans la vue 3D, puis Ctrl+A. | Toutes les pièces visibles sont teintées dans la vue et surlignées dans la liste.<br>Aucun texte de la page n'est sélectionné. | ✅ |
-| 2 | À refaire : corrigé en v2026.10.0.199.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.199 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Décocher la case « Afficher ou cacher » d'une équerre dans l'arbre.<br>**3.** Cliquer dans la vue 3D, Ctrl+A, puis Suppr.<br>**4.** Ctrl+Z, une seule fois. | Étape 3 : toutes les pièces visibles partent, l'équerre décochée reste.<br>Étape 4 : tout revient. La plaque est cochée et visible ; seule l'équerre de l'étape 2 est décochée. | ⬜ corrigé v2026.10.0.199, à revérifier. Ton constat : ❌ ça rend tout mais plaque est décoché et donc invsible |
+| 2 | À refaire : corrigé en v2026.10.0.199.<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.199 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Décocher la case « Afficher ou cacher » d'une équerre dans l'arbre.<br>**3.** Cliquer dans la vue 3D, Ctrl+A, puis Suppr.<br>**4.** Ctrl+Z, une seule fois. | Étape 3 : toutes les pièces visibles partent, l'équerre décochée reste.<br>Étape 4 : tout revient. La plaque est cochée et visible ; seule l'équerre de l'étape 2 est décochée. | ❓ ok mais toutes les liaisons des pièves supprimées doivent aussi disparaitre                                 |
 | 3 | Ctrl+A, puis Échap. | Plus aucune pièce choisie. | ✅ |
 | 4 | Choisir une pièce, cliquer dans son champ Position X, puis Ctrl+A. | Seul le contenu du champ est sélectionné ; la pièce choisie ne change pas. | ✅ |
 | 5 | S'arrêter avec la souris sur chaque bouton de la barre du haut, puis ouvrir le menu ☰ et s'arrêter sur ses lignes. | Chaque bulle commence par le nom du bouton ou de la ligne, par exemple « Contraindre : … ». | ✅ |
@@ -1331,11 +1451,11 @@ Points neufs 4 et 5 du todo (P28.3), puis P31.13 pour les lignes 1 et 5. Avant d
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | À refaire : inscriptions de la face refaites (v2026.10.0.201).<br>**1.** Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>**2.** Regarder la face avant (les deux transducteurs vers toi).<br>**3.** Tourner la vue pour comparer avec le dos. | VCC, TRIG, ECHO et GND se lisent, à la même taille qu'au dos.<br>T en bas à gauche, R en bas à droite.<br>Un trou de fixation à chaque coin. | ⬜ corrigé v2026.10.0.201, à revérifier. Ton constat : ❓ Textes Vcc, trig, echo et gnd à grossir (même taille qu'u dos) Indiquer en bas T à gauche et R à droite |
+| 1 | À refaire : inscriptions de la face refaites (v2026.10.0.201).<br>**1.** Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>**2.** Regarder la face avant (les deux transducteurs vers toi).<br>**3.** Tourner la vue pour comparer avec le dos. | VCC, TRIG, ECHO et GND se lisent, à la même taille qu'au dos.<br>T en bas à gauche, R en bas à droite.<br>Un trou de fixation à chaque coin. | ✅ corrigé v2026.10.0.201, à revérifier. Ton constat : ❓ Textes Vcc, trig, echo et gnd à grossir (même taille qu'u dos) Indiquer en bas T à gauche et R à droite |
 | 2 | Tourner la vue pour voir le dos de la carte. | Trois circuits intégrés **noirs** à pattes grises.<br>Entre eux, deux colonnes de six petits composants avec leur nom (R1, C1…).<br>Points de soudure brillants. | ✅ |
 | 3 | Regarder la barrette de broches, en bas au dos. | Corps noir, quatre broches coudées vers le bas.<br>Au dos, les noms VCC, TRIG, ECHO, GND sont en face des broches. | ✅ |
 | 4 | Regarder les axes dans la vue : bouton « Axes » de la barre enfoncé (il l'est au départ). | Deux axes : `faisceau` au centre des transducteurs, `patte-1` à la base de la broche VCC, au bord de la carte (depuis la v2026.10.0.194 ; avant, au bout de la broche). | ✅ |
-| 5 | À refaire : transducteurs, grilles et marquage refaits (v2026.10.0.201).<br>**1.** Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>**2.** Zoomer sur un transducteur, de face puis un peu de côté.<br>**3.** Regarder le quartz, puis les trois circuits intégrés au dos.<br>**4.** Comparer avec un vrai HC-SR04 ou sa photo. | Étape 2 : transducteurs couleur aluminium, grille noire fine. À travers, on voit un disque et un petit cornet au fond.<br>Étape 3 : quartz en inox. U1 marqué EM78P153S, U2 LM324, U3 MAX232.<br>Étape 4 : ça ressemble au module. Sinon, dire ce qui cloche. | ⬜ corrigé v2026.10.0.201, à revérifier. Ton constat : ❓ si possible : couleur transducteur = alu grille noire et plus fine et vue sur l'intérieur. Quartz couleur inox ou nickel |
+| 5 | À refaire : transducteurs, grilles et marquage refaits (v2026.10.0.201).<br>**1.** Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>**2.** Zoomer sur un transducteur, de face puis un peu de côté.<br>**3.** Regarder le quartz, puis les trois circuits intégrés au dos.<br>**4.** Comparer avec un vrai HC-SR04 ou sa photo. | Étape 2 : transducteurs couleur aluminium, grille noire fine. À travers, on voit un disque et un petit cornet au fond.<br>Étape 3 : quartz en inox. U1 marqué EM78P153S, U2 LM324, U3 MAX232.<br>Étape 4 : ça ressemble au module. Sinon, dire ce qui cloche. | ❓ tout bon  sauf les couleurs inox vs alu :<br>![K37-5-20270101-115202.png](recette-images/K37-5-20270101-115202.png)                                                                                                                                                                                                                                                                                                   |
 | 6 | Regarder la planche des briques communes : ![K37 planche des briques](../Kablix/kompix_editor/docs/img/briques.png) | Chaque composant se reconnaît (circuits intégrés, barrettes, borniers, prises USB, jack, bouton…).<br>Sinon, dire lequel est à revoir : il servira à toutes les cartes. | ✅ |
 | 7 | Question : les circuits intégrés du HC-SR04 n'ont rien d'écrit dessus, car leur référence change selon le fabricant.<br>[A] Les laisser vierges.<br>[B] Écrire une référence (donne-la pour U1, U2 et U3). | Ta réponse. | ✅ U1 : EM78P153S, U2 : LM324, U3 : MAX232<br>→ fait (v2026.10.0.201), essai en ligne 5 |
 | 8 | Question : le point d'ancrage `patte-1` est au bout de la broche VCC, là où elle entre dans la platine d'essai.<br>[A] Bien placé.<br>[B] Le mettre à la base de la broche, contre la carte. | Ta réponse. | ✅ b<br>→ fait (v2026.10.0.194), essai en K64 |
@@ -1348,14 +1468,14 @@ Refait les lignes B2.10 et B2.11 (P28.4), puis P31.13 pour la ligne 1 et P31.14 
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | À refaire : boîtier plus blanc, fentes ouvertes aussi sur les côtés (v2026.10.0.201).<br>Avant, une paroi très mince les bouchait de côté.<br>**1.** Ouvrir [`kompix_editor\components\dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix).<br>**2.** Regarder la face du dessus.<br>**3.** Regarder le capteur de côté, à hauteur des fentes. | Étape 2 : boîtier blanc, cinq rangées de fentes, le circuit visible au fond.<br>Étape 3 : on voit l'intérieur par les fentes, et le jour de l'autre côté.<br>Si tu voulais au contraire des fentes fermées, le dire ici. | ⬜ corrigé v2026.10.0.201, à revérifier. Ton constat : ❌ plus blanc. Vu de coté ou de dessus les fentes ne sont pas traversantes |
+| 1 | À refaire : boîtier plus blanc, fentes ouvertes aussi sur les côtés (v2026.10.0.201).<br>Avant, une paroi très mince les bouchait de côté.<br>**1.** Ouvrir [`kompix_editor\components\dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix).<br>**2.** Regarder la face du dessus.<br>**3.** Regarder le capteur de côté, à hauteur des fentes. | Étape 2 : boîtier blanc, cinq rangées de fentes, le circuit visible au fond.<br>Étape 3 : on voit l'intérieur par les fentes, et le jour de l'autre côté.<br>Si tu voulais au contraire des fentes fermées, le dire ici. | ✅ corrigé v2026.10.0.201, à revérifier. Ton constat : ❌ plus blanc. Vu de coté ou de dessus les fentes ne sont pas traversantes |
 | 2 | Tourner la vue pour voir les côtés et les broches. | Les fentes entament les côtés du boîtier.<br>Quatre broches grises sortent du bas, bien parallèles. | ✅ |
-| 3 | À refaire : PIR refait d'après le module Seeed Studio de ton lien (v2026.10.0.202).<br>**1.** Ouvrir [`kompix_editor\components\pir.kompix`](../Kablix/kompix_editor/components/pir.kompix).<br>**2.** Regarder le dôme de près, en tournant autour. | Un dôme blanc laiteux à facettes, sur une embase carrée blanche.<br>On ne voit rien au travers.<br>Carte bleue, « PIR Sensor v1.0 » à gauche, cavalier noir à droite. | ⬜ corrigé v2026.10.0.202, à revérifier. Ton constat : ❌ fait celui ci plutot https://www.gotronic.fr/art-detecteur-infrarouge-pir-101020060-21995.htm avec dome plus blanc et opalescent (laiteux sans qu'on voit au travers) |
-| 4 | À refaire : dos du nouveau module (v2026.10.0.202).<br>Même fichier : tourner la vue pour voir le dos de la carte du PIR. | Un grand circuit intégré **noir** marqué TM2291, un petit marqué 662K.<br>Deux condensateurs jaunes marqués 476, des petits composants avec leur nom en blanc.<br>Trois broches dorées couchées, qui dépassent au bord de la carte, avec les noms OUT, VCC et GND. | ⬜ corrigé v2026.10.0.202, à revérifier. Ton constat : ❌ cf ci dessus |
+| 3 | À refaire : PIR refait d'après le module Seeed Studio de ton lien (v2026.10.0.202).<br>**1.** Ouvrir [`kompix_editor\components\pir.kompix`](../Kablix/kompix_editor/components/pir.kompix).<br>**2.** Regarder le dôme de près, en tournant autour. | Un dôme blanc laiteux à facettes, sur une embase carrée blanche.<br>On ne voit rien au travers.<br>Carte bleue, « PIR Sensor v1.0 » à gauche, cavalier noir à droite. | ✅                                                                                                                                                                                                                             |
+| 4 | À refaire : dos du nouveau module (v2026.10.0.202).<br>Même fichier : tourner la vue pour voir le dos de la carte du PIR. | Un grand circuit intégré **noir** marqué TM2291, un petit marqué 662K.<br>Deux condensateurs jaunes marqués 476, des petits composants avec leur nom en blanc.<br>Trois broches dorées couchées, qui dépassent au bord de la carte, avec les noms OUT, VCC et GND. | ✅ corrigé v2026.10.0.202, à revérifier. Ton constat : ❌ cf ci dessus |
 | 5 | Dans chacun des deux fichiers, regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` à la base de la broche VCC, contre le boîtier ou la carte (depuis la v2026.10.0.194 ; avant, au bout de la broche). | ✅ voir réponse hcsr04<br>→ fait (v2026.10.0.194), essai en K64 |
-| 6 | À refaire : PIR refait (v2026.10.0.202), DHT22 en ligne 1.<br>Comparer le PIR avec [la photo du module Seeed Studio](https://www.gotronic.fr/art-detecteur-infrarouge-pir-101020060-21995.htm). | Ça ressemble. Sinon, dire ce qui cloche. | ⬜ corrigé v2026.10.0.202, à revérifier. Ton constat : ❌ cf ci dessus<br>→ DHT22 fait (v2026.10.0.201), essai en ligne 1 |
-| 7 | À refaire : dessin à plat du PIR refait d'après le même module (v2026.10.0.202).<br>Même fichier : regarder son dessin à plat. | Carte bleue, dôme blanc à facettes, cavalier noir en haut à droite, trois broches en bas.<br>Même taille et mêmes places que sur le volume.<br>Dans Kablix, l'ancien dessin reste jusqu'au point P31.23. | ⬜ corrigé v2026.10.0.202, à revérifier. Ton constat : ❌ Refaire le desin à plat pour qu'il coresponde à celui de seed studio |
-| 8 | À refaire : broches dans l'ordre du module Seeed Studio (v2026.10.0.202).<br>Même fichier, dôme vers toi et broches en bas : lire les pattes du dessin de gauche à droite. | OUT, VCC, GND.<br>Au dos, les mêmes noms sont en face des mêmes broches.<br>Dans Kablix, l'ancien ordre reste jusqu'au point P31.23. | ⬜ corrigé v2026.10.0.202, à revérifier. Ton constat : ❌ B comme sur le module demandé |
+| 6 | À refaire : PIR refait (v2026.10.0.202), DHT22 en ligne 1.<br>Comparer le PIR avec [la photo du module Seeed Studio](https://www.gotronic.fr/art-detecteur-infrarouge-pir-101020060-21995.htm). | Ça ressemble. Sinon, dire ce qui cloche. | ❓ "distance delay" trop gros et sort de la carte (le y de delay)<br>logo seed studio ici C:\- VS Code\Extensions\Kablix\kompix_editor\media\icone seed studio.svg |
+| 7 | À refaire : dessin à plat du PIR refait d'après le même module (v2026.10.0.202).<br>Même fichier : regarder son dessin à plat. | Carte bleue, dôme blanc à facettes, cavalier noir en haut à droite, trois broches en bas.<br>Même taille et mêmes places que sur le volume.<br>Dans Kablix, l'ancien dessin reste jusqu'au point P31.23. | ❓ je n'ai trouvé que l'ancien dessin                                                                                         |
+| 8 | À refaire : broches dans l'ordre du module Seeed Studio (v2026.10.0.202).<br>Même fichier, dôme vers toi et broches en bas : lire les pattes du dessin de gauche à droite. | OUT, VCC, GND.<br>Au dos, les mêmes noms sont en face des mêmes broches.<br>Dans Kablix, l'ancien ordre reste jusqu'au point P31.23. | ❓ je n'ai trouvé que l'ancien dessin                                                  |
 
 ---
 
@@ -1369,8 +1489,8 @@ Refait la ligne B2.12 (P28.5). Avant de commencer : installer un Kompix Editor �
 | 2 | Tourner la vue pour voir les broches et le dessous. | Quatre broches grises coudées sortent d'un corps noir, bien parallèles.<br>Points de soudure sous la carte. | ✅ |
 | 3 | Ouvrir [`kompix_editor\components\photoresistor.kompix`](../Kablix/kompix_editor/components/photoresistor.kompix).<br>Regarder le capteur au bout de la carte. | Même carte que le capteur de flamme.<br>Au bout, une pastille claire avec un serpentin, tournée vers l'extérieur. | ✅ |
 | 4 | Ouvrir [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix).<br>Regarder le dessus, puis le dos. | Dessus : gros capteur rond en métal, coiffé d'une toile métallique, sur une carte bleue.<br>Dos : circuits intégrés **noirs** et petits composants, avec l'inscription MQ-2. | ✅ |
-| 5 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix).<br>Regarder le dessus de la carte. | Carte rouge.<br>Gros micro rond en aluminium, face noire, couché dans l'encoche au bout.<br>Grand réglage bleu à vis dorée, circuit intégré **noir**. | ✅ |
-| 6 | À refaire : point d'ancrage déplacé (v2026.10.0.194).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.194 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir chacun des quatre fichiers ci-dessus.<br>**3.** Regarder la bille de l'axe dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` à la base d'une broche, au bord de la carte, plus au bout.<br>VCC pour `flame` et `photoresistor`, AOUT (marquée AO) pour `gas-sensor` et `sound`. | ⬜ ton constat : décaler en bord de carte pour tous les composants |
+| 5 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix).<br>Regarder le dessus de la carte. | Carte rouge.<br>Gros micro rond en aluminium, face noire, couché dans l'encoche au bout.<br>Grand réglage bleu à vis dorée, circuit intégré **noir**. | ❓ pourquoi la sphère de celui-ci est elle jaune |
+| 6 | À refaire : point d'ancrage déplacé (v2026.10.0.194).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.194 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir chacun des quatre fichiers ci-dessus.<br>**3.** Regarder la bille de l'axe dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` à la base d'une broche, au bord de la carte, plus au bout.<br>VCC pour `flame` et `photoresistor`, AOUT (marquée AO) pour `gas-sensor` et `sound`. | ✅ ton constat : décaler en bord de carte pour tous les composants |
 | 7 | Comparer les quatre avec les vrais modules ou leur photo. | Ça ressemble. Sinon, dire lequel et ce qui cloche. | ✅ |
 | 8 | Question : les quatre cartes ont maintenant la taille du vrai module, différente de leur dessin à plat (exemple, le gaz : 40 × 21 mm, contre 29 × 16 mm).<br>[A] Garder la vraie taille.<br>[B] Reprendre aussi les dessins à plat pour qu'ils aillent ensemble. | Ta réponse. | ✅ b |
 | 9 | Question : le capteur de flamme est sur une carte bleue, comme son dessin.<br>Le modèle KY-026 est souvent noir, avec un grand réglage à vis dorée.<br>[A] Garder la carte bleue.<br>[B] Passer au modèle noir. | Ta réponse. | ✅ a |
@@ -1426,7 +1546,7 @@ Refait les lignes B2.15 et B1.9 (P28.7). Avant de commencer : installer un Kompi
 | 1 | Ouvrir [`kompix_editor\components\pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix).<br>Regarder le volume de dessus. | Carte bleue à cinq trous.<br>Huit barrettes de broches, quatre en haut et quatre en bas.<br>Prise Grove **blanche** à gauche, bornier **bleu** à leviers orange à droite. | ❌ bouton orange à diviser par deux en hauteur et crux central moin creux (diviser par 2 aussi) |
 | 2 | Même fichier : zoomer sur le milieu de la carte. | Circuit **noir** marqué PCA9685, avec ses pattes.<br>Oscillateur à couvercle métallique et deux condensateurs ronds en aluminium. | ✅ |
 | 3 | Tourner la vue pour voir le dos de la carte. | Soudures des broches, six plages d'adresse AD0 à AD5 et inscriptions blanches. | ❌ doivent changer selon  le cochage des bit ADx |
-| 4 | À refaire : axe retiré (v2026.10.0.194).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.194 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix), même fichier.<br>**3.** Regarder la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Aucune bille, aucun axe. | ⬜ ton constat : sans intéret à supprimer pour l'instant |
+| 4 | À refaire : axe retiré (v2026.10.0.194).<br>**1.** Installer un Kompix Editor à jour (v2026.10.0.194 ou plus), puis recharger la fenêtre.<br>**2.** Ouvrir [`pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix), même fichier.<br>**3.** Regarder la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Aucune bille, aucun axe. | ✅ ton constat : sans intéret à supprimer pour l'instant |
 | 5 | Comparer la carte avec la vraie ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ✅ |
 | 6 | Ouvrir [`kompix_editor\components\meca\hall.kompix`](../Kablix/kompix_editor/components/meca/hall.kompix).<br>Tourner la vue. | Boîtier noir arrondi, avec une face plate.<br>On lit **A3144** sur la face plate.<br>Trois pattes grises, les deux de côté sont coudées. | ✅ |
 | 7 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` à la base de la patte V+, sous son coude, à gauche quand on lit A3144 (depuis la v2026.10.0.194 ; avant, au bout de la patte). | ✅ |
@@ -1446,15 +1566,17 @@ Dans l'arbre, une carte tient en une seule ligne : ses axes ne se voient plus qu
 | 2 | Même fichier : zoomer sur le bas à droite de la carte. | Long circuit **noir** marqué ATMEGA328P-PU, posé sur son support.<br>Nom de chaque broche écrit à côté du connecteur. | ✅ |
 | 3 | Tourner la vue pour voir le dos de la carte. | Soudures sous chaque connecteur.<br>Inscriptions blanches qui se lisent à l'endroit. | ✅ changer la couleur des soudures de tous les composant (etain plomb brillant) |
 | 4 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe sous chacun des quatre trous, un à la prise USB, un au centre.<br>Un axe `patte-1` au bout gauche du connecteur d'alimentation. | ✅ |
-| 5 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>**1.** Zoomer sur le connecteur du haut, côté intérieur de la carte.<br>**2.** Tourner la vue pour voir ce même connecteur depuis l'extérieur.<br>**3.** Faire pareil avec le connecteur du bas.<br>**4.** Regarder le dessus des connecteurs, entre 7 et 8, puis entre VIN et A0. | Étapes 1 à 3 : nom des broches écrit des deux côtés de chaque connecteur, lisible à l'endroit.<br>Bande blanche « DIGITAL (PWM~) » de 13 à 0.<br>Étape 4 : connecteur plein dans les deux intervalles, sans trou. | ⬜ corrigé v2026.10.0.189 (Kompix Editor) — ton constat : ❌ dans le todo |
+| 5 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>**1.** Zoomer sur le connecteur du haut, côté intérieur de la carte.<br>**2.** Tourner la vue pour voir ce même connecteur depuis l'extérieur.<br>**3.** Faire pareil avec le connecteur du bas.<br>**4.** Regarder le dessus des connecteurs, entre 7 et 8, puis entre VIN et A0. | Étapes 1 à 3 : nom des broches écrit des deux côtés de chaque connecteur, lisible à l'endroit.<br>Bande blanche « DIGITAL (PWM~) » de 13 à 0.<br>Étape 4 : connecteur plein dans les deux intervalles, sans trou. | ✅ corrigé v2026.10.0.189 (Kompix Editor) — ton constat : ❌ dans le todo |
 | 6 | Ouvrir [`kompix_editor\components\arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix).<br>Regarder le volume de dessus. | Même allure que l'Uno, en plus long.<br>Circuit noir carré ATMEGA2560 au milieu.<br>Double barrette 22 à 53 à droite. | ✅ |
 | 7 | Même fichier : tourner la vue pour voir le dos, puis regarder les axes (bouton « Axes » enfoncé, il l'est au départ). | Soudures et inscriptions au dos.<br>Six axes de fixation, et `patte-1` au bout gauche du connecteur d'alimentation. | ✅ |
 | 8 | Comparer la Mega avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ✅ |
 | 9 | Question : les pistes de cuivre, visibles sous le vernis des vraies cartes, ne sont pas dessinées.<br>[A] Garder ainsi.<br>[B] Ajouter les pistes principales, en plus foncé (paquets plus lourds). | Ta réponse. | ✅ a |
-| 10 | Ouvrir [`kompix_editor\components\arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix).<br>Regarder les connecteurs du haut et du bas, des deux côtés, puis de dessus. | Nom des broches écrit des deux côtés, lisible à l'endroit.<br>Connecteur plein, sans trou, entre 7 et 8, entre 0 et 14, entre VIN et A0, entre A7 et A8. | ⬜ |
-| 11 | Question : sur la Mega, la bande « PWM » du connecteur va de 13 à 2, car 1 et 0 n'ont pas de PWM.<br>[A] Garder ainsi.<br>[B] La prolonger jusqu'à 0, comme sur l'Uno. | Ta réponse. | ⬜ |
+| 10 | Ouvrir [`kompix_editor\components\arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix).<br>Regarder les connecteurs du haut et du bas, des deux côtés, puis de dessus. | Nom des broches écrit des deux côtés, lisible à l'endroit.<br>Connecteur plein, sans trou, entre 7 et 8, entre 0 et 14, entre VIN et A0, entre A7 et A8. | ✅ |
+| 11 | Question : sur la Mega, la bande « PWM » du connecteur va de 13 à 2, car 1 et 0 n'ont pas de PWM.<br>[A] Garder ainsi.<br>[B] La prolonger jusqu'à 0, comme sur l'Uno. | Ta réponse. | ❓ de 13 à 2 DIGITAL, 1-0 et 14 à 21 COMMUNICATION 22 à 52 DIGITAL A0 à A15 ANALOG IN |
 
 ---
+
+<!-- #region ✅ K44. Cartes Arduino Nano et Raspberry Pi Pico refaites (v2026.10.0.163, Kompix Editor) : traité -->
 
 ## K44. Cartes Arduino Nano et Raspberry Pi Pico refaites (v2026.10.0.163, Kompix Editor)
 
@@ -1474,6 +1596,8 @@ Dans l'arbre, une carte tient en une seule ligne : ses axes ne se voient plus qu
 | 8 | Ouvrir [`kompix_editor\components\pico2.kompix`](../Kablix/kompix_editor/components/pico2.kompix), puis [`kompix_editor\components\pico2w.kompix`](../Kablix/kompix_editor/components/pico2w.kompix). | Mêmes cartes que la Pico et la Pico W.<br>Le circuit noir est marqué RP2350. | ✅ |
 | 9 | Question : le Nano est dessiné avec ses barrettes soudées, broches vers le bas.<br>[A] Garder ainsi.<br>[B] Au choix, comme les Pico : une propriété « Barrettes de broches » (K61). | Ta réponse. | ✅ b |
 
+<!-- #endregion -->
+
 ---
 
 ## K45. Grove Shield pour Pico et platine d'essai refaits (v2026.10.0.164, Kompix Editor)
@@ -1482,7 +1606,7 @@ Refait la ligne B2.16 pour ces deux composants (P28.10). Avant de commencer : in
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\grove-pico.kompix`](../Kablix/kompix_editor/components/grove-pico.kompix).<br>Regarder le volume de dessus. | Carte verte, cinq prises Grove blanches en haut et cinq en bas.<br>Deux longues barrettes noires au milieu.<br>Broches SPI dorées en bas à gauche, interrupteur métallique en haut à gauche.<br>Noms des prises en blanc. | ✅ |
+| 1 | Ouvrir [`kompix_editor\components\grove-pico.kompix`](../Kablix/kompix_editor/components/grove-pico.kompix).<br>Regarder le volume de dessus. | Carte verte, cinq prises Grove blanches en haut et cinq en bas.<br>Deux longues barrettes noires au milieu.<br>Broches SPI dorées en bas à gauche, interrupteur métallique en haut à gauche.<br>Noms des prises en blanc. | ❓ Sur cette carte c'est le bon logo seed à mettre sur toutes les groves |
 | 2 | Même fichier : tourner la vue pour voir le dos. | Un point de soudure par broche. | ✅ |
 | 3 | Même fichier : regarder les axes dans la vue (bouton « Axes » de la barre enfoncé, il l'est au départ). | Un axe `patte-1` sur le premier contact de la barrette noire du bas, à gauche (GP0).<br>Un axe `dessous`, un axe `socle`. | ✅ |
 | 4 | Comparer le shield avec la vraie carte ou sa photo. | Ça ressemble. Sinon, dire ce qui cloche. | ✅ |
@@ -1492,6 +1616,8 @@ Refait la ligne B2.16 pour ces deux composants (P28.10). Avant de commencer : in
 | 8 | Question : le shield du dessin fait 57,8 × 62,8 mm, la vraie carte environ 56 × 56 mm.<br>[A] Garder la taille du dessin : les broches 3D restent sur les pattes du schéma.<br>[B] Passer à la taille réelle : il faudra redessiner aussi le composant plat. | Ta réponse. | ❌ b : mas on garde la vue 2d |
 
 ---
+
+<!-- #region ✅ K46. Grove Shield pour Uno (v2026.10.0.165, Kompix Editor) : traité -->
 
 ## K46. Grove Shield pour Uno (v2026.10.0.165, Kompix Editor)
 
@@ -1508,7 +1634,11 @@ Dernier composant de la ligne B2.16 (P28.10b). Avant de commencer : installer un
 | 7 | Tourner la vue, regarder de côté entre les deux cartes. | Rien ne se touche : la prise USB et le jack passent sous le shield. | ✅ |
 | 8 | Question : 12,5 mm séparent les deux cartes. Les broches ne vont pas au fond, pour laisser passer le jack.<br>[A] Garder ainsi.<br>[B] Une autre distance, mesurée sur tes cartes : donner la valeur. | Ta réponse. | ✅ a |
 
+<!-- #endregion -->
+
 ---
+
+<!-- #region ✅ K47. Roue folle (v2026.10.0.166, Kompix Editor) : traité -->
 
 ## K47. Roue folle (v2026.10.0.166, Kompix Editor)
 
@@ -1525,7 +1655,11 @@ Point 7 de tes demandes du 28/12 (P28.12). Avant de commencer : installer un Kom
 | 7 | Question : le vendeur ne donne pas les cotes. Hauteur 43,75 mm, galet Ø 30 × 14, trous à 30 mm en diagonale : estimés.<br>**[A]** Garder : elle va pile sous le châssis 2 roues.<br>**[B]** Prendre les cotes de la tienne : donner hauteur, diamètre et largeur du galet, entraxe des trous. | Ta réponse : A ou B. | ✅ a |
 | 8 | Question : la roue folle est d'un seul bloc. En simulation, elle ne pivote pas et son galet ne tourne pas.<br>**[A]** Laisser ainsi.<br>**[B]** La faire pivoter et rouler avec le robot, dans un prochain lot. | Ta réponse : A ou B. | ✅ b |
 
+<!-- #endregion -->
+
 ---
+
+<!-- #region ✅ K48. Roue agrandie et pièce qui ne se retourne plus (v2026.10.0.167, Kompix Editor) : traité -->
 
 ## K48. Roue agrandie et pièce qui ne se retourne plus (v2026.10.0.167, Kompix Editor)
 
@@ -1537,11 +1671,13 @@ Tes constats de K12.5 et K13.1 (P28.13). Lignes 1 à 3 et 8 réécrites pour la 
 | 2 | Diamètre : taper `100`, Entrée.<br>Puis `40`, Entrée. | La roue est plus haute, puis plus basse.<br>Largeur : toujours 25,2. Le moyeu ne grossit pas. | ✅ |
 | 3 | Ctrl+Z deux fois.<br>Clic sur le moteur, lire la zone « Propriétés ». | La roue revient à 65.<br>Pour le moteur, le champ s'appelle toujours « Épaisseur (mm) ». | ✅ mais impossible de changer épaisseur du moteur |
 | 4 | Se placer à droite du montage, pour voir le flanc du moteur et l'équerre la plus à droite du châssis.<br>« Contraindre ». Clic sur le bord du trou de vis du haut, sur ce flanc du moteur.<br>Clic sur le bord du trou du haut de l'équerre.<br>Ne pas appliquer. | Le moteur vient à l'équerre sans se retourner : il montre toujours le même flanc.<br>Les deux trous sont l'un sur l'autre, les deux faces dans le même plan. | ✅ |
-| 5 | Corrigée (v2026.10.0.198, à installer avant) : refaire la ligne 4.<br>Taper `-3` dans « Décalage » (l'épaisseur de l'équerre), puis « Appliquer ». | Le signe moins reste dans le champ (avant, il s'effaçait).<br>Le moteur se range entre les deux équerres de droite. | ⬜ le décalage ne marche pas |
+| 5 | Corrigée (v2026.10.0.198, à installer avant) : refaire la ligne 4.<br>Taper `-3` dans « Décalage » (l'épaisseur de l'équerre), puis « Appliquer ». | Le signe moins reste dans le champ (avant, il s'effaçait).<br>Le moteur se range entre les deux équerres de droite. | ✅ le décalage ne marche pas |
 | 6 | Refaire « Contraindre » avec les trous du bas, Décalage `-3`, « Appliquer ». | Rien ne bouge. | ✅ |
 | 7 | Ctrl+Z deux fois.<br>Refaire la ligne 4, puis touche F, encore F, Échap. | Premier F : le moteur se retourne et se plaque dehors, contre l'équerre.<br>Second F : il revient dans son sens.<br>Échap : il reprend sa place de départ. | ✅ |
 | 8 | Clic sur la roue.<br>« Largeur (bande de roulement) » : taper `40`, Entrée. Puis Ctrl+Z. | La roue s'élargit, son diamètre reste le même.<br>Ctrl+Z la remet à 25,2. | ✅ |
 | 9 | Question : quand les deux trous regardent du même côté, la pièce entre dans l'épaisseur de l'autre, d'où le `-3` de la ligne 5.<br>**[A]** Garder : tu tapes le décalage.<br>**[B]** Proposer d'office l'épaisseur de la pièce fixe comme décalage. | Ta réponse : A ou B. | ✅ a |
+
+<!-- #endregion -->
 
 ---
 
@@ -1591,7 +1727,7 @@ Ta demande de K10.6 (P28.16c), deuxième exemple : un assemblage 3D complet en c
 | 5 | Dans ce volume, suivre les étapes 2 à 6 du guide [`README.md`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/README.md), au moins pour `servo-base`. | Chaque étape se fait comme écrit et le plateau tourne avec ▶. Sinon, dire à quelle étape tu bloques. | ⬜ |
 | 6 | Ouvrir [`bras-importe.projix`](../Kablix/kompix_editor/docs/exemples/bras-robot-importe/bras-importe.projix) avec Kablix, puis bouton **3D** de la barre. | Schéma câblé, et le même bras en couleurs dans la vue 3D. Aucune pièce signalée en défaut. | ✅ |
 | 7 | Garder la vue 3D ouverte et lancer la simulation. | Le bras ouvre la pince, descend, serre, remonte, tourne, dépose et revient, en boucle. | ✅ |
-| 8 | Importer un de tes assemblages STEP en couleurs dans un projet Kablix neuf (commande « Importer un assemblage STEP dans un projet Kablix… »), puis ouvrir la vue 3D de Kablix. | Chaque pièce garde la couleur du STEP. | ⬜ |
+| 8 | Importer un de tes assemblages STEP en couleurs dans un projet Kablix neuf (commande « Importer un assemblage STEP dans un projet Kablix… »), puis ouvrir la vue 3D de Kablix. | Chaque pièce garde la couleur du STEP. | ❓ met un lien  vers un tel assemblage |
 | 9 | Question : pour passer un volume monté dans un projet Kablix, il faut aujourd'hui un script.<br>**[A]** Ajouter une commande dans Kompix Editor : ton propre bras passera dans Kablix en un clic.<br>**[B]** Laisser ainsi : seuls les exemples fournis passent dans Kablix. | Ta réponse : A ou B. Dire aussi si l'allure du robot te va. | ✅ a a retoucher comme déjà dis |
 
 ---
@@ -1616,6 +1752,8 @@ Ton constat de K12.5 (P29.3). La roue du `.model3d.json` ne marchait pas parce q
 
 ---
 
+<!-- #region ✅ K53. Bibliothèque en accordéon (v2026.10.0.173, Kompix Editor) : traité -->
+
 ## K53. Bibliothèque en accordéon (v2026.10.0.173, Kompix Editor)
 
 Ta demande du 29/12 (P29.2). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.188 ou plus), puis recharger la fenêtre de VS Code. Tout fermer à la fin sans enregistrer.
@@ -1628,9 +1766,13 @@ Ta demande du 29/12 (P29.2). Avant de commencer : installer un Kompix Editor à 
 | 4 | Taper `roue` dans la recherche, puis effacer. | Les résultats se voient, même si leur catégorie était repliée.<br>Effacé : tout est de nouveau replié. | ✅ |
 | 5 | Déplier « Cartes ».<br>Fermer l'onglet, puis rouvrir le fichier. | « Cartes » est dépliée, seule. | ✅ |
 | 6 | Question : à la toute première ouverture, avant ton premier clic.<br>**[A]** Garder : la première catégorie est dépliée.<br>**[B]** Tout replié : tu ne vois que les titres.<br>Fait en v2026.10.0.192, à vérifier ligne 7. | Ta réponse : A ou B. | ✅ b |
-| 7 | **1.** Installer un Kompix Editor à jour (v2026.10.0.192 ou plus), puis recharger la fenêtre.<br>**2.** Commande « Nouveau volume 3D ».<br>**3.** Regarder la bibliothèque, puis cliquer le titre « Mécanique ». | Si aucune catégorie n'a jamais été ouverte ou fermée : seuls les titres se voient.<br>Sinon, ton dernier choix est repris, c'est normal.<br>Au clic, « Mécanique » se déplie seule. | ⬜ |
+| 7 | **1.** Installer un Kompix Editor à jour (v2026.10.0.192 ou plus), puis recharger la fenêtre.<br>**2.** Commande « Nouveau volume 3D ».<br>**3.** Regarder la bibliothèque, puis cliquer le titre « Mécanique ». | Si aucune catégorie n'a jamais été ouverte ou fermée : seuls les titres se voient.<br>Sinon, ton dernier choix est repris, c'est normal.<br>Au clic, « Mécanique » se déplie seule. | ✅ |
+
+<!-- #endregion -->
 
 ---
+
+<!-- #region ✅ K54. Fichiers récents (v2026.10.0.174, Kompix Editor) : traité -->
 
 ## K54. Fichiers récents (v2026.10.0.174, Kompix Editor)
 
@@ -1647,10 +1789,14 @@ Ta demande du 29/12 (P29.1). Avant de commencer : installer un Kompix Editor à 
 | 7 | Survoler le titre « Fichiers récents », cliquer le bouton « Vider les fichiers récents… ».<br>Répondre « Vider ». | Une question est posée, puis la liste est vide.<br>Les fichiers existent toujours. | ✅ |
 | 8 | Question : où veux-tu la liste ?<br>**[A]** Garder les deux : la barre d'activité et le menu ☰.<br>**[B]** Le menu ☰ seulement. | Ta réponse : A ou B. | ✅ a |
 | 9 | Question : un fichier effacé ou déplacé.<br>**[A]** Garder : il reste dans la liste, marqué « introuvable » (utile pour une clé USB débranchée).<br>**[B]** Il disparaît tout seul de la liste. | Ta réponse : A ou B. | ✅ a |
-| 10 | « Récents » dans le panneau Kompix Editor (v2026.10.0.191, point neuf 6 du 31/12).<br>**1.** Cliquer l'icône Kompix Editor de la barre d'activité.<br>**2.** Dans « Démarrer », cliquer « Ouvrir un fichier récent… », puis Échap.<br>**3.** Survoler le titre « Démarrer », cliquer l'icône d'horloge. | Étape 1 : le bouton « Ouvrir un fichier récent… » est entre « Ouvrir… » et « Importer un assemblage STEP… ».<br>Étapes 2 et 3 : la liste des fichiers récents s'affiche en haut de la fenêtre. | ⬜ |
-| 11 | Question : ton point neuf 6 dit « rajoute récent aussi dans le panneau kompix editor ».<br>J'ai compris le panneau de la barre d'activité, partie « Démarrer ».<br>**[A]** C'est bien ça.<br>**[B]** Tu parlais du panneau de gauche de l'éditeur (Bibliothèque, Pièces, Propriétés). | Ta réponse : A ou B. | ⬜ |
+| 10 | « Récents » dans le panneau Kompix Editor (v2026.10.0.191, point neuf 6 du 31/12).<br>**1.** Cliquer l'icône Kompix Editor de la barre d'activité.<br>**2.** Dans « Démarrer », cliquer « Ouvrir un fichier récent… », puis Échap.<br>**3.** Survoler le titre « Démarrer », cliquer l'icône d'horloge. | Étape 1 : le bouton « Ouvrir un fichier récent… » est entre « Ouvrir… » et « Importer un assemblage STEP… ».<br>Étapes 2 et 3 : la liste des fichiers récents s'affiche en haut de la fenêtre. | ✅ |
+| 11 | Question : ton point neuf 6 dit « rajoute récent aussi dans le panneau kompix editor ».<br>J'ai compris le panneau de la barre d'activité, partie « Démarrer ».<br>**[A]** C'est bien ça.<br>**[B]** Tu parlais du panneau de gauche de l'éditeur (Bibliothèque, Pièces, Propriétés). | Ta réponse : A ou B. | ✅ a |
+
+<!-- #endregion -->
 
 ---
+
+<!-- #region ✅ K55. Liaisons d'une pièce cachée (v2026.10.0.175, Kompix Editor) : traité -->
 
 ## K55. Liaisons d'une pièce cachée (v2026.10.0.175, Kompix Editor)
 
@@ -1662,7 +1808,11 @@ Défaut trouvé en remettant le banc d'essai en état (P29.7). Avant de commence
 | 2 | Recocher `cotes`, puis décocher `servo` et `supportservo` du même ensemble. | La liaison `coxa` de cet ensemble se décoche.<br>`patella-f` reste cochée et visible. | ✅ |
 | 3 | Cliquer « Tout afficher ». | Pièces et liaisons reviennent toutes. | ✅ |
 
+<!-- #endregion -->
+
 ---
+
+<!-- #region ✅ K56. Collisions entre pièces importées (v2026.10.0.176, Kompix Editor) : traité -->
 
 ## K56. Collisions entre pièces importées (v2026.10.0.176, Kompix Editor)
 
@@ -1676,6 +1826,8 @@ Suite de K51 (P28.16d) : deux pièces importées se comparent par leurs vraies f
 | 4 | Remettre l'angle de `bras` à 0. | « Aucune collision », plus de rouge. | ✅ |
 | 5 | Question : un essieu importé, un peu plus gros que son trou (emmanché en force).<br>**[A]** Le signaler dès 0,02 mm, comme aujourd'hui.<br>**[B]** Ne rien dire si les deux pièces sont liées par un pivot. | Ta réponse : A ou B. | ✅ a |
 
+<!-- #endregion -->
+
 ---
 
 ## K57. « horn » devient « palonnier » (v2026.10.0.178, Kompix Editor)
@@ -1684,12 +1836,12 @@ Point P30.3. L'axe de sortie des servos se lit « palonnier » dans Kompix Edito
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`servo.kompix`](../Kablix/kompix_editor/components/meca/servo.kompix) avec Kompix Editor.<br>Bouton « Axes » enfoncé. Regarder la liste à gauche. | Trois axes : « palonnier », « fixation-1 », « fixation-2 ».<br>« horn » n'est écrit nulle part. | ⬜ |
-| 2 | Laisser la souris une seconde sur la bille au sommet du servo, sans cliquer. | Bulle : « palonnier (Pivot) ». | ⬜ |
-| 3 | Cliquer cette bille. | En bas à gauche, le titre finit par « palonnier » et le champ « Nom » contient « palonnier ». | ⬜ |
-| 4 | Cliquer le bouton « Vue Kablix ». | L'axe est écrit « palonnier » sur le dessin. | ⬜ |
-| 5 | Ouvrir [`bras-robot.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.model3d.json) avec Kompix Editor.<br>Regarder les axes des quatre servos dans la liste. | « palonnier », « palonnier_2 », « palonnier_3 », « palonnier_4 ».<br>Le bras est monté comme avant. | ⬜ |
-| 6 | Dans ce même bras, changer l'angle d'une liaison pivot. | La pièce tourne autour du palonnier de son servo, comme avant. | ⬜ |
+| 1 | Ouvrir [`servo.kompix`](../Kablix/kompix_editor/components/meca/servo.kompix) avec Kompix Editor.<br>Bouton « Axes » enfoncé. Regarder la liste à gauche. | Trois axes : « palonnier », « fixation-1 », « fixation-2 ».<br>« horn » n'est écrit nulle part. | ❓ Refait le servo FS90 à partir de celui ci "H:\Nuage\2I2D\Projets\2-Araignée\Correction prof araignée - VFk\Araignée-2.FCStd"<br>Ajoute les 4 palonnier (le disque de ce fichier, la barre, les 2 croix, la barre double) Tu veilles à leur exactitude pour que je puisse les emboiter aprés impression  3d![K57-1-20270101-125708.png](recette-images/K57-1-20270101-125708.png) |
+| 2 | Laisser la souris une seconde sur la bille au sommet du servo, sans cliquer. | Bulle : « palonnier (Pivot) ». | ✅ |
+| 3 | Cliquer cette bille. | En bas à gauche, le titre finit par « palonnier » et le champ « Nom » contient « palonnier ». | ✅ |
+| 4 | Cliquer le bouton « Vue Kablix ». | L'axe est écrit « palonnier » sur le dessin. | ✅ |
+| 5 | Ouvrir [`bras-robot.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.model3d.json) avec Kompix Editor.<br>Regarder les axes des quatre servos dans la liste. | « palonnier », « palonnier_2 », « palonnier_3 », « palonnier_4 ».<br>Le bras est monté comme avant. | ✅ |
+| 6 | Dans ce même bras, changer l'angle d'une liaison pivot. | La pièce tourne autour du palonnier de son servo, comme avant. | ✅                                |
 
 ---
 
@@ -1701,15 +1853,17 @@ Une pièce calculée par Kompix Editor arrive en vrai solide. Une pièce import�
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix) avec Kompix Editor.<br>Menu ☰ tout à droite de la barre → « Exporter vers FreeCAD (.FCStd) ». | Une liste s'ouvre : « Ensemble entier », `jante` et `pneu` (« toutes ses tranches »). | ⬜ |
-| 2 | Choisir « Ensemble entier ».<br>Enregistrer dans [`C:\tmp`](file:///C:/tmp/). | Message « Exporté », avec 24 solides et 0 maillage. | ⬜ |
-| 3 | Dans FreeCAD : Fichier → Ouvrir → le fichier de l'étape 2. | La roue entière, avec ses couleurs.<br>24 objets dans l'arbre, avec les noms de Kompix Editor. | ⬜ |
-| 4 | Refaire l'étape 1, choisir `pneu`, enregistrer.<br>Ouvrir le fichier dans FreeCAD. | Le pneu seul, posé à z = 0. | ⬜ |
-| 5 | Un montage : ouvrir [`araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json) avec Kompix Editor.<br>Menu ☰ → « Exporter vers FreeCAD (.FCStd) » → « Ensemble entier ».<br>Ouvrir le fichier dans FreeCAD. | L'araignée montée comme dans Kompix Editor.<br>Un groupe par composant : `corps`, `pico`, `servo-hanche-gh`… | ⬜ |
-| 6 | Des pièces importées : ouvrir [`bras-robot.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.model3d.json) avec Kompix Editor.<br>Même commande. Lire la liste sans rien choisir encore. | `base` est marquée « solide », `pied-1` « maillage », `pca9685` « composant de bibliothèque ». | ⬜ |
-| 7 | Choisir `base`, enregistrer, ouvrir dans FreeCAD.<br>La cliquer, puis essayer un perçage ou une coupe (atelier Part). | Un vrai solide, que FreeCAD accepte de couper. | ⬜ |
+| 1 | Ouvrir [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix) avec Kompix Editor.<br>Menu ☰ tout à droite de la barre → « Exporter vers FreeCAD (.FCStd) ». | Une liste s'ouvre : « Ensemble entier », `jante` et `pneu` (« toutes ses tranches »). | ✅ |
+| 2 | Choisir « Ensemble entier ».<br>Enregistrer dans [`C:\tmp`](file:///C:/tmp/). | Message « Exporté », avec 24 solides et 0 maillage. | ✅ |
+| 3 | Dans FreeCAD : Fichier → Ouvrir → le fichier de l'étape 2. | La roue entière, avec ses couleurs.<br>24 objets dans l'arbre, avec les noms de Kompix Editor. | ✅ |
+| 4 | Refaire l'étape 1, choisir `pneu`, enregistrer.<br>Ouvrir le fichier dans FreeCAD. | Le pneu seul, posé à z = 0. | ✅ |
+| 5 | Un montage : ouvrir [`araignee-assemblee.model3d.json`](../Kablix/kompix_editor/docs/exemples/araignee-assemblee.model3d.json) avec Kompix Editor.<br>Menu ☰ → « Exporter vers FreeCAD (.FCStd) » → « Ensemble entier ».<br>Ouvrir le fichier dans FreeCAD. | L'araignée montée comme dans Kompix Editor.<br>Un groupe par composant : `corps`, `pico`, `servo-hanche-gh`… | ✅ |
+| 6 | Des pièces importées : ouvrir [`bras-robot.model3d.json`](../Kablix/kompix_editor/docs/exemples/bras-robot/bras-robot.model3d.json) avec Kompix Editor.<br>Même commande. Lire la liste sans rien choisir encore. | `base` est marquée « solide », `pied-1` « maillage », `pca9685` « composant de bibliothèque ». | ❓ ![K58-6-20270101-174650.png](recette-images/K58-6-20270101-174650.png)je ne sais pas voir ça |
+| 7 | Choisir `base`, enregistrer, ouvrir dans FreeCAD.<br>La cliquer, puis essayer un perçage ou une coupe (atelier Part). | Un vrai solide, que FreeCAD accepte de couper. | ❓ je ne sais pas voir ça |
 
 ---
+
+<!-- #region ✅ K59. Lettres nettes sur les cartes et les composants (v2026.10.0.180, Kompix Editor) : traité -->
 
 ## K59. Lettres nettes sur les cartes et les composants (v2026.10.0.180, Kompix Editor)
 
@@ -1717,12 +1871,14 @@ Point P30.6. Les inscriptions étaient faites de traits dont les angles déborda
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix) avec Kompix Editor.<br>Zoomer à la molette sur « ARDUINO » et « UNO », puis sur les noms des broches. | Lettres pleines, bords nets.<br>Aucun angle ne déborde, même au plus fort du zoom. | ⬜ |
-| 2 | Même chose avec [`arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix), puis [`arduino-nano.kompix`](../Kablix/kompix_editor/components/arduino-nano.kompix). | Même netteté, sur les broches et sur les circuits noirs.<br>La Mega s'ouvre à peu près aussi vite qu'avant. | ⬜ |
-| 3 | Ouvrir [`pico.kompix`](../Kablix/kompix_editor/components/pico.kompix).<br>Zoomer sur le logo Raspberry Pi, puis retourner la carte pour lire le dos. | Le vrai logo, en blanc.<br>« GP0 », « GND »… nets au dos. | ⬜ |
-| 4 | Ouvrir [`dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix), puis [`pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix), puis [`breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix).<br>Zoomer sur les textes. | Lettres et chiffres nets, à la même place qu'avant. | ⬜ |
-| 5 | Ouvrir [`relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Zoomer sur le dessus du boîtier. | Inscriptions nettes.<br>Ta tension de 5 V est gardée : « SRD-05VDC-SL-C ». | ⬜ |
-| 6 | Question : le logo Raspberry Pi est une marque déposée, pas un dessin libre.<br>**[A]** Le garder, avec la mention de la marque dans la documentation.<br>**[B]** Mettre un dessin neutre à la place avant de publier. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix) avec Kompix Editor.<br>Zoomer à la molette sur « ARDUINO » et « UNO », puis sur les noms des broches. | Lettres pleines, bords nets.<br>Aucun angle ne déborde, même au plus fort du zoom. | ✅ |
+| 2 | Même chose avec [`arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix), puis [`arduino-nano.kompix`](../Kablix/kompix_editor/components/arduino-nano.kompix). | Même netteté, sur les broches et sur les circuits noirs.<br>La Mega s'ouvre à peu près aussi vite qu'avant. | ✅ |
+| 3 | Ouvrir [`pico.kompix`](../Kablix/kompix_editor/components/pico.kompix).<br>Zoomer sur le logo Raspberry Pi, puis retourner la carte pour lire le dos. | Le vrai logo, en blanc.<br>« GP0 », « GND »… nets au dos. | ✅ |
+| 4 | Ouvrir [`dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix), puis [`pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix), puis [`breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix).<br>Zoomer sur les textes. | Lettres et chiffres nets, à la même place qu'avant. | ✅ |
+| 5 | Ouvrir [`relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Zoomer sur le dessus du boîtier. | Inscriptions nettes.<br>Ta tension de 5 V est gardée : « SRD-05VDC-SL-C ». | ✅ |
+| 6 | Question : le logo Raspberry Pi est une marque déposée, pas un dessin libre.<br>**[A]** Le garder, avec la mention de la marque dans la documentation.<br>**[B]** Mettre un dessin neutre à la place avant de publier. | Ta réponse : A ou B. | ✅ A |
+
+<!-- #endregion -->
 
 ---
 
@@ -1732,12 +1888,12 @@ Point P30.7. Une carte ou un module de la bibliothèque n'étale plus ses axes d
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`Test assemblage.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/Test%20assemblage.model3d.json) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/packages/kompix-core/test/fixtures/`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/)) avec Kompix Editor.<br>Regarder la liste des pièces, dans le panneau latéral, puis déplier `chassis-2-roues`. | `arduino-uno`, `arduino-mega` et `pico` : une ligne chacune, sans axe dessous.<br>`chassis-2-roues` garde ses axes. | ⬜ |
-| 2 | Cliquer sur la Mega dans la vue. | La carte entière se teinte.<br>Sa ligne est choisie dans l'arbre. | ⬜ |
-| 3 | Bibliothèque, catégorie « Électronique » : poser une LED, puis la glisser sur la Uno, contre le dessus de la carte. | La LED se range en retrait sous `arduino-uno`.<br>Dépliée, elle montre ses axes. | ⬜ |
-| 4 | Ouvrir [`arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/)).<br>Cliquer sur la flèche devant `arduino-uno`, dans l'arbre. | À l'ouverture : une seule ligne.<br>Après le clic : tous les morceaux de la carte. | ⬜ |
-| 5 | Fermer l'onglet, puis rouvrir le même fichier. | L'arbre est resté déplié. | ⬜ |
-| 6 | Question : les modules (HC-SR04, PIR, écrans, joystick…) et la platine d'essai sont traités comme des cartes.<br>**[A]** Garder ainsi.<br>**[B]** Seulement les Arduino, les Pico et les Grove Shield. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`Test assemblage.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/Test%20assemblage.model3d.json) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/packages/kompix-core/test/fixtures/`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/)) avec Kompix Editor.<br>Regarder la liste des pièces, dans le panneau latéral, puis déplier `chassis-2-roues`. | `arduino-uno`, `arduino-mega` et `pico` : une ligne chacune, sans axe dessous.<br>`chassis-2-roues` garde ses axes. | ✅ |
+| 2 | Cliquer sur la Mega dans la vue. | La carte entière se teinte.<br>Sa ligne est choisie dans l'arbre. | ✅ |
+| 3 | Bibliothèque, catégorie « Électronique » : poser une LED, puis la glisser sur la Uno, contre le dessus de la carte. | La LED se range en retrait sous `arduino-uno`.<br>Dépliée, elle montre ses axes. | ✅ |
+| 4 | Ouvrir [`arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/)).<br>Cliquer sur la flèche devant `arduino-uno`, dans l'arbre. | À l'ouverture : une seule ligne.<br>Après le clic : tous les morceaux de la carte. | ❓ ![K60-4-20270101-175411.png](recette-images/K60-4-20270101-175411.png)<br>L'ordre est bizare serigraphie dans soudure et carte dans seriographie |
+| 5 | Fermer l'onglet, puis rouvrir le même fichier. | L'arbre est resté déplié. | ✅ |
+| 6 | Question : les modules (HC-SR04, PIR, écrans, joystick…) et la platine d'essai sont traités comme des cartes.<br>**[A]** Garder ainsi.<br>**[B]** Seulement les Arduino, les Pico et les Grove Shield. | Ta réponse : A ou B. | ✅ a |
 
 ## K61. Des broches sous les Pico (v2026.10.0.182, Kompix Editor)
 
@@ -1745,13 +1901,13 @@ Point P30.8. Les quatre Pico ont une propriété « Barrettes de broches » : sa
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`pico.kompix`](../Kablix/kompix_editor/components/pico.kompix) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/)).<br>Panneau « Propriétés » : lire « Barrettes de broches ». | « Sans barrettes ».<br>La carte est comme avant, sans broche. | ⬜ |
-| 2 | Choisir « Barrettes soudées, broches vers le bas ».<br>Tourner la vue pour voir le dessous. | Deux barrettes noires de 20 broches dorées, vers le bas.<br>Une soudure sur chaque pastille, dessus. | ⬜ |
-| 3 | Même essai avec [`picow.kompix`](../Kablix/kompix_editor/components/picow.kompix), même dossier. | Même résultat, avec le capot métallique du Wi-Fi. | ⬜ |
-| 4 | Créer un volume vide (« Nouveau volume 3D »).<br>Depuis la bibliothèque, y glisser la platine d'essai, puis la Pico W.<br>Choisir la Pico W. Dans ses propriétés, mettre les barrettes soudées. | Les broches apparaissent sous la carte.<br>La carte n'a pas bougé. | ⬜ |
-| 5 | Bouton « Liaison ».<br>Premier clic : bille `enfichage` de la Pico W (au centre, sous la carte).<br>Second clic : bille `dessus` de la platine (au centre, sur le dessus).<br>Type « Encastrement », puis « Appliquer ». | Le plastique noir des barrettes est posé sur la platine.<br>Les broches sont dedans, rien ne dépasse dessous. | ⬜ |
-| 6 | Retirer la liaison (déplier la pièce dans la liste, puis croix de la liaison).<br>Choisir la Pico W, ajouter 1,016 à sa position Y. | La carte est à cheval sur la rainure.<br>Chaque broche tombe dans un trou. | ⬜ |
-| 7 | Question : la platine d'essai n'a pas d'axe au milieu de sa rainure, d'où le décalage de l'étape 6.<br>**[A]** Ajouter cet axe à la platine : la Pico s'enfiche alors juste du premier coup.<br>**[B]** Laisser ainsi. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`pico.kompix`](../Kablix/kompix_editor/components/pico.kompix) (dossier [`C:/- VS Code/Extensions/Kablix/kompix_editor/components/`](../Kablix/kompix_editor/components/)).<br>Panneau « Propriétés » : lire « Barrettes de broches ». | « Sans barrettes ».<br>La carte est comme avant, sans broche. | ✅ |
+| 2 | Choisir « Barrettes soudées, broches vers le bas ».<br>Tourner la vue pour voir le dessous. | Deux barrettes noires de 20 broches dorées, vers le bas.<br>Une soudure sur chaque pastille, dessus. | ✅ |
+| 3 | Même essai avec [`picow.kompix`](../Kablix/kompix_editor/components/picow.kompix), même dossier. | Même résultat, avec le capot métallique du Wi-Fi. | ✅ |
+| 4 | Créer un volume vide (« Nouveau volume 3D »).<br>Depuis la bibliothèque, y glisser la platine d'essai, puis la Pico W.<br>Choisir la Pico W. Dans ses propriétés, mettre les barrettes soudées. | Les broches apparaissent sous la carte.<br>La carte n'a pas bougé. | ✅ |
+| 5 | Bouton « Liaison ».<br>Premier clic : bille `enfichage` de la Pico W (au centre, sous la carte).<br>Second clic : bille `dessus` de la platine (au centre, sur le dessus).<br>Type « Encastrement », puis « Appliquer ». | Le plastique noir des barrettes est posé sur la platine.<br>Les broches sont dedans, rien ne dépasse dessous. | ✅ ![K61-5-20270101-180249.png](recette-images/K61-5-20270101-180249.png) Elle n'est pas bien  alignée |
+| 6 | Retirer la liaison (déplier la pièce dans la liste, puis croix de la liaison).<br>Choisir la Pico W, ajouter 1,016 à sa position Y. | La carte est à cheval sur la rainure.<br>Chaque broche tombe dans un trou. | ✅ |
+| 7 | Question : la platine d'essai n'a pas d'axe au milieu de sa rainure, d'où le décalage de l'étape 6.<br>**[A]** Ajouter cet axe à la platine : la Pico s'enfiche alors juste du premier coup.<br>**[B]** Laisser ainsi. | Ta réponse : A ou B. | ❌ il faut un protocole qui permet de mettre la patte 1 dans le trou de son  choix |
 
 ---
 
@@ -1763,14 +1919,14 @@ Déjà contrôlé sans ouvrir de fenêtre : Bambu Studio 02.09.02.65 lit cinq fi
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix) avec Kompix Editor.<br>Menu ☰ tout à droite de la barre → « Exporter pour l'impression 3D (3MF, STL) ».<br>Choisir `plaque`. | Nom proposé : `chassis-2-roues-plaque.3mf`.<br>Liste des types : 3MF en premier, STL en second. | ⬜ |
-| 2 | Enregistrer.<br>Refaire l'étape 1, choisir cette fois le type STL dans la boîte d'enregistrement. | Deux fichiers : un `.3mf` et un `.stl`. | ⬜ |
-| 3 | Une pièce. Dans Bambu Studio : Fichier → Importer → `chassis-2-roues-plaque.3mf`. | La plaque, à plat, à la bonne taille, trous présents.<br>Aucun avertissement de réparation. | ⬜ |
-| 4 | Un bloc. Ouvrir [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix), même commande, choisir `pneu`.<br>Ouvrir le `.3mf` dans un projet neuf de Bambu Studio. | Le pneu entier, un seul objet, à plat. | ⬜ |
-| 5 | Un ensemble en couleurs. Même fichier, même commande, choisir « Ensemble entier ».<br>Ouvrir le `.3mf` dans un projet neuf de Bambu Studio. | Un seul objet, `roue`, avec deux parties restées en place.<br>Le fichier contient deux couleurs, noir et jaune.<br>Dire ce que Bambu Studio en fait : question sur les filaments, couleurs reprises ou non. | ⬜ |
-| 6 | Si les couleurs sont reprises : lier les deux filaments à l'AMS et découper, sans imprimer. | Deux filaments dans l'aperçu : un pour la jante, un pour le pneu. | ⬜ |
-| 7 | Des pièces importées en couleurs. Ouvrir [`hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix), même commande, « Ensemble entier ».<br>Ouvrir le `.3mf` dans un projet neuf de Bambu Studio. | Le module entier, un seul objet.<br>Le fichier contient 14 couleurs, l'AMS n'a que 4 places : dire ce que Bambu Studio propose. | ⬜ |
-| 8 | Question : dans un ensemble, Bambu Studio numérote les parties (`roue`, `roue_2`) au lieu de lire leurs noms (`jante`, `pneu`).<br>Il ne les lit que dans son propre fichier de réglages.<br>**[A]** Laisser ainsi : le 3MF reste lisible partout.<br>**[B]** Essayer d'ajouter ce fichier, au risque de perdre la reprise des couleurs. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix) avec Kompix Editor.<br>Menu ☰ tout à droite de la barre → « Exporter pour l'impression 3D (3MF, STL) ».<br>Choisir `plaque`. | Nom proposé : `chassis-2-roues-plaque.3mf`.<br>Liste des types : 3MF en premier, STL en second. | ✅ |
+| 2 | Enregistrer.<br>Refaire l'étape 1, choisir cette fois le type STL dans la boîte d'enregistrement. | Deux fichiers : un `.3mf` et un `.stl`. | ✅ |
+| 3 | Une pièce. Dans Bambu Studio : Fichier → Importer → `chassis-2-roues-plaque.3mf`. | La plaque, à plat, à la bonne taille, trous présents.<br>Aucun avertissement de réparation. | ✅ du coup on peut modifier. on ne fait qu'un item ; Exporter et dans la boite d'enregistrement on met tous les formats |
+| 4 | Un bloc. Ouvrir [`roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix), même commande, choisir `pneu`.<br>Ouvrir le `.3mf` dans un projet neuf de Bambu Studio. | Le pneu entier, un seul objet, à plat. | ✅ |
+| 5 | Un ensemble en couleurs. Même fichier, même commande, choisir « Ensemble entier ».<br>Ouvrir le `.3mf` dans un projet neuf de Bambu Studio. | Un seul objet, `roue`, avec deux parties restées en place.<br>Le fichier contient deux couleurs, noir et jaune.<br>Dire ce que Bambu Studio en fait : question sur les filaments, couleurs reprises ou non. | ❓ Dns l'arborescence de la roue on devrait avoir jante et indenté tous ces éléments et pareil pour pneu. Juste jante et pneu apparaissent à l'ouverture |
+| 6 | Si les couleurs sont reprises : lier les deux filaments à l'AMS et découper, sans imprimer. | Deux filaments dans l'aperçu : un pour la jante, un pour le pneu. | ✅ |
+| 7 | Des pièces importées en couleurs. Ouvrir [`hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix), même commande, « Ensemble entier ».<br>Ouvrir le `.3mf` dans un projet neuf de Bambu Studio. | Le module entier, un seul objet.<br>Le fichier contient 14 couleurs, l'AMS n'a que 4 places : dire ce que Bambu Studio propose. | ✅ mélange de couleur ou choisir un  filament par couleur |
+| 8 | Question : dans un ensemble, Bambu Studio numérote les parties (`roue`, `roue_2`) au lieu de lire leurs noms (`jante`, `pneu`).<br>Il ne les lit que dans son propre fichier de réglages.<br>**[A]** Laisser ainsi : le 3MF reste lisible partout.<br>**[B]** Essayer d'ajouter ce fichier, au risque de perdre la reprise des couleurs. | Ta réponse : A ou B. | ✅ a |
 
 ---
 
@@ -1782,14 +1938,14 @@ Déjà contrôlé sans ouvrir VS Code : lecture, pièces affichées, relecture, 
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Copier [`robot-mini.step`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/robot-mini.step) dans un dossier jetable, ouvert dans VS Code.<br>Dans l'Explorateur de VS Code : clic droit sur la copie → « Aperçu 3D dans Kompix Editor ».<br>Si OpenCascade est demandé : « Télécharger ». | « Lecture de robot-mini.step… », puis cinq pièces en 3D.<br>La barre montre « Importer » et « Aperçu, lecture seule ».<br>Ni Enregistrer, ni outils de modification.<br>Aucun fichier neuf dans le dossier. | ⬜ |
-| 2 | Fermer l'onglet.<br>Clic droit sur la copie → « Ouvrir avec… » → choisir l'aperçu STEP de Kompix Editor. | Même aperçu. | ⬜ |
-| 3 | Dans l'aperçu : tourner la vue, cacher une pièce, bouger l'éclaté. | Tout marche comme sur un volume. | ⬜ |
-| 4 | Aperçu ouvert : remplacer la copie par un autre `.step`, renommé `robot-mini.step`. | L'aperçu montre le nouveau contenu, sans rien faire. | ⬜ |
-| 5 | Fermer tous les éditeurs Kompix, garder l'aperçu.<br>Cliquer « Importer », enregistrer le volume proposé dans le dossier jetable. | Nom proposé : `robot-mini.model3d.json`.<br>Le volume s'ouvre avec les pièces importées, modifiables. | ⬜ |
-| 6 | Garder ce volume ouvert, revenir à l'aperçu, cliquer encore « Importer ». | Aucune question.<br>VS Code passe au volume ouvert, qui reçoit les pièces une seconde fois.<br>Un seul Ctrl+Z les retire. | ⬜ |
-| 7 | Question : choix fait sans toi.<br>L'aperçu est en lecture seule. Il s'ouvre par le clic droit ou par « Ouvrir avec… », jamais par un simple double-clic.<br>**[A]** Garder ainsi.<br>**[B]** Un double-clic sur un STEP ouvre aussi l'aperçu. | Ta réponse : A ou B. | ⬜ |
-| 8 | Question : choix fait sans toi.<br>« Importer » ajoute les pièces au dernier éditeur Kompix utilisé. Si aucun n'est ouvert, il propose un volume neuf.<br>**[A]** Garder ainsi.<br>**[B]** Toujours créer un volume neuf. | Ta réponse : A ou B. | ⬜ |
+| 1 | Copier [`robot-mini.step`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/robot-mini.step) dans un dossier jetable, ouvert dans VS Code.<br>Dans l'Explorateur de VS Code : clic droit sur la copie → « Aperçu 3D dans Kompix Editor ».<br>Si OpenCascade est demandé : « Télécharger ». | « Lecture de robot-mini.step… », puis cinq pièces en 3D.<br>La barre montre « Importer » et « Aperçu, lecture seule ».<br>Ni Enregistrer, ni outils de modification.<br>Aucun fichier neuf dans le dossier. | ✅ |
+| 2 | Fermer l'onglet.<br>Clic droit sur la copie → « Ouvrir avec… » → choisir l'aperçu STEP de Kompix Editor. | Même aperçu. | ✅ |
+| 3 | Dans l'aperçu : tourner la vue, cacher une pièce, bouger l'éclaté. | Tout marche comme sur un volume. | ❌ impossible de cacher le reste ok |
+| 4 | Aperçu ouvert : remplacer la copie par un autre `.step`, renommé `robot-mini.step`. | L'aperçu montre le nouveau contenu, sans rien faire. | ❓ pas compris |
+| 5 | Fermer tous les éditeurs Kompix, garder l'aperçu.<br>Cliquer « Importer », enregistrer le volume proposé dans le dossier jetable. | Nom proposé : `robot-mini.model3d.json`.<br>Le volume s'ouvre avec les pièces importées, modifiables. | ❌ il s'ouvre vide |
+| 6 | Garder ce volume ouvert, revenir à l'aperçu, cliquer encore « Importer ». | Aucune question.<br>VS Code passe au volume ouvert, qui reçoit les pièces une seconde fois.<br>Un seul Ctrl+Z les retire. | ✅ la les pièces apparaissent |
+| 7 | Question : choix fait sans toi.<br>L'aperçu est en lecture seule. Il s'ouvre par le clic droit ou par « Ouvrir avec… », jamais par un simple double-clic.<br>**[A]** Garder ainsi.<br>**[B]** Un double-clic sur un STEP ouvre aussi l'aperçu. | Ta réponse : A ou B. | ✅ b |
+| 8 | Question : choix fait sans toi.<br>« Importer » ajoute les pièces au dernier éditeur Kompix utilisé. Si aucun n'est ouvert, il propose un volume neuf.<br>**[A]** Garder ainsi.<br>**[B]** Toujours créer un volume neuf. | Ta réponse : A ou B. | ✅ a |
 
 ---
 
@@ -1801,11 +1957,11 @@ Déjà contrôlé sans ouvrir de fenêtre : un essai pose chaque composant à br
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Bouton « Nouveau » de la barre, volume 3D : `C:\tmp\essai-platine.model3d.json`.<br>Depuis la bibliothèque, glisser la platine d'essai ([`breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix)), puis à côté la résistance.<br>Bouton « Axes » de la barre enfoncé (il l'est au départ). | Une bille `patte-1` sur le trou a1 de la platine.<br>Une bille `patte-1` à la base d'une patte de la résistance, au niveau du dessous du composant. | ⬜ |
-| 2 | Bouton « Liaison » de la barre.<br>Premier clic : bille `patte-1` de la résistance.<br>Second clic : bille `patte-1` de la platine.<br>Type « Encastrement », puis « Appliquer ». | La résistance est couchée sur la platine.<br>Ses pattes sont dans les trous, rien ne flotte. | ⬜ |
-| 3 | Recommencer dans un volume neuf avec le DHT22. | Capteur debout, son boîtier touche la platine, ses quatre broches sont dedans. | ⬜ |
-| 4 | Recommencer dans un volume neuf avec le HC-SR04, puis dans un autre avec le capteur de flamme. | Carte debout, broches en bas, dans les trous.<br>Le bord de la carte touche la platine. | ⬜ |
-| 5 | Recommencer dans un volume neuf avec un composant de ton choix, hors ceux de la liste P31.6a ci-dessus. | Il s'enfiche et affleure. Sinon, dire lequel. | ⬜ |
+| 1 | Bouton « Nouveau » de la barre, volume 3D : [`C:\tmp\essai-platine.model3d.json`](file:///C:/tmp/essai-platine.model3d.json).<br>Depuis la bibliothèque, glisser la platine d'essai ([`breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix)), puis à côté la résistance.<br>Bouton « Axes » de la barre enfoncé (il l'est au départ). | Une bille `patte-1` sur le trou a1 de la platine.<br>Une bille `patte-1` à la base d'une patte de la résistance, au niveau du dessous du composant. | ✅ La résistance est à redessinner. Corps plus réaliste, patte cylindriques? Pliures plus proches du crps pour gagner 2 pas. Faire aussi un modèle verticale à choisir dans les propriétés qui permet de se brancher à cheval sur la platine (ligne e et f) |
+| 2 | Bouton « Liaison » de la barre.<br>Premier clic : bille `patte-1` de la résistance.<br>Second clic : bille `patte-1` de la platine.<br>Type « Encastrement », puis « Appliquer ». | La résistance est couchée sur la platine.<br>Ses pattes sont dans les trous, rien ne flotte. | ✅ |
+| 3 | Recommencer dans un volume neuf avec le DHT22. | Capteur debout, son boîtier touche la platine, ses quatre broches sont dedans. | ❌ on doit voir la bas de ces pattes pour savoir dans quels trous il est enfiché |
+| 4 | Recommencer dans un volume neuf avec le HC-SR04, puis dans un autre avec le capteur de flamme. | Carte debout, broches en bas, dans les trous.<br>Le bord de la carte touche la platine. | ✅                                                                                                                                          |
+| 5 | Recommencer dans un volume neuf avec un composant de ton choix, hors ceux de la liste P31.6a ci-dessus. | Il s'enfiche et affleure. Sinon, dire lequel. | ❌ c'est pas fiable. On ne peut pas tourner les composants cf todo |
 
 ---
 
@@ -1817,14 +1973,16 @@ Pas encore faits (P31.7a) : LED, LED RVB, phototransistor, les deux relais et le
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Regarder la prise USB et le quartz, de dessus. | Prise et quartz de la même teinte inox, gris clair un peu bleuté. | ⬜ |
-| 2 | Même fichier : tourner la vue pour voir le dos, puis la faire bouger doucement. | Soudures étain-plomb, plus claires que l'inox.<br>Reflets qui se déplacent avec la vue. | ⬜ |
-| 3 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix), puis [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix). | Capsule du micro et embase du capteur de gaz en inox.<br>Soudures brillantes. | ⬜ |
-| 4 | Ouvrir [`kompix_editor\components\meca\moteur-dc.kompix`](../Kablix/kompix_editor/components/meca/moteur-dc.kompix), puis [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix). | Corps du moteur en inox.<br>Quartz du HC-SR04 en inox. Ses deux transducteurs, refaits en v2026.10.0.201, se jugent en K37.5. | ⬜ |
-| 5 | Ouvrir [`kompix_editor\components\transistor.kompix`](../Kablix/kompix_editor/components/transistor.kompix) et choisir le boîtier TO-220 dans les propriétés. | Languette métallique en inox. | ⬜ |
-| 6 | Question : choix fait sans toi.<br>Gardent leur couleur : les pattes, les dorures, le cadre noir du LCD 16 × 2, la bague argent des résistances, le roulement et la roue folle.<br>**[A]** Garder ainsi.<br>**[B]** En passer certains en inox : dire lesquels. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Regarder la prise USB et le quartz, de dessus. | Prise et quartz de la même teinte inox, gris clair un peu bleuté. | ❌ non voire mes précédente remarques de plus fais en sorrte d'actualiser afin de ne proposer un test qu'une seule fois |
+| 2 | Même fichier : tourner la vue pour voir le dos, puis la faire bouger doucement. | Soudures étain-plomb, plus claires que l'inox.<br>Reflets qui se déplacent avec la vue. | ✅ |
+| 3 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix), puis [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix). | Capsule du micro et embase du capteur de gaz en inox.<br>Soudures brillantes. | ✅ |
+| 4 | Ouvrir [`kompix_editor\components\meca\moteur-dc.kompix`](../Kablix/kompix_editor/components/meca/moteur-dc.kompix), puis [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix). | Corps du moteur en inox.<br>Quartz du HC-SR04 en inox. Ses deux transducteurs, refaits en v2026.10.0.201, se jugent en K37.5. | ❓ cf 1 |
+| 5 | Ouvrir [`kompix_editor\components\transistor.kompix`](../Kablix/kompix_editor/components/transistor.kompix) et choisir le boîtier TO-220 dans les propriétés. | Languette métallique en inox. | ⬜ non  c'est de l'alu et il est bien  comme ça |
+| 6 | Question : choix fait sans toi.<br>Gardent leur couleur : les pattes, les dorures, le cadre noir du LCD 16 × 2, la bague argent des résistances, le roulement et la roue folle.<br>**[A]** Garder ainsi.<br>**[B]** En passer certains en inox : dire lesquels. | Ta réponse : A ou B. | ✅ a |
 
 ---
+
+<!-- #region ✅ K66. Exporter la vue en WebP ou en SVG (v2026.10.0.196, Kompix Editor) : traité -->
 
 ## K66. Exporter la vue en WebP ou en SVG (v2026.10.0.196, Kompix Editor)
 
@@ -1841,17 +1999,21 @@ Déjà contrôlé sans ouvrir VS Code : le SVG de 78 composants comparé point p
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix), tourner la vue.<br>Menu ☰ → rubrique « Vue » → « Exporter la vue (WebP, SVG)… » → « Image WebP ».<br>Enregistrer dans [`C:\tmp`](file:///C:/tmp/). | Nom proposé : `arduino-uno.webp`.<br>L'image montre la même vue, avec le fond de l'écran, plus nette. | ⬜ |
-| 2 | Même chose avec « Image WebP, fond transparent », sous le nom `C:\tmp\uno-transparent.webp`. | Même vue, sans fond. | ⬜ |
-| 3 | Même chose avec « Dessin SVG ».<br>Ouvrir `C:\tmp\arduino-uno.svg` dans Inkscape et cliquer sur une face. | Même vue, sans fond.<br>La face se choisit et se recolore. Le dessin reste net en zoomant. | ⬜ |
-| 4 | Cliquer une pièce pour la choisir, puis exporter en WebP. | La pièce choisie n'est pas en surbrillance dans l'image.<br>Elle l'est toujours à l'écran. | ⬜ |
-| 5 | Bouton « Vue Kablix » de la barre enfoncé, exporter en SVG. | Le fichier montre le dessin isométrique de Kablix. | ⬜ |
-| 6 | Clic droit sur un fichier `.step` → « Aperçu 3D dans Kompix Editor », puis exporter la vue par le menu ☰. | Même export que pour un volume. | ⬜ |
-| 7 | Question : choix fait sans toi.<br>La grille et les axes sont exportés s'ils sont affichés. Les boutons « Grille » et « Axes » de la barre les cachent.<br>**[A]** Garder ainsi.<br>**[B]** Ne jamais les exporter. | Ta réponse : A ou B. | ⬜ |
-| 8 | Question : choix fait sans toi.<br>Le WebP est deux fois plus fin que l'écran, 4096 points de côté au plus.<br>**[A]** Garder ainsi.<br>**[B]** Demander la taille à chaque export. | Ta réponse : A ou B. | ⬜ |
-| 9 | Question : choix fait sans toi.<br>Le SVG n'a jamais de fond.<br>**[A]** Garder ainsi.<br>**[B]** Proposer aussi un SVG avec le fond de l'écran. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix), tourner la vue.<br>Menu ☰ → rubrique « Vue » → « Exporter la vue (WebP, SVG)… » → « Image WebP ».<br>Enregistrer dans [`C:\tmp`](file:///C:/tmp/). | Nom proposé : `arduino-uno.webp`.<br>L'image montre la même vue, avec le fond de l'écran, plus nette. | ✅ |
+| 2 | Même chose avec « Image WebP, fond transparent », sous le nom `C:\tmp\uno-transparent.webp`. | Même vue, sans fond. | ✅ |
+| 3 | Même chose avec « Dessin SVG ».<br>Ouvrir `C:\tmp\arduino-uno.svg` dans Inkscape et cliquer sur une face. | Même vue, sans fond.<br>La face se choisit et se recolore. Le dessin reste net en zoomant. | ✅ |
+| 4 | Cliquer une pièce pour la choisir, puis exporter en WebP. | La pièce choisie n'est pas en surbrillance dans l'image.<br>Elle l'est toujours à l'écran. | ✅ |
+| 5 | Bouton « Vue Kablix » de la barre enfoncé, exporter en SVG. | Le fichier montre le dessin isométrique de Kablix. | ✅ |
+| 6 | Clic droit sur un fichier `.step` → « Aperçu 3D dans Kompix Editor », puis exporter la vue par le menu ☰. | Même export que pour un volume. | ✅ |
+| 7 | Question : choix fait sans toi.<br>La grille et les axes sont exportés s'ils sont affichés. Les boutons « Grille » et « Axes » de la barre les cachent.<br>**[A]** Garder ainsi.<br>**[B]** Ne jamais les exporter. | Ta réponse : A ou B. | ✅ a |
+| 8 | Question : choix fait sans toi.<br>Le WebP est deux fois plus fin que l'écran, 4096 points de côté au plus.<br>**[A]** Garder ainsi.<br>**[B]** Demander la taille à chaque export. | Ta réponse : A ou B. | ✅ a |
+| 9 | Question : choix fait sans toi.<br>Le SVG n'a jamais de fond.<br>**[A]** Garder ainsi.<br>**[B]** Proposer aussi un SVG avec le fond de l'écran. | Ta réponse : A ou B. | ✅ a |
+
+<!-- #endregion -->
 
 ---
+
+<!-- #region ✅ K67. LED rouge, araignée et châssis remis d'aplomb (v2026.10.0.197, Kompix Editor) : traité -->
 
 ## K67. LED rouge, araignée et châssis remis d'aplomb (v2026.10.0.197, Kompix Editor)
 
@@ -1861,11 +2023,15 @@ Tes versions sont gardées dans [`kompix_editor\A Examiner\`](../Kablix/kompix_e
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\led.kompix`](../Kablix/kompix_editor/components/led.kompix). | La LED est rouge, avec ses longues pattes. | ⬜ |
-| 2 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix), bouton « Axes » enfoncé.<br>Déplier la plaque dans l'arbre des pièces. | L'axe d'essai `axe1` n'est plus là. | ⬜ |
-| 3 | Question : il reste huit fichiers que tu as modifiés sans les enregistrer.<br>Ils font échouer 32 lignes des tests automatiques.<br>Phototransistor : teinte bleu clair au lieu de transparent.<br>Pico et Pico 2 : barrettes soudées au départ, au lieu d'aucune.<br>Relais : 24 V au lieu de 5 V. Relais SRD : 60 V au lieu de 5 V.<br>LED RVB : pattes de 8 mm au lieu de 28.<br>Bras importé : coude à −60°. Projet du bras robot : réenregistré par Kablix, pièces décalées de 0,4 mm.<br>**[A]** Remettre les valeurs d'origine, tes versions copiées dans `A Examiner`.<br>**[B]** Garder tes valeurs : j'adapte les tests et les exemples. | Ta réponse : A ou B. Tu peux répondre fichier par fichier. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\led.kompix`](../Kablix/kompix_editor/components/led.kompix). | La LED est rouge, avec ses longues pattes. | ✅ |
+| 2 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix), bouton « Axes » enfoncé.<br>Déplier la plaque dans l'arbre des pièces. | L'axe d'essai `axe1` n'est plus là. | ✅ |
+| 3 | Question : il reste huit fichiers que tu as modifiés sans les enregistrer.<br>Ils font échouer 32 lignes des tests automatiques.<br>Phototransistor : teinte bleu clair au lieu de transparent.<br>Pico et Pico 2 : barrettes soudées au départ, au lieu d'aucune.<br>Relais : 24 V au lieu de 5 V. Relais SRD : 60 V au lieu de 5 V.<br>LED RVB : pattes de 8 mm au lieu de 28.<br>Bras importé : coude à −60°. Projet du bras robot : réenregistré par Kablix, pièces décalées de 0,4 mm.<br>**[A]** Remettre les valeurs d'origine, tes versions copiées dans `A Examiner`.<br>**[B]** Garder tes valeurs : j'adapte les tests et les exemples. | Ta réponse : A ou B. Tu peux répondre fichier par fichier. | ✅ a |
+
+<!-- #endregion -->
 
 ---
+
+<!-- #region ✅ K68. Mouvements et assemblage : tes remarques de K31, K48 et K55 (v2026.10.0.198, Kompix Editor) : traité -->
 
 ## K68. Mouvements et assemblage : tes remarques de K31, K48 et K55 (v2026.10.0.198, Kompix Editor)
 
@@ -1873,12 +2039,16 @@ Point P31.10. Trois autres essais du même lot sont à leur place : K31.4, K32.1
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ta réponse B en K31.8.<br>Ouvrir [`kompix_editor\recette\bagues.model3d.json`](../Kablix/kompix_editor/recette/bagues.model3d.json).<br>**1.** Clic sur `bague-B` dans l'arbre (la grande).<br>**2.** Tirer une de ses flèches de déplacement. | Étape 1 : « 6 degrés de liberté » sous le symbole. Dans l'arbre, `bague-A` est rangée sous `bague-B`.<br>Étape 2 : les deux bagues se déplacent ensemble. | ⬜ |
-| 2 | Ta remarque de K55.1.<br>Ouvrir [`araignee.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/araignee.model3d.json) avec Kompix Editor.<br>**1.** Clic sur le titre `araignee-corps` dans l'arbre.<br>**2.** Bibliothèque, catégorie « Mécanique » : double-clic sur le moteur.<br>**3.** Même chose après un clic sur le titre `araignee-patte-femur`. | Étape 2 : un moteur apparaît, les pattes ne bougent pas.<br>Étape 3 : un moteur apparaît sur chaque patte, les pattes ne bougent pas. | ⬜ |
-| 3 | Ta remarque de K48.3.<br>Ouvrir [`Kablix-mecatronique\docs\exemples\recette\essai-montage-neuf.model3d.json`](docs/exemples/recette/essai-montage-neuf.model3d.json), clic sur le moteur.<br>Lire sous « Épaisseur (mm) », zone « Propriétés ». | Le champ reste gris, et une phrase dit pourquoi : « Taille donnée par le composant, qui n'a aucune propriété : ouvrir son paquet pour changer le volume. » | ⬜ |
-| 4 | Question : le motoréducteur TT est un modèle du commerce, d'une seule taille. Son épaisseur ne se règle donc pas.<br>**[A]** Garder ainsi.<br>**[B]** Ajouter des réglages de taille : dire lesquels (épaisseur, longueur, arbre…). | Ta réponse : A ou B. | ⬜ |
+| 1 | Ta réponse B en K31.8.<br>Ouvrir [`kompix_editor\recette\bagues.model3d.json`](../Kablix/kompix_editor/recette/bagues.model3d.json).<br>**1.** Clic sur `bague-B` dans l'arbre (la grande).<br>**2.** Tirer une de ses flèches de déplacement. | Étape 1 : « 6 degrés de liberté » sous le symbole. Dans l'arbre, `bague-A` est rangée sous `bague-B`.<br>Étape 2 : les deux bagues se déplacent ensemble. | ✅ |
+| 2 | Ta remarque de K55.1.<br>Ouvrir [`araignee.model3d.json`](../Kablix/kompix_editor/packages/kompix-core/test/fixtures/araignee.model3d.json) avec Kompix Editor.<br>**1.** Clic sur le titre `araignee-corps` dans l'arbre.<br>**2.** Bibliothèque, catégorie « Mécanique » : double-clic sur le moteur.<br>**3.** Même chose après un clic sur le titre `araignee-patte-femur`. | Étape 2 : un moteur apparaît, les pattes ne bougent pas.<br>Étape 3 : un moteur apparaît sur chaque patte, les pattes ne bougent pas. | ✅ |
+| 3 | Ta remarque de K48.3.<br>Ouvrir [`Kablix-mecatronique\docs\exemples\recette\essai-montage-neuf.model3d.json`](docs/exemples/recette/essai-montage-neuf.model3d.json), clic sur le moteur.<br>Lire sous « Épaisseur (mm) », zone « Propriétés ». | Le champ reste gris, et une phrase dit pourquoi : « Taille donnée par le composant, qui n'a aucune propriété : ouvrir son paquet pour changer le volume. » | ✅ |
+| 4 | Question : le motoréducteur TT est un modèle du commerce, d'une seule taille. Son épaisseur ne se règle donc pas.<br>**[A]** Garder ainsi.<br>**[B]** Ajouter des réglages de taille : dire lesquels (épaisseur, longueur, arbre…). | Ta réponse : A ou B. | ✅ a |
+
+<!-- #endregion -->
 
 ---
+
+<!-- #region ✅ K69. Déplacer un groupe, déposer des fichiers (v2026.10.0.199, Kompix Editor) : traité -->
 
 ## K69. Déplacer un groupe, déposer des fichiers (v2026.10.0.199, Kompix Editor)
 
@@ -1886,10 +2056,12 @@ Point P31.11. Trois autres essais du même lot sont à leur place : K18.7, K29.6
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ta réponse B en K36.10.<br>Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>**1.** Cliquer dans la vue 3D, puis Ctrl+A.<br>**2.** Outil Déplacer actif, tirer une flèche.<br>**3.** Ctrl+Z, une seule fois. | Étape 1 : les flèches sont au centre du groupe.<br>Étape 2 : toutes les pièces avancent ensemble, leurs écarts ne changent pas.<br>Étape 3 : tout revient en place d'un coup. | ⬜ |
-| 2 | Dans le même fichier :<br>**1.** Punaiser la plaque (📌 au survol de sa ligne).<br>**2.** Cliquer dans la vue 3D, Ctrl+A, puis tirer une flèche. | Les équerres avancent ensemble, la plaque punaisée reste en place. | ⬜ |
-| 3 | Plusieurs fichiers d'un coup (pas essayé à la souris de mon côté).<br>**1.** Menu ☰, « Nouveau volume 3D (.model3d.json) ».<br>**2.** Dans l'Explorateur, clic sur [`kompix_editor\components\imports\meshes\608zz_ball_bearing.stl`](../Kablix/kompix_editor/components/imports/meshes/608zz_ball_bearing.stl), puis Ctrl+clic sur [`kompix_editor\components\imports\lcd\WC1602A.step`](../Kablix/kompix_editor/components/imports/lcd/WC1602A.step).<br>**3.** Glisser les deux sur la ligne « Déposer les fichiers ici » de « Importer dans Kompix Editor ». | Les deux arrivent dans l'éditeur, sans question. | ⬜ |
-| 4 | Question : la ligne « Importer dans Kompix Editor » prend un peu de place en bas de l'Explorateur, seulement quand un éditeur Kompix est ouvert.<br>**[A]** La garder.<br>**[B]** L'enlever : le clic droit et « Importer… » suffisent. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ta réponse B en K36.10.<br>Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>**1.** Cliquer dans la vue 3D, puis Ctrl+A.<br>**2.** Outil Déplacer actif, tirer une flèche.<br>**3.** Ctrl+Z, une seule fois. | Étape 1 : les flèches sont au centre du groupe.<br>Étape 2 : toutes les pièces avancent ensemble, leurs écarts ne changent pas.<br>Étape 3 : tout revient en place d'un coup. | ✅ |
+| 2 | Dans le même fichier :<br>**1.** Punaiser la plaque (📌 au survol de sa ligne).<br>**2.** Cliquer dans la vue 3D, Ctrl+A, puis tirer une flèche. | Les équerres avancent ensemble, la plaque punaisée reste en place. | ✅ |
+| 3 | Plusieurs fichiers d'un coup (pas essayé à la souris de mon côté).<br>**1.** Menu ☰, « Nouveau volume 3D (.model3d.json) ».<br>**2.** Dans l'Explorateur, clic sur [`kompix_editor\components\imports\meshes\608zz_ball_bearing.stl`](../Kablix/kompix_editor/components/imports/meshes/608zz_ball_bearing.stl), puis Ctrl+clic sur [`kompix_editor\components\imports\lcd\WC1602A.step`](../Kablix/kompix_editor/components/imports/lcd/WC1602A.step).<br>**3.** Glisser les deux sur la ligne « Déposer les fichiers ici » de « Importer dans Kompix Editor ». | Les deux arrivent dans l'éditeur, sans question. | ✅ |
+| 4 | Question : la ligne « Importer dans Kompix Editor » prend un peu de place en bas de l'Explorateur, seulement quand un éditeur Kompix est ouvert.<br>**[A]** La garder.<br>**[B]** L'enlever : le clic droit et « Importer… » suffisent. | Ta réponse : A ou B. | ✅ a ou voir précédente remarque |
+
+<!-- #endregion -->
 
 ---
 
@@ -1902,16 +2074,20 @@ Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants e
 - **Rien à enregistrer** : fermer chaque fichier sans enregistrer.
 - **Les tailles** sont en millimètres : largeur × profondeur × hauteur.
 
+<!-- #region ✅ L0. La planche de tous les composants : traité -->
+
 ## L0. La planche de tous les composants
 
 Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.168 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\recette\tous-les-composants.model3d.json`](../Kablix/kompix_editor/recette/tous-les-composants.model3d.json). | Tout apparaît en quelques secondes.<br>Sept planches claires, titrées L1 à L7, avec les composants posés dessus. | ⬜ |
-| 2 | Clic sur la face HAUT du cube, puis zoomer sur une planche. | Devant chaque composant : son nom en bleu foncé, et dessous son type en brun.<br>Rien ne se chevauche. | ⬜ |
-| 3 | Regarder l'arbre des pièces. | Un élément par composant, nommé par son type, rangé sous sa planche. | ⬜ |
-| 4 | Fermer le fichier sans enregistrer. | Rien n'est modifié. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\recette\tous-les-composants.model3d.json`](../Kablix/kompix_editor/recette/tous-les-composants.model3d.json). | Tout apparaît en quelques secondes.<br>Sept planches claires, titrées L1 à L7, avec les composants posés dessus. | ✅ |
+| 2 | Clic sur la face HAUT du cube, puis zoomer sur une planche. | Devant chaque composant : son nom en bleu foncé, et dessous son type en brun.<br>Rien ne se chevauche. | ✅ |
+| 3 | Regarder l'arbre des pièces. | Un élément par composant, nommé par son type, rangé sous sa planche. | ✅ |
+| 4 | Fermer le fichier sans enregistrer. | Rien n'est modifié. | ✅ |
+
+<!-- #endregion -->
 
 ---
 
@@ -1921,23 +2097,25 @@ Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.168 ou plus)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\aimant.kompix`](../Kablix/kompix_editor/components/meca/aimant.kompix).<br>Tourner autour du volume. | Disque plat, rouge dessus (nord), bleu dessous (sud).<br>Taille : environ 10 × 10 × 3 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\aimant.kompix`](../Kablix/kompix_editor/components/meca/aimant.kompix).<br>Tourner autour du volume. | Disque plat, rouge dessus (nord), bleu dessous (sud).<br>Taille : environ 10 × 10 × 3 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Aimant néodyme couleur nickel avec un N sur une face un S sur l'autre. Forme cylindre, cylindre percé (bord à 45° ![L1-2-20270101-190856.png](recette-images/L1-2-20270101-190856.png))  ou paralépipede. dimensions ajustabler. bord arrondi |
 
 ### L1.2 Roulement (roulement)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\roulement.kompix`](../Kablix/kompix_editor/components/meca/roulement.kompix).<br>Tourner autour du volume. | Deux bagues grises, joint noir entre les deux, trou de 8 mm au centre.<br>Taille : environ 22 × 22 × 7 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\roulement.kompix`](../Kablix/kompix_editor/components/meca/roulement.kompix).<br>Tourner autour du volume. | Deux bagues grises, joint noir entre les deux, trou de 8 mm au centre.<br>Taille : environ 22 × 22 × 7 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ Dimensions ajustable |
 
 ### L1.3 Engrenage droit (module 1) (engrenage)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\engrenage.kompix`](../Kablix/kompix_editor/components/meca/engrenage.kompix).<br>Tourner autour du volume. | Roue dentée grise, 20 dents, trou de 5 mm au centre.<br>Taille : environ 22 × 22 × 5 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Dents » à `40`, puis « Épaisseur » à `10`, puis « Alésage » à `8`. | Diamètre : 42 mm.<br>Puis la roue est deux fois plus épaisse.<br>Puis le trou est plus grand. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\engrenage.kompix`](../Kablix/kompix_editor/components/meca/engrenage.kompix).<br>Tourner autour du volume. | Roue dentée grise, 20 dents, trou de 5 mm au centre.<br>Taille : environ 22 × 22 × 5 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Dents » à `40`, puis « Épaisseur » à `10`, puis « Alésage » à `8`. | Diamètre : 42 mm.<br>Puis la roue est deux fois plus épaisse.<br>Puis le trou est plus grand. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ ajouter une propriété module, un  méplat réglable, un trou réctangulaire |
+
+<!-- #region ✅ L1.4 Roue de robot (roue) : traité -->
 
 ### L1.4 Roue de robot (roue)
 
@@ -1945,9 +2123,13 @@ Détails, réglages et impression : K48 et K52. Ici, seulement l'avis d'ensemble
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix).<br>Tourner autour du volume. | Pneu noir cranté, jante jaune.<br>Taille : environ 29,1 × 65 × 65 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Diamètre » à `100`. | Roue plus haute, même largeur, même moyeu. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\roue.kompix`](../Kablix/kompix_editor/components/meca/roue.kompix).<br>Tourner autour du volume. | Pneu noir cranté, jante jaune.<br>Taille : environ 29,1 × 65 × 65 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Diamètre » à `100`. | Roue plus haute, même largeur, même moyeu. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ a |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L1.5 Roue folle (roue-folle) : traité -->
 
 ### L1.5 Roue folle (roue-folle)
 
@@ -1955,8 +2137,10 @@ Détails, axes et essais : K47. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\roue-folle.kompix`](../Kablix/kompix_editor/components/meca/roue-folle.kompix).<br>Tourner autour du volume. | Platine grise à quatre oreilles percées, chape grise, galet blanc.<br>Taille : environ 29,2 × 37,6 × 43,75 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\roue-folle.kompix`](../Kablix/kompix_editor/components/meca/roue-folle.kompix).<br>Tourner autour du volume. | Platine grise à quatre oreilles percées, chape grise, galet blanc.<br>Taille : environ 29,2 × 37,6 × 43,75 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ a |
+
+<!-- #endregion -->
 
 ### L1.6 Servomoteur SG90 (servo)
 
@@ -1965,71 +2149,99 @@ Détails, axes et essais : K47. Ici, seulement l'avis d'ensemble.
 | 1 | Ouvrir [`kompix_editor\components\meca\servo.kompix`](../Kablix/kompix_editor/components/meca/servo.kompix).<br>Tourner autour du volume. | Boîtier bleu à deux pattes de fixation, palonnier blanc sur le dessus.<br>Taille : environ 32,2 × 24,1 × 30,7 mm. | ⬜ |
 | 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
 
+<!-- #region ✅ L1.7 Motoréducteur TT (moteur-dc) : traité -->
+
 ### L1.7 Motoréducteur TT (moteur-dc)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\moteur-dc.kompix`](../Kablix/kompix_editor/components/meca/moteur-dc.kompix).<br>Tourner autour du volume. | Réducteur jaune, moteur gris, arbre blanc qui sort des deux côtés.<br>Taille : environ 36,8 × 64 × 22,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\moteur-dc.kompix`](../Kablix/kompix_editor/components/meca/moteur-dc.kompix).<br>Tourner autour du volume. | Réducteur jaune, moteur gris, arbre blanc qui sort des deux côtés.<br>Taille : environ 36,8 × 64 × 22,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ a |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L1.8 Ventilateur (ventilo) : traité -->
 
 ### L1.8 Ventilateur (ventilo)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\ventilo.kompix`](../Kablix/kompix_editor/components/ventilo.kompix).<br>Tourner autour du volume. | Cadre noir carré, hélice au milieu.<br>Taille : environ 51,7 × 48,8 × 10 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\ventilo.kompix`](../Kablix/kompix_editor/components/ventilo.kompix).<br>Tourner autour du volume. | Cadre noir carré, hélice au milieu.<br>Taille : environ 51,7 × 48,8 × 10 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ à redessiner réaliste |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L1.9 Fin de course (fin-de-course) : traité -->
 
 ### L1.9 Fin de course (fin-de-course)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\fin-de-course.kompix`](../Kablix/kompix_editor/components/meca/fin-de-course.kompix).<br>Tourner autour du volume. | Boîtier noir, levier gris avec un galet au bout, deux pattes dessous.<br>Taille : environ 22,9 × 6,4 × 20,3 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\fin-de-course.kompix`](../Kablix/kompix_editor/components/meca/fin-de-course.kompix).<br>Tourner autour du volume. | Boîtier noir, levier gris avec un galet au bout, deux pattes dessous.<br>Taille : environ 22,9 × 6,4 × 20,3 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ a (maintenant ok = ok et nok = nok pas a ou b et nok je dis ce qui cloche |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L1.10 Châssis 2 roues (chassis-2-roues) : traité -->
 
 ### L1.10 Châssis 2 roues (chassis-2-roues)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Tourner autour du volume. | Plaque bleu clair à coins ronds.<br>Quatre équerres debout, un trou rond au centre, une découpe rectangulaire pour le servo.<br>Taille : environ 120 × 160 × 27 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix).<br>Tourner autour du volume. | Plaque bleu clair à coins ronds.<br>Quatre équerres debout, un trou rond au centre, une découpe rectangulaire pour le servo.<br>Taille : environ 120 × 160 × 27 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L1.11 Plaque de corps de robot à pattes (plaque-corps) : traité -->
 
 ### L1.11 Plaque de corps de robot à pattes (plaque-corps)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\plaque-corps.kompix`](../Kablix/kompix_editor/components/meca/plaque-corps.kompix).<br>Tourner autour du volume. | Plaque bleu clair à coins ronds, quatre découpes de servo.<br>Taille : environ 70 × 140 × 3 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Longueur » à `200`, puis « Largeur » à `100`, puis « Épaisseur » à `5`. | La plaque prend ces cotes.<br>Les découpes de servo gardent leur taille. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\plaque-corps.kompix`](../Kablix/kompix_editor/components/meca/plaque-corps.kompix).<br>Tourner autour du volume. | Plaque bleu clair à coins ronds, quatre découpes de servo.<br>Taille : environ 70 × 140 × 3 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Longueur » à `200`, puis « Largeur » à `100`, puis « Épaisseur » à `5`. | La plaque prend ces cotes.<br>Les découpes de servo gardent leur taille. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L1.12 Fémur de patte de robot (femur) : traité -->
 
 ### L1.12 Fémur de patte de robot (femur)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\femur.kompix`](../Kablix/kompix_editor/components/meca/femur.kompix).<br>Tourner autour du volume. | Pièce bleu clair : une barre plate et un flasque pour le servo de genou.<br>Taille : environ 16 × 87 × 21 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Longueur » à `100`, puis « Épaisseur » à `5`. | La barre s'allonge.<br>Puis elle s'épaissit. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\femur.kompix`](../Kablix/kompix_editor/components/meca/femur.kompix).<br>Tourner autour du volume. | Pièce bleu clair : une barre plate et un flasque pour le servo de genou.<br>Taille : environ 16 × 87 × 21 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Longueur » à `100`, puis « Épaisseur » à `5`. | La barre s'allonge.<br>Puis elle s'épaissit. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L1.13 Tibia de patte de robot (tibia) : traité -->
 
 ### L1.13 Tibia de patte de robot (tibia)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\tibia.kompix`](../Kablix/kompix_editor/components/meca/tibia.kompix).<br>Tourner autour du volume. | Barre plate bleu clair, debout.<br>Taille : environ 3 × 14 × 100 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Longueur » à `120`, puis « Largeur » à `20`. | Le tibia s'allonge.<br>Puis il s'élargit. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\tibia.kompix`](../Kablix/kompix_editor/components/meca/tibia.kompix).<br>Tourner autour du volume. | Barre plate bleu clair, debout.<br>Taille : environ 3 × 14 × 100 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Longueur » à `120`, puis « Largeur » à `20`. | Le tibia s'allonge.<br>Puis il s'élargit. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
 
 ### L1.14 Patte d'araignée (patte)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\patte.kompix`](../Kablix/kompix_editor/components/patte.kompix).<br>Tourner autour du volume. | Patte blanche, avec ses servos violet et vert.<br>Taille : environ 27,5 × 145,5 × 131,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\patte.kompix`](../Kablix/kompix_editor/components/patte.kompix).<br>Tourner autour du volume. | Patte blanche, avec ses servos violet et vert.<br>Taille : environ 27,5 × 145,5 × 131,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ à refaire avec vrai servo et assemblage "H:\Nuage\2I2D\Projets\2-Araignée\Correction prof araignée - VFk\Araignée-2.FCStd" |
 
 ### L1.15 Robot araignée (araignee)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\araignee.kompix`](../Kablix/kompix_editor/components/araignee.kompix).<br>Tourner autour du volume. | Corps blanc ovale, quatre pattes.<br>Cartes vertes dessus, deux yeux rouges devant.<br>Taille : environ 197 × 286 × 136 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\araignee.kompix`](../Kablix/kompix_editor/components/araignee.kompix).<br>Tourner autour du volume. | Corps blanc ovale, quatre pattes.<br>Cartes vertes dessus, deux yeux rouges devant.<br>Taille : environ 197 × 286 × 136 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ à refaire avec vrai servo et assemblage "H:\Nuage\2I2D\Projets\2-Araignée\Correction prof araignée - VFk\Araignée-2.FCStd" sans les fils aevc les carte 3d et la batterie 3d |
 
 ---
 
@@ -2041,8 +2253,8 @@ Détails, axes et essais : K43. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Tourner autour du volume. | Carte bleu-vert, prise USB grise, jack noir, barrettes noires.<br>Taille : environ 74,9 × 53,3 × 13,9 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix).<br>Tourner autour du volume. | Carte bleu-vert, prise USB grise, jack noir, barrettes noires.<br>Taille : environ 74,9 × 53,3 × 13,9 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ déja dit |
 
 ### L2.2 Carte Arduino Mega 2560 R3 (arduino-mega)
 
@@ -2050,8 +2262,10 @@ Détails, axes et essais : K43. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix).<br>Tourner autour du volume. | Comme l'Uno, plus longue, avec une double barrette au bout.<br>Taille : environ 108 × 53,3 × 13,9 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\arduino-mega.kompix`](../Kablix/kompix_editor/components/arduino-mega.kompix).<br>Tourner autour du volume. | Comme l'Uno, plus longue, avec une double barrette au bout.<br>Taille : environ 108 × 53,3 × 13,9 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ déja dit |
+
+<!-- #region ✅ L2.3 Carte Arduino Nano (arduino-nano) : traité -->
 
 ### L2.3 Carte Arduino Nano (arduino-nano)
 
@@ -2059,8 +2273,12 @@ Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\arduino-nano.kompix`](../Kablix/kompix_editor/components/arduino-nano.kompix).<br>Tourner autour du volume. | Petite carte bleu-vert, deux rangées de broches dessous.<br>Taille : environ 45,1 × 17,8 × 18,6 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\arduino-nano.kompix`](../Kablix/kompix_editor/components/arduino-nano.kompix).<br>Tourner autour du volume. | Petite carte bleu-vert, deux rangées de broches dessous.<br>Taille : environ 45,1 × 17,8 × 18,6 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L2.4 Carte Raspberry Pi Pico (pico) : traité -->
 
 ### L2.4 Carte Raspberry Pi Pico (pico)
 
@@ -2068,8 +2286,12 @@ Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\pico.kompix`](../Kablix/kompix_editor/components/pico.kompix).<br>Tourner autour du volume. | Carte verte, bouton blanc, prise USB à un bout.<br>Taille : environ 52,3 × 21 × 3,7 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\pico.kompix`](../Kablix/kompix_editor/components/pico.kompix).<br>Tourner autour du volume. | Carte verte, bouton blanc, prise USB à un bout.<br>Taille : environ 52,3 × 21 × 3,7 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L2.5 Carte Raspberry Pi Pico W (picow) : traité -->
 
 ### L2.5 Carte Raspberry Pi Pico W (picow)
 
@@ -2077,8 +2299,12 @@ Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\picow.kompix`](../Kablix/kompix_editor/components/picow.kompix).<br>Tourner autour du volume. | Comme la Pico, avec un capot argenté (wifi).<br>Taille : environ 52,3 × 21 × 3,7 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\picow.kompix`](../Kablix/kompix_editor/components/picow.kompix).<br>Tourner autour du volume. | Comme la Pico, avec un capot argenté (wifi).<br>Taille : environ 52,3 × 21 × 3,7 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L2.6 Carte Raspberry Pi Pico 2 (pico2) : traité -->
 
 ### L2.6 Carte Raspberry Pi Pico 2 (pico2)
 
@@ -2086,8 +2312,12 @@ Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\pico2.kompix`](../Kablix/kompix_editor/components/pico2.kompix).<br>Tourner autour du volume. | Carte verte, bouton blanc, prise USB à un bout.<br>Taille : environ 52,3 × 21 × 3,7 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\pico2.kompix`](../Kablix/kompix_editor/components/pico2.kompix).<br>Tourner autour du volume. | Carte verte, bouton blanc, prise USB à un bout.<br>Taille : environ 52,3 × 21 × 3,7 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L2.7 Carte Raspberry Pi Pico 2 W (pico2w) : traité -->
 
 ### L2.7 Carte Raspberry Pi Pico 2 W (pico2w)
 
@@ -2095,8 +2325,12 @@ Détails, axes et essais : K44. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\pico2w.kompix`](../Kablix/kompix_editor/components/pico2w.kompix).<br>Tourner autour du volume. | Comme la Pico 2, avec un capot argenté (wifi).<br>Taille : environ 52,3 × 21 × 3,7 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\pico2w.kompix`](../Kablix/kompix_editor/components/pico2w.kompix).<br>Tourner autour du volume. | Comme la Pico 2, avec un capot argenté (wifi).<br>Taille : environ 52,3 × 21 × 3,7 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L2.8 Grove Shield (Uno) (grove-uno) : traité -->
 
 ### L2.8 Grove Shield (Uno) (grove-uno)
 
@@ -2104,8 +2338,12 @@ Détails, axes et essais : K46. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\grove-uno.kompix`](../Kablix/kompix_editor/components/grove-uno.kompix).<br>Tourner autour du volume. | Carte noire, seize prises blanches, barrettes bleues.<br>Taille : environ 68,6 × 54,5 × 19,9 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\grove-uno.kompix`](../Kablix/kompix_editor/components/grove-uno.kompix).<br>Tourner autour du volume. | Carte noire, seize prises blanches, barrettes bleues.<br>Taille : environ 68,6 × 54,5 × 19,9 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L2.9 Grove Shield (Pico) (grove-pico) : traité -->
 
 ### L2.9 Grove Shield (Pico) (grove-pico)
 
@@ -2113,8 +2351,12 @@ Détails, axes et essais : K45. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\grove-pico.kompix`](../Kablix/kompix_editor/components/grove-pico.kompix).<br>Tourner autour du volume. | Carte verte, dix prises blanches.<br>Taille : environ 57,8 × 62,8 × 11,4 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\grove-pico.kompix`](../Kablix/kompix_editor/components/grove-pico.kompix).<br>Tourner autour du volume. | Carte verte, dix prises blanches.<br>Taille : environ 57,8 × 62,8 × 11,4 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L2.10 Pilote PWM 16 canaux (PCA9685) (pca9685) : traité -->
 
 ### L2.10 Pilote PWM 16 canaux (PCA9685) (pca9685)
 
@@ -2122,15 +2364,19 @@ Détails, axes et essais : K42. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix).<br>Tourner autour du volume. | Carte bleue, bornier orange, condensateur, rangées de broches pour les servos.<br>Taille : environ 68,5 × 48,2 × 17,7 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\pca9685.kompix`](../Kablix/kompix_editor/components/pca9685.kompix).<br>Tourner autour du volume. | Carte bleue, bornier orange, condensateur, rangées de broches pour les servos.<br>Taille : environ 68,5 × 48,2 × 17,7 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
 
 ### L2.11 Carte microSD (SPI) (microsd)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\microsd.kompix`](../Kablix/kompix_editor/components/microsd.kompix).<br>Tourner autour du volume. | Petite carte rouge, lecteur argenté.<br>Taille : environ 21,6 × 20,4 × 11,9 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\microsd.kompix`](../Kablix/kompix_editor/components/microsd.kompix).<br>Tourner autour du volume. | Petite carte rouge, lecteur argenté.<br>Taille : environ 21,6 × 20,4 × 11,9 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ refaire réaliste |
+
+<!-- #region ✅ L2.12 Platine d'essai (breadboard) : traité -->
 
 ### L2.12 Platine d'essai (breadboard)
 
@@ -2138,13 +2384,17 @@ Détails, axes et essais : K45. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix).<br>Tourner autour du volume. | Platine crème, trous, rainure au milieu, rails rouges et bleus.<br>Taille : environ 83,4 × 51,9 × 8,6 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Taille » sur Mini, puis sur Grande. | Mini : 48,8 mm de long, sans rails.<br>Grande : 167,2 mm de long. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix).<br>Tourner autour du volume. | Platine crème, trous, rainure au milieu, rails rouges et bleus.<br>Taille : environ 83,4 × 51,9 × 8,6 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Taille » sur Mini, puis sur Grande. | Mini : 48,8 mm de long, sans rails.<br>Grande : 167,2 mm de long. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
 
 ---
 
 ## L3. LED et afficheurs
+
+<!-- #region ✅ L3.1 LED (led) : traité -->
 
 ### L3.1 LED (led)
 
@@ -2152,9 +2402,13 @@ Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\led.kompix`](../Kablix/kompix_editor/components/led.kompix).<br>Tourner autour du volume. | Dôme rouge et lisse (blanchâtre avant la v2026.10.0.197), l'intérieur se voit.<br>Deux pattes, une plus longue.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par ses sept valeurs.<br>Puis « Longueur des pattes (mm) » à `5`. | Le corps prend la couleur.<br>Puis les pattes raccourcissent. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\led.kompix`](../Kablix/kompix_editor/components/led.kompix).<br>Tourner autour du volume. | Dôme rouge et lisse (blanchâtre avant la v2026.10.0.197), l'intérieur se voit.<br>Deux pattes, une plus longue.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par ses sept valeurs.<br>Puis « Longueur des pattes (mm) » à `5`. | Le corps prend la couleur.<br>Puis les pattes raccourcissent. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L3.2 LED RGB (rgb-led) : traité -->
 
 ### L3.2 LED RGB (rgb-led)
 
@@ -2162,77 +2416,103 @@ Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\rgb-led.kompix`](../Kablix/kompix_editor/components/rgb-led.kompix).<br>Tourner autour du volume. | Dôme blanchâtre et lisse, quatre pattes.<br>Taille : environ 8,1 × 5,8 × 36,6 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Boîtier (3D) » sur Transparent.<br>Puis « Longueur des pattes (mm) » à `5`. | Le dôme devient clair.<br>Puis les pattes raccourcissent. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\rgb-led.kompix`](../Kablix/kompix_editor/components/rgb-led.kompix).<br>Tourner autour du volume. | Dôme blanchâtre et lisse, quatre pattes.<br>Taille : environ 8,1 × 5,8 × 36,6 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Boîtier (3D) » sur Transparent.<br>Puis « Longueur des pattes (mm) » à `5`. | Le dôme devient clair.<br>Puis les pattes raccourcissent. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L3.3 Barre de LED (led-bar) : traité -->
 
 ### L3.3 Barre de LED (led-bar)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\led-bar.kompix`](../Kablix/kompix_editor/components/led-bar.kompix).<br>Tourner autour du volume. | Boîtier long, dix segments vert, jaune et rouge, deux rangées de broches.<br>Taille : environ 10,1 × 25,3 × 12,9 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par toutes ses valeurs (VJR, rouge, vert, bleu, jaune). | Les dix segments prennent la couleur. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\led-bar.kompix`](../Kablix/kompix_editor/components/led-bar.kompix).<br>Tourner autour du volume. | Boîtier long, dix segments vert, jaune et rouge, deux rangées de broches.<br>Taille : environ 10,1 × 25,3 × 12,9 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par toutes ses valeurs (VJR, rouge, vert, bleu, jaune). | Les dix segments prennent la couleur. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L3.4 Afficheur 7 segments (7seg) : traité -->
 
 ### L3.4 Afficheur 7 segments (7seg)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\7seg.kompix`](../Kablix/kompix_editor/components/7seg.kompix).<br>Tourner autour du volume. | Face noire, un chiffre rouge, un point.<br>Taille : environ 12,6 × 19 × 13,1 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Chiffres » sur 2, puis sur 4.<br>Ensuite « Deux-points (horloge) » sur sa seconde valeur.<br>Puis changer « Couleur ». | Deux chiffres, puis quatre.<br>Deux points au milieu.<br>Les segments changent de couleur. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\7seg.kompix`](../Kablix/kompix_editor/components/7seg.kompix).<br>Tourner autour du volume. | Face noire, un chiffre rouge, un point.<br>Taille : environ 12,6 × 19 × 13,1 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Chiffres » sur 2, puis sur 4.<br>Ensuite « Deux-points (horloge) » sur sa seconde valeur.<br>Puis changer « Couleur ». | Deux chiffres, puis quatre.<br>Deux points au milieu.<br>Les segments changent de couleur. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L3.5 NeoPixel (neopixel) : traité -->
 
 ### L3.5 NeoPixel (neopixel)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\neopixel.kompix`](../Kablix/kompix_editor/components/neopixel.kompix).<br>Tourner autour du volume. | Petit carré blanc, puce visible au centre.<br>Taille : environ 5,4 × 5 × 1,6 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\neopixel.kompix`](../Kablix/kompix_editor/components/neopixel.kompix).<br>Tourner autour du volume. | Petit carré blanc, puce visible au centre.<br>Taille : environ 5,4 × 5 × 1,6 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L3.6 Anneau NeoPixel (led-ring) : traité -->
 
 ### L3.6 Anneau NeoPixel (led-ring)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\led-ring.kompix`](../Kablix/kompix_editor/components/led-ring.kompix).<br>Tourner autour du volume. | Anneau noir, seize LED blanches.<br>Taille : environ 44,4 × 44,4 × 3,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\led-ring.kompix`](../Kablix/kompix_editor/components/led-ring.kompix).<br>Tourner autour du volume. | Anneau noir, seize LED blanches.<br>Taille : environ 44,4 × 44,4 × 3,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L3.7 Matrice NeoPixel (neopixel-matrix) : traité -->
 
 ### L3.7 Matrice NeoPixel (neopixel-matrix)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\neopixel-matrix.kompix`](../Kablix/kompix_editor/components/neopixel-matrix.kompix).<br>Tourner autour du volume. | Carte carrée foncée, 8 × 8 LED blanches.<br>Taille : environ 71,1 × 71,1 × 3,1 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\neopixel-matrix.kompix`](../Kablix/kompix_editor/components/neopixel-matrix.kompix).<br>Tourner autour du volume. | Carte carrée foncée, 8 × 8 LED blanches.<br>Taille : environ 71,1 × 71,1 × 3,1 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L3.8 Ruban de LED (led-strip) : traité -->
 
 ### L3.8 Ruban de LED (led-strip)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\led-strip.kompix`](../Kablix/kompix_editor/components/led-strip.kompix).<br>Tourner autour du volume. | Ruban noir enroulé en spirale, dix LED blanches.<br>Taille : environ 60,4 × 66,4 × 3 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Nombre de LED » à `50`. | La spirale grandit : environ 117 × 123 mm. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\led-strip.kompix`](../Kablix/kompix_editor/components/led-strip.kompix).<br>Tourner autour du volume. | Ruban noir enroulé en spirale, dix LED blanches.<br>Taille : environ 60,4 × 66,4 × 3 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Nombre de LED » à `50`. | La spirale grandit : environ 117 × 123 mm. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
 
 ### L3.9 LCD Texte (lcd)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\lcd.kompix`](../Kablix/kompix_editor/components/lcd.kompix).<br>Tourner autour du volume. | Carte verte, cadre noir, écran jaune-vert.<br>Taille : environ 86 × 36 × 17,4 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Taille » sur 20 × 4.<br>Puis « Interface » sur Parallèle. | Écran plus grand.<br>Puis la petite carte I²C du dos disparaît. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\lcd.kompix`](../Kablix/kompix_editor/components/lcd.kompix).<br>Tourner autour du volume. | Carte verte, cadre noir, écran jaune-vert.<br>Taille : environ 86 × 36 × 17,4 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Taille » sur 20 × 4.<br>Puis « Interface » sur Parallèle. | Écran plus grand.<br>Puis la petite carte I²C du dos disparaît. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ refaire plus réaliste |
 
 ### L3.10 Écran OLED (SSD1306) (oled-ssd1306)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\oled-ssd1306.kompix`](../Kablix/kompix_editor/components/oled-ssd1306.kompix).<br>Tourner autour du volume. | Carte bleue, écran noir, une rangée de broches.<br>Taille : environ 35,1 × 35,6 × 9 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Interface » sur SPI. | Dans l'arbre, les broches changent de nom : SDA devient DATA, SCL devient CLK. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\oled-ssd1306.kompix`](../Kablix/kompix_editor/components/oled-ssd1306.kompix).<br>Tourner autour du volume. | Carte bleue, écran noir, une rangée de broches.<br>Taille : environ 35,1 × 35,6 × 9 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Interface » sur SPI. | Dans l'arbre, les broches changent de nom : SDA devient DATA, SCL devient CLK. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ refaire plus réaliste |
 
 ### L3.11 Écran TFT (ILI9341, SPI) (ili9341)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\ili9341.kompix`](../Kablix/kompix_editor/components/ili9341.kompix).<br>Tourner autour du volume. | Carte rouge, grand écran noir.<br>Taille : environ 43 × 77,5 × 11,9 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\ili9341.kompix`](../Kablix/kompix_editor/components/ili9341.kompix).<br>Tourner autour du volume. | Carte rouge, grand écran noir.<br>Taille : environ 43 × 77,5 × 11,9 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ refaire plus réaliste |
 
 ---
 
@@ -2242,8 +2522,10 @@ Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\dht11.kompix`](../Kablix/kompix_editor/components/dht11.kompix).<br>Tourner autour du volume. | Boîtier bleu à grille, quatre pattes.<br>Taille : environ 12 × 23,5 × 5,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\dht11.kompix`](../Kablix/kompix_editor/components/dht11.kompix).<br>Tourner autour du volume. | Boîtier bleu à grille, quatre pattes.<br>Taille : environ 12 × 23,5 × 5,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ P10 dessiner son intérieur |
+
+<!-- #region ✅ L4.2 Capteur temp/humidité (DHT22) (dht22) : traité -->
 
 ### L4.2 Capteur temp/humidité (DHT22) (dht22)
 
@@ -2251,8 +2533,12 @@ Détails, axes et essais : K38. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix).<br>Tourner autour du volume. | Boîtier blanc à grille, marqué, quatre pattes.<br>Taille : environ 15,1 × 33,6 × 7,7 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\dht22.kompix`](../Kablix/kompix_editor/components/dht22.kompix).<br>Tourner autour du volume. | Boîtier blanc à grille, marqué, quatre pattes.<br>Taille : environ 15,1 × 33,6 × 7,7 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L4.3 Capteur de température (NTC) (ntc-temp) : traité -->
 
 ### L4.3 Capteur de température (NTC) (ntc-temp)
 
@@ -2260,8 +2546,12 @@ Détails, axes et essais : K40. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\ntc-temp.kompix`](../Kablix/kompix_editor/components/ntc-temp.kompix).<br>Tourner autour du volume. | Petite carte bleue, thermistance en goutte au bout.<br>Taille : environ 31,6 × 15 × 6,4 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\ntc-temp.kompix`](../Kablix/kompix_editor/components/ntc-temp.kompix).<br>Tourner autour du volume. | Petite carte bleue, thermistance en goutte au bout.<br>Taille : environ 31,6 × 15 × 6,4 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L4.4 Capteur de flamme (flame) : traité -->
 
 ### L4.4 Capteur de flamme (flame)
 
@@ -2269,8 +2559,12 @@ Détails, axes et essais : K39. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\flame.kompix`](../Kablix/kompix_editor/components/flame.kompix).<br>Tourner autour du volume. | Petite carte bleue, capteur noir couché au bout, réglage bleu.<br>Taille : environ 48,3 × 14 × 7,9 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\flame.kompix`](../Kablix/kompix_editor/components/flame.kompix).<br>Tourner autour du volume. | Petite carte bleue, capteur noir couché au bout, réglage bleu.<br>Taille : environ 48,3 × 14 × 7,9 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L4.5 Capteur de lumière (photoresistor) : traité -->
 
 ### L4.5 Capteur de lumière (photoresistor)
 
@@ -2278,8 +2572,12 @@ Détails, axes et essais : K39. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\photoresistor.kompix`](../Kablix/kompix_editor/components/photoresistor.kompix).<br>Tourner autour du volume. | Petite carte bleue, photorésistance au bout, réglage bleu.<br>Taille : environ 42,8 × 14 × 7,9 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\photoresistor.kompix`](../Kablix/kompix_editor/components/photoresistor.kompix).<br>Tourner autour du volume. | Petite carte bleue, photorésistance au bout, réglage bleu.<br>Taille : environ 42,8 × 14 × 7,9 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L4.6 Capteur de gaz (MQ) (gas-sensor) : traité -->
 
 ### L4.6 Capteur de gaz (MQ) (gas-sensor)
 
@@ -2287,8 +2585,12 @@ Détails, axes et essais : K39. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix).<br>Tourner autour du volume. | Carte bleue, gros capteur cylindrique gris à grille.<br>Taille : environ 45,3 × 21 × 19,9 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\gas-sensor.kompix`](../Kablix/kompix_editor/components/gas-sensor.kompix).<br>Tourner autour du volume. | Carte bleue, gros capteur cylindrique gris à grille.<br>Taille : environ 45,3 × 21 × 19,9 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L4.7 Capteur de son (sound) : traité -->
 
 ### L4.7 Capteur de son (sound)
 
@@ -2296,8 +2598,10 @@ Détails, axes et essais : K39. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix).<br>Tourner autour du volume. | Carte rouge, micro cylindrique, réglage bleu.<br>Taille : environ 44,9 × 15 × 14,4 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\sound.kompix`](../Kablix/kompix_editor/components/sound.kompix).<br>Tourner autour du volume. | Carte rouge, micro cylindrique, réglage bleu.<br>Taille : environ 44,9 × 15 × 14,4 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
 
 ### L4.8 Capteur de pouls (heartbeat)
 
@@ -2305,8 +2609,8 @@ Détails, axes et essais : K40. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\heartbeat.kompix`](../Kablix/kompix_editor/components/heartbeat.kompix).<br>Tourner autour du volume. | Petite carte bleue, LED et capteur blancs au bout.<br>Taille : environ 25,8 × 21 × 8,8 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\heartbeat.kompix`](../Kablix/kompix_editor/components/heartbeat.kompix).<br>Tourner autour du volume. | Petite carte bleue, LED et capteur blancs au bout.<br>Taille : environ 25,8 × 21 × 8,8 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ P8 Voir précédente remarques |
 
 ### L4.9 Capteur d'inclinaison (tilt)
 
@@ -2323,8 +2627,10 @@ Détails, axes et essais : K38. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\pir.kompix`](../Kablix/kompix_editor/components/pir.kompix).<br>Tourner autour du volume. | Carte bleue, dôme blanc laiteux à facettes (refait en v2026.10.0.202).<br>Taille : environ 35,6 × 32 × 20,7 mm, broches comprises. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\pir.kompix`](../Kablix/kompix_editor/components/pir.kompix).<br>Tourner autour du volume. | Carte bleue, dôme blanc laiteux à facettes (refait en v2026.10.0.202).<br>Taille : environ 35,6 × 32 × 20,7 mm, broches comprises. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Voir précédente remarques |
+
+<!-- #region ✅ L4.11 Capteur à ultrasons HC-SR04 (hcsr04) : traité -->
 
 ### L4.11 Capteur à ultrasons HC-SR04 (hcsr04)
 
@@ -2332,8 +2638,10 @@ Détails, axes et essais : K37. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>Tourner autour du volume. | Carte bleue, deux cylindres en aluminium à grille noire fine, quatre broches coudées.<br>Circuits intégrés noirs au dos.<br>Taille : environ 45 × 26 × 16,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\hcsr04.kompix`](../Kablix/kompix_editor/components/meca/hcsr04.kompix).<br>Tourner autour du volume. | Carte bleue, deux cylindres en aluminium à grille noire fine, quatre broches coudées.<br>Circuits intégrés noirs au dos.<br>Taille : environ 45 × 26 × 16,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
 
 ### L4.12 Capteur à effet Hall (hall)
 
@@ -2341,8 +2649,8 @@ Détails, axes et essais : K42. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\meca\hall.kompix`](../Kablix/kompix_editor/components/meca/hall.kompix).<br>Tourner autour du volume. | Petit boîtier noir à face plate marquée, trois pattes.<br>Taille : environ 5,6 × 3,4 × 10,4 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\meca\hall.kompix`](../Kablix/kompix_editor/components/meca/hall.kompix).<br>Tourner autour du volume. | Petit boîtier noir à face plate marquée, trois pattes.<br>Taille : environ 5,6 × 3,4 × 10,4 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Voir précédente remarques |
 
 ---
 
@@ -2352,70 +2660,70 @@ Détails, axes et essais : K42. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\button.kompix`](../Kablix/kompix_editor/components/button.kompix).<br>Tourner autour du volume. | Capuchon rond vert, base noire carrée, quatre pattes.<br>Taille : environ 18,4 × 12 × 11 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par toutes ses valeurs (vert, rouge, bleu, jaune, noir, blanc). | Le capuchon prend la couleur. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\button.kompix`](../Kablix/kompix_editor/components/button.kompix).<br>Tourner autour du volume. | Capuchon rond vert, base noire carrée, quatre pattes.<br>Taille : environ 18,4 × 12 × 11 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par toutes ses valeurs (vert, rouge, bleu, jaune, noir, blanc). | Le capuchon prend la couleur. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L5.2 Bouton poussoir (6 mm) (button-6mm)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\button-6mm.kompix`](../Kablix/kompix_editor/components/button-6mm.kompix).<br>Tourner autour du volume. | Petit bouton carré, poussoir rouge.<br>Taille : environ 8,2 × 6 × 8,5 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par toutes ses valeurs (vert, rouge, bleu, jaune, noir, blanc). | Le poussoir prend la couleur. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\button-6mm.kompix`](../Kablix/kompix_editor/components/button-6mm.kompix).<br>Tourner autour du volume. | Petit bouton carré, poussoir rouge.<br>Taille : environ 8,2 × 6 × 8,5 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par toutes ses valeurs (vert, rouge, bleu, jaune, noir, blanc). | Le poussoir prend la couleur. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L5.3 Interrupteur glissière (slide-switch)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\slide-switch.kompix`](../Kablix/kompix_editor/components/slide-switch.kompix).<br>Tourner autour du volume. | Boîtier gris, curseur noir, trois pattes.<br>Taille : environ 8,6 × 3,6 × 11 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\slide-switch.kompix`](../Kablix/kompix_editor/components/slide-switch.kompix).<br>Tourner autour du volume. | Boîtier gris, curseur noir, trois pattes.<br>Taille : environ 8,6 × 3,6 × 11 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L5.4 Interrupteur DIP ×8 (dip-switch)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\dip-switch.kompix`](../Kablix/kompix_editor/components/dip-switch.kompix).<br>Tourner autour du volume. | Boîtier rouge, huit leviers blancs.<br>Taille : environ 21,8 × 13 × 9,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\dip-switch.kompix`](../Kablix/kompix_editor/components/dip-switch.kompix).<br>Tourner autour du volume. | Boîtier rouge, huit leviers blancs.<br>Taille : environ 21,8 × 13 × 9,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L5.5 Potentiomètre (pot)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\pot.kompix`](../Kablix/kompix_editor/components/pot.kompix).<br>Tourner autour du volume. | Corps gris rond, axe long, trois pattes.<br>Taille : environ 16 × 18,2 × 30,5 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Position (%) » à `0`, puis `100`. | L'axe tourne : son méplat change de côté. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\pot.kompix`](../Kablix/kompix_editor/components/pot.kompix).<br>Tourner autour du volume. | Corps gris rond, axe long, trois pattes.<br>Taille : environ 16 × 18,2 × 30,5 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Position (%) » à `0`, puis `100`. | L'axe tourne : son méplat change de côté. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L5.6 Potentiomètre ajustable (pot-rot2)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\pot-rot2.kompix`](../Kablix/kompix_editor/components/pot-rot2.kompix).<br>Tourner autour du volume. | Petit boîtier gris, vis de réglage dessus.<br>Taille : environ 6,8 × 10,7 × 8,8 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Position (%) » à `0`, puis `100`. | La vis tourne. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\pot-rot2.kompix`](../Kablix/kompix_editor/components/pot-rot2.kompix).<br>Tourner autour du volume. | Petit boîtier gris, vis de réglage dessus.<br>Taille : environ 6,8 × 10,7 × 8,8 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Position (%) » à `0`, puis `100`. | La vis tourne. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L5.7 Potentiomètre glissière (slide-pot)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\slide-pot.kompix`](../Kablix/kompix_editor/components/slide-pot.kompix).<br>Tourner autour du volume. | Glissière grise, curseur foncé au milieu.<br>Taille : environ 53,3 × 7 × 18,5 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Position (%) » à `0`, puis `100`. | Le curseur va d'un bout à l'autre. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\slide-pot.kompix`](../Kablix/kompix_editor/components/slide-pot.kompix).<br>Tourner autour du volume. | Glissière grise, curseur foncé au milieu.<br>Taille : environ 53,3 × 7 × 18,5 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Position (%) » à `0`, puis `100`. | Le curseur va d'un bout à l'autre. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L5.8 Joystick analogique (joystick)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\joystick.kompix`](../Kablix/kompix_editor/components/joystick.kompix).<br>Tourner autour du volume. | Base noire, manette grise.<br>Taille : environ 25,5 × 31,7 × 24,6 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\joystick.kompix`](../Kablix/kompix_editor/components/joystick.kompix).<br>Tourner autour du volume. | Base noire, manette grise.<br>Taille : environ 25,5 × 31,7 × 24,6 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L5.9 Clavier matriciel (keypad)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\keypad.kompix`](../Kablix/kompix_editor/components/keypad.kompix).<br>Tourner autour du volume. | Feuille noire, touches bleues et rouges, nappe.<br>Taille : environ 67,5 × 80 × 2,5 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Colonnes » sur 3.<br>Puis cocher « Touches dures (au lieu de membrane) ». | Une colonne de moins.<br>Puis une carte plus épaisse, à vraies touches. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\keypad.kompix`](../Kablix/kompix_editor/components/keypad.kompix).<br>Tourner autour du volume. | Feuille noire, touches bleues et rouges, nappe.<br>Taille : environ 67,5 × 80 × 2,5 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Colonnes » sur 3.<br>Puis cocher « Touches dures (au lieu de membrane) ». | Une colonne de moins.<br>Puis une carte plus épaisse, à vraies touches. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ---
 
@@ -2425,45 +2733,47 @@ Détails, axes et essais : K42. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\resistor.kompix`](../Kablix/kompix_editor/components/resistor.kompix).<br>Tourner autour du volume. | Corps beige à quatre anneaux, les trois premiers rouge, rouge, brun, deux pattes pliées.<br>Taille : environ 15,8 × 2,6 × 8,6 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Valeur (Ω) » à `4700`.<br>Puis « Pose » sur Verticale.<br>Puis « Boîtier » sur aluminium, puis sur céramique. | Anneaux jaune, violet, rouge.<br>Puis la résistance est debout.<br>Puis un boîtier à ailettes, puis un bloc de céramique. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\resistor.kompix`](../Kablix/kompix_editor/components/resistor.kompix).<br>Tourner autour du volume. | Corps beige à quatre anneaux, les trois premiers rouge, rouge, brun, deux pattes pliées.<br>Taille : environ 15,8 × 2,6 × 8,6 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Valeur (Ω) » à `4700`.<br>Puis « Pose » sur Verticale.<br>Puis « Boîtier » sur aluminium, puis sur céramique. | Anneaux jaune, violet, rouge.<br>Puis la résistance est debout.<br>Puis un boîtier à ailettes, puis un bloc de céramique. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ voir remarques précédentes |
 
 ### L6.2 Condensateur (condo-np)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\condo-np.kompix`](../Kablix/kompix_editor/components/condo-np.kompix).<br>Tourner autour du volume. | Petit boîtier bleu, deux pattes.<br>Taille : environ 4,3 × 2,5 × 10,4 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Type » sur Tantale, puis sur Chimique. | Une goutte.<br>Puis un cylindre debout. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\condo-np.kompix`](../Kablix/kompix_editor/components/condo-np.kompix).<br>Tourner autour du volume. | Petit boîtier bleu, deux pattes.<br>Taille : environ 4,3 × 2,5 × 10,4 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Type » sur Tantale, puis sur Chimique. | Une goutte.<br>Puis un cylindre debout. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L6.3 Diode (diode)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\diode.kompix`](../Kablix/kompix_editor/components/diode.kompix).<br>Tourner autour du volume. | Corps noir couché, bague claire à un bout.<br>Taille : environ 10,7 × 2,5 × 8,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\diode.kompix`](../Kablix/kompix_editor/components/diode.kompix).<br>Tourner autour du volume. | Corps noir couché, bague claire à un bout.<br>Taille : environ 10,7 × 2,5 × 8,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
 
 ### L6.4 Photorésistance (LDR) (ldr)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\ldr.kompix`](../Kablix/kompix_editor/components/ldr.kompix).<br>Tourner autour du volume. | Pastille ronde à serpentin, deux pattes.<br>Taille : environ 20,9 × 4,3 × 13 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\ldr.kompix`](../Kablix/kompix_editor/components/ldr.kompix).<br>Tourner autour du volume. | Pastille ronde à serpentin, deux pattes.<br>Taille : environ 20,9 × 4,3 × 13 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. Patte droite de longueur ajustable |
 
 ### L6.5 Thermistance CTN (ntc)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\ntc.kompix`](../Kablix/kompix_editor/components/ntc.kompix).<br>Tourner autour du volume. | Goutte verte, deux pattes.<br>Taille : environ 5,5 × 2,5 × 10,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\ntc.kompix`](../Kablix/kompix_editor/components/ntc.kompix).<br>Tourner autour du volume. | Goutte verte, deux pattes.<br>Taille : environ 5,5 × 2,5 × 10,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. Patte droite de longueur ajustable |
 
 ### L6.6 Thermistance CTP (ptc)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\ptc.kompix`](../Kablix/kompix_editor/components/ptc.kompix).<br>Tourner autour du volume. | Goutte orangée, deux pattes.<br>Taille : environ 5,5 × 2,5 × 10,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\ptc.kompix`](../Kablix/kompix_editor/components/ptc.kompix).<br>Tourner autour du volume. | Goutte orangée, deux pattes.<br>Taille : environ 5,5 × 2,5 × 10,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. Patte droite de longueur ajustable |
+
+<!-- #region ✅ L6.7 Photodiode (photodiode) : traité -->
 
 ### L6.7 Photodiode (photodiode)
 
@@ -2471,9 +2781,13 @@ Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\photodiode.kompix`](../Kablix/kompix_editor/components/photodiode.kompix).<br>Tourner autour du volume. | Dôme transparent, l'intérieur se voit, deux longues pattes.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : passer « Teinte du boîtier (3D) » par toutes ses valeurs. | Le dôme va du transparent au noir, en passant par trois bleus. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\photodiode.kompix`](../Kablix/kompix_editor/components/photodiode.kompix).<br>Tourner autour du volume. | Dôme transparent, l'intérieur se voit, deux longues pattes.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Teinte du boîtier (3D) » par toutes ses valeurs. | Le dôme va du transparent au noir, en passant par trois bleus. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L6.8 Phototransistor (phototransistor) : traité -->
 
 ### L6.8 Phototransistor (phototransistor)
 
@@ -2481,31 +2795,35 @@ Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\phototransistor.kompix`](../Kablix/kompix_editor/components/phototransistor.kompix).<br>Tourner autour du volume. | Dôme transparent, l'intérieur se voit, deux longues pattes.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : passer « Teinte du boîtier (3D) » par toutes ses valeurs. | Le dôme va du transparent au noir, en passant par trois bleus. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\phototransistor.kompix`](../Kablix/kompix_editor/components/phototransistor.kompix).<br>Tourner autour du volume. | Dôme transparent, l'intérieur se voit, deux longues pattes.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : passer « Teinte du boîtier (3D) » par toutes ses valeurs. | Le dôme va du transparent au noir, en passant par trois bleus. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
 
 ### L6.9 Transistor PN2222A (NPN) (pn2222a)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\pn2222a.kompix`](../Kablix/kompix_editor/components/pn2222a.kompix).<br>Tourner autour du volume. | Boîtier noir à face plate marquée, trois pattes.<br>Taille : environ 5,5 × 3,8 × 17,7 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\pn2222a.kompix`](../Kablix/kompix_editor/components/pn2222a.kompix).<br>Tourner autour du volume. | Boîtier noir à face plate marquée, trois pattes.<br>Taille : environ 5,5 × 3,8 × 17,7 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❓ c'est juste un boitier to92 il faut marque le nom sur chaque en fonction  du choix |
 
 ### L6.10 Transistor (transistor)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\transistor.kompix`](../Kablix/kompix_editor/components/transistor.kompix).<br>Tourner autour du volume. | Boîtier noir à face plate, trois pattes.<br>Taille : environ 5,5 × 3,8 × 17,7 mm. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Boîtier » sur TO-220. | Boîtier plus gros, à languette de métal percée. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\transistor.kompix`](../Kablix/kompix_editor/components/transistor.kompix).<br>Tourner autour du volume. | Boîtier noir à face plate, trois pattes.<br>Taille : environ 5,5 × 3,8 × 17,7 mm. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Boîtier » sur TO-220. | Boîtier plus gros, à languette de métal percée. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. Patte droite de longueur ajustable |
 
 ### L6.11 Buzzer (buzzer)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\buzzer.kompix`](../Kablix/kompix_editor/components/buzzer.kompix).<br>Tourner autour du volume. | Cylindre noir, deux pattes.<br>Taille : environ 12 × 12 × 25,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\buzzer.kompix`](../Kablix/kompix_editor/components/buzzer.kompix).<br>Tourner autour du volume. | Cylindre noir, deux pattes.<br>Taille : environ 12 × 12 × 25,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. Patte droite de longueur ajustable |
+
+<!-- #region ✅ L6.12 Relais OMRON G5V (relais) : traité -->
 
 ### L6.12 Relais OMRON G5V (relais)
 
@@ -2513,9 +2831,13 @@ Détails, axes et essais : K41. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix).<br>Tourner autour du volume. | Boîtier noir marqué.<br>Taille : environ 12,3 × 7,3 × 13,4 mm, pattes comprises. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Tension de commande (V) » sur 12. | Le marquage indique 12 V. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\relais.kompix`](../Kablix/kompix_editor/components/relais.kompix).<br>Tourner autour du volume. | Boîtier noir marqué.<br>Taille : environ 12,3 × 7,3 × 13,4 mm, pattes comprises. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Tension de commande (V) » sur 12. | Le marquage indique 12 V. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
+
+<!-- #region ✅ L6.13 Relais SANYOU SRD (relais-srd) : traité -->
 
 ### L6.13 Relais SANYOU SRD (relais-srd)
 
@@ -2523,9 +2845,11 @@ Détails, axes et essais : K41. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Tourner autour du volume. | Boîtier bleu marqué.<br>Taille : environ 19,6 × 15,4 × 19 mm, broches comprises. | ⬜ |
-| 2 | Même fichier.<br>Panneau Propriétés : « Tension de commande (V) » sur 12. | Le marquage indique 12 V. | ⬜ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\relais-srd.kompix`](../Kablix/kompix_editor/components/relais-srd.kompix).<br>Tourner autour du volume. | Boîtier bleu marqué.<br>Taille : environ 19,6 × 15,4 × 19 mm, broches comprises. | ✅ |
+| 2 | Même fichier.<br>Panneau Propriétés : « Tension de commande (V) » sur 12. | Le marquage indique 12 V. | ✅ |
+| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ✅ |
+
+<!-- #endregion -->
 
 ---
 
@@ -2535,62 +2859,68 @@ Détails, axes et essais : K41. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\alim.kompix`](../Kablix/kompix_editor/components/alim.kompix).<br>Tourner autour du volume. | Boîtier gris, face jaune.<br>Taille : environ 74 × 68 × 29 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\alim.kompix`](../Kablix/kompix_editor/components/alim.kompix).<br>Tourner autour du volume. | Boîtier gris, face jaune.<br>Taille : environ 74 × 68 × 29 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. Moins épais. |
 
 ### L7.2 Batterie externe (powerbank)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\powerbank.kompix`](../Kablix/kompix_editor/components/powerbank.kompix).<br>Tourner autour du volume. | Boîtier noir, quatre voyants, prise à droite.<br>Taille : environ 104,6 × 60,5 × 22,4 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\powerbank.kompix`](../Kablix/kompix_editor/components/powerbank.kompix).<br>Tourner autour du volume. | Boîtier noir, quatre voyants, prise à droite.<br>Taille : environ 104,6 × 60,5 × 22,4 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. |
 
 ### L7.3 Générateur BF (gbf)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\gbf.kompix`](../Kablix/kompix_editor/components/gbf.kompix).<br>Tourner autour du volume. | Boîtier noir, face rouge, boutons bleus.<br>Taille : environ 39,4 × 68 × 35,5 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\gbf.kompix`](../Kablix/kompix_editor/components/gbf.kompix).<br>Tourner autour du volume. | Boîtier noir, face rouge, boutons bleus.<br>Taille : environ 39,4 × 68 × 35,5 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. Moins épais. |
 
 ### L7.4 Multimètre (multimetre)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\multimetre.kompix`](../Kablix/kompix_editor/components/multimetre.kompix).<br>Tourner autour du volume. | Boîtier gris, face bleue.<br>Taille : environ 67 × 68 × 22,2 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\multimetre.kompix`](../Kablix/kompix_editor/components/multimetre.kompix).<br>Tourner autour du volume. | Boîtier gris, face bleue.<br>Taille : environ 67 × 68 × 22,2 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. Moins épais. |
 
 ### L7.5 Oscilloscope (oscillo)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\oscillo.kompix`](../Kablix/kompix_editor/components/oscillo.kompix).<br>Tourner autour du volume. | Boîtier noir, grand écran gris, boutons bleus.<br>Taille : environ 58,2 × 68 × 77,3 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\oscillo.kompix`](../Kablix/kompix_editor/components/oscillo.kompix).<br>Tourner autour du volume. | Boîtier noir, grand écran gris, boutons bleus.<br>Taille : environ 58,2 × 68 × 77,3 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. Moins épais. |
 
 ### L7.6 Sonde logique (sonde-logique)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\sonde-logique.kompix`](../Kablix/kompix_editor/components/sonde-logique.kompix).<br>Tourner autour du volume. | Petite sonde vert clair.<br>Taille : environ 17,6 × 17,6 × 8 mm. | ⬜ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\sonde-logique.kompix`](../Kablix/kompix_editor/components/sonde-logique.kompix).<br>Tourner autour du volume. | Petite sonde vert clair.<br>Taille : environ 17,6 × 17,6 × 8 mm. | ✅ |
+| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste. |
 
 ---
+
+<!-- #region ✅ C. Points en attente de Frank rencontrés pendant la recette : traité -->
 
 # C. Points en attente de Frank rencontrés pendant la recette
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| C.1 | Question : les composants 3D portent la pastille « Béta » tant que tu ne les as pas validés.<br>Tu les juges un par un dans la partie L : une rubrique par composant.<br>Comment retirer « Béta » ?<br>**[A]** Un composant auquel tu réponds A dans la partie L est validé : je retire sa pastille.<br>**[B]** Tout reste en Béta jusqu'à ce que tu donnes l'ordre, en une fois. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris |
-| C.2 | Question : le capteur à ultrasons HC-SR04 dans la vue 3D.<br>Il mesure sur une seule ligne droite, devant lui.<br>Le vrai voit dans un cône d'environ 15°.<br>**[A]** Garder la ligne droite : simple, mais un objet un peu de côté n'est pas vu.<br>**[B]** Faire un cône, comme le vrai. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris<br>L'ancienne ligne mélangeait quatre sujets. Le régime de 200 tr/min est déjà réglé (A6.2) ; les autres sont en C.2, C.2b et C.2c. |
-| C.2b | Question : le capteur Hall détecte l'aimant selon la distance entre leurs deux boîtes (les blocs qui les entourent), pas entre leurs centres.<br>**[A]** Garder.<br>**[B]** Mesurer de centre à centre. | Ta réponse : A ou B. | ⬜ |
-| C.2c | Question : une pièce « miroir » est l'image de l'autre dans une glace, gauche et droite échangées.<br>Exemple : la patte droite de l'araignée faite à partir de la gauche.<br>**[A]** Garder : la glace est toujours placée au milieu de la pièce, entre sa gauche et sa droite.<br>**[B]** Pouvoir choisir le sens de la glace (gauche/droite, avant/arrière, haut/bas). | Ta réponse : A ou B. | ⬜ |
+| C.1 | Question : les composants 3D portent la pastille « Béta » tant que tu ne les as pas validés.<br>Tu les juges un par un dans la partie L : une rubrique par composant.<br>Comment retirer « Béta » ?<br>**[A]** Un composant auquel tu réponds A dans la partie L est validé : je retire sa pastille.<br>**[B]** Tout reste en Béta jusqu'à ce que tu donnes l'ordre, en une fois. | Ta réponse : A ou B. | ✅ b                                                   |
+| C.2 | Question : le capteur à ultrasons HC-SR04 dans la vue 3D.<br>Il mesure sur une seule ligne droite, devant lui.<br>Le vrai voit dans un cône d'environ 15°.<br>**[A]** Garder la ligne droite : simple, mais un objet un peu de côté n'est pas vu.<br>**[B]** Faire un cône, comme le vrai. | Ta réponse : A ou B. | ✅ b                                                                                                                                                                                       |
+| C.2b | Question : le capteur Hall détecte l'aimant selon la distance entre leurs deux boîtes (les blocs qui les entourent), pas entre leurs centres.<br>**[A]** Garder.<br>**[B]** Mesurer de centre à centre. | Ta réponse : A ou B. | ✅ a |
+| C.2c | Question : une pièce « miroir » est l'image de l'autre dans une glace, gauche et droite échangées.<br>Exemple : la patte droite de l'araignée faite à partir de la gauche.<br>**[A]** Garder : la glace est toujours placée au milieu de la pièce, entre sa gauche et sa droite.<br>**[B]** Pouvoir choisir le sens de la glace (gauche/droite, avant/arrière, haut/bas). | Ta réponse : A ou B. | ✅ a |
 | C.3 | Question : Où les utilisateurs trouvent les paquets mécaniques (dépôt officiel ?). À trancher. | Ta réponse. | ✅ oui mais pas maintenant on les mettra à la fin |
-| C.4 | Question : l'aimant et le capteur Hall. Aujourd'hui c'est tout ou rien : détecté, ou pas détecté.<br>C'est ce que fait le vrai A3144.<br>**[A]** Garder.<br>**[B]** Ajouter un second capteur, à sortie analogique, dont la tension monte quand l'aimant approche.<br>Il faudra que tu le dessines. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris<br>Le fin de course, dans l'ancienne ligne, est déjà fait (A10). |
-| C.5 | Question : la carte PCA9685 a six pastilles d'adresse, AD0 à AD5.<br>Dans Kablix, on y tape un texte : vide = 0, n'importe quoi d'autre = 1.<br>Piège : taper « 0 » donne 1. Dans Kompix Editor, ce sont des cases à cocher.<br>**[A]** Des cases à cocher partout.<br>**[B]** Garder les deux façons. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris |
-| C.6 | Question (P28.11) : tu as demandé une bulle x, y ou z sur les flèches de déplacement dans toutes les vues 3D.<br>C'est fait dans Kompix Editor (K36).<br>La vue 3D de Kablix n'a aucune flèche : on y regarde, et on déplace les composants sur la feuille.<br>**[A]** Garder ainsi : rien à faire.<br>**[B]** Ajouter dans la vue 3D de Kablix des flèches pour déplacer les pièces, avec leurs bulles.<br>**[C]** Tu parlais d'autre chose : dire où tu vois ces flèches. | Ta réponse : A, B ou C. | ⬜ |
+| C.4 | Question : l'aimant et le capteur Hall. Aujourd'hui c'est tout ou rien : détecté, ou pas détecté.<br>C'est ce que fait le vrai A3144.<br>**[A]** Garder.<br>**[B]** Ajouter un second capteur, à sortie analogique, dont la tension monte quand l'aimant approche.<br>Il faudra que tu le dessines. | Ta réponse : A ou B. | ✅ b simplement tu met le même boitier avec uen  ref existante                                                          |
+| C.5 | Question : la carte PCA9685 a six pastilles d'adresse, AD0 à AD5.<br>Dans Kablix, on y tape un texte : vide = 0, n'importe quoi d'autre = 1.<br>Piège : taper « 0 » donne 1. Dans Kompix Editor, ce sont des cases à cocher.<br>**[A]** Des cases à cocher partout.<br>**[B]** Garder les deux façons. | Ta réponse : A ou B. | ✅ a                                                   |
+| C.6 | Question (P28.11) : tu as demandé une bulle x, y ou z sur les flèches de déplacement dans toutes les vues 3D.<br>C'est fait dans Kompix Editor (K36).<br>La vue 3D de Kablix n'a aucune flèche : on y regarde, et on déplace les composants sur la feuille.<br>**[A]** Garder ainsi : rien à faire.<br>**[B]** Ajouter dans la vue 3D de Kablix des flèches pour déplacer les pièces, avec leurs bulles.<br>**[C]** Tu parlais d'autre chose : dire où tu vois ces flèches. | Ta réponse : A, B ou C. | ✅ à |
+
+<!-- #endregion -->
 
 # D. Essais et questions repris de l'ancien todo (21/12/2026)
 
 Les anciennes sections « Kablix » et « Kompix Editor » du `todo.md` portaient encore des « à vérifier par Frank » et des questions. Ceux qui n'avaient pas de ligne ici sont devenus les lignes ci-dessous ; le todo n'y renvoie plus que par « recette Dx.n ». Copie d'avant : [`A Examiner/todo 21-12-2026.md`](A%20Examiner/todo%2021-12-2026.md).
+
+<!-- #region ✅ D1. Partie « Kablix » de l'ancien todo : traité -->
 
 ## D1. Partie « Kablix » de l'ancien todo
 
@@ -2599,16 +2929,18 @@ Les anciennes sections « Kablix » et « Kompix Editor » du `todo.md` portaien
 | D1.1 | Cube de navigation façon FreeCAD, dans Kompix Editor ([`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix)) PUIS dans Kablix ([`Kablix-mecatronique\docs\exemples\mecanique\robot-deux-roues\robot-deux-roues.projix`](docs/exemples/mecanique/robot-deux-roues/robot-deux-roues.projix), vue 3D) : survoler puis cliquer les faces, arêtes et coins du cube ;<br>cliquer les flèches courbes de rotation et le bouton cible (Recadrer) ;<br>essayer en thème clair puis sombre. | Dessin et taille façon FreeCAD, survol bleu, opacité 50 % au repos ;<br>chaque clic met la vue dans l'orientation visée ;<br>les flèches courbes tournent la vue de 90° (antihoraire à gauche, horaire à droite) ;<br>Recadrer cadre l'ensemble ;<br>couleurs fixes, identiques dans les deux thèmes. | ✅ |
 | D1.2 | Question : les flèches de rotation du cube tournent la vue de 90° (pointes à gauche pour antihoraire, à droite pour horaire).<br>Est-ce bien ce que tu voulais, ou autre chose (angle libre, autres pointes) ? | Ta réponse. | ✅ |
 | D1.3 | Question : après une rotation par flèche courbe (roulis), la rotation à la souris tourne autour du nouveau haut de l'écran, sans saut, jusqu'au prochain clic sur le cube ou sur la vue d'ensemble qui remettent Z en haut.<br>Ça te va ? | Ta réponse. | ✅ |
-| D1.4 | Question : le projet [`Kablix-mecatronique\docs\exemples\mecanique\robot-step\robot-step.projix`](docs/exemples/mecanique/robot-step/robot-step.projix) montre un robot venu d'un fichier STEP.<br>Quand on lance la simulation, rien ne bouge en 3D : l'aimant est posé sur le châssis, pas sur le bras du servo.<br>**[A]** Accrocher l'aimant au bras du servo : il tournera pendant la simulation.<br>**[B]** Laisser immobile : c'est un simple exemple d'import. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris |
+| D1.4 | Question : le projet [`Kablix-mecatronique\docs\exemples\mecanique\robot-step\robot-step.projix`](docs/exemples/mecanique/robot-step/robot-step.projix) montre un robot venu d'un fichier STEP.<br>Quand on lance la simulation, rien ne bouge en 3D : l'aimant est posé sur le châssis, pas sur le bras du servo.<br>**[A]** Accrocher l'aimant au bras du servo : il tournera pendant la simulation.<br>**[B]** Laisser immobile : c'est un simple exemple d'import. | Ta réponse : A ou B. | ✅ b                                                   |
+
+<!-- #endregion -->
 
 ## D2. Partie « Kompix Editor » de l'ancien todo (points 1 à 174)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| D2.1 | Question : dans [`Kablix-mecatronique\docs\exemples\mecanique\robot-deux-roues\robot-deux-roues.projix`](docs/exemples/mecanique/robot-deux-roues/robot-deux-roues.projix), les moteurs sont placés par leur centre.<br>Les équerres du châssis sont là, mais les trous des moteurs ne sont pas alignés exprès sur les leurs.<br>**[A]** Refaire l'exemple : moteurs vissés sur les équerres, trou sur trou.<br>**[B]** Le garder tel quel. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris |
-| D2.2 | Question : un jour, un montage fait dans Kompix Editor (`.model3d.json`) pourra aller dans la vue 3D de Kablix.<br>Il contient des composants de la bibliothèque (moteur, roue…) et parfois des plaques que tu as dessinées.<br>Que faire de ces plaques ?<br>**[A]** Les emporter aussi : on les voit dans Kablix, elles bougent avec le reste.<br>**[B]** N'emporter que les composants de la bibliothèque. | Ta réponse : A ou B. | ⬜ réécrite v2026.11.5.519 — ton constat : pas compris |
-| D2.3 | Question : confirmer le nom du rôle `ultrason` et la convention du faisceau (axe nommé `faisceau`, point = départ du rayon, rayon dans le sens positif de `dir`, `hcsr04` sans `faisceau` = capteur inerte). | Ta réponse. | ⬜ |
-| D2.4 | Question : confirmer les règles de conversion STEP de D8a, prises sans toi ([`kompix_editor\docs\step.md`](../Kablix/kompix_editor/docs/step.md)) : une pièce par nœud porteur, rôle sur un sous-assemblage = sous-arborescence fusionnée, maillage à rôle dans un nœud sans rôle = sa propre pièce, id dérivé du nom, pose nulle en coordonnées globales, `recentrer` = centre de la boîte, couleur dans `extra.couleur`. | Ta réponse. | ⬜ |
+| D2.1 | Question : dans [`Kablix-mecatronique\docs\exemples\mecanique\robot-deux-roues\robot-deux-roues.projix`](docs/exemples/mecanique/robot-deux-roues/robot-deux-roues.projix), les moteurs sont placés par leur centre.<br>Les équerres du châssis sont là, mais les trous des moteurs ne sont pas alignés exprès sur les leurs.<br>**[A]** Refaire l'exemple : moteurs vissés sur les équerres, trou sur trou.<br>**[B]** Le garder tel quel. | Ta réponse : A ou B. | ✅ a et rajouter la roue folle                         |
+| D2.2 | Question : un jour, un montage fait dans Kompix Editor (`.model3d.json`) pourra aller dans la vue 3D de Kablix.<br>Il contient des composants de la bibliothèque (moteur, roue…) et parfois des plaques que tu as dessinées.<br>Que faire de ces plaques ?<br>**[A]** Les emporter aussi : on les voit dans Kablix, elles bougent avec le reste.<br>**[B]** N'emporter que les composants de la bibliothèque. | Ta réponse : A ou B. | ✅ a                                                   |
+| D2.3 | Question : confirmer le nom du rôle `ultrason` et la convention du faisceau (axe nommé `faisceau`, point = départ du rayon, rayon dans le sens positif de `dir`, `hcsr04` sans `faisceau` = capteur inerte). | Ta réponse. | ❓ pas compris |
+| D2.4 | Question : confirmer les règles de conversion STEP de D8a, prises sans toi ([`kompix_editor\docs\step.md`](../Kablix/kompix_editor/docs/step.md)) : une pièce par nœud porteur, rôle sur un sous-assemblage = sous-arborescence fusionnée, maillage à rôle dans un nœud sans rôle = sa propre pièce, id dérivé du nom, pose nulle en coordonnées globales, `recentrer` = centre de la boîte, couleur dans `extra.couleur`. | Ta réponse. | ❓ pas compris |
 | D2.5 | Question : confirmer les choix de D8b pris sans toi : jsDelivr puis unpkg, empreintes en dur, cache `globalStorage/occt/0.0.23/`, accord modal avant le téléchargement, `.projix` cible existant seulement, modale « Remplacer » si un montage existe, pose sans `recentrer`, problèmes dans le canal de sortie « Kompix », pas de repli sur unpkg quand l'empreinte de jsDelivr est fausse. | Ta réponse. | ⬜ |
 | D2.6 | Question : nombre de LED de l'anneau réglable (12, 16, 24… comme les anneaux du commerce) ?<br>Kablix n'en expose pas : le paquet [`kompix_editor\components\led-ring.kompix`](../Kablix/kompix_editor/components/led-ring.kompix) garde 16 LED fixes.<br>Si oui, l'anneau passe en forme calculée (`shape.mjs`). | Ta réponse. | ⬜ |
 | D2.7 | Question : taille de la matrice NeoPixel réglable (lignes, colonnes) et câblage en serpentin ?<br>Kablix n'en expose pas : [`kompix_editor\components\neopixel-matrix.kompix`](../Kablix/kompix_editor/components/neopixel-matrix.kompix) garde 8 × 8 fixes, ligne par ligne. | Ta réponse. | ⬜ |
