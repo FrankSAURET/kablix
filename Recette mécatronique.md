@@ -2107,6 +2107,19 @@ Point P32.3 : la fin de ta question du point neuf 3, et le bouton « Câblage »
 
 ---
 
+## K73. Couper les pattes, résistance à cheval (v2026.10.0.206, Kompix Editor)
+
+Point P32.4, ton point neuf 7 et ta demande en K64.1. Résistance, condensateur et diode sont redessinés : leur aspect se juge en L6.1, L6.2 et L6.3. Ici, seulement la longueur des pattes et la platine. Les autres composants à pattes suivent (P32.4a). Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.206 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Couper les pattes.<br>**1.** Ouvrir [`diode.kompix`](../Kablix/kompix_editor/components/diode.kompix).<br>**2.** Panneau Propriétés : « Longueur des pattes (mm) » à `3`.<br>**3.** La mettre à `28`.<br>**4.** Ctrl+Z deux fois. | Étape 2 : pattes courtes, le corps ne bouge pas.<br>Étape 3 : pattes longues, comme à l'achat.<br>Étape 4 : retour à 6. | ⬜ |
+| 2 | Résistance couchée.<br>**1.** Bouton « Nouveau » de la barre, volume 3D.<br>**2.** Depuis la bibliothèque, glisser la platine d'essai ([`breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix)), puis la résistance ([`resistor.kompix`](../Kablix/kompix_editor/components/resistor.kompix)) à côté.<br>**3.** Bouton « Assemblage électronique », clic sur la résistance, clic sur le trou `a5`. | Patte 1 en `a5`, patte 2 en `a9`, chacune au centre de son trou.<br>Trois trous libres entre les deux, au lieu de cinq avant. | ⬜ |
+| 3 | Résistance verticale, à cheval.<br>**1.** Même volume : glisser une seconde résistance, clic dessus.<br>**2.** Panneau Propriétés : « Pose » sur Verticale.<br>**3.** Bouton « Assemblage électronique », clic sur cette résistance, clic sur le trou `e20`.<br>**4.** Touche `+` jusqu'à ce que la seconde patte passe au-dessus de la rainure. | Une patte en `e20`, l'autre en `f20`, de part et d'autre de la rainure.<br>Le corps est debout, un fil en arceau par-dessus. | ⬜ |
+| 4 | Question : la longueur de départ, 6 mm sous la carte, te convient-elle ?<br>**A** : oui.<br>**B** : une autre, à donner. | C'est mon choix, fait sans toi : il entre dans la platine sans la traverser. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
@@ -2775,24 +2788,24 @@ Détails, axes et essais : K42. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\resistor.kompix`](../Kablix/kompix_editor/components/resistor.kompix).<br>Tourner autour du volume. | Corps beige à quatre anneaux, les trois premiers rouge, rouge, brun, deux pattes pliées.<br>Taille : environ 15,8 × 2,6 × 8,6 mm. | ✅ |
+| 1 | Ouvrir [`kompix_editor\components\resistor.kompix`](../Kablix/kompix_editor/components/resistor.kompix).<br>Tourner autour du volume. | Corps beige à quatre anneaux, les trois premiers rouge, rouge, brun, deux pattes pliées.<br>Taille : environ 10,8 × 2,4 × 8,4 mm. | ✅ |
 | 2 | Même fichier.<br>Panneau Propriétés : « Valeur (Ω) » à `4700`.<br>Puis « Pose » sur Verticale.<br>Puis « Boîtier » sur aluminium, puis sur céramique. | Anneaux jaune, violet, rouge.<br>Puis la résistance est debout.<br>Puis un boîtier à ailettes, puis un bloc de céramique. | ✅ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ voir remarques précédentes |
+| 3 | À refaire, volume redessiné (v2026.10.0.206 ou plus).<br>Rouvrir le fichier de la ligne 1, tourner autour du volume.<br>Essayer aussi les trois autres modèles de la ligne 2.<br>Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Corps renflé aux deux bouts, anneaux qui suivent sa forme, pattes rondes pliées près du corps.<br>Aluminium et céramique : pattes rondes aussi.<br>Ta réponse : A ou B. | ⬜ (ta réponse d'avant : ❌ voir remarques précédentes) |
 
 ### L6.2 Condensateur (condo-np)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\condo-np.kompix`](../Kablix/kompix_editor/components/condo-np.kompix).<br>Tourner autour du volume. | Petit boîtier bleu, deux pattes.<br>Taille : environ 4,3 × 2,5 × 10,4 mm. | ✅ |
+| 1 | Ouvrir [`kompix_editor\components\condo-np.kompix`](../Kablix/kompix_editor/components/condo-np.kompix).<br>Tourner autour du volume. | Petit boîtier bleu, deux pattes.<br>Taille : environ 5 × 2,6 × 12 mm. | ✅ |
 | 2 | Même fichier.<br>Panneau Propriétés : « Type » sur Tantale, puis sur Chimique. | Une goutte.<br>Puis un cylindre debout. | ✅ |
-| 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
+| 3 | À refaire, volume redessiné (v2026.10.0.206 ou plus).<br>Rouvrir le fichier de la ligne 1, tourner autour du volume.<br>Refaire « Type » sur Tantale, puis sur Chimique.<br>Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Film : goutte plate bleue dont l'enrobage descend un peu sur les fils.<br>Tantale : goutte ocre, signe + d'un côté.<br>Chimique : bande claire et signe −, croix sur le couvercle.<br>Pattes rondes et droites.<br>Ta réponse : A ou B. | ⬜ (ta réponse d'avant : ❌ Refaire plus réaliste) |
 
 ### L6.3 Diode (diode)
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\diode.kompix`](../Kablix/kompix_editor/components/diode.kompix).<br>Tourner autour du volume. | Corps noir couché, bague claire à un bout.<br>Taille : environ 10,7 × 2,5 × 8,5 mm. | ✅ |
-| 2 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ❌ Refaire plus réaliste |
+| 1 | Ouvrir [`kompix_editor\components\diode.kompix`](../Kablix/kompix_editor/components/diode.kompix).<br>Tourner autour du volume. | Corps noir couché, bague claire à un bout.<br>Taille : environ 11 × 2,7 × 8,7 mm. | ✅ |
+| 2 | À refaire, volume redessiné (v2026.10.0.206 ou plus).<br>Rouvrir le fichier de la ligne 1, tourner autour du volume.<br>Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Cylindre noir aux arêtes douces, bague claire à un bout, pattes rondes pliées près du corps.<br>Ta réponse : A ou B. | ⬜ (ta réponse d'avant : ❌ Refaire plus réaliste) |
 
 ### L6.4 Photorésistance (LDR) (ldr)
 
