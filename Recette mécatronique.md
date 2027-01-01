@@ -1316,7 +1316,7 @@ Points neufs 2, 6, 8, 9 et 10 du todo (P28.1). Avant de commencer : installer un
 | 8 | Dans la même liste, cliquer la flèche d'une pièce qui en porte d'autres, puis recliquer. | Ses axes et ses liens se montrent, puis se cachent.<br>Les pièces portées suivent : elles se montrent et se cachent avec elle (changé en v2026.10.0.192, K24.28).<br>Rien ne change dans la vue 3D. | ✅ |
 | 9 | Dans le même fichier, cliquer la punaise d'une pièce (elle devient fixe) et choisir cette pièce.<br>Ctrl+Z ensuite. | « 0 degré de liberté » est lisible, dans un rectangle arrondi clair en thème sombre, foncé en thème clair. | ✅ |
 | 10 | Question : après Ctrl+A, on peut seulement supprimer les pièces, pas les déplacer ensemble.<br>[A] Ça suffit.<br>[B] Il faut aussi pouvoir les déplacer ensemble. | Ta réponse. | ✅ b |
-| 11 | Question : ton enregistrement « tests » a changé des fichiers livrés.<br>Le relais SRD est revenu à 5 V avec tes retouches. Restent la LED blanche au lieu de rouge, l'araignée et le châssis.<br>Huit tests automatiques échouent encore : cinq pour l'araignée, un pour le châssis, deux pour la LED.<br>**[A]** Garder tes valeurs : j'adapte les tests.<br>**[B]** Remettre les anciennes valeurs. | Ta réponse : A ou B. | ✅ b |
+| 11 | Question : ton enregistrement « tests » a changé des fichiers livrés.<br>Le relais SRD est revenu à 5 V avec tes retouches. Restent la LED blanche au lieu de rouge, l'araignée et le châssis.<br>Huit tests automatiques échouent encore : cinq pour l'araignée, un pour le châssis, deux pour la LED.<br>**[A]** Garder tes valeurs : j'adapte les tests.<br>**[B]** Remettre les anciennes valeurs. | Ta réponse : A ou B. | ✅ b<br>→ fait (v2026.10.0.197), essai et question en K67 |
 
 ---
 
@@ -1848,6 +1848,20 @@ Déjà contrôlé sans ouvrir VS Code : le SVG de 78 composants comparé point p
 
 ---
 
+## K67. LED rouge, araignée et châssis remis d'aplomb (v2026.10.0.197, Kompix Editor)
+
+Point P31.9, ta réponse B en K36.11. Avant de commencer : fermer ces fichiers s'ils sont restés ouverts, sans les enregistrer.
+
+Tes versions sont gardées dans [`kompix_editor\A Examiner\`](../Kablix/kompix_editor/A%20Examiner/), rangées dans les mêmes sous-dossiers.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Ouvrir [`kompix_editor\components\led.kompix`](../Kablix/kompix_editor/components/led.kompix). | La LED est rouge, avec ses longues pattes. | ⬜ |
+| 2 | Ouvrir [`kompix_editor\components\meca\chassis-2-roues.kompix`](../Kablix/kompix_editor/components/meca/chassis-2-roues.kompix), bouton « Axes » enfoncé.<br>Déplier la plaque dans l'arbre des pièces. | L'axe d'essai `axe1` n'est plus là. | ⬜ |
+| 3 | Question : il reste huit fichiers que tu as modifiés sans les enregistrer.<br>Ils font échouer 32 lignes des tests automatiques.<br>Phototransistor : teinte bleu clair au lieu de transparent.<br>Pico et Pico 2 : barrettes soudées au départ, au lieu d'aucune.<br>Relais : 24 V au lieu de 5 V. Relais SRD : 60 V au lieu de 5 V.<br>LED RVB : pattes de 8 mm au lieu de 28.<br>Bras importé : coude à −60°. Projet du bras robot : réenregistré par Kablix, pièces décalées de 0,4 mm.<br>**[A]** Remettre les valeurs d'origine, tes versions copiées dans `A Examiner`.<br>**[B]** Garder tes valeurs : j'adapte les tests et les exemples. | Ta réponse : A ou B. Tu peux répondre fichier par fichier. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.
@@ -2107,7 +2121,7 @@ Détails, axes et essais : K34. Ici, seulement l'avis d'ensemble.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
-| 1 | Ouvrir [`kompix_editor\components\led.kompix`](../Kablix/kompix_editor/components/led.kompix).<br>Tourner autour du volume. | Dôme blanchâtre et lisse, l'intérieur se voit.<br>Deux pattes, une plus longue.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ⬜ |
+| 1 | Ouvrir [`kompix_editor\components\led.kompix`](../Kablix/kompix_editor/components/led.kompix).<br>Tourner autour du volume. | Dôme rouge et lisse (blanchâtre avant la v2026.10.0.197), l'intérieur se voit.<br>Deux pattes, une plus longue.<br>Taille : environ 5,5 × 5,8 × 35,6 mm. | ⬜ |
 | 2 | Même fichier.<br>Panneau Propriétés : passer « Couleur » par ses sept valeurs.<br>Puis « Longueur des pattes (mm) » à `5`. | Le corps prend la couleur.<br>Puis les pattes raccourcissent. | ⬜ |
 | 3 | Question : ce composant est-il validé ?<br>**[A]** Oui.<br>**[B]** Non : dire ce qui cloche. | Ta réponse : A ou B. | ⬜ |
 
