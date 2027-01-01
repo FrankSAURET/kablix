@@ -10,11 +10,11 @@
 | ℹ️ | Information, rien à faire |
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
-1. 🔧 (P32.1) — Mettre un séparateur dans la barre d'outil de kompix editor à droite de enregistrer sous
+1. ✅ (P32.1, v2026.10.0.203 Kompix Editor, recette K25.19) — Mettre un séparateur dans la barre d'outil de kompix editor à droite de enregistrer sous
 2. 🔧 (P32.5) — Ajouter un bouton aide, le même que kablix à droite du menu hamburger, avec pour l'instant 2 rubriques "une aide générale" et "tuto pour construire un système" Basé sur le bras robot.  Tu écris aussi les 2 fichiers avec des copie d"écran réalisée avec le theme colored theme (ice) pour ce qui est kablix et colored theme (fushia) pour ce qui est kompix
 3. 🔧 (P32.2 et P32.3) — Comment je fais pour faire un montage sur une platine d'essai en 3d par exemple enficher une carte capteur ? Et pour dessiner des fils ?
-4. 🔧 (P32.1) — La proposition de nouveau-volume.model3d.json s'auto incrémente avec un code horaire (année (2ch) numero jour dans l'année, h, min s -> AAJJJHHMMSS) ou un timestamp à la seconde.  
-5. 🔧 (P32.1) — Rajoute un bouton ![images](./images/images.png) à gauche du menu hamburger il permet de faire uen copie d'écran. une boite propose alors svg ou webp et fond transparent ou pas. Tu lais aussi dans le menu hamburger
+4. ✅ (P32.1, v2026.10.0.203 Kompix Editor, recette K70.4) — La proposition de nouveau-volume.model3d.json s'auto incrémente avec un code horaire (année (2ch) numero jour dans l'année, h, min s -> AAJJJHHMMSS) ou un timestamp à la seconde.  
+5. ✅ (P32.1, v2026.10.0.203 Kompix Editor, recette K70.3) — Rajoute un bouton ![images](./images/images.png) à gauche du menu hamburger il permet de faire uen copie d'écran. une boite propose alors svg ou webp et fond transparent ou pas. Tu lais aussi dans le menu hamburger
 6. 🔧 (P32.2 et P32.3) — Propose un mode d'assemblage électronique à coté de contraindre. une piece enfichée se retrouve lié à son porteur. on peut la faire tourner de 90 ° avec les touche + et-. un bouton  cablage apparait. Liaison et contrainte disparaissent
 7. 🔧 (P32.4) — Taille des pattes ajustable pour les composants discrets ou on les coupe traditionnellement
 8. ✅ (P31.1, v2026.10.0.189 Kompix Editor, recette K43.5, K43.10 et K43.11) — La marquage sur la arduino (sur les connecteurs doit être des 2 cotés et la barre qui contient Digital (PWM~) doit aller de 13 à 0. Entre 7 et 8 un connecteur plein doit être mis et pareil entre Vin et A0
@@ -59,7 +59,7 @@ Ordre de Frank (01/01/2027) : travail en continu, arrêt **samedi 02/01/2027 à 
 
 ### Le todo
 
-1. 🔧 **P32.1, Kompix Editor** — barre d'outils et menu ☰ (points neufs 1, 4 et 5, recette K25.19 ❓ avec son image, K62.3) : séparateur à droite de « Enregistrer sous » ; menu ☰ refait sur le modèle de l'image (les cinq boutons de fichiers en haut, icône et titre, puis des catégories titrées, chacune sur son fond) ; la barre garde ses boutons. Bouton « Copie d'écran » (dessin : `images/images.png`) à gauche du menu ☰ et aussi dans le menu : une boîte propose SVG ou WebP, fond transparent ou non (reprendre l'export de la vue de P31.8, sans doublon). Un seul item « Exporter », tous les formats dans la boîte d'enregistrement. Nom proposé pour un nouveau volume : `nouveau-volume-AAJJJHHMMSS.model3d.json` (année sur 2 chiffres, numéro du jour dans l'année, heure, minute, seconde).
+1. ✅ **P32.1, Kompix Editor** (v2026.10.0.203, recette K25.19 et K70) — barre d'outils et menu ☰ (points neufs 1, 4 et 5, recette K25.19 ❓ avec son image, K62.3) : séparateur à droite de « Enregistrer sous » ; menu ☰ refait sur le modèle de l'image (les cinq boutons de fichiers en haut, icône et titre, puis des catégories titrées, chacune sur son fond) ; la barre garde ses boutons. Bouton « Copie d'écran » (dessin : `images/images.png`) à gauche du menu ☰ et aussi dans le menu : une boîte propose SVG ou WebP, fond transparent ou non (reprendre l'export de la vue de P31.8, sans doublon). Un seul item « Exporter », tous les formats dans la boîte d'enregistrement. Nom proposé pour un nouveau volume : `nouveau-volume-AAJJJHHMMSS.model3d.json` (année sur 2 chiffres, numéro du jour dans l'année, heure, minute, seconde).
 2. 🔧 **P32.2, Kompix Editor** — mode « Assemblage électronique », à côté de « Contraindre » (points neufs 3 et 6, recette K61.5, K61.7 ❌, K64.3 ❌, K64.5 ❌) : dans ce mode, « Liaison » et « Contrainte » disparaissent et un bouton « Câblage » apparaît (fils : P32.3). Une pièce enfichée est liée à son porteur et le suit ; `+` et `-` la tournent de 90°. Frank choisit dans quel trou va la patte 1 : le trou visé et ceux des autres pattes sont montrés avant de poser, et restent lisibles après (on doit voir le bas des pattes). Broches alignées exactement sur les trous (Pico W sur la platine, image en K61.5). Carte capteur, composant à pattes, Pico à barrettes : même geste.
 3. 🔧 **P32.3, Kompix Editor** — câblage en 3D (points neufs 3 et 6), après P32.2 : le bouton « Câblage » dessine un fil d'un trou ou d'une broche à un autre ; fil souple en 3D, couleur au choix, sélection, suppression, annulation, enregistré dans le volume et conservé à l'enfichage. Commencer par la version la plus simple qui sert vraiment, inscrire le reste en P32.3a.
 4. 🔧 **P32.4, Kompix Editor** — pattes des composants discrets (point neuf 7, recette K64.1, L6.1 à L6.6 et L6.9 à L6.11) : longueur réglable, coupées là où on les coupe d'habitude. Résistance redessinée (corps réaliste, pattes cylindriques, pliures plus près du corps pour gagner 2 pas) avec un modèle vertical au choix, à cheval sur la platine (lignes e et f). Redessiner aussi plus réalistes : condensateur, diode, photorésistance, CTN, CTP, transistor, buzzer (pattes droites de longueur réglable) ; PN2222A : vrai TO-92 avec le nom marqué selon le choix.
@@ -972,6 +972,17 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.203 (Kompix Editor) — P32.1 : barre, menu ☰, export unique, copie d'écran (01/01/2027)
+
+1. ✅ **Point neuf 1** : trait vertical à droite de « Enregistrer sous ».
+2. ✅ **K25.19** : menu ☰ refait d'après l'image. Cinq cases de fichier en haut (icône et titre), puis quatre catégories titrées, chacune sur son fond : Importer, Exporter, Maillages, Kompix Editor. Couleurs tirées du thème de VS Code. Flèches gauche et droite d'une case à l'autre. La barre garde ses boutons.
+3. ✅ **Point neuf 4** (copie d'écran) : bouton à l'appareil photo à gauche de ☰, et ligne « Copie d'écran… » dans le menu. C'est l'export de la vue de P31.8, renommé ; seul choix ajouté : le SVG sur le fond de l'écran. Dessin refait en SVG d'après `images/images.png` (`media/capture.svg`).
+4. ✅ **K62.3** : une seule commande « Exporter… » à la place des trois. Les types de la boîte d'enregistrement dépendent du choix : cinq pour une pièce plate, trois pour l'ensemble, SVG et DXF pour une planche. La largeur du trait se demande après, pour SVG et DXF seulement. Une extension qui ne convient pas est refusée avec un message.
+5. ✅ **Point neuf 5** (nom) : `nouveau-volume-AAJJJHHMMSS.model3d.json`. Sans dossier ouvert, le dossier personnel est proposé : avant, aucun nom ne l'était.
+6. ℹ️ Les identifiants `kompixEditor.exportLaser`, `exportStl` et `exportFreecad` n'existent plus (jamais publiés) : `kompixEditor.export` les remplace.
+7. ✅ **Contrôles** : les essais neufs échouent sur l'ancien code. Typage, construction et banc verts, rendus clair, sombre et étroit regardés. `npm test` : 47 échecs avant le lot, les mêmes 47 après. CHANGELOG, README et `docs/fabrication.md` à jour. Aucun paquet changé, rien pour P31.24. Pas de `.vsix` : le lanceur de nuit le construit.
+8. ℹ️ La consigne annonçait 32 échecs connus, il y en avait déjà 47 avant toute modification.
 
 # v2026.10.0.202 (Kompix Editor) — P31.14 : PIR d'après le module Seeed Studio (01/01/2027)
 
