@@ -2080,16 +2080,30 @@ Point P32.1 : tes points neufs 4 et 5 du 01/01/2027, et ta demande en K62.3. Le 
 
 ## K71. Enficher une carte capteur sur la platine (v2026.10.0.204, Kompix Editor)
 
-Point P32.2 : ta question du point neuf 3, et le mode demandé au point neuf 6. Les lignes 1 à 4 sont le pas à pas complet. La Pico W, le DHT22 et la rotation d'un composant de ton choix sont en K61 et K64. Les fils viennent avec P32.3. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.204 ou plus), puis recharger la fenêtre de VS Code.
+Point P32.2 : ta question du point neuf 3, et le mode demandé au point neuf 6. Les lignes 1 à 4 sont le pas à pas complet. La Pico W, le DHT22 et la rotation d'un composant de ton choix sont en K61 et K64. Les fils sont en K72. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.204 ou plus), puis recharger la fenêtre de VS Code.
 
 | # | Faire | Attendu | Résultat |
 | --- | --- | --- | --- |
 | 1 | Préparer.<br>**1.** Bouton « Nouveau » de la barre, volume 3D, dans [`C:\tmp`](file:///C:/tmp/).<br>**2.** Depuis la bibliothèque, glisser la platine d'essai ([`breadboard.kompix`](../Kablix/kompix_editor/components/breadboard.kompix)).<br>**3.** Glisser à côté le capteur de flamme ([`flame.kompix`](../Kablix/kompix_editor/components/flame.kompix)). | Les deux composants sont posés côte à côte. | ⬜ |
-| 2 | Cliquer le bouton « Assemblage électronique », à droite de « Liaison ». | « Contraindre » et « Liaison » disparaissent. « Câblage » apparaît, grisé.<br>Un panneau en bas de la vue dit quoi cliquer. | ⬜ |
+| 2 | Cliquer le bouton « Assemblage électronique », à droite de « Liaison ». | « Contraindre » et « Liaison » disparaissent. « Câblage » apparaît (essai en K72).<br>Un panneau en bas de la vue dit quoi cliquer. | ⬜ |
 | 3 | Viser.<br>**1.** Cliquer le capteur.<br>**2.** Passer la souris sur les trous de la platine, sans cliquer.<br>**3.** Appuyer sur `+`, puis sur `-`. | Étape 2 : le capteur se montre dans le trou visé.<br>Un anneau marque le trou de chaque patte : orange pour la patte 1, bleu pour les autres, rouge si une patte n'a pas de trou.<br>Étape 3 : il tourne de 90° autour de la patte 1, puis revient. | ⬜ |
 | 4 | Poser : cliquer le trou voulu pour la patte 1. | Le capteur est enfiché. Les pattes restent dessinées jusqu'en bas, et le panneau donne le trou de chacune. | ⬜ |
 | 5 | Déplacer la platine.<br>**1.** Cliquer la platine.<br>**2.** Tirer une de ses flèches.<br>**3.** Ctrl+Z. | Étape 2 : le capteur suit, chaque patte reste dans son trou.<br>Étape 3 : les deux reviennent ensemble. | ⬜ |
 | 6 | Trou déjà pris.<br>**1.** Glisser un second capteur de flamme depuis la bibliothèque.<br>**2.** Le cliquer, puis cliquer un trou occupé par le premier.<br>**3.** Échap, deux fois. | Étape 2 : pose refusée, le panneau dit quels trous sont pris.<br>Étape 3 : le premier Échap repose le capteur à côté, le second quitte le mode et rend « Contraindre » et « Liaison ». | ⬜ |
+
+---
+
+## K72. Dessiner des fils en 3D (v2026.10.0.205, Kompix Editor)
+
+Point P32.3 : la fin de ta question du point neuf 3, et le bouton « Câblage » du point neuf 6. À faire à la suite de K71, dans le même volume, capteur de flamme enfiché. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.205 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Premier fil.<br>**1.** Depuis la bibliothèque, glisser une carte Uno ([`arduino-uno.kompix`](../Kablix/kompix_editor/components/arduino-uno.kompix)) à côté de la platine.<br>**2.** Bouton « Assemblage électronique », puis bouton « Câblage ».<br>**3.** Passer la souris sur les connecteurs de la carte, puis cliquer le trou 5V.<br>**4.** Cliquer un trou libre de la platine, dans la colonne d'une patte du capteur. | Étape 2 : un panneau en bas de la vue montre dix couleurs.<br>Étape 3 : une bulle donne le nom du trou, le même que dans Kablix. Après le clic, un fil transparent suit la souris.<br>Étape 4 : un fil souple relie les deux trous. Le câblage reste allumé pour le fil suivant. | ⬜ |
+| 2 | Trou déjà pris.<br>**1.** Cliquer un autre trou de la carte.<br>**2.** Cliquer le trou de la platine où arrive déjà le premier fil.<br>**3.** Échap. | Étape 2 : refusé, le panneau dit quel trou est pris.<br>Étape 3 : le fil commencé disparaît, le câblage reste allumé. | ⬜ |
+| 3 | Couleur et suppression.<br>**1.** Cliquer le fil posé.<br>**2.** Cliquer la pastille bleue.<br>**3.** Touche Suppr.<br>**4.** Ctrl+Z. | Étape 1 : le fil est entouré, le panneau donne ses deux bouts.<br>Étape 2 : il devient bleu.<br>Étape 3 : il disparaît.<br>Étape 4 : il revient. | ⬜ |
+| 4 | Le fil suit.<br>**1.** Échap jusqu'à éteindre « Câblage ».<br>**2.** Cliquer la platine, tirer une de ses flèches.<br>**3.** Enregistrer, fermer, rouvrir le volume. | Étape 2 : le fil s'étire et reste dans ses deux trous.<br>Étape 3 : il est toujours là, à la même place. | ⬜ |
+| 5 | Question : la courbe des fils te convient-elle (hauteur, épaisseur, embouts noirs) ?<br>**A** : oui.<br>**B** : plus basse.<br>**C** : autre chose, à décrire. | Un fil long monte haut au-dessus des pièces. C'est mon choix, fait sans toi. | ⬜ |
 
 ---
 
