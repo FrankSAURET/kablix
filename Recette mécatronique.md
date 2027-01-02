@@ -2120,6 +2120,20 @@ Point P32.4, ton point neuf 7 et ta demande en K64.1. Résistance, condensateur 
 
 ---
 
+## K74. Bouton « Aide », aide générale et tuto (v2026.10.0.207, Kompix Editor)
+
+Point P32.5, ton point neuf 2. Avant de commencer : installer un Kompix Editor à jour (v2026.10.0.207 ou plus), puis recharger la fenêtre de VS Code.
+
+| # | Faire | Attendu | Résultat |
+| --- | --- | --- | --- |
+| 1 | Le bouton.<br>**1.** Ouvrir [`diode.kompix`](../Kablix/kompix_editor/components/diode.kompix).<br>**2.** Cliquer le point d'interrogation, à droite du menu ☰.<br>**3.** Cliquer le menu ☰.<br>**4.** Échap. | Étape 2 : deux lignes, « Aide générale » et « Tuto : construire un système ».<br>Étape 3 : l'aide se ferme, le menu ☰ s'ouvre.<br>Étape 4 : tout est fermé. | ⬜ |
+| 2 | L'aide générale.<br>**1.** Bouton « Aide », « Aide générale ».<br>**2.** La parcourir.<br>**3.** Taper `epaisseur` dans « Chercher dans l'aide ».<br>**4.** Échap. | Étape 2 : toutes les images s'affichent, prises avec le thème fushia.<br>Étape 3 : seules les sections concernées restent, le mot est surligné.<br>Étape 4 : toute la fiche revient. | ⬜ |
+| 3 | Le tuto.<br>**1.** Bouton « Aide », « Tuto : construire un système ».<br>**2.** Cliquer le lien qui copie les fichiers, choisir `C:	mp`.<br>**3.** Suivre les étapes 1 à 10 de la fiche. | Étape 2 : un dossier `bras-robot` apparaît dans `C:	mp`.<br>Étape 3 : chaque étape donne ce que montre son image. Noter l'étape où tu bloques. | ⬜ |
+| 4 | Câbler et faire bouger.<br>**1.** Suivre les parties « Câbler » et « Faire bouger » du tuto. | Les images de Kablix ont le thème ice.<br>Le bras bouge dans la vue 3D de Kablix. | ⬜ |
+| 5 | Question : ces fiches te conviennent-elles ?<br>**A** : oui.<br>**B** : trop longues, à raccourcir.<br>**C** : il manque quelque chose, à donner. | L'aide fait le tour des fonctions, le tuto suit un seul exemple. | ⬜ |
+
+---
+
 # L. Valider les composants, un par un (v2026.10.0.168, Kompix Editor)
 
 Ta demande du 28/12 (point 3, P28.15) : un fichier 3D avec tous les composants et leur nom, et une rubrique par composant.

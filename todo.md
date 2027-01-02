@@ -11,7 +11,7 @@
 | *sans symbole* | Point neuf écrit par Frank, pas encore pris |
 
 1. ✅ (P32.1, v2026.10.0.203 Kompix Editor, recette K25.19) — Mettre un séparateur dans la barre d'outil de kompix editor à droite de enregistrer sous
-2. 🔧 (P32.5) — Ajouter un bouton aide, le même que kablix à droite du menu hamburger, avec pour l'instant 2 rubriques "une aide générale" et "tuto pour construire un système" Basé sur le bras robot.  Tu écris aussi les 2 fichiers avec des copie d"écran réalisée avec le theme colored theme (ice) pour ce qui est kablix et colored theme (fushia) pour ce qui est kompix
+2. ✅ (P32.5, v2026.10.0.207 Kompix Editor, recette K74) — Ajouter un bouton aide, le même que kablix à droite du menu hamburger, avec pour l'instant 2 rubriques "une aide générale" et "tuto pour construire un système" Basé sur le bras robot.  Tu écris aussi les 2 fichiers avec des copie d"écran réalisée avec le theme colored theme (ice) pour ce qui est kablix et colored theme (fushia) pour ce qui est kompix
 3. ✅ (P32.2, v2026.10.0.204 Kompix Editor, recette K71 ; fils : P32.3, v2026.10.0.205, recette K72) — Comment je fais pour faire un montage sur une platine d'essai en 3d par exemple enficher une carte capteur ? Et pour dessiner des fils ?
 4. ✅ (P32.1, v2026.10.0.203 Kompix Editor, recette K70.4) — La proposition de nouveau-volume.model3d.json s'auto incrémente avec un code horaire (année (2ch) numero jour dans l'année, h, min s -> AAJJJHHMMSS) ou un timestamp à la seconde.  
 5. ✅ (P32.1, v2026.10.0.203 Kompix Editor, recette K70.3) — Rajoute un bouton ![images](./images/images.png) à gauche du menu hamburger il permet de faire uen copie d'écran. une boite propose alors svg ou webp et fond transparent ou pas. Tu lais aussi dans le menu hamburger
@@ -63,7 +63,7 @@ Ordre de Frank (01/01/2027) : travail en continu, arrêt **samedi 02/01/2027 à 
 2. ✅ **P32.2, Kompix Editor** (v2026.10.0.204, recette K61.5, K61.7, K64.3, K64.5 et K71) — mode « Assemblage électronique », à côté de « Contraindre » (points neufs 3 et 6, recette K61.5, K61.7 ❌, K64.3 ❌, K64.5 ❌) : dans ce mode, « Liaison » et « Contrainte » disparaissent et un bouton « Câblage » apparaît (fils : P32.3). Une pièce enfichée est liée à son porteur et le suit ; `+` et `-` la tournent de 90°. Frank choisit dans quel trou va la patte 1 : le trou visé et ceux des autres pattes sont montrés avant de poser, et restent lisibles après (on doit voir le bas des pattes). Broches alignées exactement sur les trous (Pico W sur la platine, image en K61.5). Carte capteur, composant à pattes, Pico à barrettes : même geste.
 3. ✅ **P32.3, Kompix Editor** (v2026.10.0.205, recette K72 ; le reste est en P32.3a) — câblage en 3D (points neufs 3 et 6), après P32.2 : le bouton « Câblage » dessine un fil d'un trou ou d'une broche à un autre ; fil souple en 3D, couleur au choix, sélection, suppression, annulation, enregistré dans le volume et conservé à l'enfichage. Commencer par la version la plus simple qui sert vraiment, inscrire le reste en P32.3a.
 4. ✅ **P32.4, Kompix Editor** (v2026.10.0.206, recette K73 et L6.1 à L6.3 : résistance, condensateur, diode ; le reste est en P32.4a) — pattes des composants discrets (point neuf 7, recette K64.1, L6.1 à L6.6 et L6.9 à L6.11) : longueur réglable, coupées là où on les coupe d'habitude. Résistance redessinée (corps réaliste, pattes cylindriques, pliures plus près du corps pour gagner 2 pas) avec un modèle vertical au choix, à cheval sur la platine (lignes e et f). Redessiner aussi plus réalistes : condensateur, diode, photorésistance, CTN, CTP, transistor, buzzer (pattes droites de longueur réglable) ; PN2222A : vrai TO-92 avec le nom marqué selon le choix.
-5. 🔧 **P32.5, Kompix Editor** — bouton « Aide », le même que Kablix, à droite du menu ☰ (point neuf 2), deux rubriques : « Aide générale » et « Tuto : construire un système », fondé sur le bras robot. Écrire les deux fiches en français, avec des copies d'écran : thème « colored theme (ice) » pour ce qui est Kablix, « colored theme (fushia) » pour ce qui est Kompix Editor. Après P32.1 à P32.3, pour que les images montrent la barre définitive.
+5. ✅ **P32.5, Kompix Editor** (v2026.10.0.207, recette K74) — bouton « Aide », le même que Kablix, à droite du menu ☰ (point neuf 2), deux rubriques : « Aide générale » et « Tuto : construire un système », fondé sur le bras robot. Écrire les deux fiches en français, avec des copies d'écran : thème « colored theme (ice) » pour ce qui est Kablix, « colored theme (fushia) » pour ce qui est Kompix Editor. Après P32.1 à P32.3, pour que les images montrent la barre définitive.
 
 ### La recette
 
@@ -975,6 +975,15 @@ Ordre de la feuille de route ([roadmap.md](../Kablix/kompix_editor/roadmap.md), 
 496. ⏳ C6bb : libellé, description et propriété `size` du paquet `breadboard` en ES/ZH avant publication (EN et FR faits).
 
 ## ne pas faire pour l'instant
+
+# v2026.10.0.207 (Kompix Editor) — P32.5 : bouton « Aide », aide générale et tuto du bras robot (02/01/2027)
+
+1. ✅ **Bouton « Aide »** (point neuf 2) : dessin de Kablix, à droite du menu ☰, deux rubriques, aussi dans la palette. Ouvrir un menu ferme l'autre.
+2. ✅ **Deux fiches en français** : `docs/fr/aide.md` et `docs/fr/tuto-systeme.md` de `packages/kompix-editor`. Même page que l'aide de Kablix : sommaire, recherche, sections repliables (`src/help.ts`, `help-page.ts`, `markdown.ts`).
+3. ✅ **Copies d'écran** par script rejouable : `scripts/captures-aide.ts`, 21 images. Couleurs lues dans « colored theme (ice) » pour Kablix et « colored theme (fushia) » pour Kompix Editor, sans toucher aux réglages de VS Code.
+4. ✅ **Fichiers du tuto livrés avec l'extension** : un lien de la fiche les copie dans un dossier au choix. Le dépôt Kompix Editor est privé, un lien GitHub n'aurait marché que pour Frank.
+5. ⏳ Version anglaise des deux fiches : avant la publication. En attendant, un VS Code en anglais ouvre les fiches françaises.
+6. ℹ️ `npm test` : 12 échecs dans le cœur et 33 dans l'éditeur, exactement les mêmes avant et après ce lot, dus aux fichiers de Frank non enregistrés (P32.6).
 
 # v2026.10.0.206 (Kompix Editor) — P32.4 : pattes coupées à longueur, résistance, condensateur et diode redessinés (02/01/2027)
 
